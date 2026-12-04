@@ -461,8 +461,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.9';
+const APP_VERSION = '1.9.1';
 const WHATS_NEW = {
+  '1.9.1': [
+    'Share gallery.ratlabgolf.com/#links to open straight to the Links page.'
+  ],
   '1.9': [
     'New Links tab: Instagram, TikTok, Reddit, Discord, ways to support the channel, and contact.'
   ],
@@ -866,7 +869,9 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
 if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
-const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab);
+const hashTab = location.hash.slice(1);
+if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) go(hashTab);
+else { const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab); }
 load(false);
 maybeWhatsNew();
 setInterval(renderHero, 1000);
