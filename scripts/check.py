@@ -85,7 +85,7 @@ def product_status(page):
     t = text_of(page).lower()
     if re.search(r">\s*sold\s*out\s*<", page, re.I) or " sold out " in f" {t} ":
         return "soldout"
-    if re.search(r"enter (?:the )?drawing|drawing (?:is )?open|submit (?:your )?entry", t):
+    if re.search(r"enter to buy|enter (?:the )?drawing|drawing (?:is )?open|submit (?:your )?entry", t):
         return "drawing"
     if re.search(r"add to cart|add to bag|select size", t):
         return "available"

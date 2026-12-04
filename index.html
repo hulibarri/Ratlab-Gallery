@@ -140,6 +140,57 @@
   ol.steps{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.6}
   code{background:var(--panel);padding:1px 5px;font-size:13px}
 
+  /* Guides */
+  .guide-hero{padding:30px 0 22px;border-bottom:1px solid var(--line)}
+  .guide-hero h2{font-size:28px;margin:6px 0 8px;font-weight:500}
+  .guide-hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .opt{border:1px solid var(--line);padding:18px 16px;margin-top:16px}
+  .opt .lab{font-size:12px;color:var(--red);letter-spacing:.2em}
+  .opt h3{margin:4px 0 10px;font-size:21px;font-weight:500}
+  .opt p,.opt li{font-size:15px;line-height:1.55}
+  .opt p{margin:8px 0 0}
+  .opt .fast{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;
+    background:var(--panel);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .steps2{list-style:none;padding:0;margin:0;counter-reset:s}
+  .steps2 li{position:relative;padding:12px 0 12px 46px;border-top:1px solid var(--line);counter-increment:s}
+  .steps2 li:first-child{border-top:0}
+  .steps2 li::before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border:1px solid var(--text);
+    display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-size:16px}
+  .steps2 li b{display:block;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:500;font-size:16px}
+  .steps2 .wait{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+  .warn{border-left:4px solid var(--red);background:var(--red-soft);padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.5}
+  .warn b{color:var(--red)}
+  .bul{margin:6px 0 0;padding-left:20px}
+  .bul li{margin:4px 0}
+  .steps2 .bul li{padding:0;border:0;counter-increment:none;list-style:disc}
+  .steps2 .bul li::before{content:none}
+  .rank{counter-reset:r;list-style:none;padding:0;margin:10px 0 0}
+  .rank li{counter-increment:r;padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+  .rank li::before{content:counter(r);color:var(--red);font-family:Oswald,sans-serif;font-size:18px;width:18px}
+
+  .gcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line);padding:16px;margin-top:12px;text-decoration:none;width:100%;text-align:left}
+  .gcard:hover{border-color:var(--text)}
+  .gcard .ic{width:46px;height:46px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .gcard .tx{flex:1}
+  .gcard .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:18px}
+  .gcard .d{color:var(--muted);font-size:14px;margin-top:3px;line-height:1.4}
+  .gcard .chev{color:var(--red);font-size:24px}
+  .back{display:inline-block;margin-top:18px;color:var(--muted);font-size:14px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase}
+  .terms{margin:0;padding:0;list-style:none}
+  .terms li{display:flex;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+  .terms li:first-child{border-top:0}
+  .terms .k{flex:none;width:96px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:15px}
+  .terms .v{flex:1}
+  .tip{background:var(--panel);padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5}
+  .tip b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-weight:500;font-size:13px;color:var(--red);display:block;margin-bottom:2px}
+  .spots{list-style:none;padding:0;margin:0}
+  .spots li{padding:12px 0;border-top:1px solid var(--line)}
+  .spots li:first-child{border-top:0}
+  .spots .n{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .spots .n b{font-size:16px}
+  .spots .n a{font-size:13px;color:var(--muted);white-space:nowrap}
+  .spots p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+
   footer{max-width:960px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
     border-top:1px solid var(--line);text-align:center}
   footer .ver{letter-spacing:.14em;margin-top:6px}
@@ -166,6 +217,7 @@
   </div>
   <nav>
     <button data-go="now" class="on">At the Gallery</button>
+    <button data-go="guides">Guides</button>
     <button data-go="drops">Drop Calendar</button>
     <button data-go="gone">Recently Gone</button>
     <button data-go="settings">Settings</button>
@@ -179,6 +231,119 @@
     <div id="soonBox"></div>
     <div id="spottedBox"></div>
     <div id="nowSections"></div>
+  </section>
+
+
+
+  <!-- GUIDES INDEX -->
+  <section class="screen" id="guides">
+    <div class="sec h"><h3>Guides</h3></div>
+    <button class="gcard" onclick="go('howto')"><div class="ic">🎟️</div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('circlet')"><div class="ic">⭕</div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('models')"><div class="ic">🏌️</div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('food')"><div class="ic">🌮</div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></button>
+  </section>
+
+  <!-- PUTTER MODELS -->
+  <section class="screen" id="models">
+    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <div class="guide-hero">
+      <div class="eyebrow h">Collector guide</div>
+      <h2 class="h">Putter Models Quick Guide</h2>
+      <p>Scotty’s naming system can get confusing. Here’s what the most common terms and models mean.</p>
+    </div>
+<div class="opt"><h3 class="h">Core Headshapes</h3><ul class="terms"><li><span class="k">Newport (NP)</span><span class="v">Rounded bumpers, classic Anser-style head.</span></li><li><span class="k">Newport 2 (NP2)</span><span class="v">Squared bumpers, sharper lines.</span></li><li><span class="k">Timeless</span><span class="v">Tour name for the NP2 headshape.</span></li><li><span class="k">Masterful</span><span class="v">Tour name for the NP (rounded) headshape.</span></li><li><span class="k">009</span><span class="v">Newport-style Tour putter, often no weights, head about 330–360g.</span></li><li><span class="k">009M</span><span class="v">A Masterful 009: smoother edges, slightly different milling, and more material removed for refined shaping.</span></li></ul><div class="tip"><b>Quick tip</b>Rounded = NP / Masterful / 009 / 009M<br>Square = NP2 / Timeless</div></div><div class="opt"><h3 class="h">Tour Rat Line</h3><ul class="terms"><li><span class="k">Tour Rat</span><span class="v">009 / Newport head with sole weights. Head weights typically 330–360g.</span></li><li><span class="k">Super Rat</span><span class="v">Same as a Tour Rat but with a face insert (SSS head + GSS insert).</span></li><li><span class="k">Tour Rat II</span><span class="v">Same design in the NP2 headshape. Also written “2.”</span></li></ul></div><div class="opt"><h3 class="h">Classes of Circle T</h3><ol class="steps2"><li><b>Generic CT</b>Masterfuls, Timeless, T22 and Tour Rats. The most common Tour-only styles you’ll see.</li><li><b>Hand Stamped</b>009s, 009M and other Tour builds with custom hand stamping. Each one is unique, so they’re very collectible.</li><li><b>GSS (German Stainless Steel)</b>Premium Circle Ts, almost always hand stamped. Milled from GSS for a softer feel. The top tier for value.</li></ol><p><a href="#" onclick="go('circlet');return false">How to get a Circle T ›</a></p></div><div class="opt"><h3 class="h">The Phantom Line</h3><p style="margin:0 0 8px">Scotty’s modern mallet family, built for high MOI and alignment.</p><ul class="terms"><li><span class="k">5</span><span class="v">Compact wing mallet (Flowback-style).</span></li><li><span class="k">7</span><span class="v">Fang mallet, very popular on tour.</span></li><li><span class="k">9</span><span class="v">Rounded compact mallet with toe hang.</span></li><li><span class="k">11</span><span class="v">Angular mid-mallet, clean top lines.</span></li></ul><div class="tip"><b>General rule</b>Lower numbers (5, 7, 9) are more compact mallets. Higher numbers (11, 12) are bigger heads with higher MOI.</div></div><div class="opt"><h3 class="h">Other Naming Conventions</h3><ul class="terms"><li><span class="k">+ (Plus)</span><span class="v">Wider flange.</span></li><li><span class="k">.5</span><span class="v">Jet neck (adds flow).</span></li><li><span class="k">.2</span><span class="v">Plumber’s neck.</span></li><li><span class="k">G</span><span class="v">“Garage” putter, made in the Cameron Garage. Specialty custom builds.</span></li><li><span class="k">Craftsman</span><span class="v">Monterey-style.</span></li><li><span class="k">MOTO</span><span class="v">Made Only To Order.</span></li></ul></div><div class="opt"><h3 class="h">Quick Cheat Sheet</h3><ul class="terms"><li><span class="k">NP</span><span class="v">Rounded</span></li><li><span class="k">NP2</span><span class="v">Square</span></li><li><span class="k">Masterful</span><span class="v">NP</span></li><li><span class="k">Timeless</span><span class="v">NP2</span></li><li><span class="k">009 / 009M</span><span class="v">Tour NP (M = Masterful shaping)</span></li><li><span class="k">Rat</span><span class="v">009 or NP with sole weights</span></li><li><span class="k">Super Rat</span><span class="v">Rat + insert</span></li><li><span class="k">Circle T</span><span class="v">Tour only</span></li><li><span class="k">+</span><span class="v">Wider</span></li><li><span class="k">.5</span><span class="v">Jet neck</span></li><li><span class="k">.2</span><span class="v">Plumber’s neck</span></li><li><span class="k">G</span><span class="v">Garage</span></li><li><span class="k">Craftsman</span><span class="v">Monterey</span></li><li><span class="k">MOTO</span><span class="v">Made only to order</span></li></ul></div>
+    <p class="note" style="margin-top:16px">Collector-shared guide.</p>
+  </section>
+
+  <!-- FOOD & DRINK -->
+  <section class="screen" id="food">
+    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <div class="guide-hero">
+      <div class="eyebrow h">Making the trip</div>
+      <h2 class="h">Food &amp; Drink Around the Gallery</h2>
+      <p>Encinitas has a crazy good food scene. Here’s a starting list of local spots for your Gallery trip.</p>
+    </div>
+<div class="opt"><h3 class="h">🌮 Seafood &amp; Tacos</h3><ul class="spots"><li><div class="n"><b>Fish Shop</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Fish+Shop+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Famous for the Dorado tacos, shrimp and chowder. A little pricey, but totally worth it.</p></li><li><div class="n"><b>Lobster West</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Lobster+West+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Killer lobster rolls. Pricey, but worth finally trying.</p></li><li><div class="n"><b>Pina</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Pina+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Newer, fancier spot with great ceviche. The location used to turn over constantly, but Pina looks like it’s sticking.</p></li></ul></div><div class="opt"><h3 class="h">🍺 Bars &amp; Happy Hour</h3><ul class="spots"><li><div class="n"><b>Union Kitchen &amp; Tap</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Union+Kitchen+%26+Tap+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li><li><div class="n"><b>Beachside Bar &amp; Grill</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Beachside+Bar+%26+Grill+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li><li><div class="n"><b>Bier Garden</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Bier+Garden+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li></ul><p class="note">All three have solid happy hours and rotating beer lists. Good places to wind down after the Gallery.</p></div><div class="opt"><h3 class="h">🍕 Pizza &amp; Casual Eats</h3><ul class="spots"><li><div class="n"><b>Blue Ribbon Pizza</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Blue+Ribbon+Pizza+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Wood-fired with creative toppings. Don’t miss the parmesan or truffle popcorn starter.</p></li><li><div class="n"><b>Leucadia Pizza</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Leucadia+Pizza+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Big menu, solid pies. Closer to the Best Western if you’re staying up that way.</p></li></ul></div><div class="opt"><h3 class="h">☕ Breakfast &amp; Cafés</h3><ul class="spots"><li><div class="n"><b>Encinitas Café</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Encinitas+Caf%C3%A9+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Old-school diner with a small-town feel. Great breakfast.</p></li><li><div class="n"><b>Honey’s</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Honey%E2%80%99s+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Local go-to for a quick coffee and breakfast stop.</p></li><li><div class="n"><b>St. Tropez Bistro</b><a href="https://www.google.com/maps/search/?api=1&amp;query=St.+Tropez+Bistro+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Right by the Gallery courtyard. Convenient option.</p></li></ul></div><div class="opt"><h3 class="h">🌯 Mexican &amp; Taco Stands</h3><ul class="spots"><li><div class="n"><b>Raul’s</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Raul%E2%80%99s+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Classic taco stand vibe. Been around forever.</p></li><li><div class="n"><b>Filibertos</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Filibertos+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Classic taco stand vibe. Been around forever.</p></li><li><div class="n"><b>The Taco Stand</b><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Taco+Stand+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>A step above fast-food tacos, but expect long lines (20–30 people at lunch).</p></li></ul></div><div class="opt"><h3 class="h">🍽️ Sit-Down &amp; Dinner</h3><ul class="spots"><li><div class="n"><b>Q’ero</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Q%E2%80%99ero+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Upscale Latin American. Very good.</p></li><li><div class="n"><b>Herb &amp; Sea</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Herb+%26+Sea+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Trendy seafood spot. Usually needs a reservation.</p></li><li><div class="n"><b>I Trulli</b><a href="https://www.google.com/maps/search/?api=1&amp;query=I+Trulli+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Cozy Italian.</p></li></ul></div><div class="opt"><h3 class="h">🥗 Organic &amp; Vegan Friendly</h3><ul class="spots"><li><div class="n"><b>Goodonya</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Goodonya+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Healthy, organic menu and great juices.</p></li><li><div class="n"><b>Lotus Café</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Lotus+Caf%C3%A9+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Veggie-forward and casual.</p></li><li><div class="n"><b>East Village Asian Diner</b><a href="https://www.google.com/maps/search/?api=1&amp;query=East+Village+Asian+Diner+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Solid choice. The Monk Bowl is a must-try.</p></li><li><div class="n"><b>Everest Himalayan Cuisine</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Everest+Himalayan+Cuisine+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Has a good reputation.</p></li></ul></div>
+    <p class="note" style="margin-top:16px">Collector-shared list. Check hours before you go.</p>
+  </section>
+
+  <!-- WEDNESDAY DRAWING -->
+  <section class="screen" id="howto">
+    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <div class="guide-hero">
+      <div class="eyebrow h">Gallery putters</div>
+      <h2 class="h">How to Enter the Wednesday Drawing</h2>
+      <p>Gallery putters aren't a race to click "Add to Cart" anymore. Scotty switched to a drawing to give everyone an equal shot at a Tour putter.</p>
+    </div>
+    <div id="howtoNext"></div>
+    <div class="opt">
+      <ol class="steps2">
+        <li><b>When &amp; where</b>Putters post most Wednesdays at 8:30 AM Pacific (<span id="howtoLocal">10:30 AM your time</span>) on the Gallery Putters page.
+          <div><a class="btn" style="margin-top:10px" href="https://www.scottycameron.com/store/gallery-putters/" target="_blank" rel="noopener">Gallery Putters page ›</a></div></li>
+        <li><b>How to enter</b>Instead of "Add to Cart," you'll see an <b style="display:inline;font-family:inherit;text-transform:none;letter-spacing:0;font-weight:700;font-size:inherit">Enter to Buy</b> button. Enter once for each putter you want. Entering more than once doesn't raise your odds.</li>
+        <li><b>Timing</b>Entries stay open for 1 hour after the putters go live. A random drawing happens after that.
+          <div class="wait">1-hour entry window</div></li>
+        <li><b>If you're picked</b>You'll get an email with a private purchase link. You have 1 hour to check out before it expires. Putters usually ship within 24 hours.
+          <div class="wait">1 hour to buy</div></li>
+        <li><b>Limits</b>
+          <ul class="bul"><li>One putter per release and one per month.</li><li>Once you win, you can't win again for 30 days.</li></ul></li>
+      </ol>
+    </div>
+    <div class="warn"><b>Heads up:</b> wins in the Wednesday drawing don't start your Gallery clock for Circle T access. <a href="#" onclick="go('circlet');return false">See the Circle T Guide ›</a></div>
+    <p class="note" style="margin-top:16px">Source: <a href="https://www.scottycameron.com/articles/scotty-cameron-gallery-online-store-release-update/" target="_blank" rel="noopener">Scotty Cameron Gallery Online Store Release Update</a></p>
+  </section>
+
+  <!-- CIRCLE T GUIDE -->
+  <section class="screen" id="circlet">
+    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <div class="guide-hero">
+      <div class="eyebrow h">Collector guide</div>
+      <h2 class="h">How to Get a Circle T Putter</h2>
+      <p>Four ways in, from the long Gallery path to the fastest (and priciest) route.</p>
+    </div>
+
+    <div class="opt">
+      <div class="lab h">Option 1</div>
+      <h3 class="h">The Gallery Path <span class="fast">Slowest · 5 years</span></h3>
+      <ol class="steps2">
+        <li><b>Buy a MOTO or limited putter</b>Bring that same putter back to the Gallery after 1 year. Then you can buy a stock Tour putter (Timeless, Masterful, T22, Rat).
+          <div class="wait">Wait 1 year</div></li>
+        <li><b>Buy a stock Tour putter</b>Wait 2 years, then return with that Tour putter in hand. Now you can enter the Vault and buy hand-stamped Circle Ts.
+          <div class="wait">Wait 2 years</div></li>
+        <li><b>GSS in the Vault</b>After another 2 years, you can buy GSS putters in the Vault.
+          <div class="wait">Wait 2 more years</div></li>
+      </ol>
+    </div>
+
+    <div class="opt">
+      <div class="lab h">Option 2</div>
+      <h3 class="h">The Wednesday Drawing</h3>
+      <p>Enter the weekly Wednesday drawing on the Scotty Cameron website.</p>
+      <div class="warn"><b>These do NOT start your clock at the Gallery.</b> Neither do MOTO Mondays.</div>
+      <p><a href="#" onclick="go('howto');return false">How to enter the drawing ›</a></p>
+    </div>
+
+    <div class="opt">
+      <div class="lab h">Option 3</div>
+      <h3 class="h">Japan MG Lottery</h3>
+      <p>Become a member of the Japan MG lottery and get drawn.</p>
+    </div>
+
+    <div class="opt">
+      <div class="lab h">Option 4</div>
+      <h3 class="h">Second-Hand Market <span class="fast">Fastest · most expensive</span></h3>
+      <p>Buy from another collector. The order to shop in:</p>
+      <ol class="rank">
+        <li>TCC (The Cameron Collector)</li>
+        <li>The Circle T collector subreddit</li>
+        <li>Facebook groups</li>
+        <li>The main Scotty Cameron subreddit</li>
+      </ol>
+    </div>
+
+    <div class="warn"><b>Circle T headcovers:</b> to get a CT headcover, you have to bring in a physical CT putter. A COA won't work.</div>
+    <p class="note" style="margin-top:16px">Collector-shared guide. Gallery rules can change, so check with the Gallery before planning around a date.</p>
   </section>
 
   <!-- DROPS -->
@@ -242,8 +407,19 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.2';
 const WHATS_NEW = {
+  '1.2': [
+    'New Guides tab holds every how-to page.',
+    'New guide: Putter Models — NP vs NP2, Rats, Phantoms and naming.',
+    'New guide: Food & Drink around the Gallery, with map links.'
+  ],
+  '1.1': [
+    'New page: How to Enter the Wednesday Drawing.',
+    'New page: How to Get a Circle T Putter, with all four options.',
+    'The countdown now links to the drawing how-to.',
+    'The checker now spots the new "Enter to Buy" button.'
+  ],
   '1.0': [
     'RatLab Gallery is live.',
     'See every Gallery putter and new Studio Store item, with its status.',
@@ -264,9 +440,11 @@ const store = {
 };
 
 /* ---------- Navigation ---------- */
+const GUIDE_IDS = ['howto','circlet','models','food'];
 function go(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  const tab = GUIDE_IDS.includes(id) ? 'guides' : id;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   store.set('rlg_tab', id);
   window.scrollTo(0,0);
 }
@@ -343,7 +521,8 @@ function renderHero(){
       <div><b>${pad(M)}</b><span>Min</span></div>
       <div><b>${pad(S)}</b><span>Sec</span></div>
     </div>
-    <a class="cta" href="${esc(w.link)}" target="_blank" rel="noopener">View Gallery putters ›</a>`;
+    <a class="cta" href="${esc(w.link)}" target="_blank" rel="noopener">View Gallery putters ›</a>
+    <div style="margin-top:12px"><a href="#" onclick="go('howto');return false" style="font-size:14px;color:var(--muted)">How to enter the drawing ›</a></div>`;
 }
 
 /* ---------- At the Gallery ---------- */
@@ -451,7 +630,15 @@ async function load(manual){
     renderAll();
   }finally{ btn.classList.remove('spin'); }
 }
-function renderAll(){ renderHero(); renderSpotted(); renderNow(); renderDrops(); renderGone(); }
+function renderHowto(){
+  const n = drops && nextDrawing();
+  if(!n) return;
+  $('howtoLocal').textContent = fmtTime(n.start) + ' your time';
+  $('howtoNext').innerHTML = `<div class="soon"><div class="pulse"></div><div>
+    <div class="w">${n.open ? 'Open now' : 'Next drawing'}</div>
+    <div class="t">${n.open ? 'Entries close at ' + fmtTime(n.end) : fmtDay(n.start) + ' · ' + fmtTime(n.start)}</div></div></div>`;
+}
+function renderAll(){ renderHowto(); renderHero(); renderSpotted(); renderNow(); renderDrops(); renderGone(); }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
 function renderSpotted(){
