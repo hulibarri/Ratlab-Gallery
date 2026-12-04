@@ -439,8 +439,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.7';
+const APP_VERSION = '1.7.1';
 const WHATS_NEW = {
+  '1.7.1': [
+    'H26 drop date, countdown and price now live in its red box.'
+  ],
   '1.7': [
     'Settings tab removed.',
     'The ↻ button at the top now pulls the newest version of the site.'
@@ -732,11 +735,6 @@ function renderFeatured(){
     <div class="info">
       <div class="nm">${esc(f.name)}</div>
       <div class="sub">${esc(f.subtitle || '')}</div>
-      <div class="row">
-        <div class="hot"><b>${esc(when)}</b><span>${days >= 0 ? 'Until drop' : 'Released'}</span></div>
-        <div><b>${esc(dateTxt)}</b><span>${day.toLocaleDateString(undefined,{weekday:'long'})}</span></div>
-        <div><b>${esc(f.price)}</b><span>Retail</span></div>
-      </div>
     </div>
   </div>`;
   const s = $('slides');
@@ -753,7 +751,7 @@ function renderSpotted(){
   const seen = (spotted && spotted.spotted) || [];
   $('soonBox').innerHTML = soon.map(c => `
     <div class="soon"><div class="pulse"></div>
-      <div><div class="w">${esc(c.when)}</div><div class="t">${esc(c.name)}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}</div>
+      <div><div class="w">${esc(c.when)}${c.date ? ' · ' + daysAway(new Date(c.date + 'T12:00')) : ''}</div><div class="t">${esc(c.name)}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}</div>
     </div>`).join('');
   $('spottedBox').innerHTML = seen.length ? `
     <div class="sec h"><h3>Spotted in the Gallery</h3><small>${seen.length} item${seen.length === 1 ? '' : 's'}</small></div>
