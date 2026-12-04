@@ -451,8 +451,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.9.2';
+const APP_VERSION = '1.9.3';
 const WHATS_NEW = {
+  '1.9.3': [
+    'links.ratlabgolf.com now opens straight to the Links page.'
+  ],
   '1.9.2': [
     'Cleaner Guides page.'
   ],
@@ -861,10 +864,10 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
-if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
-const hashTab = location.hash.slice(1);
+const hashTab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
 if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) go(hashTab);
 else { const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab); }
+if(/[?&](v|tab)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 load(false);
 maybeWhatsNew();
 setInterval(renderHero, 1000);
