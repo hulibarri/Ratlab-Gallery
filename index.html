@@ -451,8 +451,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.9.5';
+const APP_VERSION = '1.9.6';
 const WHATS_NEW = {
+  '1.9.6': [
+    'Holiday 2 is the H26, confirmed for Dec 8.'
+  ],
   '1.9.5': [
     'Circle T Guide: the Gallery path now shows the year of each step, so the waits are clear.'
   ],
@@ -670,16 +673,12 @@ function renderDrops(){
   const rows = [];
   const rel = (releases && releases.releases) || [];
   rel.map(r => ({ r, nx: nextOf(r) })).filter(x => x.nx).sort((a,b) => a.nx.date - b.nx.date).slice(0, 5).forEach(({r, nx}) => {
+    const feat = r.featured && featured && featured.show;
     rows.push({ date:nx.date, name:r.name, exp: nx.kind !== 'Scheduled',
-      away: (nx.kind === 'Expected' ? 'Expected · ' : nx.kind === 'Tentative' ? 'Tentative · ' : '') + daysAway(nx.date, nx.kind !== 'Scheduled'),
-      text: nx.basis ? 'Based on last time: ' + nx.basis + '.' : '' });
+      away: (nx.kind === 'Expected' ? 'Expected · ' : nx.kind === 'Tentative' ? 'Tentative · ' : '') + daysAway(nx.date, nx.kind !== 'Scheduled') + (feat ? ' · ' + featured.price : ''),
+      text: feat ? 'Confirmed drop date.' : nx.basis ? 'Based on last time: ' + nx.basis + '.' : '',
+      link: feat ? 'h26' : '', linkText: feat ? 'See details ›' : '' });
   });
-  if(featured && featured.show){
-    const [fy,fm,fd] = featured.date.split('-').map(Number); const fdt = new Date(fy, fm-1, fd, 12);
-    const t0 = new Date(); t0.setHours(0,0,0,0);
-    if(fdt >= t0) rows.push({ date:fdt, name:featured.name + ' — ' + (featured.subtitle || ''), exp:false,
-      away: daysAway(fdt) + ' · ' + featured.price, text:'Confirmed drop date.', link:'h26', linkText:'See details ›' });
-  }
   rows.sort((a,b) => a.date - b.date);
   $('dropList').innerHTML = rows.map(r => `
     <div class="drop">
