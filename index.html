@@ -162,8 +162,9 @@
   .steps2 li:first-child{border-top:0}
   .steps2 li::before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border:1px solid var(--text);
     display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-size:16px}
+  .steps2 .when{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
   .steps2 li b{display:block;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:500;font-size:16px}
-  .steps2 .wait{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+  .steps2 .wait{display:block;width:max-content;margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
   .warn{border-left:4px solid var(--red);background:var(--red-soft);padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.5}
   .warn b{color:var(--red)}
   .bul{margin:6px 0 0;padding-left:20px}
@@ -381,12 +382,10 @@
       <div class="lab h">Option 1</div>
       <h3 class="h">The Gallery Path <span class="fast">Slowest · 5 years</span></h3>
       <ol class="steps2">
-        <li><b>Buy a MOTO or limited putter</b>Bring that same putter back to the Gallery after 1 year. Then you can buy a stock Tour putter (Timeless, Masterful, T22, Rat).
-          <div class="wait">Wait 1 year</div></li>
-        <li><b>Buy a stock Tour putter</b>Wait 2 years, then return with that Tour putter in hand. Now you can enter the Vault and buy hand-stamped Circle Ts.
-          <div class="wait">Wait 2 years</div></li>
-        <li><b>GSS in the Vault</b>After another 2 years, you can buy GSS putters in the Vault.
-          <div class="wait">Wait 2 more years</div></li>
+        <li><span class="when">Start · Year 0</span><b>Buy a MOTO or limited putter</b>This starts your clock. Keep the putter — you'll need to bring it back.</li>
+        <li><span class="when">Year 1 · one year after step 1</span><b>Buy a stock Tour putter</b>Bring that same MOTO or limited putter back to the Gallery. Now you can buy a stock Tour putter (Timeless, Masterful, T22, Rat).</li>
+        <li><span class="when">Year 3 · two years after step 2</span><b>Enter the Vault</b>Return with the Tour putter you bought in hand. Now you can enter the Vault and buy hand-stamped Circle Ts.</li>
+        <li><span class="when">Year 5 · two years after step 3</span><b>GSS in the Vault</b>Now you can buy GSS putters in the Vault.</li>
       </ol>
     </div>
 
@@ -452,8 +451,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.9.4';
+const APP_VERSION = '1.9.5';
 const WHATS_NEW = {
+  '1.9.5': [
+    'Circle T Guide: the Gallery path now shows the year of each step, so the waits are clear.'
+  ],
   '1.9.4': [
     'Guides now feature the RatLab characters.'
   ],
