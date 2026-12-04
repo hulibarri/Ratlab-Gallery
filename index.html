@@ -227,15 +227,15 @@
   .feat .cnt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
   .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .slides::-webkit-scrollbar{display:none}
-  .slides img{flex:0 0 100%;width:100%;aspect-ratio:4/5;object-fit:contain;scroll-snap-align:center;background:#000;display:block}
-  @media(min-width:620px){.slides img{flex-basis:60%;aspect-ratio:1/1}}
+  .slides img{flex:0 0 100%;width:100%;height:240px;object-fit:contain;scroll-snap-align:center;background:#000;display:block}
+  @media(min-width:620px){.slides img{flex-basis:50%;height:300px}}
   .dots{display:flex;justify-content:center;gap:7px;padding:4px 0 2px}
   .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
   .dots i.on{background:var(--red)}
-  .feat .info{padding:14px 18px 22px;text-align:center}
-  .feat .nm{font-family:Oswald,sans-serif;font-size:56px;line-height:1;letter-spacing:.08em;font-weight:500}
+  .feat .info{padding:8px 18px 18px;text-align:center}
+  .feat .nm{font-family:Oswald,sans-serif;font-size:40px;line-height:1;letter-spacing:.08em;font-weight:500}
   .feat .sub{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:14px;color:rgba(255,255,255,.7);margin-top:6px}
-  .feat .row{display:flex;justify-content:center;gap:0;margin-top:18px;border:1px solid rgba(255,255,255,.18)}
+  .feat .row{display:flex;justify-content:center;gap:0;margin-top:12px;border:1px solid rgba(255,255,255,.18)}
   .feat .row div{flex:1;padding:12px 6px}
   .feat .row div+div{border-left:1px solid rgba(255,255,255,.18)}
   .feat .row b{display:block;font-family:Oswald,sans-serif;font-size:24px;font-weight:500;letter-spacing:.04em}
@@ -278,7 +278,6 @@
   <!-- NOW -->
   <section class="screen active" id="now">
     <div id="featBox"></div>
-    <div class="hero" id="hero"></div>
     <div id="soonBox"></div>
     <div id="spottedBox"></div>
   </section>
@@ -411,11 +410,7 @@
 
   <!-- DROPS -->
   <section class="screen" id="drops">
-    <div class="banner">
-      <div class="eyebrow h">Gallery drops</div>
-      <h2 class="h">Release Calendar</h2>
-      <p>Every Gallery release, 2025 vs 2026, and what's likely next.</p>
-    </div>
+    <div class="hero" id="hero"></div>
     <div class="sec h"><h3>Up Next</h3><small>Your time</small></div>
     <div id="dropList"></div>
     <div class="sec h"><h3>Full Schedule</h3><small><span class="tent-key"></span> Tentative</small></div>
@@ -460,8 +455,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 const WHATS_NEW = {
+  '1.6': [
+    'The Gallery drawing countdown now lives on the Releases tab.',
+    'H26 photos take up less of the home screen.'
+  ],
   '1.5': [
     'Big news: the H26 holiday putter drops Tuesday, Dec 8 — $1,000.',
     'Swipe through H26 photos right at the top of the home screen.',
@@ -607,8 +606,7 @@ function renderHero(){
       <div><b>${pad(M)}</b><span>Min</span></div>
       <div><b>${pad(S)}</b><span>Sec</span></div>
     </div>
-    <a class="cta" href="#" onclick="go('howto');return false">How to enter ›</a>
-    <div style="margin-top:12px"><a href="#" onclick="go('drops');return false" style="font-size:14px;opacity:.75">Release calendar ›</a></div>`;
+    <a class="cta" href="#" onclick="go('howto');return false">How to enter ›</a>`;
 }
 
 /* ---------- Release calendar ---------- */
@@ -642,8 +640,6 @@ function renderDrops(){
   const n = nextDrawing();
   const w = drops.weekly;
   const rows = [];
-  if(n) rows.push({ date:n.start, name:w.name, exp:false, away: n.open ? 'Open now' : daysAway(n.start),
-    text:`${fmtDay(n.start)} at ${fmtTime(n.start)} your time. A drawing, not first-come.`, link:"howto" });
   const rel = (releases && releases.releases) || [];
   rel.map(r => ({ r, nx: nextOf(r) })).filter(x => x.nx).sort((a,b) => a.nx.date - b.nx.date).slice(0, 5).forEach(({r, nx}) => {
     rows.push({ date:nx.date, name:r.name, exp: nx.kind !== 'Scheduled',
@@ -688,7 +684,8 @@ function renderDrops(){
     <div class="drop"><div class="body"><div class="t">${esc(a.name)}</div><p>${esc(a.note)}</p></div></div>`).join('');
 }
 function daysAway(d, approx){
-  const days = Math.ceil((d - Date.now()) / 86400000);
+  const a = new Date(d); a.setHours(0,0,0,0); const t = new Date(); t.setHours(0,0,0,0);
+  const days = Math.round((a - t) / 86400000);
   const pre = approx ? '~' : '';
   if(days <= 0) return approx ? 'Around now' : 'Today';
   if(days === 1) return pre + 'Tomorrow';
