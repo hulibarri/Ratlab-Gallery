@@ -457,8 +457,13 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.3.1';
 const WHATS_NEW = {
+  '1.3.1': [
+    'Spotted in the Gallery now shows prices.',
+    'The tan bag is the Pathfinder Scotty Soup ($495).',
+    'The pink dragon headcover is $250.'
+  ],
   '1.3': [
     'New darker look. Prefer light? Switch it in Settings.',
     'New Release Calendar: every Gallery drop for 2025 and 2026, plus what\'s likely next.',
@@ -749,7 +754,7 @@ function renderSpotted(){
           <div class="tags" style="display:flex;gap:6px;margin-bottom:8px">
             ${Date.now() - new Date(x.added).getTime() < 72*3600*1000 ? '<span class="tag new">New</span>' : ''}
             <span class="tag available">In the Gallery</span></div>
-          <div class="name">${esc(x.name)}</div><p>${esc(x.note)}</p>
+          <div class="name">${esc(x.name)}</div>${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div>` : ''}<p>${esc(x.note)}</p>
           <p style="font-size:13px">Added ${ago(x.added)}</p>
         </div>
       </div>`).join('')}</div>` : '';
