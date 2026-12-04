@@ -1,0 +1,17 @@
+{
+  "show": true,
+  "eyebrow": "Big news",
+  "name": "H26",
+  "subtitle": "Holiday Limited Putter",
+  "price": "$1,000",
+  "date": "2026-12-08",
+  "images": [
+    "photos/h26/1.jpg",
+    "photos/h26/2.jpg",
+    "photos/h26/3.jpg",
+    "photos/h26/4.jpg",
+    "photos/h26/5.jpg",
+    "photos/h26/6.jpg",
+    "photos/h26/7.jpg"
+  ]
+}

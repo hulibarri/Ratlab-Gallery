@@ -98,7 +98,8 @@
   .empty{border:1px dashed var(--line);padding:26px;text-align:center;color:var(--muted);font-size:15px}
 
   /* Coming soon + spotted */
-  .soon{display:flex;gap:14px;align-items:center;border:2px solid var(--red);padding:16px;margin-top:22px}
+  .soon{display:flex;gap:14px;align-items:center;border:2px solid var(--red);padding:16px;margin-top:14px}
+  #soonBox{padding-top:8px}
   .soon .pulse{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
   .soon .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:19px}
@@ -219,6 +220,28 @@
   .drop .date.exp{border-style:dashed}
   .putter-art{display:block;width:100%;max-width:340px;margin:18px auto 0;opacity:.9}
 
+  /* Featured drop */
+  .feat{margin:0 -16px;border-bottom:3px solid var(--red);background:#000;color:#fff}
+  .feat .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0}
+  .feat .flag{background:var(--red);color:#fff;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:12px;padding:5px 10px}
+  .feat .cnt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .slides::-webkit-scrollbar{display:none}
+  .slides img{flex:0 0 100%;width:100%;aspect-ratio:4/5;object-fit:contain;scroll-snap-align:center;background:#000;display:block}
+  @media(min-width:620px){.slides img{flex-basis:60%;aspect-ratio:1/1}}
+  .dots{display:flex;justify-content:center;gap:7px;padding:4px 0 2px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
+  .dots i.on{background:var(--red)}
+  .feat .info{padding:14px 18px 22px;text-align:center}
+  .feat .nm{font-family:Oswald,sans-serif;font-size:56px;line-height:1;letter-spacing:.08em;font-weight:500}
+  .feat .sub{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:14px;color:rgba(255,255,255,.7);margin-top:6px}
+  .feat .row{display:flex;justify-content:center;gap:0;margin-top:18px;border:1px solid rgba(255,255,255,.18)}
+  .feat .row div{flex:1;padding:12px 6px}
+  .feat .row div+div{border-left:1px solid rgba(255,255,255,.18)}
+  .feat .row b{display:block;font-family:Oswald,sans-serif;font-size:24px;font-weight:500;letter-spacing:.04em}
+  .feat .row span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .feat .row .hot b{color:var(--red)}
+
   footer{max-width:960px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
     border-top:1px solid var(--line);text-align:center}
   footer .ver{letter-spacing:.14em;margin-top:6px}
@@ -254,6 +277,7 @@
 <main>
   <!-- NOW -->
   <section class="screen active" id="now">
+    <div id="featBox"></div>
     <div class="hero" id="hero"></div>
     <div id="soonBox"></div>
     <div id="spottedBox"></div>
@@ -436,8 +460,14 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5';
 const WHATS_NEW = {
+  '1.5': [
+    'Big news: the H26 holiday putter drops Tuesday, Dec 8 — $1,000.',
+    'Swipe through H26 photos right at the top of the home screen.',
+    'H26 added to Up Next on the Releases tab.',
+    'New red H26 box next to Patchworks.'
+  ],
   '1.4.1': [
     'Spotted in the Gallery cards are cleaner: just the photo, name and price.'
   ],
@@ -620,6 +650,12 @@ function renderDrops(){
       away: (nx.kind === 'Expected' ? 'Expected · ' : nx.kind === 'Tentative' ? 'Tentative · ' : '') + daysAway(nx.date, nx.kind !== 'Scheduled'),
       text: nx.basis ? 'Based on last time: ' + nx.basis + '.' : '' });
   });
+  if(featured && featured.show){
+    const [fy,fm,fd] = featured.date.split('-').map(Number); const fdt = new Date(fy, fm-1, fd, 12);
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    if(fdt >= t0) rows.push({ date:fdt, name:featured.name + ' — ' + (featured.subtitle || ''), exp:false,
+      away: daysAway(fdt) + ' · ' + featured.price, text:'Confirmed drop date.' });
+  }
   rows.sort((a,b) => a.date - b.date);
   $('dropList').innerHTML = rows.map(r => `
     <div class="drop">
@@ -664,12 +700,15 @@ async function load(manual){
   const btn = $('refreshBtn'); btn.classList.add('spin');
   try{
     const t = Date.now();
-    const [d, s, rl] = await Promise.all([
+    const [d, s, rl, ft] = await Promise.all([
       fetch('data/drops.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
       fetch('data/spotted.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
-      fetch('data/releases.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
+      fetch('data/releases.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
+      fetch('data/featured.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
     ]);
     drops = d; spotted = s; releases = rl;
+    const fchanged = JSON.stringify(ft) !== JSON.stringify(featured); featured = ft;
+    if(fchanged) renderFeatured();
     renderAll();
     if(manual) toast('Up to date');
   }catch(e){
@@ -687,13 +726,46 @@ function renderHowto(){
 }
 function renderAll(){ renderHowto(); renderHero(); renderSpotted(); renderDrops(); }
 
+/* ---------- Featured drop ---------- */
+let featured = null;
+function renderFeatured(){
+  const f = featured;
+  if(!f || !f.show){ $('featBox').innerHTML = ''; return; }
+  const [y,m,d] = f.date.split('-').map(Number);
+  const day = new Date(y, m-1, d);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = Math.round((day - today) / 86400000);
+  const when = days > 1 ? days + ' days' : days === 1 ? 'Tomorrow' : days === 0 ? 'Today' : 'Out now';
+  const dateTxt = day.toLocaleDateString(undefined,{month:'short', day:'numeric'});
+  $('featBox').innerHTML = `<div class="feat">
+    <div class="top"><span class="flag">${esc(f.eyebrow || 'Big news')}</span><span class="cnt" id="slideCnt">1 / ${f.images.length}</span></div>
+    <div class="slides" id="slides">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
+    <div class="dots" id="dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    <div class="info">
+      <div class="nm">${esc(f.name)}</div>
+      <div class="sub">${esc(f.subtitle || '')}</div>
+      <div class="row">
+        <div class="hot"><b>${esc(when)}</b><span>${days >= 0 ? 'Until drop' : 'Released'}</span></div>
+        <div><b>${esc(dateTxt)}</b><span>${day.toLocaleDateString(undefined,{weekday:'long'})}</span></div>
+        <div><b>${esc(f.price)}</b><span>Retail</span></div>
+      </div>
+    </div>
+  </div>`;
+  const s = $('slides');
+  s.onscroll = () => {
+    const i = Math.round(s.scrollLeft / s.querySelector('img').clientWidth);
+    $('slideCnt').textContent = (i+1) + ' / ' + f.images.length;
+    $('dots').querySelectorAll('i').forEach((el,k) => el.classList.toggle('on', k === i));
+  };
+}
+
 /* ---------- Coming soon + spotted in the Gallery ---------- */
 function renderSpotted(){
   const soon = (spotted && spotted.comingSoon) || [];
   const seen = (spotted && spotted.spotted) || [];
   $('soonBox').innerHTML = soon.map(c => `
     <div class="soon"><div class="pulse"></div>
-      <div><div class="w">${esc(c.when)}</div><div class="t">${esc(c.name)}</div><p>${esc(c.note)}</p></div>
+      <div><div class="w">${esc(c.when)}</div><div class="t">${esc(c.name)}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}</div>
     </div>`).join('');
   $('spottedBox').innerHTML = seen.length ? `
     <div class="sec h"><h3>Spotted in the Gallery</h3><small>${seen.length} item${seen.length === 1 ? '' : 's'}</small></div>
