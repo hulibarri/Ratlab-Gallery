@@ -263,6 +263,8 @@
   .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:8px 12px;border:1px solid var(--line);font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
+  .chip.lefty{border-style:dashed}
+  .chip.lefty.on{border-style:solid}
   .chip.on{border-color:var(--red);color:var(--text);background:var(--red-soft)}
   .wk{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 10px}
   .wk h3{margin:0;font-size:18px;font-weight:500}
@@ -497,7 +499,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 const WHATS_NEW = {
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
@@ -874,6 +876,7 @@ function renderFeatured(){
 }
 
 /* ---------- Drop archive ---------- */
+let arcLefty = false;
 let archive = null, arcFam = 'All', arcQ = '', arcMonth = '', arcYear = '';
 const FAMS = ['All','Select','Phantom','Studio Style','Tour / Circle T','Tour Rat','GOLO'];
 function fmtDrop(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, y === new Date().getFullYear() ? {weekday:'short', month:'short', day:'numeric'} : {weekday:'short', month:'short', day:'numeric', year:'numeric'}); }
@@ -905,8 +908,10 @@ function renderArchive(){
   const all = archive.drops.reduce((n,d) => n + d.putters.length, 0);
   const yrs = [...new Set(archive.drops.map(d => d.date.slice(0,4)))].sort();
   $('arcCount').textContent = `${all} putters from ${archive.drops.length} Gallery drops, ${yrs[0]}${yrs.length > 1 ? '–' + yrs[yrs.length-1] : ''}.`;
-  $('arcChips').innerHTML = FAMS.map(f => `<button class="chip ${f === arcFam ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}</button>`).join('');
-  $('arcChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { arcFam = b.dataset.f; renderArchive(); });
+  $('arcChips').innerHTML = `<button class="chip lefty ${arcLefty ? 'on' : ''}" id="leftyChip">Left-Handed</button>` +
+    FAMS.map(f => `<button class="chip ${f === arcFam ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}</button>`).join('');
+  $('arcChips').querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { arcFam = b.dataset.f; renderArchive(); });
+  $('leftyChip').onclick = () => { arcLefty = !arcLefty; renderArchive(); };
   const q = arcQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let html = '', shown = 0;
   archive.drops.forEach((d, di) => {
@@ -914,7 +919,7 @@ function renderArchive(){
     if(arcMonth && !d.date.startsWith(arcMonth)) return;
     const dw = dateWords(d.date);
     const ps = d.putters.map((p, pi) => ({p, pi})).filter(({p}) =>
-      (arcFam === 'All' || p.family === arcFam) && q.every(w => (p.name + ' ' + p.desc + ' ' + dw).toLowerCase().includes(w)));
+      (arcFam === 'All' || p.family === arcFam) && (!arcLefty || /left-?\s?handed/i.test(p.name)) && q.every(w => (p.name + ' ' + p.desc + ' ' + dw).toLowerCase().includes(w)));
     if(!ps.length) return;
     shown += ps.length;
     html += `<div class="wk"><h3 class="h">${esc(fmtDrop(d.date))}</h3><small>${ps.length} putter${ps.length === 1 ? '' : 's'}</small></div>
