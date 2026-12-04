@@ -1,0 +1,23 @@
+{
+  "comingSoon": [
+    {
+      "name": "Patchworks Headcovers",
+      "when": "Any day now",
+      "note": "Expected to hit the Gallery any day. Turn on phone alerts so you hear the moment they post."
+    }
+  ],
+  "spotted": [
+    {
+      "name": "Tan Letter-Print Stand Bag",
+      "photo": "photos/stand-bag-tan.jpg",
+      "note": "Tan with an all-over letter print, black trim and red accents.",
+      "added": "2026-12-04T17:16:00Z"
+    },
+    {
+      "name": "Pink Dragon Putter Headcover",
+      "photo": "photos/dragon-headcover-pink.jpg",
+      "note": "Pink dragon blade cover with a fur mane, Golf Gallery label.",
+      "added": "2026-12-04T17:16:00Z"
+    }
+  ]
+}

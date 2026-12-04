@@ -1,0 +1,55 @@
+{
+  "weekly": {
+    "name": "Gallery Putter Drawing",
+    "day": 3,
+    "hour": 8,
+    "minute": 30,
+    "tz": "America/Los_Angeles",
+    "entryMinutes": 60,
+    "note": "Putters post on most Wednesdays. It's a drawing, not first-come: enter during the window, and winners get a link to buy.",
+    "link": "https://www.scottycameron.com/store/gallery-putters/",
+    "source": "https://www.scottycameron.com/articles/scotty-cameron-gallery-online-store-release-update"
+  },
+  "annual": [
+    {
+      "id": "holiday",
+      "name": "Holiday Limited Putter",
+      "month": 12,
+      "day": 19,
+      "window": "mid to late December",
+      "lastYear": "H25 Teryllium Newport 2 — announced Dec 16, available Dec 19, 2025",
+      "where": "Select Titleist authorized shops",
+      "source": "https://www.scottycameron.com/articles/introducing-the-scotty-cameron-2025-h25-limited-teryllium-newport-2/"
+    },
+    {
+      "id": "club",
+      "name": "Club Cameron Membership & Kit",
+      "month": 1,
+      "day": 15,
+      "window": "in January",
+      "lastYear": "2025 kit released later in January; one membership per household",
+      "where": "Scotty Cameron online store",
+      "source": "https://www.scottycameron.com/articles/2025-club-cameron-news/"
+    },
+    {
+      "id": "mygirl",
+      "name": "My Girl Limited Putter",
+      "month": 11,
+      "day": 21,
+      "window": "mid to late November",
+      "lastYear": "2025 My Girl announced Nov 18, available Nov 21, 2025",
+      "where": "Select Titleist golf shops",
+      "source": "https://www.scottycameron.com/articles/introducing-the-scotty-cameron-2025-my-girl-limited-release-putter/"
+    }
+  ],
+  "anytime": [
+    {
+      "name": "Studio Store accessory & apparel drops",
+      "note": "No fixed schedule. Headcovers, markers and merch go fast — the watcher flags anything new within about 10 minutes."
+    },
+    {
+      "name": "Limited Release putters",
+      "note": "A few times a year, made in low quantities for select golf shops."
+    }
+  ]
+}

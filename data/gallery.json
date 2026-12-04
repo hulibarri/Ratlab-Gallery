@@ -1,0 +1,29 @@
+{
+  "lastChecked": "2026-12-04T17:13:00Z",
+  "lastChange": "2026-12-04T17:13:00Z",
+  "sections": {
+    "gallery": {
+      "label": "Gallery Putters",
+      "ok": true,
+      "error": null,
+      "items": [
+        {"slug": "studio-style-fastback-welded-center-shaft-chromatic-bronze-proto", "name": "Studio Style Fastback Welded Center Shaft Chromatic Bronze Prototype", "price": "$4,650.00", "url": "https://www.scottycameron.com/store/studio-style-fastback-welded-center-shaft-chromatic-bronze-proto", "status": "unknown", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"},
+        {"slug": "studio-style-fastback-tour-black-prototype", "name": "Studio Style Fastback Tour Black Prototype", "price": "$3,650.00", "url": "https://www.scottycameron.com/store/studio-style-fastback-tour-black-prototype", "status": "soldout", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"},
+        {"slug": "golo-62r-tour-red-usa-circle-t", "name": "GOLO 6.2R Tour", "price": "$3,000.00", "url": "https://www.scottycameron.com/store/golo-62r-tour-red-usa-circle-t", "status": "unknown", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"},
+        {"slug": "phantom-75-tour-pink-neon-bulldog-ct", "name": "Phantom 7.5 Tour", "price": "$3,000.00", "url": "https://www.scottycameron.com/store/phantom-75-tour-pink-neon-bulldog-ct", "status": "unknown", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"}
+      ]
+    },
+    "store": {
+      "label": "Studio Store New Releases",
+      "ok": true,
+      "error": null,
+      "items": [
+        {"slug": "cookie-cutter-scotty-dog-ornament-scotty-blue", "name": "Cookie Cutter Scotty Dog Ornament", "price": "$55.00", "url": "https://www.scottycameron.com/store/cookie-cutter-scotty-dog-ornament-scotty-blue", "status": "available", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"},
+        {"slug": "jackpot-johnny-coffee-mugs-set-of-two", "name": "Jackpot Johnny Coffee Mugs", "price": "$50.00", "url": "https://www.scottycameron.com/store/jackpot-johnny-coffee-mugs-set-of-two", "status": "available", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"},
+        {"slug": "scotty-bulldog-performance-pullover-bordeaux", "name": "Scotty Bulldog Performance Quarter-Zip", "price": "$175.00", "url": "https://www.scottycameron.com/store/scotty-bulldog-performance-pullover-bordeaux", "status": "available", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"},
+        {"slug": "hot-head-harry-performance-pullover-iron", "name": "Hot Head Harry Performance Quarter-Zip", "price": "$175.00", "url": "https://www.scottycameron.com/store/hot-head-harry-performance-pullover-iron", "status": "available", "firstSeen": "2026-12-04T17:13:00Z", "statusChanged": "2026-12-04T17:13:00Z"}
+      ]
+    }
+  },
+  "history": []
+}

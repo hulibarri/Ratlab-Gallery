@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RatLab Gallery">
+<meta name="theme-color" content="#ffffff">
+<title>RatLab Gallery</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f6f6f4; --line:#e4e4e0; --text:#111111; --muted:#6b6b66;
+    --red:#d80f0f; --red-soft:#fdecec; --green:#14803c; --green-soft:#e8f5ec; --amber:#9a6700; --amber-soft:#fdf4dc;
+  }
+  body.dark{
+    --bg:#0e0e0e; --panel:#181818; --line:#2a2a2a; --text:#f4f4f2; --muted:#9a9a94;
+    --red:#ff3b3b; --red-soft:#2c1212; --green:#4ade80; --green-soft:#12261a; --amber:#facc15; --amber-soft:#2a2410;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  a{color:inherit}
+  .h{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top)}
+  .top{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .top img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line)}
+  .top .brand{font-size:20px;letter-spacing:.14em;flex:1}
+  .top .brand b{color:var(--red);font-weight:600}
+  .refresh{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:18px}
+  .refresh.spin{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  nav{max-width:960px;margin:0 auto;display:flex;padding:0 8px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:13px;
+    padding:12px 9px 11px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+  nav button.on{color:var(--text);border-bottom-color:var(--red)}
+
+  main{max-width:960px;margin:0 auto;padding:0 16px 48px}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* Hero countdown */
+  .hero{text-align:center;padding:34px 0 28px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:13px;color:var(--red);letter-spacing:.2em}
+  .hero h2{font-size:30px;margin:8px 0 4px;font-weight:500}
+  .hero .when{color:var(--muted);font-size:15px}
+  .clock{display:flex;justify-content:center;gap:10px;margin:22px 0 6px}
+  .clock div{min-width:70px}
+  .clock b{display:block;font-family:Oswald,sans-serif;font-size:46px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+  .clock span{font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+  .live-banner{display:inline-block;margin-top:18px;background:var(--red);color:#fff;padding:12px 22px;
+    font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+  .cta{display:inline-block;margin-top:16px;border:1px solid var(--text);padding:11px 22px;text-decoration:none;
+    font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+
+  /* Section headings */
+  .sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 14px}
+  .sec h3{margin:0;font-size:20px;font-weight:500}
+  .sec small{color:var(--muted);font-size:13px}
+  .note{color:var(--muted);font-size:14px;line-height:1.5}
+  .err{background:var(--amber-soft);color:var(--amber);padding:10px 12px;font-size:14px;margin-bottom:12px;line-height:1.4}
+
+  /* Product grid */
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  .item{display:flex;flex-direction:column;border:1px solid var(--line);padding:16px;text-decoration:none;min-height:150px;
+    transition:border-color .15s}
+  .item:hover{border-color:var(--text)}
+  .item .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px}
+  .tag.new{background:var(--red);color:#fff}
+  .tag.available{background:var(--green-soft);color:var(--green)}
+  .tag.soldout{background:var(--panel);color:var(--muted)}
+  .tag.drawing{background:var(--amber-soft);color:var(--amber)}
+  .tag.unknown{background:var(--panel);color:var(--muted)}
+  .item .name{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;line-height:1.3;font-weight:500}
+  .item .price{font-size:18px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+  .item .meta{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+  .item .meta .go{color:var(--text);font-weight:600}
+  .item.out .name,.item.out .price{color:var(--muted)}
+  .empty{border:1px dashed var(--line);padding:26px;text-align:center;color:var(--muted);font-size:15px}
+
+  /* Coming soon + spotted */
+  .soon{display:flex;gap:14px;align-items:center;border:2px solid var(--red);padding:16px;margin-top:22px}
+  .soon .pulse{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+  .soon .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:19px}
+  .soon .w{color:var(--red);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  .soon p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+  .spot{border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+  .spot .ph{aspect-ratio:4/5;background:var(--panel);overflow:hidden}
+  .spot .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .spot .bd{padding:14px 16px 16px}
+  .spot .name{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;line-height:1.3}
+  .spot p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+
+  /* Drops */
+  .drop{border-top:1px solid var(--line);padding:18px 0;display:flex;gap:16px;align-items:flex-start}
+  .drop:last-child{border-bottom:1px solid var(--line)}
+  .drop .date{width:64px;flex:none;text-align:center;border:1px solid var(--line);padding:8px 0}
+  .drop .date .m{font-size:12px;color:var(--red);letter-spacing:.14em}
+  .drop .date .d{font-family:Oswald,sans-serif;font-size:26px;line-height:1.1}
+  .drop .body{flex:1}
+  .drop .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:18px}
+  .drop .away{font-size:14px;font-weight:600;margin-top:2px}
+  .drop p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+  .drop a.src{font-size:13px;color:var(--muted)}
+
+  /* History */
+  .row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);text-decoration:none}
+  .row .n{font-size:15px;font-weight:600}
+  .row .s{color:var(--muted);font-size:13px;margin-top:3px}
+  .row .p{font-weight:700;white-space:nowrap}
+
+  /* Settings */
+  .set{border-top:1px solid var(--line);padding:18px 0}
+  .set:last-child{border-bottom:1px solid var(--line)}
+  .set .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:17px;margin-bottom:6px}
+  .btn{display:inline-block;margin-top:10px;padding:12px 20px;border:1px solid var(--text);font-family:Oswald,sans-serif;
+    text-transform:uppercase;letter-spacing:.14em;font-size:14px;text-decoration:none}
+  .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+  .switch{display:flex;align-items:center;justify-content:space-between}
+  .tog{width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
+  .tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+    transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .tog.on{background:var(--red)}
+  .tog.on::after{left:25px}
+  ol.steps{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.6}
+  code{background:var(--panel);padding:1px 5px;font-size:13px}
+
+  footer{max-width:960px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
+    border-top:1px solid var(--line);text-align:center}
+  footer .ver{letter-spacing:.14em;margin-top:6px}
+
+  /* What's new */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal.show{display:flex}
+  .sheet{background:var(--bg);max-width:420px;width:100%;padding:26px 22px 22px;border-top:4px solid var(--red)}
+  .sheet h4{margin:0 0 4px;font-size:22px;font-weight:500}
+  .sheet ul{padding-left:18px;margin:14px 0 20px;line-height:1.55;font-size:15px}
+  .sheet .btn{width:100%;text-align:center;margin:0}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:var(--text);color:var(--bg);padding:11px 18px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <img src="logo.png" alt="">
+    <div class="brand h">RatLab <b>Gallery</b></div>
+    <button class="refresh" id="refreshBtn" onclick="load(true)" aria-label="Refresh">↻</button>
+  </div>
+  <nav>
+    <button data-go="now" class="on">At the Gallery</button>
+    <button data-go="drops">Drop Calendar</button>
+    <button data-go="gone">Recently Gone</button>
+    <button data-go="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <!-- NOW -->
+  <section class="screen active" id="now">
+    <div class="hero" id="hero"></div>
+    <div id="soonBox"></div>
+    <div id="spottedBox"></div>
+    <div id="nowSections"></div>
+  </section>
+
+  <!-- DROPS -->
+  <section class="screen" id="drops">
+    <div class="sec h"><h3>Drop Calendar</h3><small>Your time</small></div>
+    <div id="dropList"></div>
+    <div class="sec h"><h3>Any Time</h3></div>
+    <div id="anyList"></div>
+    <p class="note" style="margin-top:18px">Dates are patterns from past years, not announcements. They update as soon as a real date is known.</p>
+  </section>
+
+  <!-- GONE -->
+  <section class="screen" id="gone">
+    <div class="sec h"><h3>Recently Gone</h3><small id="goneCount"></small></div>
+    <div id="goneList"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="settings">
+    <div class="sec h"><h3>Settings</h3></div>
+    <div class="set">
+      <div class="t">Update app</div>
+      <div class="note">Pulls the newest version of RatLab Gallery from GitHub.</div>
+      <button class="btn red" onclick="checkUpdate()">Update app</button>
+    </div>
+    <div class="set">
+      <div class="switch">
+        <div><div class="t">Dark mode</div><div class="note">The gallery look is light; dark is easier at night.</div></div>
+        <button class="tog" id="darkTog" onclick="toggleDark()" aria-label="Dark mode"></button>
+      </div>
+    </div>
+    <div class="set">
+      <div class="t">Phone alerts</div>
+      <div class="note">The watcher checks every 10 minutes and can ping your phone when something new shows up.</div>
+      <ol class="steps">
+        <li>Install the free <b>ntfy</b> app on your iPhone.</li>
+        <li>Pick a secret topic name, like <code>ratlab-gallery-8k2q</code>, and subscribe to it in the app.</li>
+        <li>In the GitHub repo, go to Settings → Secrets and variables → Actions, and add a secret named <code>NTFY_TOPIC</code> with that name.</li>
+      </ol>
+    </div>
+    <div class="set">
+      <div class="t">How it works</div>
+      <div class="note">A GitHub Action looks at the Gallery Putters page and the Studio Store new releases every 10 minutes, checks each item's status, and saves what it finds here. It only watches; you still enter or buy yourself.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Unofficial fan tracker. Not affiliated with Scotty Cameron, Titleist or Acushnet. Prices and status can lag the store by a few minutes.
+  <div class="ver h" id="ver"></div>
+</footer>
+
+<div class="modal" id="whatsNew">
+  <div class="sheet">
+    <div class="eyebrow h">What's new</div>
+    <h4 class="h" id="wnTitle"></h4>
+    <ul id="wnList"></ul>
+    <button class="btn red" onclick="closeWhatsNew()">Got it</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_VERSION = '1.0';
+const WHATS_NEW = {
+  '1.0': [
+    'RatLab Gallery is live.',
+    'See every Gallery putter and new Studio Store item, with its status.',
+    'Countdown to the next Wednesday Gallery drawing, in your time.',
+    'Drop Calendar for the holiday putter, Club Cameron and My Girl.',
+    'Spotted in the Gallery: the tan stand bag and pink dragon headcover.',
+    'Heads up: Patchworks headcovers are coming any day.',
+    'Recently Gone list, dark mode, and phone alerts through ntfy.'
+  ]
+};
+
+let data = null, drops = null, spotted = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+
+/* ---------- Navigation ---------- */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  store.set('rlg_tab', id);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.go));
+
+/* ---------- Time helpers ---------- */
+// Offset (minutes) of a time zone at a given instant
+function tzOffset(date, tz){
+  const p = new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    .formatToParts(date).reduce((o,x)=>(o[x.type]=x.value,o),{});
+  const asUTC = Date.UTC(+p.year, +p.month-1, +p.day, +p.hour, +p.minute, +p.second);
+  return (asUTC - date.getTime()) / 60000;
+}
+// A wall-clock time in a time zone -> Date
+function zoned(y, m, d, h, mi, tz){
+  const guess = new Date(Date.UTC(y, m, d, h, mi));
+  return new Date(guess.getTime() - tzOffset(guess, tz) * 60000);
+}
+function partsIn(date, tz){
+  const p = new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',weekday:'short'})
+    .formatToParts(date).reduce((o,x)=>(o[x.type]=x.value,o),{});
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday);
+  return { y:+p.year, m:+p.month-1, d:+p.day, wd };
+}
+// Current or next weekly drawing: returns {start, end, open}
+function nextDrawing(now = new Date()){
+  const w = drops.weekly;
+  const p = partsIn(now, w.tz);
+  for(let add = 0; add <= 7; add++){
+    const base = new Date(Date.UTC(p.y, p.m, p.d + add));
+    if(base.getUTCDay() !== w.day) continue;
+    const start = zoned(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), w.hour, w.minute, w.tz);
+    const end = new Date(start.getTime() + w.entryMinutes * 60000);
+    if(now < end) return { start, end, open: now >= start };
+  }
+  return null;
+}
+const fmtDay = d => d.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'});
+const fmtTime = d => d.toLocaleTimeString(undefined,{hour:'numeric', minute:'2-digit'});
+function ago(iso){
+  if(!iso) return '';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if(s < 90) return 'just now';
+  if(s < 3600) return Math.round(s/60) + ' min ago';
+  if(s < 86400) return Math.round(s/3600) + ' hr ago';
+  const d = Math.round(s/86400); return d + (d === 1 ? ' day ago' : ' days ago');
+}
+
+/* ---------- Hero countdown ---------- */
+function renderHero(){
+  if(!drops) return;
+  const n = nextDrawing();
+  const w = drops.weekly;
+  if(!n){ $('hero').innerHTML = ''; return; }
+  if(n.open){
+    const left = Math.max(0, Math.ceil((n.end - Date.now()) / 60000));
+    $('hero').innerHTML = `
+      <div class="eyebrow h">Happening now</div>
+      <h2 class="h">Gallery Drawing Is Open</h2>
+      <div class="when">Entry window usually closes in about ${left} min (${fmtTime(n.end)})</div>
+      <a class="live-banner" href="${esc(w.link)}" target="_blank" rel="noopener">Go enter now ›</a>`;
+    return;
+  }
+  const ms = n.start - Date.now();
+  const D = Math.floor(ms/86400000), H = Math.floor(ms/3600000)%24, M = Math.floor(ms/60000)%60, S = Math.floor(ms/1000)%60;
+  const pad = v => String(v).padStart(2,'0');
+  $('hero').innerHTML = `
+    <div class="eyebrow h">Next Gallery drawing</div>
+    <h2 class="h">${fmtDay(n.start)}</h2>
+    <div class="when">${fmtTime(n.start)} your time · most Wednesdays</div>
+    <div class="clock">
+      <div><b>${D}</b><span>Days</span></div>
+      <div><b>${pad(H)}</b><span>Hrs</span></div>
+      <div><b>${pad(M)}</b><span>Min</span></div>
+      <div><b>${pad(S)}</b><span>Sec</span></div>
+    </div>
+    <a class="cta" href="${esc(w.link)}" target="_blank" rel="noopener">View Gallery putters ›</a>`;
+}
+
+/* ---------- At the Gallery ---------- */
+const STATUS = { available:'Available', soldout:'Sold out', drawing:'Drawing open', unknown:'Checking…' };
+function itemCard(it){
+  const isNew = Date.now() - new Date(it.firstSeen).getTime() < 48*3600*1000;
+  const st = STATUS[it.status] ? it.status : 'unknown';
+  return `<a class="item ${st === 'soldout' ? 'out' : ''}" href="${esc(it.url)}" target="_blank" rel="noopener">
+    <div class="tags">${isNew ? '<span class="tag new">New</span>' : ''}<span class="tag ${st}">${STATUS[st]}</span></div>
+    <div class="name">${esc(it.name)}</div>
+    <div class="price">${esc(it.price || '')}</div>
+    <div class="meta"><span>Added ${ago(it.firstSeen)}</span><span class="go">View ›</span></div>
+  </a>`;
+}
+function renderNow(){
+  if(!data){ $('nowSections').innerHTML = '<div class="empty" style="margin-top:24px">Loading…</div>'; return; }
+  const secs = data.sections || {};
+  const order = ['gallery','store'];
+  $('nowSections').innerHTML = order.filter(k => secs[k]).map(k => {
+    const s = secs[k];
+    const items = (s.items || []).slice().sort((a,b) => new Date(b.firstSeen) - new Date(a.firstSeen));
+    const err = s.ok === false ? `<div class="err">Couldn't read this page on the last check${s.error ? ' (' + esc(s.error) + ')' : ''}. Showing the last good result.</div>` : '';
+    return `<div class="sec h"><h3>${esc(s.label)}</h3><small>${items.length} item${items.length === 1 ? '' : 's'}</small></div>
+      ${err}
+      ${items.length ? `<div class="grid">${items.map(itemCard).join('')}</div>` : '<div class="empty">Nothing posted right now.</div>'}`;
+  }).join('') + `<p class="note" style="margin-top:22px;text-align:center">Watching every 10 minutes · last saved ${ago(data.lastChecked)}</p>`;
+}
+
+/* ---------- Drop calendar ---------- */
+function nextAnnual(a){
+  const now = new Date();
+  for(let y = now.getFullYear(); y <= now.getFullYear() + 1; y++){
+    const d = new Date(y, a.month - 1, a.day, 12);
+    if(d.getTime() > now.getTime() - 86400000) return d;
+  }
+}
+function renderDrops(){
+  if(!drops) return;
+  const n = nextDrawing();
+  const w = drops.weekly;
+  const rows = [];
+  if(n) rows.push({ date:n.start, name:w.name, away: n.open ? 'Open now' : daysAway(n.start),
+    text:`${fmtDay(n.start)} at ${fmtTime(n.start)} your time. ${w.note}`, source:w.source });
+  drops.annual.forEach(a => {
+    const d = nextAnnual(a);
+    rows.push({ date:d, name:a.name, away:'Expected ' + a.window + ' · ' + daysAway(d, true),
+      text:`Last year: ${a.lastYear}. Where: ${a.where}.`, source:a.source });
+  });
+  rows.sort((a,b) => a.date - b.date);
+  $('dropList').innerHTML = rows.map(r => `
+    <div class="drop">
+      <div class="date"><div class="m h">${r.date.toLocaleDateString(undefined,{month:'short'})}</div><div class="d">${r.date.getDate()}</div></div>
+      <div class="body">
+        <div class="t">${esc(r.name)}</div>
+        <div class="away">${esc(r.away)}</div>
+        <p>${esc(r.text)}</p>
+        <a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">Source ›</a>
+      </div>
+    </div>`).join('');
+  const soon = ((spotted && spotted.comingSoon) || []).map(c => ({ name: c.name + ' — ' + c.when, note: c.note }));
+  $('anyList').innerHTML = soon.concat(drops.anytime).map(a => `
+    <div class="drop"><div class="body"><div class="t">${esc(a.name)}</div><p>${esc(a.note)}</p></div></div>`).join('');
+}
+function daysAway(d, approx){
+  const days = Math.ceil((d - Date.now()) / 86400000);
+  const pre = approx ? '~' : '';
+  if(days <= 0) return approx ? 'Around now' : 'Today';
+  if(days === 1) return pre + 'Tomorrow';
+  return pre + days + ' days away';
+}
+
+/* ---------- Recently gone ---------- */
+function renderGone(){
+  const h = (data && data.history) || [];
+  $('goneCount').textContent = h.length ? h.length + ' item' + (h.length === 1 ? '' : 's') : '';
+  $('goneList').innerHTML = h.length ? h.map(x => `
+    <a class="row" href="${esc(x.url)}" target="_blank" rel="noopener">
+      <div><div class="n">${esc(x.name)}</div>
+      <div class="s">${esc(x.sectionLabel || '')} · up ${esc(listedFor(x))} · gone ${ago(x.goneAt)}</div></div>
+      <div class="p">${esc(x.price || '')}</div>
+    </a>`).join('') : '<div class="empty">Nothing has come down yet. Items show up here when they leave the store.</div>';
+}
+function listedFor(x){
+  const m = (new Date(x.goneAt) - new Date(x.firstSeen)) / 60000;
+  if(m < 60) return Math.max(1, Math.round(m)) + ' min';
+  if(m < 2880) return Math.round(m/60) + ' hr';
+  return Math.round(m/1440) + ' days';
+}
+
+/* ---------- Data ---------- */
+async function load(manual){
+  const btn = $('refreshBtn'); btn.classList.add('spin');
+  try{
+    const t = Date.now();
+    const [g, d, s] = await Promise.all([
+      fetch('data/gallery.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
+      fetch('data/drops.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
+      fetch('data/spotted.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
+    ]);
+    data = g; drops = d; spotted = s;
+    renderAll();
+    if(manual) toast('Up to date');
+  }catch(e){
+    if(manual) toast("Couldn't refresh");
+    renderAll();
+  }finally{ btn.classList.remove('spin'); }
+}
+function renderAll(){ renderHero(); renderSpotted(); renderNow(); renderDrops(); renderGone(); }
+
+/* ---------- Coming soon + spotted in the Gallery ---------- */
+function renderSpotted(){
+  const soon = (spotted && spotted.comingSoon) || [];
+  const seen = (spotted && spotted.spotted) || [];
+  $('soonBox').innerHTML = soon.map(c => `
+    <div class="soon"><div class="pulse"></div>
+      <div><div class="w">${esc(c.when)}</div><div class="t">${esc(c.name)}</div><p>${esc(c.note)}</p></div>
+    </div>`).join('');
+  $('spottedBox').innerHTML = seen.length ? `
+    <div class="sec h"><h3>Spotted in the Gallery</h3><small>${seen.length} item${seen.length === 1 ? '' : 's'}</small></div>
+    <div class="grid">${seen.map(x => `
+      <div class="spot">
+        <div class="ph"><img src="${esc(x.photo)}" alt="${esc(x.name)}" loading="lazy"></div>
+        <div class="bd">
+          <div class="tags" style="display:flex;gap:6px;margin-bottom:8px">
+            ${Date.now() - new Date(x.added).getTime() < 72*3600*1000 ? '<span class="tag new">New</span>' : ''}
+            <span class="tag available">In the Gallery</span></div>
+          <div class="name">${esc(x.name)}</div><p>${esc(x.note)}</p>
+          <p style="font-size:13px">Added ${ago(x.added)}</p>
+        </div>
+      </div>`).join('')}</div>` : '';
+}
+
+/* ---------- Settings ---------- */
+function toggleDark(){
+  const on = !document.body.classList.contains('dark');
+  document.body.classList.toggle('dark', on);
+  $('darkTog').classList.toggle('on', on);
+  store.set('rlg_dark', on ? '1' : '0');
+}
+async function checkUpdate(){
+  toast('Updating…');
+  try{ if('caches' in window){ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } }catch(e){}
+  setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 400);
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- What's new ---------- */
+function maybeWhatsNew(){
+  if(store.get('rlg_seen_version') === APP_VERSION) return;
+  const notes = WHATS_NEW[APP_VERSION];
+  if(!notes){ store.set('rlg_seen_version', APP_VERSION); return; }
+  $('wnTitle').textContent = 'Version ' + APP_VERSION;
+  $('wnList').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
+  $('whatsNew').classList.add('show');
+}
+function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg_seen_version', APP_VERSION); }
+
+/* ---------- Start ---------- */
+$('ver').textContent = 'Version ' + APP_VERSION;
+if(store.get('rlg_dark') === '1'){ document.body.classList.add('dark'); $('darkTog').classList.add('on'); }
+if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
+const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab);
+renderNow();
+load(false);
+maybeWhatsNew();
+setInterval(renderHero, 1000);
+setInterval(() => { if(!document.hidden) load(false); }, 120000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) load(false); });
+</script>
+</body>
+</html>

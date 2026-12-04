@@ -1,0 +1,33 @@
+name: Check the Gallery
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gallery-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check store
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 scripts/check.py
+      - name: Save results
+        run: |
+          if git diff --quiet -- data/; then echo "Nothing to save"; exit 0; fi
+          git config user.name "RatLab Gallery Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "Gallery check $(date -u +%H:%M)"
+          git pull --rebase --autostash || true
+          git push
