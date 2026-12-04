@@ -283,6 +283,9 @@
 
 
 
+  <!-- H26 DETAIL -->
+  <section class="screen" id="h26"><div id="h26Box"></div></section>
+
   <!-- GUIDES INDEX -->
   <section class="screen" id="guides">
     <div class="banner">
@@ -439,8 +442,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.8';
 const WHATS_NEW = {
+  '1.8': [
+    'New H26 page: photos, specs, description and where to buy.',
+    'Tap the H26 photos or its red box to open it.'
+  ],
   '1.7.1': [
     'H26 drop date, countdown and price now live in its red box.'
   ],
@@ -522,7 +529,7 @@ const store = {
 const GUIDE_IDS = ['howto','circlet','models','food'];
 function go(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-  const tab = GUIDE_IDS.includes(id) ? 'guides' : id;
+  const tab = GUIDE_IDS.includes(id) ? 'guides' : id === 'h26' ? 'now' : id;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   store.set('rlg_tab', id);
   window.scrollTo(0,0);
@@ -644,7 +651,7 @@ function renderDrops(){
     const [fy,fm,fd] = featured.date.split('-').map(Number); const fdt = new Date(fy, fm-1, fd, 12);
     const t0 = new Date(); t0.setHours(0,0,0,0);
     if(fdt >= t0) rows.push({ date:fdt, name:featured.name + ' — ' + (featured.subtitle || ''), exp:false,
-      away: daysAway(fdt) + ' · ' + featured.price, text:'Confirmed drop date.' });
+      away: daysAway(fdt) + ' · ' + featured.price, text:'Confirmed drop date.', link:'h26', linkText:'See details ›' });
   }
   rows.sort((a,b) => a.date - b.date);
   $('dropList').innerHTML = rows.map(r => `
@@ -654,7 +661,7 @@ function renderDrops(){
         <div class="t">${esc(r.name)}</div>
         <div class="away">${esc(r.away)}</div>
         ${r.text ? `<p>${esc(r.text)}</p>` : ''}
-        ${r.link ? `<a class="src" href="#" onclick="go('${r.link}');return false">How to enter ›</a>` : ''}
+        ${r.link ? `<a class="src" href="#" onclick="go('${r.link}');return false">${r.linkText || 'How to enter ›'}</a>` : ''}
       </div>
     </div>`).join('');
 
@@ -719,30 +726,49 @@ function renderAll(){ renderHowto(); renderHero(); renderSpotted(); renderDrops(
 
 /* ---------- Featured drop ---------- */
 let featured = null;
+function sliderHTML(id, f){
+  return `<div class="top"><span class="flag">${esc(f.eyebrow || 'Big news')}</span><span class="cnt" id="${id}Cnt">1 / ${f.images.length}</span></div>
+    <div class="slides" id="${id}">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
+    <div class="dots" id="${id}Dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+}
+function bindSlider(id, n){
+  const s = $(id); if(!s) return;
+  s.onscroll = () => {
+    const i = Math.round(s.scrollLeft / s.querySelector('img').clientWidth);
+    $(id + 'Cnt').textContent = (i+1) + ' / ' + n;
+    $(id + 'Dots').querySelectorAll('i').forEach((el,k) => el.classList.toggle('on', k === i));
+  };
+}
 function renderFeatured(){
   const f = featured;
-  if(!f || !f.show){ $('featBox').innerHTML = ''; return; }
-  const [y,m,d] = f.date.split('-').map(Number);
-  const day = new Date(y, m-1, d);
-  const today = new Date(); today.setHours(0,0,0,0);
-  const days = Math.round((day - today) / 86400000);
-  const when = days > 1 ? days + ' days' : days === 1 ? 'Tomorrow' : days === 0 ? 'Today' : 'Out now';
-  const dateTxt = day.toLocaleDateString(undefined,{month:'short', day:'numeric'});
+  if(!f || !f.show){ $('featBox').innerHTML = ''; $('h26Box').innerHTML = ''; return; }
   $('featBox').innerHTML = `<div class="feat">
-    <div class="top"><span class="flag">${esc(f.eyebrow || 'Big news')}</span><span class="cnt" id="slideCnt">1 / ${f.images.length}</span></div>
-    <div class="slides" id="slides">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
-    <div class="dots" id="dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    ${sliderHTML('slides', f)}
     <div class="info">
       <div class="nm">${esc(f.name)}</div>
       <div class="sub">${esc(f.subtitle || '')}</div>
+      <button class="cta" style="border-color:#fff;color:#fff;margin-top:14px" onclick="go('h26')">See details ›</button>
     </div>
   </div>`;
-  const s = $('slides');
-  s.onscroll = () => {
-    const i = Math.round(s.scrollLeft / s.querySelector('img').clientWidth);
-    $('slideCnt').textContent = (i+1) + ' / ' + f.images.length;
-    $('dots').querySelectorAll('i').forEach((el,k) => el.classList.toggle('on', k === i));
-  };
+  bindSlider('slides', f.images.length);
+
+  // Detail page
+  const [y,m,d] = f.date.split('-').map(Number);
+  const day = new Date(y, m-1, d, 12);
+  $('h26Box').innerHTML = `
+    <a class="back" href="#" onclick="go('now');return false">‹ Home</a>
+    <div class="feat" style="margin-top:12px">${sliderHTML('h26Slides', f)}
+      <div class="info"><div class="nm">${esc(f.name)}</div><div class="sub">${esc(f.subtitle || '')}</div></div>
+    </div>
+    <div class="soon"><div class="pulse"></div><div>
+      <div class="w">Drops ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))} · ${esc(daysAway(day))}</div>
+      <div class="t">${esc(f.price)} retail</div></div></div>
+    ${f.intro ? `<p style="font-size:16px;line-height:1.6;margin:22px 0 0">${esc(f.intro)}</p>` : ''}
+    ${f.specs ? `<div class="opt"><h3 class="h">Specs</h3><ul class="terms">${f.specs.map(([k,v]) => `<li><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></li>`).join('')}</ul></div>` : ''}
+    ${f.stores ? `<div class="opt"><h3 class="h">Where to Buy</h3><p style="margin:0 0 6px;color:var(--muted)">${esc(f.storesNote || '')}</p>
+      ${f.stores.map(s => `<a class="gcard" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="tx"><div class="t">${esc(s.name)}</div></div><div class="chev">›</div></a>`).join('')}</div>` : ''}
+    ${f.fine ? `<div class="warn"><b>Good to know:</b><ul class="bul">${f.fine.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`;
+  bindSlider('h26Slides', f.images.length);
 }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
@@ -750,8 +776,8 @@ function renderSpotted(){
   const soon = (spotted && spotted.comingSoon) || [];
   const seen = (spotted && spotted.spotted) || [];
   $('soonBox').innerHTML = soon.map(c => `
-    <div class="soon"><div class="pulse"></div>
-      <div><div class="w">${esc(c.when)}${c.date ? ' · ' + daysAway(new Date(c.date + 'T12:00')) : ''}</div><div class="t">${esc(c.name)}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}</div>
+    <div class="soon" ${c.link ? `onclick="go('${esc(c.link)}')" style="cursor:pointer"` : ''}><div class="pulse"></div>
+      <div><div class="w">${esc(c.when)}${c.date ? ' · ' + daysAway(new Date(c.date + 'T12:00')) : ''}</div><div class="t">${esc(c.name)}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}${c.link ? '<p style="color:var(--text);font-weight:600">See details ›</p>' : ''}</div>
     </div>`).join('');
   $('spottedBox').innerHTML = seen.length ? `
     <div class="sec h"><h3>Spotted in the Gallery</h3><small>${seen.length} item${seen.length === 1 ? '' : 's'}</small></div>
