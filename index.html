@@ -436,8 +436,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.4.1';
 const WHATS_NEW = {
+  '1.4.1': [
+    'Spotted in the Gallery cards are cleaner: just the photo, name and price.'
+  ],
   '1.4': [
     'Simpler home: the drawing countdown, Patchworks and what\'s Spotted in the Gallery.',
     'Studio Store listings and Recently Gone are gone.',
@@ -698,11 +701,7 @@ function renderSpotted(){
       <div class="spot">
         <div class="ph"><img src="${esc(x.photo)}" alt="${esc(x.name)}" loading="lazy"></div>
         <div class="bd">
-          <div class="tags" style="display:flex;gap:6px;margin-bottom:8px">
-            ${Date.now() - new Date(x.added).getTime() < 72*3600*1000 ? '<span class="tag new">New</span>' : ''}
-            <span class="tag available">In the Gallery</span></div>
-          <div class="name">${esc(x.name)}</div>${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div>` : ''}<p>${esc(x.note)}</p>
-          <p style="font-size:13px">Added ${ago(x.added)}</p>
+          <div class="name">${esc(x.name)}</div>${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div>` : ''}
         </div>
       </div>`).join('')}</div>` : '';
 }
