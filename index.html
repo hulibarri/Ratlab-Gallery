@@ -247,7 +247,6 @@
     <button data-go="now" class="on">At the Gallery</button>
     <button data-go="guides">Guides</button>
     <button data-go="drops">Releases</button>
-    <button data-go="gone">Recently Gone</button>
     <button data-go="settings">Settings</button>
   </nav>
 </header>
@@ -258,7 +257,6 @@
     <div class="hero" id="hero"></div>
     <div id="soonBox"></div>
     <div id="spottedBox"></div>
-    <div id="nowSections"></div>
   </section>
 
 
@@ -405,12 +403,6 @@
     <p class="note" style="margin-top:18px">"Expected" dates are based on last year and aren't announcements. Collector-tracked schedule.</p>
   </section>
 
-  <!-- GONE -->
-  <section class="screen" id="gone">
-    <div class="sec h"><h3>Recently Gone</h3><small id="goneCount"></small></div>
-    <div id="goneList"></div>
-  </section>
-
   <!-- SETTINGS -->
   <section class="screen" id="settings">
     <div class="sec h"><h3>Settings</h3></div>
@@ -425,24 +417,11 @@
         <button class="tog" id="lightTog" onclick="toggleLight()" aria-label="Light mode"></button>
       </div>
     </div>
-    <div class="set">
-      <div class="t">Phone alerts</div>
-      <div class="note">The watcher checks every 10 minutes and can ping your phone when something new shows up.</div>
-      <ol class="steps">
-        <li>Install the free <b>ntfy</b> app on your iPhone.</li>
-        <li>Pick a secret topic name, like <code>ratlab-gallery-8k2q</code>, and subscribe to it in the app.</li>
-        <li>In the GitHub repo, go to Settings → Secrets and variables → Actions, and add a secret named <code>NTFY_TOPIC</code> with that name.</li>
-      </ol>
-    </div>
-    <div class="set">
-      <div class="t">How it works</div>
-      <div class="note">A GitHub Action looks at the Gallery Putters page and the Studio Store new releases every 10 minutes, checks each item's status, and saves what it finds here. It only watches; you still enter or buy yourself.</div>
-    </div>
   </section>
 </main>
 
 <footer>
-  Unofficial fan tracker. Not affiliated with Scotty Cameron, Titleist or Acushnet. Prices and status can lag the store by a few minutes.
+  Unofficial fan tracker. Not affiliated with Scotty Cameron, Titleist or Acushnet. Dates and prices can change.
   <div class="ver h" id="ver"></div>
 </footer>
 
@@ -457,8 +436,13 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.3.3';
+const APP_VERSION = '1.4';
 const WHATS_NEW = {
+  '1.4': [
+    'Simpler home: the drawing countdown, Patchworks and what\'s Spotted in the Gallery.',
+    'Studio Store listings and Recently Gone are gone.',
+    'The background store checker is turned off.'
+  ],
   '1.3.3': [
     'Spotted photos now show in full, nothing cropped.'
   ],
@@ -500,7 +484,7 @@ const WHATS_NEW = {
   ]
 };
 
-let data = null, drops = null, spotted = null;
+let drops = null, spotted = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
@@ -594,32 +578,6 @@ function renderHero(){
     <div style="margin-top:12px"><a href="#" onclick="go('drops');return false" style="font-size:14px;opacity:.75">Release calendar ›</a></div>`;
 }
 
-/* ---------- At the Gallery ---------- */
-const STATUS = { available:'Available', soldout:'Sold out', drawing:'Drawing open', unknown:'Checking…' };
-function itemCard(it){
-  const isNew = Date.now() - new Date(it.firstSeen).getTime() < 48*3600*1000;
-  const st = STATUS[it.status] ? it.status : 'unknown';
-  return `<a class="item ${st === 'soldout' ? 'out' : ''}" href="${esc(it.url)}" target="_blank" rel="noopener">
-    <div class="tags">${isNew ? '<span class="tag new">New</span>' : ''}<span class="tag ${st}">${STATUS[st]}</span></div>
-    <div class="name">${esc(it.name)}</div>
-    <div class="price">${esc(it.price || '')}</div>
-    <div class="meta"><span>Added ${ago(it.firstSeen)}</span><span class="go">View ›</span></div>
-  </a>`;
-}
-function renderNow(){
-  if(!data){ $('nowSections').innerHTML = '<div class="empty" style="margin-top:24px">Loading…</div>'; return; }
-  const secs = data.sections || {};
-  const order = ['store'];
-  $('nowSections').innerHTML = order.filter(k => secs[k]).map(k => {
-    const s = secs[k];
-    const items = (s.items || []).slice().sort((a,b) => new Date(b.firstSeen) - new Date(a.firstSeen));
-    const err = s.ok === false ? `<div class="err">Couldn't read this page on the last check${s.error ? ' (' + esc(s.error) + ')' : ''}. Showing the last good result.</div>` : '';
-    return `<div class="sec h"><h3>${esc(s.label)}</h3><small>${items.length} item${items.length === 1 ? '' : 's'}</small></div>
-      ${err}
-      ${items.length ? `<div class="grid">${items.map(itemCard).join('')}</div>` : '<div class="empty">Nothing posted right now.</div>'}`;
-  }).join('') + `<p class="note" style="margin-top:22px;text-align:center">Watching every 10 minutes · last saved ${ago(data.lastChecked)}</p>`;
-}
-
 /* ---------- Release calendar ---------- */
 let releases = null;
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -698,36 +656,17 @@ function daysAway(d, approx){
   return pre + days + ' days away';
 }
 
-/* ---------- Recently gone ---------- */
-function renderGone(){
-  const h = (data && data.history) || [];
-  $('goneCount').textContent = h.length ? h.length + ' item' + (h.length === 1 ? '' : 's') : '';
-  $('goneList').innerHTML = h.length ? h.map(x => `
-    <a class="row" href="${esc(x.url)}" target="_blank" rel="noopener">
-      <div><div class="n">${esc(x.name)}</div>
-      <div class="s">${esc(x.sectionLabel || '')} · up ${esc(listedFor(x))} · gone ${ago(x.goneAt)}</div></div>
-      <div class="p">${esc(x.price || '')}</div>
-    </a>`).join('') : '<div class="empty">Nothing has come down yet. Items show up here when they leave the store.</div>';
-}
-function listedFor(x){
-  const m = (new Date(x.goneAt) - new Date(x.firstSeen)) / 60000;
-  if(m < 60) return Math.max(1, Math.round(m)) + ' min';
-  if(m < 2880) return Math.round(m/60) + ' hr';
-  return Math.round(m/1440) + ' days';
-}
-
 /* ---------- Data ---------- */
 async function load(manual){
   const btn = $('refreshBtn'); btn.classList.add('spin');
   try{
     const t = Date.now();
-    const [g, d, s, rl] = await Promise.all([
-      fetch('data/gallery.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
+    const [d, s, rl] = await Promise.all([
       fetch('data/drops.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
       fetch('data/spotted.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
       fetch('data/releases.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
     ]);
-    data = g; drops = d; spotted = s; releases = rl;
+    drops = d; spotted = s; releases = rl;
     renderAll();
     if(manual) toast('Up to date');
   }catch(e){
@@ -743,7 +682,7 @@ function renderHowto(){
     <div class="w">${n.open ? 'Open now' : 'Next drawing'}</div>
     <div class="t">${n.open ? 'Entries close at ' + fmtTime(n.end) : fmtDay(n.start) + ' · ' + fmtTime(n.start)}</div></div></div>`;
 }
-function renderAll(){ renderHowto(); renderHero(); renderSpotted(); renderNow(); renderDrops(); renderGone(); }
+function renderAll(){ renderHowto(); renderHero(); renderSpotted(); renderDrops(); }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
 function renderSpotted(){
@@ -801,7 +740,6 @@ $('ver').textContent = 'Version ' + APP_VERSION;
 if(store.get('rlg_light') === '1'){ document.body.classList.add('light'); $('lightTog').classList.add('on'); }
 if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
 const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab);
-renderNow();
 load(false);
 maybeWhatsNew();
 setInterval(renderHero, 1000);
