@@ -232,7 +232,8 @@
   .dots{display:flex;justify-content:center;gap:7px;padding:4px 0 2px}
   .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
   .dots i.on{background:var(--red)}
-  .feat .info{padding:8px 18px 18px;text-align:center}
+  .feat .info{padding:6px 18px 14px;text-align:center}
+  .feat .dots{padding-bottom:14px}
   .feat .nm{font-family:Oswald,sans-serif;font-size:40px;line-height:1;letter-spacing:.08em;font-weight:500}
   .feat .sub{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:14px;color:rgba(255,255,255,.7);margin-top:6px}
   .feat .row{display:flex;justify-content:center;gap:0;margin-top:12px;border:1px solid rgba(255,255,255,.18)}
@@ -455,8 +456,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.6.1';
 const WHATS_NEW = {
+  '1.6.1': [
+    'H26 news shows first: name, date and price above the photos.'
+  ],
   '1.6': [
     'The Gallery drawing countdown now lives on the Releases tab.',
     'H26 photos take up less of the home screen.'
@@ -736,8 +740,6 @@ function renderFeatured(){
   const dateTxt = day.toLocaleDateString(undefined,{month:'short', day:'numeric'});
   $('featBox').innerHTML = `<div class="feat">
     <div class="top"><span class="flag">${esc(f.eyebrow || 'Big news')}</span><span class="cnt" id="slideCnt">1 / ${f.images.length}</span></div>
-    <div class="slides" id="slides">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
-    <div class="dots" id="dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
     <div class="info">
       <div class="nm">${esc(f.name)}</div>
       <div class="sub">${esc(f.subtitle || '')}</div>
@@ -747,6 +749,8 @@ function renderFeatured(){
         <div><b>${esc(f.price)}</b><span>Retail</span></div>
       </div>
     </div>
+    <div class="slides" id="slides">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
+    <div class="dots" id="dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
   </div>`;
   const s = $('slides');
   s.onscroll = () => {
