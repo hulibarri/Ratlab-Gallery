@@ -53,7 +53,7 @@
 
   /* Hero countdown */
   .hero{text-align:center;padding:40px 18px 32px;margin:0 -16px;position:relative;overflow:hidden;color:#fff;
-    background:linear-gradient(180deg,rgba(8,8,8,.55),rgba(8,8,8,.92)),url(photos/stand-bag-tan.jpg) center 35%/cover}
+    background:radial-gradient(120% 80% at 85% 0%,rgba(232,36,42,.28),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 14px),linear-gradient(180deg,#141414,#080808)}
   .hero .when{color:rgba(255,255,255,.75)!important}
   .hero .clock span{color:rgba(255,255,255,.6)}
   .hero .cta{border-color:#fff;color:#fff}
@@ -196,7 +196,7 @@
   .spots .n a{font-size:13px;color:var(--muted);white-space:nowrap}
   .spots p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  .banner{margin:0 -16px;padding:44px 20px 30px;background-size:cover;background-position:right center;color:#fff;
+  .banner{margin:0 -16px;padding:44px 20px 30px;color:#fff;background:radial-gradient(120% 80% at 85% 0%,rgba(232,36,42,.28),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 14px),linear-gradient(180deg,#141414,#080808);
     border-bottom:3px solid var(--red)}
   .banner h2{font-size:34px;margin:6px 0 6px;font-weight:500;letter-spacing:.06em}
   .banner p{margin:0;max-width:260px;color:rgba(255,255,255,.78);font-size:15px;line-height:1.45}
@@ -265,7 +265,7 @@
 
   <!-- GUIDES INDEX -->
   <section class="screen" id="guides">
-    <div class="banner" style="background-image:linear-gradient(90deg,rgba(8,8,8,.95) 35%,rgba(8,8,8,.4)),url(photos/stand-bag-tan.jpg);background-position:right 30%">
+    <div class="banner">
       <div class="eyebrow h">Collector's corner</div>
       <h2 class="h">Guides</h2>
       <p>Drawings, Circle Ts, models, and where to eat on the trip.</p>
@@ -389,7 +389,7 @@
 
   <!-- DROPS -->
   <section class="screen" id="drops">
-    <div class="banner" style="background-image:linear-gradient(90deg,rgba(8,8,8,.95) 30%,rgba(8,8,8,.35)),url(photos/dragon-headcover-pink.jpg)">
+    <div class="banner">
       <div class="eyebrow h">Gallery drops</div>
       <h2 class="h">Release Calendar</h2>
       <p>Every Gallery release, 2025 vs 2026, and what's likely next.</p>
@@ -457,8 +457,13 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 const WHATS_NEW = {
+  '1.3.2': [
+    'New original backgrounds on the home screen, Releases and Guides.',
+    'Your photos now only appear on their Spotted in the Gallery cards.',
+    'Renamed to Pink Dragon Headcover.'
+  ],
   '1.3.1': [
     'Spotted in the Gallery now shows prices.',
     'The tan bag is the Pathfinder Scotty Soup ($495).',
