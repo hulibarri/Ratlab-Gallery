@@ -274,6 +274,7 @@
   .acard img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#000;display:block}
   .acard .bd{padding:10px 10px 12px;background:var(--panel);flex:1;display:flex;flex-direction:column}
   .acard .nm{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:13px;line-height:1.3}
+  .nfs{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-top:2px}
   .acard .pr{font-weight:700;font-size:14px;margin-top:auto;padding-top:6px}
   .empty2{color:var(--muted);text-align:center;padding:30px 0}
 
@@ -496,7 +497,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const WHATS_NEW = {
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
@@ -964,7 +965,7 @@ function renderSpotted(){
       <div class="spot">
         <div class="ph"><img src="${esc(x.photo)}" alt="${esc(x.name)}" loading="lazy"></div>
         <div class="bd">
-          <div class="name">${esc(x.name)}</div>${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div>` : ''}
+          <div class="name">${esc(x.name)}</div>${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div><div class="nfs" style="font-size:11px">Gallery price · Not for sale</div>` : ''}
         </div>
       </div>`).join('')}</div>` : '';
 }
