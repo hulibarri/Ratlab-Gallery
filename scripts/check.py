@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "gallery.json"
 BASE = "https://www.scottycameron.com"
 SECTIONS = {
-    "gallery": {"label": "Gallery Putters", "url": BASE + "/store/gallery-putters/", "priority": "urgent"},
     "store": {"label": "Studio Store New Releases", "url": BASE + "/store/", "priority": "high"},
 }
 UA = "Mozilla/5.0 (compatible; RatLabGallery/1.0; personal hobby tracker, checks every 10 min)"

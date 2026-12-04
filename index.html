@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RatLab Gallery">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#080808">
 <title>RatLab Gallery</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.png">
@@ -16,12 +16,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
+    --bg:#080808; --panel:#131313; --line:#232323; --text:#f4f4f2; --muted:#8f8f8a;
+    --red:#e8242a; --red-soft:#241011; --green:#4ade80; --green-soft:#10221a; --amber:#f5c542; --amber-soft:#241f0e;
+  }
+  body.light{
     --bg:#ffffff; --panel:#f6f6f4; --line:#e4e4e0; --text:#111111; --muted:#6b6b66;
     --red:#d80f0f; --red-soft:#fdecec; --green:#14803c; --green-soft:#e8f5ec; --amber:#9a6700; --amber-soft:#fdf4dc;
-  }
-  body.dark{
-    --bg:#0e0e0e; --panel:#181818; --line:#2a2a2a; --text:#f4f4f2; --muted:#9a9a94;
-    --red:#ff3b3b; --red-soft:#2c1212; --green:#4ade80; --green-soft:#12261a; --amber:#facc15; --amber-soft:#2a2410;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -52,7 +52,12 @@
   .screen.active{display:block}
 
   /* Hero countdown */
-  .hero{text-align:center;padding:34px 0 28px;border-bottom:1px solid var(--line)}
+  .hero{text-align:center;padding:40px 18px 32px;margin:0 -16px;position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(180deg,rgba(8,8,8,.55),rgba(8,8,8,.92)),url(photos/stand-bag-tan.jpg) center 35%/cover}
+  .hero .when{color:rgba(255,255,255,.75)!important}
+  .hero .clock span{color:rgba(255,255,255,.6)}
+  .hero .cta{border-color:#fff;color:#fff}
+  .hero a{color:#fff}
   .eyebrow{font-size:13px;color:var(--red);letter-spacing:.2em}
   .hero h2{font-size:30px;margin:8px 0 4px;font-weight:500}
   .hero .when{color:var(--muted);font-size:15px}
@@ -191,6 +196,29 @@
   .spots .n a{font-size:13px;color:var(--muted);white-space:nowrap}
   .spots p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 
+  .banner{margin:0 -16px;padding:44px 20px 30px;background-size:cover;background-position:right center;color:#fff;
+    border-bottom:3px solid var(--red)}
+  .banner h2{font-size:34px;margin:6px 0 6px;font-weight:500;letter-spacing:.06em}
+  .banner p{margin:0;max-width:260px;color:rgba(255,255,255,.78);font-size:15px;line-height:1.45}
+  .sched{border:1px solid var(--line)}
+  .srow{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-top:1px solid var(--line);min-height:46px}
+  .srow:first-child{border-top:0}
+  .srow > div{padding:10px 10px}
+  .srow .nm{font-size:15px;font-weight:600}
+  .srow .dt{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);height:100%;
+    display:flex;align-items:center;justify-content:center}
+  .srow.head{background:var(--panel)}
+  .srow.head > div{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);font-weight:500}
+  .srow.head .dt.cur{color:var(--red)}
+  .srow .na{color:var(--muted);opacity:.6}
+  .srow .tent{background:var(--amber-soft);color:var(--amber);font-weight:700}
+  .srow.past .nm{color:var(--muted)}
+  .srow.soon{background:var(--red-soft)}
+  .srow.soon .nm::after{content:" • Next";color:var(--red);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .tent-key{display:inline-block;width:10px;height:10px;background:var(--amber);vertical-align:middle;margin-right:4px}
+  .drop .date.exp{border-style:dashed}
+  .putter-art{display:block;width:100%;max-width:340px;margin:18px auto 0;opacity:.9}
+
   footer{max-width:960px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
     border-top:1px solid var(--line);text-align:center}
   footer .ver{letter-spacing:.14em;margin-top:6px}
@@ -218,7 +246,7 @@
   <nav>
     <button data-go="now" class="on">At the Gallery</button>
     <button data-go="guides">Guides</button>
-    <button data-go="drops">Drop Calendar</button>
+    <button data-go="drops">Releases</button>
     <button data-go="gone">Recently Gone</button>
     <button data-go="settings">Settings</button>
   </nav>
@@ -237,7 +265,20 @@
 
   <!-- GUIDES INDEX -->
   <section class="screen" id="guides">
-    <div class="sec h"><h3>Guides</h3></div>
+    <div class="banner" style="background-image:linear-gradient(90deg,rgba(8,8,8,.95) 35%,rgba(8,8,8,.4)),url(photos/stand-bag-tan.jpg);background-position:right 30%">
+      <div class="eyebrow h">Collector's corner</div>
+      <h2 class="h">Guides</h2>
+      <p>Drawings, Circle Ts, models, and where to eat on the trip.</p>
+    </div>
+    <svg class="putter-art" viewBox="0 0 340 90" aria-hidden="true">
+      <defs><linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d6"/><stop offset=".55" stop-color="#8d8d89"/><stop offset="1" stop-color="#4a4a47"/></linearGradient></defs>
+      <path d="M168 6 L176 6 L176 46 L168 46 Z" fill="url(#steel)"/>
+      <path d="M150 40 Q172 34 194 40 L194 50 L150 50 Z" fill="url(#steel)"/>
+      <path d="M40 50 Q40 44 48 44 L292 44 Q300 44 300 50 L300 74 Q300 84 288 84 L52 84 Q40 84 40 74 Z" fill="url(#steel)"/>
+      <path d="M58 50 L282 50" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+      <circle cx="80" cy="70" r="5" fill="#e8242a"/><circle cx="260" cy="70" r="5" fill="#e8242a"/>
+      <text x="170" y="74" text-anchor="middle" font-family="Oswald,sans-serif" font-size="11" letter-spacing="3" fill="#2a2a28">RATLAB</text>
+    </svg>
     <button class="gcard" onclick="go('howto')"><div class="ic">🎟️</div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
     <button class="gcard" onclick="go('circlet')"><div class="ic">⭕</div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
     <button class="gcard" onclick="go('models')"><div class="ic">🏌️</div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
@@ -348,11 +389,20 @@
 
   <!-- DROPS -->
   <section class="screen" id="drops">
-    <div class="sec h"><h3>Drop Calendar</h3><small>Your time</small></div>
+    <div class="banner" style="background-image:linear-gradient(90deg,rgba(8,8,8,.95) 30%,rgba(8,8,8,.35)),url(photos/dragon-headcover-pink.jpg)">
+      <div class="eyebrow h">Gallery drops</div>
+      <h2 class="h">Release Calendar</h2>
+      <p>Every Gallery release, 2025 vs 2026, and what's likely next.</p>
+    </div>
+    <div class="sec h"><h3>Up Next</h3><small>Your time</small></div>
     <div id="dropList"></div>
+    <div class="sec h"><h3>Full Schedule</h3><small><span class="tent-key"></span> Tentative</small></div>
+    <div class="sched" id="schedTable"></div>
+    <div class="sec h"><h3>At Titleist Shops</h3></div>
+    <div id="shopList"></div>
     <div class="sec h"><h3>Any Time</h3></div>
     <div id="anyList"></div>
-    <p class="note" style="margin-top:18px">Dates are patterns from past years, not announcements. They update as soon as a real date is known.</p>
+    <p class="note" style="margin-top:18px">"Expected" dates are based on last year and aren't announcements. Collector-tracked schedule.</p>
   </section>
 
   <!-- GONE -->
@@ -371,8 +421,8 @@
     </div>
     <div class="set">
       <div class="switch">
-        <div><div class="t">Dark mode</div><div class="note">The gallery look is light; dark is easier at night.</div></div>
-        <button class="tog" id="darkTog" onclick="toggleDark()" aria-label="Dark mode"></button>
+        <div><div class="t">Light mode</div><div class="note">Dark is the default. Light is easier to read in bright sun.</div></div>
+        <button class="tog" id="lightTog" onclick="toggleLight()" aria-label="Light mode"></button>
       </div>
     </div>
     <div class="set">
@@ -407,8 +457,14 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const WHATS_NEW = {
+  '1.3': [
+    'New darker look. Prefer light? Switch it in Settings.',
+    'New Release Calendar: every Gallery drop for 2025 and 2026, plus what\'s likely next.',
+    'Photo banners on the home screen, Releases and Guides.',
+    'Gallery Putters list removed.'
+  ],
   '1.2': [
     'New Guides tab holds every how-to page.',
     'New guide: Putter Models — NP vs NP2, Rats, Phantoms and naming.',
@@ -521,8 +577,8 @@ function renderHero(){
       <div><b>${pad(M)}</b><span>Min</span></div>
       <div><b>${pad(S)}</b><span>Sec</span></div>
     </div>
-    <a class="cta" href="${esc(w.link)}" target="_blank" rel="noopener">View Gallery putters ›</a>
-    <div style="margin-top:12px"><a href="#" onclick="go('howto');return false" style="font-size:14px;color:var(--muted)">How to enter the drawing ›</a></div>`;
+    <a class="cta" href="#" onclick="go('howto');return false">How to enter ›</a>
+    <div style="margin-top:12px"><a href="#" onclick="go('drops');return false" style="font-size:14px;opacity:.75">Release calendar ›</a></div>`;
 }
 
 /* ---------- At the Gallery ---------- */
@@ -540,7 +596,7 @@ function itemCard(it){
 function renderNow(){
   if(!data){ $('nowSections').innerHTML = '<div class="empty" style="margin-top:24px">Loading…</div>'; return; }
   const secs = data.sections || {};
-  const order = ['gallery','store'];
+  const order = ['store'];
   $('nowSections').innerHTML = order.filter(k => secs[k]).map(k => {
     const s = secs[k];
     const items = (s.items || []).slice().sort((a,b) => new Date(b.firstSeen) - new Date(a.firstSeen));
@@ -551,37 +607,72 @@ function renderNow(){
   }).join('') + `<p class="note" style="margin-top:22px;text-align:center">Watching every 10 minutes · last saved ${ago(data.lastChecked)}</p>`;
 }
 
-/* ---------- Drop calendar ---------- */
-function nextAnnual(a){
-  const now = new Date();
+/* ---------- Release calendar ---------- */
+let releases = null;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+const toDate = v => { const [y,m,d] = v.split('-').map(Number); return new Date(y, m-1, d, 12); };
+const short = v => { const d = toDate(v); return MON[d.getMonth()] + ' ' + d.getDate(); };
+function cell(v, end, tent){
+  if(isDate(v)) return `<div class="dt ${tent ? 'tent' : ''}">${short(v)}${end ? '–' + toDate(end).getDate() : ''}</div>`;
+  if(v === '?') return '<div class="dt tent">?</div>';
+  if(v === 'N/A') return '<div class="dt na">N/A</div>';
+  return '<div class="dt na">—</div>';
+}
+// Next occurrence of a release: a 2026 date still ahead, or last year's date rolled forward
+function nextOf(r){
+  const now = new Date(); now.setHours(0,0,0,0);
+  if(isDate(r.y2026) && toDate(r.y2026) >= now) return { date: toDate(r.y2026), kind: r.tentative2026 ? 'Tentative' : 'Scheduled', basis: '' };
+  if(r.y2026 === 'N/A') return null;                       // skipped this year
+  const base = isDate(r.y2026) ? r.y2026 : (isDate(r.y2025) ? r.y2025 : null);
+  if(!base) return null;
+  const b = toDate(base);
   for(let y = now.getFullYear(); y <= now.getFullYear() + 1; y++){
-    const d = new Date(y, a.month - 1, a.day, 12);
-    if(d.getTime() > now.getTime() - 86400000) return d;
+    const d = new Date(y, b.getMonth(), b.getDate(), 12);
+    if(d >= now) return { date: d, kind: 'Expected', basis: base.slice(0,4) + ' was ' + short(base) };
   }
+  return null;
 }
 function renderDrops(){
   if(!drops) return;
   const n = nextDrawing();
   const w = drops.weekly;
   const rows = [];
-  if(n) rows.push({ date:n.start, name:w.name, away: n.open ? 'Open now' : daysAway(n.start),
-    text:`${fmtDay(n.start)} at ${fmtTime(n.start)} your time. ${w.note}`, source:w.source });
-  drops.annual.forEach(a => {
-    const d = nextAnnual(a);
-    rows.push({ date:d, name:a.name, away:'Expected ' + a.window + ' · ' + daysAway(d, true),
-      text:`Last year: ${a.lastYear}. Where: ${a.where}.`, source:a.source });
+  if(n) rows.push({ date:n.start, name:w.name, exp:false, away: n.open ? 'Open now' : daysAway(n.start),
+    text:`${fmtDay(n.start)} at ${fmtTime(n.start)} your time. A drawing, not first-come.`, link:"howto" });
+  const rel = (releases && releases.releases) || [];
+  rel.map(r => ({ r, nx: nextOf(r) })).filter(x => x.nx).sort((a,b) => a.nx.date - b.nx.date).slice(0, 5).forEach(({r, nx}) => {
+    rows.push({ date:nx.date, name:r.name, exp: nx.kind !== 'Scheduled',
+      away: (nx.kind === 'Expected' ? 'Expected · ' : nx.kind === 'Tentative' ? 'Tentative · ' : '') + daysAway(nx.date, nx.kind !== 'Scheduled'),
+      text: nx.basis ? 'Based on last time: ' + nx.basis + '.' : '' });
   });
   rows.sort((a,b) => a.date - b.date);
   $('dropList').innerHTML = rows.map(r => `
     <div class="drop">
-      <div class="date"><div class="m h">${r.date.toLocaleDateString(undefined,{month:'short'})}</div><div class="d">${r.date.getDate()}</div></div>
+      <div class="date ${r.exp ? 'exp' : ''}"><div class="m h">${MON[r.date.getMonth()]}</div><div class="d">${r.exp ? '~' : ''}${r.date.getDate()}</div></div>
       <div class="body">
         <div class="t">${esc(r.name)}</div>
         <div class="away">${esc(r.away)}</div>
-        <p>${esc(r.text)}</p>
-        <a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">Source ›</a>
+        ${r.text ? `<p>${esc(r.text)}</p>` : ''}
+        ${r.link ? `<a class="src" href="#" onclick="go('${r.link}');return false">How to enter ›</a>` : ''}
       </div>
     </div>`).join('');
+
+  // Full schedule table
+  const nextName = (rows.find(r => r.name !== w.name) || {}).name;
+  const today = new Date(); today.setHours(0,0,0,0);
+  $('schedTable').innerHTML = `<div class="srow head"><div>Release</div><div class="dt">2025</div><div class="dt cur">2026</div></div>` +
+    rel.map(r => {
+      const done = isDate(r.y2026) ? toDate(r.y2026) < today : (r.y2026 === 'N/A');
+      return `<div class="srow ${r.name === nextName ? 'soon' : done ? 'past' : ''}">
+        <div class="nm">${esc(r.name)}</div>${cell(r.y2025)}${cell(r.y2026, r.y2026End, r.tentative2026)}</div>`;
+    }).join('');
+
+  $('shopList').innerHTML = (drops.annual || []).map(a => `
+    <div class="drop"><div class="body"><div class="t">${esc(a.name)}</div>
+      <div class="away">Usually ${esc(a.window)}</div>
+      <p>Last year: ${esc(a.lastYear)}. Where: ${esc(a.where)}.</p>
+      <a class="src" href="${esc(a.source)}" target="_blank" rel="noopener">Source ›</a></div></div>`).join('');
   const soon = ((spotted && spotted.comingSoon) || []).map(c => ({ name: c.name + ' — ' + c.when, note: c.note }));
   $('anyList').innerHTML = soon.concat(drops.anytime).map(a => `
     <div class="drop"><div class="body"><div class="t">${esc(a.name)}</div><p>${esc(a.note)}</p></div></div>`).join('');
@@ -617,12 +708,13 @@ async function load(manual){
   const btn = $('refreshBtn'); btn.classList.add('spin');
   try{
     const t = Date.now();
-    const [g, d, s] = await Promise.all([
+    const [g, d, s, rl] = await Promise.all([
       fetch('data/gallery.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
       fetch('data/drops.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
-      fetch('data/spotted.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
+      fetch('data/spotted.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
+      fetch('data/releases.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
     ]);
-    data = g; drops = d; spotted = s;
+    data = g; drops = d; spotted = s; releases = rl;
     renderAll();
     if(manual) toast('Up to date');
   }catch(e){
@@ -664,11 +756,11 @@ function renderSpotted(){
 }
 
 /* ---------- Settings ---------- */
-function toggleDark(){
-  const on = !document.body.classList.contains('dark');
-  document.body.classList.toggle('dark', on);
-  $('darkTog').classList.toggle('on', on);
-  store.set('rlg_dark', on ? '1' : '0');
+function toggleLight(){
+  const on = !document.body.classList.contains('light');
+  document.body.classList.toggle('light', on);
+  $('lightTog').classList.toggle('on', on);
+  store.set('rlg_light', on ? '1' : '0');
 }
 async function checkUpdate(){
   toast('Updating…');
@@ -693,7 +785,7 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
-if(store.get('rlg_dark') === '1'){ document.body.classList.add('dark'); $('darkTog').classList.add('on'); }
+if(store.get('rlg_light') === '1'){ document.body.classList.add('light'); $('lightTog').classList.add('on'); }
 if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
 const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab);
 renderNow();
