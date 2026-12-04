@@ -497,7 +497,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 const WHATS_NEW = {
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
@@ -618,13 +618,23 @@ const store = {
 
 /* ---------- Navigation ---------- */
 const GUIDE_IDS = ['howto','circlet','models','food'];
-function go(id){
+const scrollMem = {};
+let curScreen = null;
+const DETAIL = {putter:'archive', h26:'now', howto:'guides', circlet:'guides', models:'guides', food:'guides'};
+function go(id, fromHistory){
+  if(curScreen) scrollMem[curScreen] = window.scrollY;
+  const back = DETAIL[curScreen] === id;        // leaving a detail page for its list
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   const tab = GUIDE_IDS.includes(id) ? 'guides' : id === 'h26' ? 'now' : id === 'putter' ? 'archive' : id;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   store.set('rlg_tab', id);
-  window.scrollTo(0,0);
+  if(!fromHistory && curScreen && curScreen !== id) history.pushState({screen:id}, '');
+  curScreen = id;
+  const y = back ? (scrollMem[id] || 0) : 0;
+  window.scrollTo(0, y);
+  requestAnimationFrame(() => window.scrollTo(0, y));
 }
+window.addEventListener('popstate', e => { const s = e.state && e.state.screen; go(s && $(s) ? s : 'now', true); });
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.go));
 
 /* ---------- Time helpers ---------- */
@@ -1005,9 +1015,10 @@ $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArc
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 $('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
 const hashTab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
-if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) go(hashTab);
-else { const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab); }
-if(/[?&](v|tab)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+const startOn = s => { if(s === 'putter') s = 'archive'; go(s, true); };
+if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) startOn(hashTab);
+else { const lastTab = store.get('rlg_tab'); startOn(lastTab && $(lastTab) ? lastTab : 'now'); }
+history.replaceState({screen: curScreen}, '', /[?&](v|tab)=/.test(location.search) ? location.pathname + location.hash : location.href);
 load(false);
 maybeWhatsNew();
 setInterval(renderHero, 1000);
