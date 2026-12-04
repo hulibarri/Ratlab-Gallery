@@ -257,7 +257,9 @@
   .srch{display:flex;gap:8px;margin-top:18px}
   .srch .search{margin-top:0}
   .srch #arcSearch{flex:1;min-width:0}
-  .srch #arcMonth{flex:none;width:auto;padding-right:10px;color:var(--text)}
+  .srch{flex-wrap:wrap}
+  .srch #arcSearch{flex:1 1 100%}
+  .srch select.search{flex:1;width:auto;padding-right:10px;color:var(--text)}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:8px 12px;border:1px solid var(--line);font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
@@ -327,6 +329,7 @@
     </div>
     <div class="srch">
       <input class="search" id="arcSearch" type="search" placeholder="Name or date" autocomplete="off">
+      <select class="search" id="arcYear" aria-label="Year"><option value="">All years</option></select>
       <select class="search" id="arcMonth" aria-label="Month"><option value="">All months</option></select>
     </div>
     <div class="chips" id="arcChips"></div>
@@ -493,7 +496,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const WHATS_NEW = {
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
@@ -860,9 +863,9 @@ function renderFeatured(){
 }
 
 /* ---------- Drop archive ---------- */
-let archive = null, arcFam = 'All', arcQ = '', arcMonth = '';
+let archive = null, arcFam = 'All', arcQ = '', arcMonth = '', arcYear = '';
 const FAMS = ['All','Select','Phantom','Studio Style','Tour / Circle T','Tour Rat','GOLO'];
-function fmtDrop(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}); }
+function fmtDrop(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, y === new Date().getFullYear() ? {weekday:'short', month:'short', day:'numeric'} : {weekday:'short', month:'short', day:'numeric', year:'numeric'}); }
 function dateWords(iso){
   const [y,m,d] = iso.split('-').map(Number); const dt = new Date(y, m-1, d);
   const long = dt.toLocaleDateString('en-US',{month:'long'}), short = dt.toLocaleDateString('en-US',{month:'short'});
@@ -871,21 +874,32 @@ function dateWords(iso){
     `${long} ${d}`, `${short} ${d}`, long, short, wd].join(' ').toLowerCase();
 }
 function fillMonths(){
-  const sel = $('arcMonth'); if(sel.options.length > 1) return;
-  const months = [...new Set(archive.drops.map(d => d.date.slice(0,7)))];
-  months.forEach(mo => { const [y,m] = mo.split('-').map(Number);
-    sel.add(new Option(new Date(y, m-1, 1).toLocaleDateString(undefined,{month:'long'}) + ' (' + archive.drops.filter(d => d.date.startsWith(mo)).reduce((n,d) => n + d.putters.length, 0) + ')', mo)); });
+  const ys = $('arcYear');
+  if(ys.options.length === 1){
+    [...new Set(archive.drops.map(d => d.date.slice(0,4)))].forEach(y => ys.add(new Option(y + ' (' + archive.drops.filter(d => d.date.startsWith(y)).reduce((n,d) => n + d.putters.length, 0) + ')', y)));
+  }
+  const sel = $('arcMonth'), keep = arcMonth;
+  sel.length = 1;
+  [...new Set(archive.drops.filter(d => !arcYear || d.date.startsWith(arcYear)).map(d => d.date.slice(0,7)))].forEach(mo => {
+    const [y,m] = mo.split('-').map(Number);
+    const label = new Date(y, m-1, 1).toLocaleDateString(undefined, arcYear ? {month:'long'} : {month:'short', year:'numeric'});
+    sel.add(new Option(label + ' (' + archive.drops.filter(d => d.date.startsWith(mo)).reduce((n,d) => n + d.putters.length, 0) + ')', mo));
+  });
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+  arcMonth = sel.value;
 }
 function renderArchive(){
   if(!archive) return;
   fillMonths();
   const all = archive.drops.reduce((n,d) => n + d.putters.length, 0);
-  $('arcCount').textContent = `${all} putters from ${archive.drops.length} Wednesday drawings in ${archive.year}.`;
+  const yrs = [...new Set(archive.drops.map(d => d.date.slice(0,4)))].sort();
+  $('arcCount').textContent = `${all} putters from ${archive.drops.length} Gallery drops, ${yrs[0]}${yrs.length > 1 ? '–' + yrs[yrs.length-1] : ''}.`;
   $('arcChips').innerHTML = FAMS.map(f => `<button class="chip ${f === arcFam ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}</button>`).join('');
   $('arcChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { arcFam = b.dataset.f; renderArchive(); });
   const q = arcQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let html = '', shown = 0;
   archive.drops.forEach((d, di) => {
+    if(arcYear && !d.date.startsWith(arcYear)) return;
     if(arcMonth && !d.date.startsWith(arcMonth)) return;
     const dw = dateWords(d.date);
     const ps = d.putters.map((p, pi) => ({p, pi})).filter(({p}) =>
@@ -974,6 +988,7 @@ function toast(msg){
 
 /* ---------- What's new ---------- */
 function maybeWhatsNew(){
+  return; // what's-new pop-up turned off
   if(store.get('rlg_seen_version') === APP_VERSION) return;
   const notes = WHATS_NEW[APP_VERSION];
   if(!notes){ store.set('rlg_seen_version', APP_VERSION); return; }
@@ -987,6 +1002,7 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 $('ver').textContent = 'Version ' + APP_VERSION;
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
+$('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
 const hashTab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
 if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) go(hashTab);
 else { const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab); }
