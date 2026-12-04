@@ -254,6 +254,10 @@
   .search{width:100%;margin-top:18px;padding:13px 14px;background:var(--panel);border:1px solid var(--line);color:var(--text);
     font:inherit;font-size:16px;border-radius:0;-webkit-appearance:none}
   .search:focus{outline:none;border-color:var(--red)}
+  .srch{display:flex;gap:8px;margin-top:18px}
+  .srch .search{margin-top:0}
+  .srch #arcSearch{flex:1;min-width:0}
+  .srch #arcMonth{flex:none;width:auto;padding-right:10px;color:var(--text)}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:8px 12px;border:1px solid var(--line);font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
@@ -321,7 +325,10 @@
       <h2 class="h">Drop Archive</h2>
       <p id="arcCount">Every Gallery putter from the 2026 Wednesday drawings.</p>
     </div>
-    <input class="search" id="arcSearch" type="search" placeholder="Search putters, e.g. Timeless, T-11, Chromatic" autocomplete="off">
+    <div class="srch">
+      <input class="search" id="arcSearch" type="search" placeholder="Name or date" autocomplete="off">
+      <select class="search" id="arcMonth" aria-label="Month"><option value="">All months</option></select>
+    </div>
     <div class="chips" id="arcChips"></div>
     <div id="arcList"></div>
   </section>
@@ -486,8 +493,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const WHATS_NEW = {
+  '2.1': [
+    'Archive: search by date — try "Dec 2", "11/12" or "October".',
+    'New month picker next to the search box.'
+  ],
   '2.0': [
     'New Archive tab: all 185 putters from the 2026 Wednesday drawings.',
     'Search by name and filter by Select, Phantom, Studio Style and more.',
@@ -849,11 +860,25 @@ function renderFeatured(){
 }
 
 /* ---------- Drop archive ---------- */
-let archive = null, arcFam = 'All', arcQ = '';
+let archive = null, arcFam = 'All', arcQ = '', arcMonth = '';
 const FAMS = ['All','Select','Phantom','Studio Style','Tour / Circle T','Tour Rat','GOLO'];
 function fmtDrop(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}); }
+function dateWords(iso){
+  const [y,m,d] = iso.split('-').map(Number); const dt = new Date(y, m-1, d);
+  const long = dt.toLocaleDateString('en-US',{month:'long'}), short = dt.toLocaleDateString('en-US',{month:'short'});
+  const wd = dt.toLocaleDateString('en-US',{weekday:'long'});
+  return [iso, `${m}/${d}`, `${m}-${d}`, `${m}/${d}/${y}`, `${m}/${d}/${String(y).slice(2)}`, `${m}-${d}-${String(y).slice(2)}`,
+    `${long} ${d}`, `${short} ${d}`, long, short, wd].join(' ').toLowerCase();
+}
+function fillMonths(){
+  const sel = $('arcMonth'); if(sel.options.length > 1) return;
+  const months = [...new Set(archive.drops.map(d => d.date.slice(0,7)))];
+  months.forEach(mo => { const [y,m] = mo.split('-').map(Number);
+    sel.add(new Option(new Date(y, m-1, 1).toLocaleDateString(undefined,{month:'long'}) + ' (' + archive.drops.filter(d => d.date.startsWith(mo)).reduce((n,d) => n + d.putters.length, 0) + ')', mo)); });
+}
 function renderArchive(){
   if(!archive) return;
+  fillMonths();
   const all = archive.drops.reduce((n,d) => n + d.putters.length, 0);
   $('arcCount').textContent = `${all} putters from ${archive.drops.length} Wednesday drawings in ${archive.year}.`;
   $('arcChips').innerHTML = FAMS.map(f => `<button class="chip ${f === arcFam ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}</button>`).join('');
@@ -861,8 +886,10 @@ function renderArchive(){
   const q = arcQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let html = '', shown = 0;
   archive.drops.forEach((d, di) => {
+    if(arcMonth && !d.date.startsWith(arcMonth)) return;
+    const dw = dateWords(d.date);
     const ps = d.putters.map((p, pi) => ({p, pi})).filter(({p}) =>
-      (arcFam === 'All' || p.family === arcFam) && q.every(w => (p.name + ' ' + p.desc).toLowerCase().includes(w)));
+      (arcFam === 'All' || p.family === arcFam) && q.every(w => (p.name + ' ' + p.desc + ' ' + dw).toLowerCase().includes(w)));
     if(!ps.length) return;
     shown += ps.length;
     html += `<div class="wk"><h3 class="h">${esc(fmtDrop(d.date))}</h3><small>${ps.length} putter${ps.length === 1 ? '' : 's'}</small></div>
@@ -959,6 +986,7 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
+$('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 const hashTab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
 if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) go(hashTab);
 else { const lastTab = store.get('rlg_tab'); if(lastTab && $(lastTab)) go(lastTab); }
