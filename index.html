@@ -242,6 +242,14 @@
   .feat .row span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
   .feat .row .hot b{color:var(--red)}
 
+  a.lk{display:flex;align-items:center;gap:14px;padding:15px 16px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);
+    text-decoration:none;font-weight:600;font-size:16px}
+  a.lk:hover{border-color:var(--red)}
+  a.lk .ic{width:22px;height:22px;flex:none;background:var(--text);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+  a.lk .t{flex:1}
+  a.lk .chev{color:var(--red);font-size:22px;line-height:1}
+  .lgroup{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:12px;color:var(--red);margin:24px 0 10px 2px}
+
   footer{max-width:960px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
     border-top:1px solid var(--line);text-align:center}
   footer .ver{letter-spacing:.14em;margin-top:6px}
@@ -270,6 +278,7 @@
     <button data-go="now" class="on">At the Gallery</button>
     <button data-go="guides">Guides</button>
     <button data-go="drops">Releases</button>
+    <button data-go="links">Links</button>
   </nav>
 </header>
 
@@ -282,6 +291,16 @@
   </section>
 
 
+
+  <!-- LINKS -->
+  <section class="screen" id="links">
+    <div style="text-align:center;padding:30px 0 6px">
+      <img src="logo.png" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--red)">
+      <h2 class="h" style="font-size:26px;margin:14px 0 6px;font-weight:500;letter-spacing:.14em">Rat Lab <span style="color:var(--red)">Golf</span></h2>
+      <p class="note" id="linksBio" style="max-width:380px;margin:0 auto"></p>
+    </div>
+    <div id="linksList"></div>
+  </section>
 
   <!-- H26 DETAIL -->
   <section class="screen" id="h26"><div id="h26Box"></div></section>
@@ -442,8 +461,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const WHATS_NEW = {
+  '1.9': [
+    'New Links tab: Instagram, TikTok, Reddit, Discord, ways to support the channel, and contact.'
+  ],
   '1.8': [
     'New H26 page: photos, specs, description and where to buy.',
     'Tap the H26 photos or its red box to open it.'
@@ -698,12 +720,14 @@ async function load(manual){
   const btn = $('refreshBtn'); btn.classList.add('spin');
   try{
     const t = Date.now();
-    const [d, s, rl, ft] = await Promise.all([
+    const [d, s, rl, ft, lk] = await Promise.all([
       fetch('data/drops.json?t=' + t, {cache:'no-store'}).then(r => r.json()),
       fetch('data/spotted.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
       fetch('data/releases.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
-      fetch('data/featured.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
+      fetch('data/featured.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
+      fetch('data/links.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
     ]);
+    links = lk;
     drops = d; spotted = s; releases = rl;
     const fchanged = JSON.stringify(ft) !== JSON.stringify(featured); featured = ft;
     if(fchanged) renderFeatured();
@@ -722,7 +746,7 @@ function renderHowto(){
     <div class="w">${n.open ? 'Open now' : 'Next drawing'}</div>
     <div class="t">${n.open ? 'Entries close at ' + fmtTime(n.end) : fmtDay(n.start) + ' · ' + fmtTime(n.start)}</div></div></div>`;
 }
-function renderAll(){ renderHowto(); renderHero(); renderSpotted(); renderDrops(); }
+function renderAll(){ renderLinks(); renderHowto(); renderHero(); renderSpotted(); renderDrops(); }
 
 /* ---------- Featured drop ---------- */
 let featured = null;
@@ -769,6 +793,27 @@ function renderFeatured(){
       ${f.stores.map(s => `<a class="gcard" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="tx"><div class="t">${esc(s.name)}</div></div><div class="chev">›</div></a>`).join('')}</div>` : ''}
     ${f.fine ? `<div class="warn"><b>Good to know:</b><ul class="bul">${f.fine.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`;
   bindSlider('h26Slides', f.images.length);
+}
+
+/* ---------- Links ---------- */
+const LINK_ICONS = {
+  instagram:'icons/instagram.svg',
+  tiktok:'icons/tiktok.svg',
+  reddit:'icons/reddit.svg',
+  discord:'icons/discord.svg',
+  paypal:'icons/paypal.svg',
+  cashapp:'icons/cashapp.svg',
+  messenger:'icons/messenger.svg',
+  email:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20v14H2z M2 5l10 8 10-8' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"
+};
+let links = null;
+function renderLinks(){
+  if(!links) return;
+  $('linksBio').textContent = links.bio;
+  $('linksList').innerHTML = links.groups.map(g => `<div class="lgroup">${esc(g.label)}</div>` + g.links.map(l => `
+    <a class="lk" href="${esc(l.url)}" ${l.url.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener"'}>
+      <span class="ic" style="--m:url(&quot;${LINK_ICONS[l.icon] || LINK_ICONS.email}&quot;)"></span>
+      <span class="t">${esc(l.name)}</span><span class="chev">›</span></a>`).join('')).join('');
 }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
