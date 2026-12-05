@@ -36,7 +36,7 @@
   header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
     padding-top:env(safe-area-inset-top)}
   .top{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
-  .top img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line)}
+  .top img{width:42px;height:42px;object-fit:contain}
   .top .brand{font-size:20px;letter-spacing:.14em;flex:1}
   .top .brand b{color:var(--red);font-weight:600}
   .refresh{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:18px}
@@ -395,7 +395,7 @@
   <!-- LINKS -->
   <section class="screen" id="links">
     <div style="text-align:center;padding:30px 0 6px">
-      <img src="logo.png" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--red)">
+      <img src="logo-full.png" alt="Rat Lab Golf" style="width:200px;max-width:70%;height:auto">
       <h2 class="h" style="font-size:26px;margin:14px 0 6px;font-weight:500;letter-spacing:.14em">Rat Lab <span style="color:var(--red)">Golf</span></h2>
       <p class="note" id="linksBio" style="max-width:380px;margin:0 auto"></p>
     </div>
@@ -558,8 +558,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.26';
+const APP_VERSION = '3.27';
 const WHATS_NEW = {
+  '3.27': [
+    'New Rat Lab Golf logo across the site, home-screen icon and alerts.'
+  ],
   '3.26': [
     'Vault page is cleaner: the alert list and auto-lock note are gone. Alerts still send the same as before.'
   ],
