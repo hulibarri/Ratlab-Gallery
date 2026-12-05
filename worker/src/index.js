@@ -4,8 +4,8 @@
 // Secrets (set by the GitHub Action, never in this repo):
 //   DISCORD_TOKEN       your Discord login token
 //   DISCORD_CHANNEL_ID  the channel to watch
-//   VAULT_KEY           the Vault password (the site sends it to read the feed / turn on alerts)
-//   OWNER_PASSWORD      your own password: typed into the Vault box, it unlocks the Vault plus owner-only tools
+//   OWNER_PASSWORD      your own password: sign in as "headrat" with it for the owner tools (approving accounts, tests, history)
+// Vault access is by account: people sign up with a username + password and the owner approves them.
 //   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
 
 // ---------- Alert rules ----------
@@ -67,6 +67,8 @@ const HIST_BREAK_EVERY = 40, HIST_BREAK_MS = 5 * 60000, HIST_BREAK_JITTER_MS = 5
 const KEEP_ALERTS = 60;
 const OWNER_REPEAT_MS = 10000, OWNER_REPEAT_MAX_MS = 5 * 60000; // owner alerts repeat every 10 s, for up to 5 min
 const OWNER_ACK_URL = 'https://api.ratlabgolf.com/ack';
+const OWNER_NAME = 'headrat';                 // the owner signs in as "headrat" with OWNER_PASSWORD
+const SESSION_MS = 30 * 86400000;             // server-side session life; the site also signs out after 15 min away
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 // ---------- Entry ----------
@@ -87,7 +89,7 @@ function corsHeaders(req) {
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Vault-Key, X-Owner-Token',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Vary': 'Origin',
   };
 }
@@ -108,19 +110,24 @@ export class Watcher {
       if (pend && id && id === pend.id) { await this.s.delete('pending'); return json({ ok: true }); }
       return json({ ok: false });
     }
-    if (p === '/owner/login' && req.method === 'POST') { // owner password -> Vault key + owner token
-      const lock = (await this.s.get('ownerLock')) || { n: 0, t: 0 };
-      if (lock.n >= 5 && Date.now() - lock.t < 15 * 60000) return json({ error: 'too many tries, wait 15 minutes' }, 429);
-      const { password } = await req.json().catch(() => ({}));
-      const want = this.env.OWNER_PASSWORD || '';
-      if (!want || !password || (await sha(password)) !== (await sha(want))) {
-        await this.s.put('ownerLock', { n: (Date.now() - lock.t < 15 * 60000 ? lock.n : 0) + 1, t: Date.now() });
-        return json({ error: 'no' }, 401);
-      }
-      await this.s.delete('ownerLock');
-      return json({ ok: true, vaultKey: this.env.VAULT_KEY, token: await this.ownerToken() });
-    }
+    // ---------- Accounts ----------
+    if (p.startsWith('/auth/')) return this.auth(req, p);
     if (!(await this.authed(req))) return json({ error: 'locked' }, 401);
+
+    // Owner: approve / remove accounts
+    if (p.startsWith('/admin/')) {
+      if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
+      const users = (await this.s.get('users')) || {};
+      if (p === '/admin/users') return json({ users: Object.values(users).map(u => ({ name: u.name, status: u.status, created: u.created, approved: u.approved || null, last: u.last || null })) });
+      const { name } = await req.json().catch(() => ({}));
+      const key = String(name || '').toLowerCase(), u = users[key];
+      if (!u) return json({ error: 'no such account' }, 404);
+      if (p === '/admin/approve' && req.method === 'POST') { u.status = 'approved'; u.approved = Date.now(); await this.s.put('users', users); return json({ ok: true }); }
+      if (p === '/admin/remove' && req.method === 'POST') {
+        delete users[key]; await this.s.put('users', users); await this.endSessions(key); return json({ ok: true });
+      }
+      return json({ error: 'not found' }, 404);
+    }
 
     if (p === '/feed') {
       const [st, alerts, subs] = await Promise.all([this.s.get('status'), this.s.get('alerts'), this.s.get('subs')]);
@@ -180,23 +187,71 @@ export class Watcher {
     return json({ error: 'not found' }, 404);
   }
 
-  async authed(req) {
-    const want = this.env.VAULT_KEY || '', got = req.headers.get('X-Vault-Key') || '';
-    if (!want || !got) return false;
-    const h = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-    const [a, b] = await Promise.all([h(want), h(got)]);
-    let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
-    return d === 0;
+  // ---------- Accounts: username + password, owner approves new sign-ups ----------
+  // users:   { lowercased name: { name, salt, hash, status: 'pending' | 'approved', created, approved, last } }
+  // sess:<sha(token)>: { u, owner, exp }
+  async auth(req, p) {
+    const post = req.method === 'POST';
+    const body = post ? await req.json().catch(() => ({})) : {};
+    const name = String(body.username || '').trim(), pw = String(body.password || '');
+    const key = name.toLowerCase();
+    if (p === '/auth/me') {
+      const s = await this.session(req);
+      return s ? json({ user: s.name, owner: !!s.owner }) : json({ error: 'signed out' }, 401);
+    }
+    if (p === '/auth/logout' && post) {
+      const t = bearer(req); if (t) await this.s.delete('sess:' + await sha(t));
+      return json({ ok: true });
+    }
+    if (p === '/auth/signup' && post) {
+      if (!/^[a-z0-9_.-]{3,20}$/i.test(name)) return json({ error: 'Username must be 3–20 letters, numbers, dots, dashes or underscores.' }, 400);
+      if (pw.length < 8 || pw.length > 200) return json({ error: 'Password must be at least 8 characters.' }, 400);
+      const users = (await this.s.get('users')) || {};
+      if (users[key] || key === OWNER_NAME) return json({ error: 'That username is taken.' }, 409);
+      if (Object.values(users).filter(u => u.status === 'pending').length >= 25) return json({ error: 'Too many sign-ups waiting. Try again later.' }, 429);
+      const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+      users[key] = { name, salt, hash: await pwHash(pw, salt), status: 'pending', created: Date.now() };
+      await this.s.put('users', users);
+      // let the owner know on their phone
+      await this.sendTo((await this.s.get('subs')) || [], { title: '👤 New Vault sign-up', body: name + ' is waiting for approval', level: 'test', url: '/#watch' }, null, true).catch(() => 0);
+      return json({ ok: true, status: 'pending' });
+    }
+    if (p === '/auth/login' && post) {
+      const lk = 'lock:' + key, lock = (await this.s.get(lk)) || { n: 0, t: 0 };
+      if (lock.n >= 5 && Date.now() - lock.t < 15 * 60000) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
+      const fail = async () => { await this.s.put(lk, { n: (Date.now() - lock.t < 15 * 60000 ? lock.n : 0) + 1, t: Date.now() }); return json({ error: 'Wrong username or password.' }, 401); };
+      let owner = false, display = name;
+      if (key === OWNER_NAME) {
+        const want = this.env.OWNER_PASSWORD || '';
+        if (!want || !pw || !(await same(await sha(pw), await sha(want)))) return fail();
+        owner = true; display = OWNER_NAME;
+      } else {
+        const users = (await this.s.get('users')) || {}, u = users[key];
+        if (!u || !(await same(await pwHash(pw, u.salt), u.hash))) return fail();
+        if (u.status !== 'approved') return json({ error: 'Your account is waiting for approval.' }, 403);
+        display = u.name; u.last = Date.now(); await this.s.put('users', users);
+      }
+      await this.s.delete(lk);
+      const token = b64u(crypto.getRandomValues(new Uint8Array(32)));
+      await this.s.put('sess:' + await sha(token), { u: key, name: display, owner, exp: Date.now() + SESSION_MS });
+      return json({ ok: true, token, user: display, owner });
+    }
+    return json({ error: 'not found' }, 404);
   }
-
-  async ownerToken() { return sha('ratlab-owner:' + (this.env.OWNER_PASSWORD || '') + ':' + (this.env.VAULT_KEY || '')); }
-  async isOwner(req) {
-    const got = req.headers.get('X-Owner-Token') || '';
-    if (!this.env.OWNER_PASSWORD || !got) return false;
-    const want = await this.ownerToken();
-    let d = got.length ^ want.length; for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ got.charCodeAt(i);
-    return d === 0;
+  async session(req) {
+    const t = bearer(req); if (!t) return null;
+    const k = 'sess:' + await sha(t), s = await this.s.get(k);
+    if (!s) return null;
+    if (s.exp < Date.now()) { await this.s.delete(k); return null; }
+    if (!s.owner) { const users = (await this.s.get('users')) || {}; if (!users[s.u] || users[s.u].status !== 'approved') { await this.s.delete(k); return null; } }
+    return s;
   }
+  async endSessions(key) {
+    const all = await this.s.list({ prefix: 'sess:' });
+    for (const [k, v] of all) if (v && v.u === key) await this.s.delete(k);
+  }
+  async authed(req) { return !!(await this.session(req)); }
+  async isOwner(req) { const s = await this.session(req); return !!(s && s.owner); }
 
   async ensureAlarm() {
     const a = await this.s.getAlarm();
@@ -422,6 +477,13 @@ export class Watcher {
   }
 }
 
+const bearer = req => { const h = req.headers.get('Authorization') || ''; return h.startsWith('Bearer ') ? h.slice(7).trim() : ''; };
+async function pwHash(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256' }, base, 256);
+  return b64u(new Uint8Array(bits));
+}
+async function same(a, b) { let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 async function sha(t) { return b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))); }
 
 // ---------- Web Push helpers (RFC 8291 aes128gcm + RFC 8292 VAPID) ----------

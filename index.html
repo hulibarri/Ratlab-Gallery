@@ -328,6 +328,15 @@
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
     background:var(--text);color:var(--bg);padding:11px 18px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
   .toast.show{opacity:1}
+  .authtabs{display:flex;border:1px solid var(--line)}
+  .authtabs button{flex:1;padding:11px 6px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--muted)}
+  .authtabs button.on{background:var(--red-soft);color:var(--text);box-shadow:inset 0 -2px 0 var(--red)}
+  .acct{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  .acct:first-of-type{border-top:0}
+  .acct .n{flex:1;min-width:0}
+  .acct .n b{display:block;font-weight:600;word-break:break-all}
+  .acct .n span{font-size:12px;color:var(--muted)}
+  .acct .btn{margin:0;padding:8px 12px;font-size:12px}
 
 </style>
 </head>
@@ -385,9 +394,12 @@
       <h2 class="h">RatLab Vault</h2>
     </div>
     <div id="watchLogin" style="margin-top:18px">
-      <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password">
-      <button class="btn red" style="width:100%;margin-top:10px" onclick="watchLoad(true)">Unlock</button>
+      <div class="authtabs"><button id="tabIn" class="on" onclick="authMode('in')">Sign in</button><button id="tabUp" onclick="authMode('up')">Create account</button></div>
+      <input class="search" id="watchUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
+      <button class="btn red" id="authBtn" style="width:100%;margin-top:10px" onclick="authGo()">Sign in</button>
       <p class="note" id="watchErr" style="color:var(--red)"></p>
+      <p class="note" id="authHint">New here? Create an account. The owner approves new accounts before they can get in.</p>
     </div>
     <div id="watchBox"></div>
   </section>
@@ -558,8 +570,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.33';
+const APP_VERSION = '3.34';
 const WHATS_NEW = {
+  '3.34': [
+    'The Vault now uses accounts instead of a shared password. Create an account, and you can sign in once the owner approves it.'
+  ],
   '3.33': [
     'Christmas Drop added to Coming Soon.'
   ],
@@ -1139,60 +1154,87 @@ function renderLinks(){
 
 /* ---------- Menu + Watch ---------- */
 function toggleMenu(){ $('menu').classList.toggle('show'); }
-const VAULT_URL = 'data/vault.enc.json'; // encrypted with the Vault password; unlocking = decrypting it
-let vault = null;
-const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function vaultDecrypt(box, pw){
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64u8(box.salt), iterations:box.iter, hash:'SHA-256'},
-    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64u8(box.iv)}, key, b64u8(box.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
+let vault = null;          // { user, owner } once signed in
+let authModeNow = 'in';
+function authMode(m){
+  authModeNow = m;
+  $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up');
+  $('authBtn').textContent = m === 'in' ? 'Sign in' : 'Request access';
+  $('watchPw').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  $('watchPw').placeholder = m === 'in' ? 'Password' : 'Password (8+ characters)';
+  $('authHint').textContent = m === 'in' ? 'New here? Create an account. The owner approves new accounts before they can get in.'
+    : 'Pick a username and password. You can sign in once the owner approves you.';
+  $('watchErr').textContent = ''; $('watchErr').style.color = 'var(--red)';
 }
-async function watchLoad(fromButton){
-  let pw = fromButton ? $('watchPw').value : (store.get('rlg_watch') || '');
-  if(!pw) return;
-  if(fromButton) $('watchErr').textContent = 'Unlocking…';
-  let box;
-  try{ box = await (await fetch(VAULT_URL + '?t=' + Date.now(), {cache:'no-store'})).json(); }
-  catch(e){ $('watchErr').textContent = "Couldn't reach RatLab Vault. Try again in a minute."; return; }
-  try{ vault = await vaultDecrypt(box, pw); }
-  catch(e){
-    let o = null;
-    if(fromButton){ try{ const r = await fetch(DROP_API + '/owner/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); if(r.ok) o = await r.json(); }catch(_){} }
-    if(o && o.vaultKey){ try{ vault = await vaultDecrypt(box, o.vaultKey); pw = o.vaultKey; store.set('rlg_owner', o.token); }catch(_){ vault = null; } }
-    if(!vault){ $('watchErr').textContent = 'Wrong password'; store.set('rlg_watch',''); return; }
+async function authPost(path, body){
+  const r = await fetch(DROP_API + path, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')');
+  return j;
+}
+async function authGo(){
+  const username = $('watchUser').value.trim(), password = $('watchPw').value;
+  const err = $('watchErr'); err.style.color = 'var(--red)';
+  if(!username || !password){ err.textContent = 'Enter a username and password.'; return; }
+  err.style.color = 'var(--muted)'; err.textContent = authModeNow === 'in' ? 'Signing in…' : 'Sending…';
+  try{
+    if(authModeNow === 'up'){
+      await authPost('/auth/signup', { username, password });
+      $('watchPw').value = ''; authMode('in');
+      err.style.color = 'var(--green)'; err.textContent = 'Request sent. You can sign in once the owner approves your account.';
+      return;
+    }
+    const j = await authPost('/auth/login', { username, password });
+    store.set('rlg_sess', j.token); store.set('rlg_owner', j.owner ? '1' : '');
+    $('watchPw').value = ''; err.textContent = '';
+    vault = { user: j.user, owner: !!j.owner };
+    vaultTouch(); $('watchLogin').style.display = 'none';
+    renderWatch();
+  }catch(e){
+    err.style.color = 'var(--red)';
+    err.textContent = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? "Couldn't reach RatLab Vault. Try again in a minute." : e.message;
   }
-  store.set('rlg_watch', pw); vaultTouch(); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
-  renderWatch();
+}
+async function watchLoad(){   // already signed in on this device: check the session is still good
+  const t = store.get('rlg_sess'); if(!t) return;
+  try{
+    const r = await fetch(DROP_API + '/auth/me', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } });
+    if(r.status === 401){ vaultSignOut(false); return; }
+    const j = await r.json();
+    vault = { user: j.user, owner: !!j.owner }; store.set('rlg_owner', j.owner ? '1' : '');
+    $('watchLogin').style.display = 'none'; renderWatch();
+  }catch(e){}
+}
+function vaultSignOut(tellServer = true){
+  const t = store.get('rlg_sess');
+  if(tellServer && t) fetch(DROP_API + '/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }).catch(() => {});
+  store.set('rlg_sess',''); store.set('rlg_owner',''); store.set('rlg_watch_until','');
+  vault = null; dwFeed = null; dwAccts = null;
+  if(dwTimer){ clearInterval(dwTimer); dwTimer = null; }
+  $('watchBox').innerHTML = ''; $('watchLogin').style.display = ''; $('watchPw').value = '';
 }
 /* ---------- Vault auto-lock: 15 minutes away from the Vault ---------- */
 const VAULT_IDLE_MS = 15 * 60000;
 function vaultTouch(){ store.set('rlg_watch_until', String(Date.now() + VAULT_IDLE_MS)); }
-function vaultExpired(){ return !!store.get('rlg_watch') && Number(store.get('rlg_watch_until') || 0) < Date.now(); }
-function vaultAutoLock(){
-  if(!vaultExpired()) return;
-  store.set('rlg_watch',''); store.set('rlg_owner',''); store.set('rlg_watch_until','');
-  vault = null; dwFeed = null;
-  if(dwTimer){ clearInterval(dwTimer); dwTimer = null; }
-  $('watchBox').innerHTML = ''; $('watchLogin').style.display = ''; $('watchPw').value = '';
-}
+function vaultExpired(){ return !!store.get('rlg_sess') && Number(store.get('rlg_watch_until') || 0) < Date.now(); }
+function vaultAutoLock(){ if(vaultExpired()) vaultSignOut(true); }
 
 /* ---------- Drop Watch (Discord → Vault alerts) ---------- */
 const DROP_API = 'https://api.ratlabgolf.com';
 let dwFeed = null, dwErr = '', dwTimer = null;
-const dwKey = () => store.get('rlg_watch') || '';
+const dwAuth = () => ({ Authorization: 'Bearer ' + (store.get('rlg_sess') || '') });
 async function dwCall(path, body){
   const r = await fetch(DROP_API + path, { method: body ? 'POST' : 'GET', cache: 'no-store',
-    headers: Object.assign({ 'X-Vault-Key': dwKey(), 'X-Owner-Token': store.get('rlg_owner') || '' }, body ? { 'Content-Type': 'application/json' } : {}),
+    headers: Object.assign(dwAuth(), body ? { 'Content-Type': 'application/json' } : {}),
     body: body ? JSON.stringify(body) : undefined });
-  if(!r.ok) throw new Error(r.status === 401 ? 'The watcher doesn’t know your Vault password yet' : 'Watcher said ' + r.status);
+  if(r.status === 401){ vaultSignOut(false); throw new Error('Signed out. Sign in again.'); }
+  if(!r.ok) throw new Error('Watcher said ' + r.status);
   return r.json();
 }
 async function dwRefresh(){
   try{ dwFeed = await dwCall('/feed'); dwErr = ''; }
   catch(e){ dwErr = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? 'Can’t reach the drop watcher yet' : e.message; }
-  await dwHistLoad();
+  await Promise.all([dwHistLoad(), dwAcctsLoad()]);
   renderWatch();
 }
 const dwAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000));
@@ -1226,12 +1268,36 @@ async function dwHistGo(action){ try{ await dwCall('/history/' + action, {}); to
 async function dwHistDownload(){
   try{
     toast('Preparing download\u2026');
-    const r = await fetch(DROP_API + '/history/export', { cache: 'no-store', headers: { 'X-Vault-Key': dwKey(), 'X-Owner-Token': store.get('rlg_owner') || '' } });
+    const r = await fetch(DROP_API + '/history/export', { cache: 'no-store', headers: dwAuth() });
     if(!r.ok) throw new Error('Download failed (' + r.status + ')');
     const url = URL.createObjectURL(await r.blob());
     const a = document.createElement('a'); a.href = url; a.download = 'ratlab-discord-history.ndjson.gz'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }catch(e){ toast(e.message); }
+}
+let dwAccts = null;
+async function dwAcctsLoad(){ if(!store.get('rlg_owner')) return; try{ dwAccts = (await dwCall('/admin/users')).users; }catch(e){ dwAccts = { error: e.message }; } }
+async function dwAcct(action, name){
+  if(action === 'remove' && !confirm('Remove ' + name + '? They lose Vault access right away.')) return;
+  try{ await dwCall('/admin/' + action, { name }); toast(action === 'approve' ? name + ' approved' : name + ' removed'); await dwAcctsLoad(); renderWatch(); }
+  catch(e){ toast(e.message); }
+}
+function dwAcctsPanel(){
+  if(!store.get('rlg_owner')) return '';
+  const a = dwAccts;
+  if(a && a.error) return `<p class="note" style="margin-top:10px">${esc(a.error)}</p>`;
+  const list = Array.isArray(a) ? a : [];
+  const pend = list.filter(u => u.status === 'pending').sort((x,y) => x.created - y.created);
+  const ok = list.filter(u => u.status === 'approved').sort((x,y) => x.name.localeCompare(y.name));
+  const row = (u, btns) => `<div class="acct"><div class="n"><b>${esc(u.name)}</b><span>${u.status === 'pending' ? 'Asked ' + esc(dwAgo(u.created)) : u.last ? 'Last in ' + esc(dwAgo(u.last)) : 'Not signed in yet'}</span></div>${btns}</div>`;
+  const q = n => esc(JSON.stringify(n));
+  return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${pend.length ? 'open' : ''}>
+    <summary style="cursor:pointer;font-weight:600">Accounts (owner)${pend.length ? ` · <span style="color:var(--red)">${pend.length} waiting</span>` : ''}</summary>
+    ${!a ? '<p class="note" style="margin-top:10px">Loading…</p>' : ''}
+    ${pend.length ? `<div class="lgroup" style="margin:14px 0 4px">Waiting for approval</div>` + pend.map(u => row(u,
+      `<button class="btn red" onclick='dwAcct("approve",${q(u.name)})'>Approve</button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Deny</button>`)).join('') : ''}
+    ${a ? `<div class="lgroup" style="margin:14px 0 4px">Approved · ${ok.length}</div>` + (ok.length ? ok.map(u => row(u, `<button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Remove</button>`)).join('') : '<p class="note" style="margin:4px 0 0">No approved accounts yet.</p>') : ''}
+  </details>`;
 }
 function dwHistPanel(){
   if(!store.get('rlg_owner')) return '';
@@ -1267,7 +1333,8 @@ async function renderWatch(){
     : ok ? `Watching · checked ${dwAgo(st.checked)}`
     : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
   $('watchBox').innerHTML = `
-    <div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
+    <p class="note" style="margin-top:18px">Signed in as <b style="color:var(--text)">${esc(vault.user)}</b>${vault.owner ? ' · owner' : ''}</p>
+    <div class="dw-stat" style="margin-top:8px"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
@@ -1288,6 +1355,7 @@ async function renderWatch(){
       </div>
       <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
     </details>` : ''}
+    ${dwAcctsPanel()}
     ${dwHistPanel()}
     <div class="note dw-types"><span>🟠</span><b>Drop incoming</b><span>60% chance of a drop</span><span>🔴</span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
     ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Owner: your alerts repeat every 10 seconds until you tap one (up to 5 minutes).</p>` : ''}
@@ -1361,9 +1429,11 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
-$('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') watchLoad(true); });
+$('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') authGo(); });
+$('watchUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('watchPw').focus(); });
+store.set('rlg_watch','');   // old shared Vault password, no longer used
 vaultAutoLock();
-if(store.get('rlg_watch')) watchLoad(false);
+if(store.get('rlg_sess')) watchLoad();
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ vaultAutoLock(); if(curScreen === 'watch' && vault) vaultTouch(); } });
 setInterval(vaultAutoLock, 30000);
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
