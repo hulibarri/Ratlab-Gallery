@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.14';
+const APP_VERSION = '3.15';
 const WHATS_NEW = {
+  '3.15': [
+    'The Vault locks itself after 15 minutes away. No more Lock button.'
+  ],
   '3.14': [
     'Vault no longer shows the Discord chat; alerts work the same.'
   ],
@@ -1104,9 +1107,21 @@ async function watchLoad(fromButton){
     if(o && o.vaultKey){ try{ vault = await vaultDecrypt(box, o.vaultKey); pw = o.vaultKey; store.set('rlg_owner', o.token); }catch(_){ vault = null; } }
     if(!vault){ $('watchErr').textContent = 'Wrong password'; store.set('rlg_watch',''); return; }
   }
-  store.set('rlg_watch', pw); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
+  store.set('rlg_watch', pw); vaultTouch(); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
   renderWatch();
 }
+/* ---------- Vault auto-lock: 15 minutes away from the Vault ---------- */
+const VAULT_IDLE_MS = 15 * 60000;
+function vaultTouch(){ store.set('rlg_watch_until', String(Date.now() + VAULT_IDLE_MS)); }
+function vaultExpired(){ return !!store.get('rlg_watch') && Number(store.get('rlg_watch_until') || 0) < Date.now(); }
+function vaultAutoLock(){
+  if(!vaultExpired()) return;
+  store.set('rlg_watch',''); store.set('rlg_owner',''); store.set('rlg_watch_until','');
+  vault = null; dwFeed = null;
+  if(dwTimer){ clearInterval(dwTimer); dwTimer = null; }
+  $('watchBox').innerHTML = ''; $('watchLogin').style.display = ''; $('watchPw').value = '';
+}
+
 /* ---------- Drop Watch (Discord → Vault alerts) ---------- */
 const DROP_API = 'https://api.ratlabgolf.com';
 let dwFeed = null, dwErr = '', dwTimer = null;
@@ -1150,7 +1165,8 @@ async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent 
 
 async function renderWatch(){
   if(!vault) return;
-  if(!dwTimer){ dwTimer = setInterval(() => { if(!document.hidden && curScreen === 'watch') dwRefresh(); }, 20000); dwRefresh(); }
+  if(!dwTimer){ dwTimer = setInterval(() => { if(!document.hidden && curScreen === 'watch'){ vaultTouch(); dwRefresh(); } }, 20000); dwRefresh(); }
+  if(!document.hidden && curScreen === 'watch') vaultTouch();
   const f = dwFeed, st = f && f.status || {};
   const sub = await dwSub().catch(() => null);
   const ok = f && st.state === 'ok';
@@ -1185,7 +1201,7 @@ async function renderWatch(){
     <div class="sec h" style="margin-top:22px"><h3>Alerts</h3><small>${alerts.length || 'None yet'}</small></div>
     ${alerts.map(a => `<a class="dw-alert ${a.level === 'live' ? 'live' : ''}" href="${esc(a.link)}" target="_blank" rel="noopener">
       <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
-    <button class="btn" style="margin-top:24px" onclick="store.set('rlg_watch','');store.set('rlg_owner','');location.reload()">Lock</button>`;
+    <p class="note" style="margin-top:24px">Locks itself after 15 minutes away.</p>`;
 }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
@@ -1239,7 +1255,10 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
 $('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') watchLoad(true); });
+vaultAutoLock();
 if(store.get('rlg_watch')) watchLoad(false);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ vaultAutoLock(); if(curScreen === 'watch' && vault) vaultTouch(); } });
+setInterval(vaultAutoLock, 30000);
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 $('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
