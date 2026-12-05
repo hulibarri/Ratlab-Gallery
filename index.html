@@ -254,6 +254,14 @@
   .slides::-webkit-scrollbar{display:none}
   .slides img{flex:0 0 100%;width:100%;height:240px;object-fit:contain;scroll-snap-align:center;background:#000;display:block}
   @media(min-width:620px){.slides img{flex-basis:50%;height:300px}}
+  .sw{position:relative}
+  .sarr{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.6);
+    border:1px solid rgba(255,255,255,.35);color:#fff;font-size:26px;line-height:1;display:none;align-items:center;justify-content:center;z-index:2}
+  .sarr:hover{background:var(--red);border-color:var(--red)}
+  .sarr.prev{left:10px}.sarr.next{right:10px}
+  .sarr[hidden]{display:none!important}
+  @media(hover:hover) and (pointer:fine){.sarr{display:flex}}
+  .dots i{cursor:pointer}
   .dots{display:flex;justify-content:center;gap:7px;padding:4px 0 2px}
   .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
   .dots i.on{background:var(--red)}
@@ -548,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.7';
+const APP_VERSION = '3.8';
 const WHATS_NEW = {
+  '3.8': [
+    'On a computer, photo galleries now have left/right arrows. You can also click the dots.'
+  ],
   '3.7': [
     'RatLab Vault now watches the Discord drop chat: phone alerts for "drop live" and for drop chatter, plus a live feed.'
   ],
@@ -895,16 +906,36 @@ function renderAll(){ renderLinks(); renderHowto(); renderHero(); renderSpotted(
 let featured = null;
 function sliderHTML(id, f){
   return `<div class="top"><span class="flag">${esc(f.eyebrow || 'Big news')}</span><span class="cnt" id="${id}Cnt">1 / ${f.images.length}</span></div>
-    <div class="slides" id="${id}">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
-    <div class="dots" id="${id}Dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+    <div class="sw">
+      <div class="slides" id="${id}">${f.images.map((src,i) => `<img src="${esc(src)}" alt="${esc(f.name)} photo ${i+1}" ${i ? 'loading="lazy"' : ''}>`).join('')}</div>
+      <button class="sarr prev" id="${id}Prev" aria-label="Previous photo" onclick="slideBy('${id}',-1)" hidden>‹</button>
+      <button class="sarr next" id="${id}Next" aria-label="Next photo" onclick="slideBy('${id}',1)"${f.images.length > 1 ? '' : ' hidden'}>›</button>
+    </div>
+    <div class="dots" id="${id}Dots">${f.images.map((_,i) => `<i class="${i ? '' : 'on'}" onclick="slideTo('${id}',${i})"></i>`).join('')}</div>`;
+}
+function slideTo(id, i){
+  const s = $(id); if(!s) return;
+  const w = s.querySelector('img').clientWidth;
+  s.scrollTo({left: i * w, behavior: 'smooth'});
+}
+function slideBy(id, d){
+  const s = $(id); if(!s) return;
+  const w = s.querySelector('img').clientWidth;
+  s.scrollTo({left: (Math.round(s.scrollLeft / w) + d) * w, behavior: 'smooth'});
 }
 function bindSlider(id, n){
   const s = $(id); if(!s) return;
-  s.onscroll = () => {
-    const i = Math.round(s.scrollLeft / s.querySelector('img').clientWidth);
+  const upd = () => {
+    const w = s.querySelector('img').clientWidth;
+    const end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 4;
+    const i = end ? n - 1 : Math.min(n - 1, Math.round(s.scrollLeft / w));
     $(id + 'Cnt').textContent = (i+1) + ' / ' + n;
     $(id + 'Dots').querySelectorAll('i').forEach((el,k) => el.classList.toggle('on', k === i));
+    $(id + 'Prev').hidden = s.scrollLeft < 4;
+    $(id + 'Next').hidden = end;
   };
+  s.onscroll = upd;
+  requestAnimationFrame(upd);
 }
 function renderFeatured(){
   const f = featured;
