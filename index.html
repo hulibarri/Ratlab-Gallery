@@ -499,7 +499,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const WHATS_NEW = {
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
@@ -980,7 +980,7 @@ function renderSpotted(){
       <div class="spot">
         <div class="ph"><img src="${esc(x.photo)}" alt="${esc(x.name)}" loading="lazy"></div>
         <div class="bd">
-          <div class="name">${esc(x.name)}</div>${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div><div class="nfs" style="font-size:11px">Gallery price · Not for sale</div>` : ''}
+          <div class="name">${esc(x.name)}</div>${x.tag ? `<div class="nfs" style="font-size:11px;color:var(--amber);margin-top:4px">${esc(x.tag)}</div>` : ''}${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div><div class="nfs" style="font-size:11px">Gallery price · Not for sale</div>` : `<div class="price" style="font-size:16px;font-weight:600;margin-top:4px;color:var(--muted)">Price unknown</div>`}
         </div>
       </div>`).join('')}</div>` : '';
 }
