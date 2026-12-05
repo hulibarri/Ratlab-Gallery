@@ -49,17 +49,6 @@
   .menu .panel button{display:block;width:100%;text-align:left;padding:16px 4px;border-bottom:1px solid var(--line);
     font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:16px}
   .menu .panel .x{border:0;text-align:right;font-size:24px;padding:0 4px 10px}
-  .wstat{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin-top:16px}
-  .wstat div{padding:12px 8px;text-align:center}
-  .wstat div+div{border-left:1px solid var(--line)}
-  .wstat b{display:block;font-family:Oswald,sans-serif;font-size:22px;font-weight:500}
-  .wstat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .bars{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:10px}
-  .bars i{flex:1;background:var(--green);display:block;min-height:2px}
-  .bars i.bad{background:var(--red)}
-  .wrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
-  .wrow .n{font-weight:600;font-size:15px}
-  .wrow .s{color:var(--muted);font-size:12px;margin-top:2px}
   .refresh.spin{animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   nav{max-width:960px;margin:0 auto;display:flex;padding:0 8px;overflow-x:auto;scrollbar-width:none}
@@ -364,20 +353,6 @@
   <!-- PUTTER DETAIL -->
   <section class="screen" id="putter"><div id="putterBox"></div></section>
 
-  <!-- WATCH (hidden, password) -->
-  <section class="screen" id="watch">
-    <div class="banner">
-      <div class="eyebrow h">Members only</div>
-      <h2 class="h">RatLab Vault</h2>
-    </div>
-    <div id="watchLogin" style="margin-top:18px">
-      <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password">
-      <button class="btn red" style="width:100%;margin-top:10px" onclick="watchLoad(true)">Unlock</button>
-      <p class="note" id="watchErr" style="color:var(--red)"></p>
-    </div>
-    <div id="watchBox"></div>
-  </section>
-
   <!-- LINKS -->
   <section class="screen" id="links">
     <div style="text-align:center;padding:30px 0 6px">
@@ -540,12 +515,14 @@
   <button onclick="toggleMenu();go('drops')">Releases</button>
   <button onclick="toggleMenu();go('archive')">Archive</button>
   <button onclick="toggleMenu();go('links')">Links</button>
-  <button onclick="toggleMenu();go('watch')" style="color:var(--red)">Vault 🔒</button>
 </div></div>
 
 <script>
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 const WHATS_NEW = {
+  '3.2': [
+    'Vault page removed.'
+  ],
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
     'New month picker next to the search box.'
@@ -651,7 +628,7 @@ const WHATS_NEW = {
     'Drop Calendar for the holiday putter, Club Cameron and My Girl.',
     'Spotted in the Gallery: the tan stand bag and pink dragon headcover.',
     'Heads up: Patchworks headcovers are coming any day.',
-    'Recently Gone list, dark mode, and phone alerts through ntfy.'
+    'Recently Gone list and dark mode.'
   ]
 };
 
@@ -1011,57 +988,8 @@ function renderLinks(){
       <span class="t">${esc(l.name)}</span><span class="chev">›</span></a>`).join('')).join('');
 }
 
-/* ---------- Menu + Watch ---------- */
+/* ---------- Menu ---------- */
 function toggleMenu(){ $('menu').classList.toggle('show'); }
-const WATCH_API = 'https://watch.ratlabgolf.com/api/feed';
-let watchTimer = null;
-async function watchLoad(fromButton){
-  const pw = fromButton ? $('watchPw').value : (store.get('rlg_watch') || '');
-  if(!pw){ return; }
-  $('watchErr').textContent = fromButton ? 'Checking…' : '';
-  try{
-    const r = await fetch(WATCH_API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pw})});
-    const d = await r.json();
-    if(!r.ok){ $('watchErr').textContent = d.error || 'Something went wrong'; if(r.status === 401) store.set('rlg_watch',''); return; }
-    store.set('rlg_watch', pw); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
-    renderWatch(d);
-    clearInterval(watchTimer); watchTimer = setInterval(() => { if(curScreen === 'watch' && !document.hidden) watchLoad(false); }, 60000);
-  }catch(e){ $('watchErr').textContent = "Couldn't reach RatLab Vault. Try again in a minute."; }
-}
-function ago2(t){ return t ? ago(new Date(t).toISOString()) : '—'; }
-function renderWatch(d){
-  const s = d.stats, pct = s.checks ? Math.round(s.ok / s.checks * 100) + '%' : '—';
-  const last = d.recent[0];
-  const status = !last ? 'Waiting for the first check' : last.ok ? 'Working' : (d.pauseUntil > d.now ? 'Blocked — backing off' : 'Problem: ' + last.note);
-  const hrs = d.hours.slice(-24);
-  const max = Math.max(1, ...hrs.map(x => x.n));
-  $('watchBox').innerHTML = `
-    <div class="soon" style="margin-top:18px;${last && !last.ok ? '' : 'border-color:var(--green)'}"><div class="pulse" style="${last && !last.ok ? '' : 'background:var(--green)'}"></div><div>
-      <div class="w">${esc(status)}</div><div class="t">Last check ${esc(ago2(last && last.t))}</div></div></div>
-
-    <div class="sec h"><h3>Get Alerts</h3></div>
-    <ol class="steps2">
-      <li><b>Get the ntfy app</b>Free on the App Store and Google Play. Allow notifications.</li>
-      <li><b>Subscribe</b>Tap below, or in ntfy tap + and enter <code>${esc(d.topic)}</code>.
-        <div><a class="btn red" style="margin-top:10px" href="https://ntfy.sh/${esc(d.topic)}" target="_blank" rel="noopener">Enable alerts ›</a></div></li>
-      <li><b>Make it loud</b>In iPhone Settings → Notifications → ntfy, turn on Time Sensitive so drops break through Focus.</li>
-    </ol>
-
-    <div class="sec h"><h3>Test Report</h3><small>Every minute</small></div>
-    <div class="wstat">
-      <div><b>${s.checks}</b><span>Checks</span></div>
-      <div><b>${pct}</b><span>Success</span></div>
-      <div><b>${s.avgMs ? (s.avgMs/1000).toFixed(1)+'s' : '—'}</b><span>Avg time</span></div>
-    </div>
-    <div class="bars" title="Checks per hour, last 24 hours">${hrs.map(x => `<i class="${x.good < x.n ? 'bad' : ''}" style="height:${Math.round(x.n / max * 100)}%"></i>`).join('')}</div>
-    <p class="note">${s.firstBad ? `First problem ${esc(ago2(s.firstBad.t))}: ${esc(s.firstBad.note)}.` : 'No blocks so far.'} Running since ${s.since ? esc(new Date(s.since).toLocaleString()) : '—'}.</p>
-
-    <div class="sec h"><h3>New Releases Seen</h3><small>${d.items.length}</small></div>
-    ${d.items.length ? d.items.map(it => `<a class="wrow" href="${esc(it.url)}" target="_blank" rel="noopener">
-      <div><div class="n">${esc(it.name)}</div><div class="s">${d.seeded && it.first_seen > d.seeded ? 'New · ' : ''}first seen ${esc(ago2(it.first_seen))}</div></div>
-      <div class="n">${esc(it.price || '')}</div></a>`).join('') : '<div class="empty2">Nothing yet.</div>'}
-    <button class="btn" style="margin-top:20px" onclick="store.set('rlg_watch','');location.reload()">Lock</button>`;
-}
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
 function renderSpotted(){
@@ -1113,8 +1041,6 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
-$('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') watchLoad(true); });
-if(store.get('rlg_watch')) watchLoad(false);
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 $('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
