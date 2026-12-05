@@ -26,7 +26,8 @@ const RULES = [
 
 const ORIGINS = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const POLL_MIN_MS = 40000, POLL_JITTER_MS = 20000; // check every 40–60 s
-const HIST_MIN_MS = 4000, HIST_JITTER_MS = 3000;   // history: one page of 100 messages every 4–7 s
+const HIST_MIN_MS = 15000, HIST_JITTER_MS = 10000; // history: one page of 100 messages every 15–25 s
+const HIST_BREAK_EVERY = 40, HIST_BREAK_MS = 5 * 60000, HIST_BREAK_JITTER_MS = 5 * 60000; // then a 5–10 min break
 const KEEP_ALERTS = 60;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -202,8 +203,10 @@ export class Watcher {
       added++; h.oldest = Math.min(h.oldest || ts, ts);
     }
     h.before = msgs[msgs.length - 1].id; h.count = (h.count || 0) + added; h.error = '';
+    h.pages = (h.pages || 0) + 1;
     if (stop) { h.running = false; h.done = Date.now(); }
     await this.s.put('hist', h);
+    if (h.running && h.pages % HIST_BREAK_EVERY === 0) return HIST_BREAK_MS + Math.floor(Math.random() * HIST_BREAK_JITTER_MS);
   }
 
   async setStatus(st) {

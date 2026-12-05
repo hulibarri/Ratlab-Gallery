@@ -558,8 +558,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.23';
+const APP_VERSION = '3.24';
 const WHATS_NEW = {
+  '3.24': [
+    'Chat history collection runs slower, with breaks, to look less like a bot.'
+  ],
   '3.23': [
     'Owner: collect a year of chat history to build smarter drop alerts.'
   ],
@@ -1213,7 +1216,7 @@ function dwHistPanel(){
     : h.count ? `Paused at ${(h.count || 0).toLocaleString()} messages, back to ${since}` : 'Not started';
   return `<details class="dw-hist" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${h.running ? 'open' : ''}>
     <summary style="cursor:pointer;font-weight:600">Chat history (owner)</summary>
-    <p class="note" style="margin-top:10px">Reads back through a year of the channel, about 100 messages every 5 seconds, to build smarter alerts. Only you can see or download it.</p>
+    <p class="note" style="margin-top:10px">Reads back through a year of the channel slowly, about 100 messages every 20 seconds with regular breaks, to build smarter alerts. Can take 6–12 hours. Only you can see or download it.</p>
     <p class="note" style="margin-top:6px;color:var(--text)">${line}</p>
     <div class="dw-row">
       ${h.running ? `<button class="btn" onclick="dwHistGo('pause')">Pause</button>` : h.done ? '' : `<button class="btn red" onclick="dwHistGo('start')">${h.count ? 'Resume' : 'Start'}</button>`}
