@@ -8,21 +8,57 @@
 //   OWNER_PASSWORD      your own password: typed into the Vault box, it unlocks the Vault plus owner-only tools
 //   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
 
-// ---------- Alert rules (edit these) ----------
-// need = how many separate messages must match within windowMin minutes.
-// cooldownMin = after alerting, stay quiet this long for the same rule.
-const RULES = [
-  {
-    id: 'live', level: 'live', title: '🔴 Drop LIVE',
-    match: /\bdrops?\s+(?:is\s+|are\s+|went\s+|just\s+went\s+)?live\b|\blive\s+drop\b/i,
-    need: 1, windowMin: 0, cooldownMin: 3,
-  },
-  {
-    id: 'drop', level: 'heads', title: '🟠 Drop chatter',
-    match: /\bdrop(?:s|ped|ping)?\b/i,
-    need: 2, windowMin: 10, cooldownMin: 15,
-  },
-];
+// ---------- Alert rules ----------
+// Built from a year of this channel's history (17 Scotty drops, Dec 2025 – Dec 2026).
+// Pattern every time: drops land around 8:32 AM PT (10:32 Central), a few at 9:02–9:34; the site slows ("slow", "loading",
+// "signed me out") 0–2 min before, then "live" / "drop" / "go" / order numbers once it's up.
+// Backtest on that year: Drop LIVE caught 17/17 (median ~1 min after live), 4 false alarms all year;
+// Drop incoming caught 12/17 about 40 s early, ~60% of those alerts were a real drop.
+export const LEVELS = {
+  slow: { level: 'heads', title: '🟠 Drop incoming', note: 'Site is slowing down' },
+  live: { level: 'live', title: '🔴 Drop LIVE', note: 'Drop is live' },
+};
+const RX_SLOW = /^\W*(s+l+o+w+\w*|slo+w+ing|lag+|loading)\W*$|\b(site|it'?s|getting|super|very|so|holy|still|page|website|scotty) (is )?(s+l+o+w+\w*)\b|\bs+l+o+o+w+\b|\bslow (af|for|here|reload\w*)\b|\bslowing\b|\b(not|still|won'?t|taking forever to|can'?t|cant) ?(load|loading|refresh)\b|\bsigned (me )?out\b|\blogged (me )?out\b|\baccess denied\b|\btaking forever\b/i;
+const RX_LIVE = /^\W*(drop+|live|it'?s live|we'?re live|go+|go go go|gooo+|release|boom|lfg|done|got it|it'?s up|it sup|here it is|in|up)\W*$|^\W*drop!+|\bdrop ?drop\b|\b(it'?s|is|went|now|we'?re) live\b|\b(surprise|random|holy) (drop|release)\b|\bnew covers\b|@here|\bgot (it|em|them|both|the (cover|hc|headcover|bag|hat|towel|polo|coin|stein))\b|\brec(ie|ei)pt\b|^\W*#?\d{4}\W*$|\border #?\d{3,5}\b|\b\d{4} (here|for)\b|\bcheck(ed)? ?out\b|\bsold out\b|#\d{4}\b|^\W*let'?s go+\W*$|\bbanger\b/i;
+const RX_WEAK = /^\W*(done|got it|in|up|check(ed)? ?out|it'?s up|it sup|lfg|let'?s go+)\W*$|\bgot (it|em|them|both)\b|\bcheck(ed)? ?out\b/i;
+const RX_VERY = /^\W*(drop+|live|go+|release|boom)\W*$|^\W*drop!+|\bis live\b/i;
+const RX_GIF = /(tenor|klipy|giphy)\.com/i;
+const LIVE_COOLDOWN = 150 * 60000, SLOW_COOLDOWN = 30 * 60000, WIN = 2 * 60000;
+
+// Pacific-time clock for a timestamp: { day: 0=Sun..6, mins: minutes after midnight }
+const PT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false });
+const DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+export function ptClock(t) {
+  const p = Object.fromEntries(PT.formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return { day: DAYS[p.weekday], mins: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+}
+const isMorning = t => { const c = ptClock(t); return c.day >= 1 && c.day <= 5 && c.mins >= 390 && c.mins <= 600; };   // Mon–Fri 6:30–10:00
+export const isDropWindow = t => { const c = ptClock(t); return c.day >= 1 && c.day <= 4 && c.mins >= 495 && c.mins <= 585; }; // Mon–Thu 8:15–9:45 PT (every drop this year: 8:32–9:34)
+
+// Feed messages in order; returns the alerts they trigger. `st` is saved between checks.
+export function detect(st, msg) {
+  st.slow = st.slow || []; st.live = st.live || []; st.last = st.last || {};
+  const { t, a, c } = msg, out = [];
+  if (!c || RX_GIF.test(c)) return out;
+  const mo = isMorning(t);
+  if (RX_SLOW.test(c)) st.heat = t;
+  if (RX_SLOW.test(c)) {
+    st.slow = st.slow.filter(x => t - x[0] <= WIN).concat([[t, a]]);
+    const people = new Set(st.slow.map(x => x[1])).size;
+    if (people >= (mo ? 2 : 3) && t - (st.last.slow || 0) > SLOW_COOLDOWN && t - (st.last.live || 0) > LIVE_COOLDOWN) {
+      st.last.slow = t; st.slow = []; out.push('slow');
+    }
+  }
+  if (RX_LIVE.test(c)) {
+    st.heat = t;
+    const strong = !RX_WEAK.test(c) || /#?\d{4}/.test(c);
+    st.live = st.live.filter(x => t - x[0] <= WIN).concat([[t, a, strong]]);
+    const people = new Set(st.live.map(x => x[1])).size, anyStrong = st.live.some(x => x[2]);
+    const ok = (people >= (mo ? 2 : 3) && anyStrong) || people >= (mo ? 3 : 4) || (RX_VERY.test(c) && t - (st.last.slow || 0) <= 4 * 60000);
+    if (ok && t - (st.last.live || 0) > LIVE_COOLDOWN) { st.last.live = t; st.live = []; out.push('live'); }
+  }
+  return out;
+}
 
 const ORIGINS = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const POLL_MIN_MS = 40000, POLL_JITTER_MS = 20000; // check every 40–60 s
@@ -81,7 +117,7 @@ export class Watcher {
     if (p === '/feed') {
       const [st, alerts, subs] = await Promise.all([this.s.get('status'), this.s.get('alerts'), this.s.get('subs')]);
       return json({ status: st || { state: 'starting' }, alerts: alerts || [],
-        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
+        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: Object.values(LEVELS).map(l => l.title) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
       const { sub, name } = await req.json();
@@ -163,7 +199,7 @@ export class Watcher {
     const now = Date.now();
     let nextPoll = (await this.s.get('nextPoll')) || 0;
     if (now >= nextPoll) {
-      let wait = POLL_MIN_MS + Math.floor(Math.random() * POLL_JITTER_MS);
+      let wait = await this.pollWait();
       try { const w = await this.poll(); if (w) wait = Math.max(wait, w); }
       catch (e) { await this.setStatus({ state: 'error', error: String(e && e.message || e).slice(0, 200) }); }
       nextPoll = Date.now() + wait; await this.s.put('nextPoll', nextPoll);
@@ -178,6 +214,15 @@ export class Watcher {
       if (h2 && h2.running) next = Math.min(next, Date.now() + hw);
     }
     await this.s.setAlarm(Math.max(next, Date.now() + 1000));
+  }
+
+  // How long until the next check: fast when a drop could be happening, slow otherwise.
+  async pollWait() {
+    const now = Date.now(), r = Math.random();
+    const st = (await this.s.get('det')) || {};
+    if (isDropWindow(now) && st.heat && now - st.heat < 10 * 60000) return 8000 + Math.floor(r * 4000);  // chat is heating up: 8–12 s
+    if (isDropWindow(now)) return 20000 + Math.floor(r * 10000);                                          // Mon–Thu 8:15–9:45 PT: 20–30 s
+    return POLL_MIN_MS + Math.floor(r * POLL_JITTER_MS);                                                   // otherwise 40–60 s
   }
 
   // ---------- History collection (owner only) ----------
@@ -255,8 +300,7 @@ export class Watcher {
     }
     if (!msgs.length) { await this.setStatus({ state: 'ok', error: '', channel: chan.name }); return; }
 
-    const hits = (await this.s.get('hits')) || {};       // rule id -> [timestamps]
-    const lastFire = (await this.s.get('fired')) || {};   // rule id -> timestamp
+    const st = (await this.s.get('det')) || {};
     const alerts = (await this.s.get('alerts')) || [];
     const toSend = [];
 
@@ -264,24 +308,16 @@ export class Watcher {
       const text = this.text(m);
       if (!text) continue;
       const t = Date.parse(m.timestamp) || Date.now();
-      const slim = this.slim(m, chan);
-      for (const rule of RULES) {
-        if (!rule.match.test(text)) continue;
-        const list = (hits[rule.id] || []).filter(x => t - x <= rule.windowMin * 60000);
-        list.push(t); hits[rule.id] = list;
-        const cooling = lastFire[rule.id] && t - lastFire[rule.id] < rule.cooldownMin * 60000;
-        if (list.length >= rule.need && !cooling) {
-          lastFire[rule.id] = t; hits[rule.id] = [];
-          const a = { id: m.id + ':' + rule.id, rule: rule.id, level: rule.level, title: rule.title,
-            author: slim.author, text: slim.text, at: t, link: slim.link, count: list.length };
-          alerts.unshift(a); toSend.push(a);
-        }
-        if (rule.id === 'live' && rule.match.test(text)) break; // a "drop live" post doesn't also count as chatter
+      for (const kind of detect(st, { t, a: (m.author && m.author.id) || '?', c: text })) {
+        const L = LEVELS[kind], slim = this.slim(m, chan);
+        const al = { id: m.id + ':' + kind, rule: kind, level: L.level, title: L.title, author: slim.author, text: slim.text, at: t, link: slim.link };
+        alerts.unshift(al); toSend.push(al);
       }
     }
 
-    await this.s.put({ last: msgs[msgs.length - 1].id, hits, fired: lastFire, alerts: alerts.slice(0, KEEP_ALERTS) });
+    await this.s.put({ last: msgs[msgs.length - 1].id, det: st, alerts: alerts.slice(0, KEEP_ALERTS) });
     await this.s.delete('recent'); // the Vault no longer shows the chat, so none is kept
+    await this.s.delete('hits'); await this.s.delete('fired'); // old rule state
     await this.setStatus({ state: 'ok', error: '', channel: chan.name });
 
     // One push per poll: the biggest alert wins.
