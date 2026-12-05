@@ -13,7 +13,7 @@
 // cooldownMin = after alerting, stay quiet this long for the same rule.
 const RULES = [
   {
-    id: 'live', level: 'live', title: '🔴 Drop is LIVE',
+    id: 'live', level: 'live', title: '🔴 Drop LIVE',
     match: /\bdrops?\s+(?:is\s+|are\s+|went\s+|just\s+went\s+)?live\b|\blive\s+drop\b/i,
     need: 1, windowMin: 0, cooldownMin: 3,
   },
