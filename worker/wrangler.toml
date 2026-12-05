@@ -1,0 +1,16 @@
+name = "ratlab-drop-watch"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+routes = [{ pattern = "api.ratlabgolf.com", custom_domain = true }]
+
+[triggers]
+crons = ["*/5 * * * *"] # backup nudge; the real checks run every 40–60 s
+
+[[durable_objects.bindings]]
+name = "WATCHER"
+class_name = "Watcher"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Watcher"]

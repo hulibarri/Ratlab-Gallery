@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="RatLab Gallery">
 <meta name="theme-color" content="#080808">
 <title>RatLab Gallery</title>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +86,19 @@
   .sec h3{margin:0;font-size:20px;font-weight:500}
   .sec small{color:var(--muted);font-size:13px}
   .note{color:var(--muted);font-size:14px;line-height:1.5}
+  .dw-stat{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:var(--muted)}
+  .dw-dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+  .dw-dot.ok{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+  .dw-dot.bad{background:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
+  .dw-row{display:flex;gap:10px;margin-top:14px}
+  .dw-row .btn{flex:1;margin:0}
+  .dw-alert{display:block;text-decoration:none;color:var(--text);background:var(--panel);border-left:3px solid var(--amber);padding:12px 14px;margin-top:10px}
+  .dw-alert.live{border-left-color:var(--red);background:var(--red-soft)}
+  .dw-alert .t{font-weight:600;font-size:15px}
+  .dw-alert .w{font-size:12px;color:var(--muted);margin-top:2px}
+  .dw-alert p{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:break-word}
+  .dw-msg{display:block;text-decoration:none;color:var(--text);padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4;word-break:break-word}
+  .dw-msg b{font-weight:600}.dw-msg span{color:var(--muted);font-size:12px;margin-left:6px}
   .err{background:var(--amber-soft);color:var(--amber);padding:10px 12px;font-size:14px;margin-bottom:12px;line-height:1.4}
 
   /* Product grid */
@@ -534,8 +548,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const WHATS_NEW = {
+  '3.7': [
+    'RatLab Vault now watches the Discord drop chat: phone alerts for "drop live" and for drop chatter, plus a live feed.'
+  ],
   '3.6': [
     'The store checker is gone. The Vault stays, locked, ready for whatever goes there next.'
   ],
@@ -1036,10 +1053,72 @@ async function watchLoad(fromButton){
   store.set('rlg_watch', pw); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
   renderWatch();
 }
-function renderWatch(){
+/* ---------- Drop Watch (Discord → Vault alerts) ---------- */
+const DROP_API = 'https://api.ratlabgolf.com';
+let dwFeed = null, dwErr = '', dwTimer = null;
+const dwKey = () => store.get('rlg_watch') || '';
+async function dwCall(path, body){
+  const r = await fetch(DROP_API + path, { method: body ? 'POST' : 'GET', cache: 'no-store',
+    headers: Object.assign({ 'X-Vault-Key': dwKey() }, body ? { 'Content-Type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined });
+  if(!r.ok) throw new Error(r.status === 401 ? 'The watcher doesn’t know your Vault password yet' : 'Watcher said ' + r.status);
+  return r.json();
+}
+async function dwRefresh(){
+  try{ dwFeed = await dwCall('/feed'); dwErr = ''; }
+  catch(e){ dwErr = e.message === 'Failed to fetch' ? 'Can’t reach the drop watcher yet' : e.message; }
+  renderWatch();
+}
+const dwAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+  return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago'
+    : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+const dwStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const dwPushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function dwSub(){ if(!dwPushOK()) return null; const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
+const u8b64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function dwAlertsOn(){
+  try{
+    if(!dwPushOK()){ toast(dwStandalone() ? 'This browser can’t do alerts' : 'Add to Home Screen first'); return; }
+    if(await Notification.requestPermission() !== 'granted'){ toast('Alerts are blocked in Settings'); return; }
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const { key } = await dwCall('/vapid');
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8b64(key) });
+    await dwCall('/subscribe', { sub: sub.toJSON(), name: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Device' });
+    toast('Drop alerts on'); dwRefresh();
+  }catch(e){ toast(e.message || 'Couldn’t turn on alerts'); }
+}
+async function dwAlertsOff(){
+  try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
+  catch(e){ toast(e.message); }
+}
+async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(e.message); } }
+
+async function renderWatch(){
+  if(!vault) return;
+  if(!dwTimer){ dwTimer = setInterval(() => { if(!document.hidden && curScreen === 'watch') dwRefresh(); }, 20000); dwRefresh(); }
+  const f = dwFeed, st = f && f.status || {};
+  const sub = await dwSub().catch(() => null);
+  const ok = f && st.state === 'ok';
+  const statusLine = dwErr ? dwErr
+    : !f ? 'Connecting…'
+    : ok ? `Watching #${esc(st.channel || 'channel')} · checked ${dwAgo(st.checked)}`
+    : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
+  const alerts = (f && f.alerts) || [], recent = (f && f.recent) || [];
   $('watchBox').innerHTML = `
-    <p class="note" style="margin-top:22px">Nothing in the Vault yet.</p>
-    <button class="btn" style="margin-top:20px" onclick="store.set('rlg_watch','');location.reload()">Lock</button>`;
+    <div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
+    ${!dwStandalone() && !sub ? `<p class="err" style="margin-top:14px">To get alerts on your iPhone, tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p>` : ''}
+    <div class="dw-row">
+      ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
+      <button class="btn" onclick="dwTest()">Send test</button>
+    </div>
+    <p class="note" style="margin-top:10px">🔴 <b>Drop is LIVE</b> — someone says “drop live”. 🟠 <b>Drop chatter</b> — “drop” comes up in 2 messages within 10 minutes.</p>
+    <div class="sec h" style="margin-top:22px"><h3>Alerts</h3><small>${alerts.length || 'None yet'}</small></div>
+    ${alerts.map(a => `<a class="dw-alert ${a.level === 'live' ? 'live' : ''}" href="${esc(a.link)}" target="_blank" rel="noopener">
+      <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
+    <div class="sec h" style="margin-top:22px"><h3>Chatter</h3><small>${recent.length ? 'Tap to open' : ''}</small></div>
+    ${recent.map(m => `<a class="dw-msg" href="${esc(m.link)}" target="_blank" rel="noopener"><b>${esc(m.author)}</b><span>${dwAgo(m.at)}</span><br>${esc(m.text || '—')}</a>`).join('') || '<p class="note">Nothing yet.</p>'}
+    <button class="btn" style="margin-top:24px" onclick="store.set('rlg_watch','');location.reload()">Lock</button>`;
 }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
