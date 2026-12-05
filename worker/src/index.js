@@ -46,7 +46,7 @@ function corsHeaders(req) {
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Vault-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Vault-Key, X-Owner-Token',
     'Vary': 'Origin',
   };
 }

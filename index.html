@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.11';
+const APP_VERSION = '3.12';
 const WHATS_NEW = {
+  '3.12': [
+    'Fixed the Vault feed saying "Load failed".'
+  ],
   '3.11': [
     'Only the owner\u2019s device can send test alerts.'
   ],
@@ -1106,7 +1109,7 @@ async function dwCall(path, body){
 }
 async function dwRefresh(){
   try{ dwFeed = await dwCall('/feed'); dwErr = ''; }
-  catch(e){ dwErr = e.message === 'Failed to fetch' ? 'Can’t reach the drop watcher yet' : e.message; }
+  catch(e){ dwErr = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? 'Can’t reach the drop watcher yet' : e.message; }
   renderWatch();
 }
 const dwAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000));
