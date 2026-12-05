@@ -26,7 +26,7 @@ const RULES = [
 
 const ORIGINS = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const POLL_MIN_MS = 40000, POLL_JITTER_MS = 20000; // check every 40–60 s
-const KEEP_ALERTS = 60, KEEP_RECENT = 40;
+const KEEP_ALERTS = 60;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 // ---------- Entry ----------
@@ -77,9 +77,8 @@ export class Watcher {
     if (!(await this.authed(req))) return json({ error: 'locked' }, 401);
 
     if (p === '/feed') {
-      const [st, alerts, recent, subs] = await Promise.all([
-        this.s.get('status'), this.s.get('alerts'), this.s.get('recent'), this.s.get('subs')]);
-      return json({ status: st || { state: 'starting' }, alerts: alerts || [], recent: recent || [],
+      const [st, alerts, subs] = await Promise.all([this.s.get('status'), this.s.get('alerts'), this.s.get('subs')]);
+      return json({ status: st || { state: 'starting' }, alerts: alerts || [],
         devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
@@ -176,7 +175,7 @@ export class Watcher {
     const msgs = (await r.json()).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
     if (!last) { // first run: start from now, don't alert on old messages
       if (msgs.length) await this.s.put('last', msgs[msgs.length - 1].id);
-      await this.s.put('recent', msgs.slice(-KEEP_RECENT).reverse().map(m => this.slim(m, chan)));
+      await this.s.delete('recent');
       await this.setStatus({ state: 'ok', error: '', channel: chan.name });
       return;
     }
@@ -207,8 +206,8 @@ export class Watcher {
       }
     }
 
-    const recent = [...msgs.slice().reverse().map(m => this.slim(m, chan)), ...((await this.s.get('recent')) || [])].slice(0, KEEP_RECENT);
-    await this.s.put({ last: msgs[msgs.length - 1].id, hits, fired: lastFire, alerts: alerts.slice(0, KEEP_ALERTS), recent });
+    await this.s.put({ last: msgs[msgs.length - 1].id, hits, fired: lastFire, alerts: alerts.slice(0, KEEP_ALERTS) });
+    await this.s.delete('recent'); // the Vault no longer shows the chat, so none is kept
     await this.setStatus({ state: 'ok', error: '', channel: chan.name });
 
     // One push per poll: the biggest alert wins.
