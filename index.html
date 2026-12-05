@@ -1030,7 +1030,7 @@ function renderLinks(){
 
 /* ---------- Menu + Watch ---------- */
 function toggleMenu(){ $('menu').classList.toggle('show'); }
-const VAULT_URL = 'https://raw.githubusercontent.com/hulibarri/ratlab-gallery/main/data/vault.enc.json';
+const VAULT_URL = 'https://raw.githubusercontent.com/hulibarri/Ratlab-Gallery/main/data/vault.enc.json';
 let vault = null, vaultTab = 'feed', vaultQ = '', vaultTimer = null;
 const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function vaultDecrypt(box, pw){
