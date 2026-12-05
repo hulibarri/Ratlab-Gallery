@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.20';
+const APP_VERSION = '3.21';
 const WHATS_NEW = {
+  '3.21': [
+    'Alert types moved below the dropdowns, with how likely each one means a drop.'
+  ],
   '3.20': [
     'Correct photo for the Tiffany Lydia Ko Staff Bag.'
   ],
@@ -1196,7 +1199,6 @@ async function renderWatch(){
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
     </div>
-    <div class="note" style="margin-top:12px;line-height:1.7">🟠 <b>Drop chatter</b><br>🔴 <b>Drop LIVE</b></div>
     ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:18px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}
     ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:10px;background:var(--panel);padding:12px 14px">
       <summary style="cursor:pointer;font-weight:600">Get alerts with ntfy</summary>
@@ -1213,6 +1215,7 @@ async function renderWatch(){
       </div>
       <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
     </details>` : ''}
+    <div class="note" style="margin-top:16px;line-height:1.7">🟠 <b>Drop chatter</b> — 50% chance of a drop<br>🔴 <b>Drop LIVE</b> — 99% chance of a drop</div>
     <div class="sec h" style="margin-top:22px"><h3>Alerts</h3><small>${alerts.length || 'None yet'}</small></div>
     ${alerts.map(a => `<a class="dw-alert ${a.level === 'live' ? 'live' : ''}" href="${esc(a.link)}" target="_blank" rel="noopener">
       <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
