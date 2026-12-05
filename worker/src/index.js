@@ -65,7 +65,7 @@ const POLL_MIN_MS = 40000, POLL_JITTER_MS = 20000; // check every 40–60 s
 const HIST_MIN_MS = 15000, HIST_JITTER_MS = 10000; // history: one page of 100 messages every 15–25 s
 const HIST_BREAK_EVERY = 40, HIST_BREAK_MS = 5 * 60000, HIST_BREAK_JITTER_MS = 5 * 60000; // then a 5–10 min break
 const KEEP_ALERTS = 60;
-const OWNER_REPEAT_MS = 30000, OWNER_REPEAT_MAX_MS = 10 * 60000; // owner alerts repeat every 30 s, for up to 10 min
+const OWNER_REPEAT_MS = 10000, OWNER_REPEAT_MAX_MS = 5 * 60000; // owner alerts repeat every 10 s, for up to 5 min
 const OWNER_ACK_URL = 'https://api.ratlabgolf.com/ack';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -380,7 +380,7 @@ export class Watcher {
     const viaNtfy = await this.ntfy(payload);
     const subs = (await this.s.get('subs')) || [];
     let pend = null;
-    if (subs.some(x => x.owner)) { // owner: keep pinging every 30 s until a tap (max 10 min)
+    if (subs.some(x => x.owner)) { // owner: keep pinging every 10 s until a tap (max 5 min)
       pend = { id: b64u(crypto.getRandomValues(new Uint8Array(18))), payload, start: Date.now(), next: Date.now() + OWNER_REPEAT_MS, n: 1 };
       await this.s.put('pending', pend);
       await this.s.setAlarm(Math.min((await this.s.getAlarm()) || Infinity, pend.next));
