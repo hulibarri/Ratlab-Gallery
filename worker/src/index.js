@@ -4,7 +4,7 @@
 // Secrets (set by the GitHub Action, never in this repo):
 //   DISCORD_TOKEN       your Discord login token
 //   DISCORD_CHANNEL_ID  the channel to watch
-//   OWNER_PASSWORD      your own password: sign in as "headrat" with it for the owner tools (approving accounts, tests, history)
+//   OWNER_PASSWORD      your own password: sign in as "RatLab" with it for the owner tools (approving accounts, tests, history)
 // Vault access is by account: people sign up with a username + password and the owner approves them.
 //   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
 
@@ -67,7 +67,7 @@ const HIST_BREAK_EVERY = 40, HIST_BREAK_MS = 5 * 60000, HIST_BREAK_JITTER_MS = 5
 const KEEP_ALERTS = 60;
 const OWNER_REPEAT_MS = 10000, OWNER_REPEAT_MAX_MS = 5 * 60000; // owner alerts repeat every 10 s, for up to 5 min
 const OWNER_ACK_URL = 'https://api.ratlabgolf.com/ack';
-const OWNER_NAME = 'headrat';                 // the owner signs in as "headrat" with OWNER_PASSWORD
+const OWNER_NAME = 'ratlab', OWNER_DISPLAY = 'RatLab'; // the owner signs in as "RatLab" (any capitals) with OWNER_PASSWORD
 const SESSION_MS = 30 * 86400000;             // server-side session life; the site also signs out after 15 min away
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -224,7 +224,7 @@ export class Watcher {
       if (key === OWNER_NAME) {
         const want = this.env.OWNER_PASSWORD || '';
         if (!want || !pw || !(await same(await sha(pw), await sha(want)))) return fail();
-        owner = true; display = OWNER_NAME;
+        owner = true; display = OWNER_DISPLAY;
       } else {
         const users = (await this.s.get('users')) || {}, u = users[key];
         if (!u || !(await same(await pwHash(pw, u.salt), u.hash))) return fail();
