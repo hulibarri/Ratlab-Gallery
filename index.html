@@ -353,6 +353,20 @@
   <!-- PUTTER DETAIL -->
   <section class="screen" id="putter"><div id="putterBox"></div></section>
 
+  <!-- WATCH (hidden, password) -->
+  <section class="screen" id="watch">
+    <div class="banner">
+      <div class="eyebrow h">Members only</div>
+      <h2 class="h">RatLab Vault</h2>
+    </div>
+    <div id="watchLogin" style="margin-top:18px">
+      <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="btn red" style="width:100%;margin-top:10px" onclick="watchLoad(true)">Unlock</button>
+      <p class="note" id="watchErr" style="color:var(--red)"></p>
+    </div>
+    <div id="watchBox"></div>
+  </section>
+
   <!-- LINKS -->
   <section class="screen" id="links">
     <div style="text-align:center;padding:30px 0 6px">
@@ -515,14 +529,12 @@
   <button onclick="toggleMenu();go('drops')">Releases</button>
   <button onclick="toggleMenu();go('archive')">Archive</button>
   <button onclick="toggleMenu();go('links')">Links</button>
+  <button onclick="toggleMenu();go('watch')" style="color:var(--red)">Vault 🔒</button>
 </div></div>
 
 <script>
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const WHATS_NEW = {
-  '3.2': [
-    'Vault page removed.'
-  ],
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
     'New month picker next to the search box.'
@@ -628,7 +640,7 @@ const WHATS_NEW = {
     'Drop Calendar for the holiday putter, Club Cameron and My Girl.',
     'Spotted in the Gallery: the tan stand bag and pink dragon headcover.',
     'Heads up: Patchworks headcovers are coming any day.',
-    'Recently Gone list and dark mode.'
+    'Recently Gone list, dark mode, and phone alerts through ntfy.'
   ]
 };
 
@@ -988,8 +1000,32 @@ function renderLinks(){
       <span class="t">${esc(l.name)}</span><span class="chev">›</span></a>`).join('')).join('');
 }
 
-/* ---------- Menu ---------- */
+/* ---------- Menu + Watch ---------- */
 function toggleMenu(){ $('menu').classList.toggle('show'); }
+const WATCH_API = 'https://watch.ratlabgolf.com/api/feed';
+async function watchLoad(fromButton){
+  const pw = fromButton ? $('watchPw').value : (store.get('rlg_watch') || '');
+  if(!pw){ return; }
+  $('watchErr').textContent = fromButton ? 'Unlocking…' : '';
+  try{
+    const r = await fetch(WATCH_API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pw})});
+    const d = await r.json();
+    if(!r.ok){ $('watchErr').textContent = d.error || 'Something went wrong'; if(r.status === 401) store.set('rlg_watch',''); return; }
+    store.set('rlg_watch', pw); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
+    renderWatch(d);
+  }catch(e){ $('watchErr').textContent = "Couldn't reach RatLab Vault. Try again in a minute."; }
+}
+function renderWatch(d){
+  $('watchBox').innerHTML = `
+    <div class="sec h"><h3>Get Alerts</h3></div>
+    <ol class="steps2">
+      <li><b>Get the ntfy app</b>Free on the App Store and Google Play. Allow notifications.</li>
+      <li><b>Subscribe</b>Tap below, or in ntfy tap + and enter <code>${esc(d.topic)}</code>.
+        <div><a class="btn red" style="margin-top:10px" href="https://ntfy.sh/${esc(d.topic)}" target="_blank" rel="noopener">Enable alerts ›</a></div></li>
+      <li><b>Make it loud</b>In iPhone Settings → Notifications → ntfy, turn on Time Sensitive so drops break through Focus.</li>
+    </ol>
+    <button class="btn" style="margin-top:20px" onclick="store.set('rlg_watch','');location.reload()">Lock</button>`;
+}
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */
 function renderSpotted(){
@@ -1041,6 +1077,8 @@ function closeWhatsNew(){ $('whatsNew').classList.remove('show'); store.set('rlg
 
 /* ---------- Start ---------- */
 $('ver').textContent = 'Version ' + APP_VERSION;
+$('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') watchLoad(true); });
+if(store.get('rlg_watch')) watchLoad(false);
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 $('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
