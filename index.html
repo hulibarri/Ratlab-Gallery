@@ -91,6 +91,8 @@
   .dw-dot.ok{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
   .dw-dot.bad{background:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
   .dw-row{display:flex;gap:10px;margin-top:14px}
+  .dw-types{display:grid;grid-template-columns:auto auto 1fr;column-gap:10px;row-gap:6px;align-items:center;margin-top:16px;padding-left:17px}
+  .dw-types span:first-child,.dw-types span:nth-child(4){width:1.3em;text-align:center}
   .dw-row .btn{flex:1;margin:0}
   .dw-alert{display:block;text-decoration:none;color:var(--text);background:var(--panel);border-left:3px solid var(--amber);padding:12px 14px;margin-top:10px}
   .dw-alert.live{border-left-color:var(--red);background:var(--red-soft)}
@@ -556,8 +558,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.21';
+const APP_VERSION = '3.22';
 const WHATS_NEW = {
+  '3.22': [
+    'Alert types line up in neat columns.'
+  ],
   '3.21': [
     'Alert types moved below the dropdowns, with how likely each one means a drop.'
   ],
@@ -1215,7 +1220,7 @@ async function renderWatch(){
       </div>
       <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
     </details>` : ''}
-    <div class="note" style="margin-top:16px;line-height:1.7">🟠 <b>Drop chatter</b> — 50% chance of a drop<br>🔴 <b>Drop LIVE</b> — 99% chance of a drop</div>
+    <div class="note dw-types"><span>🟠</span><b>Drop chatter</b><span>50% chance of a drop</span><span>🔴</span><b>Drop LIVE</b><span>99% chance of a drop</span></div>
     <div class="sec h" style="margin-top:22px"><h3>Alerts</h3><small>${alerts.length || 'None yet'}</small></div>
     ${alerts.map(a => `<a class="dw-alert ${a.level === 'live' ? 'live' : ''}" href="${esc(a.link)}" target="_blank" rel="noopener">
       <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
