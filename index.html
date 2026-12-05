@@ -558,8 +558,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.30';
+const APP_VERSION = '3.31';
 const WHATS_NEW = {
+  '3.31': [
+    'Owner alerts keep pinging every 30 seconds until you tap one.'
+  ],
   '3.30': [
     'New drop alerts built from a year of chat history: Drop incoming (site slowing) and Drop LIVE.'
   ],
@@ -1249,6 +1252,9 @@ async function renderWatch(){
   if(!document.hidden && curScreen === 'watch') vaultTouch();
   const f = dwFeed, st = f && f.status || {};
   const sub = await dwSub().catch(() => null);
+  if(sub && store.get('rlg_owner') && store.get('rlg_owner_sub') !== sub.endpoint){   // tag this phone as the owner's
+    dwCall('/subscribe', { sub: sub.toJSON(), name: 'Owner' }).then(r => { if(r.owner) store.set('rlg_owner_sub', sub.endpoint); }).catch(() => {});
+  }
   const ok = f && st.state === 'ok';
   const statusLine = dwErr ? dwErr
     : !f ? 'Connecting…'
@@ -1278,6 +1284,7 @@ async function renderWatch(){
     </details>` : ''}
     ${dwHistPanel()}
     <div class="note dw-types"><span>🟠</span><b>Drop incoming</b><span>60% chance of a drop</span><span>🔴</span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
+    ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Owner: your alerts repeat every 30 seconds until you tap one.</p>` : ''}
 `;
 }
 
