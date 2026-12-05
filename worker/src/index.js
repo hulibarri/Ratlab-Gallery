@@ -67,7 +67,7 @@ export class Watcher {
       const [st, alerts, recent, subs] = await Promise.all([
         this.s.get('status'), this.s.get('alerts'), this.s.get('recent'), this.s.get('subs')]);
       return json({ status: st || { state: 'starting' }, alerts: alerts || [], recent: recent || [],
-        devices: (subs || []).length, rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
+        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
       const { sub, name } = await req.json();
