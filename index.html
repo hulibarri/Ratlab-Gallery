@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.17';
+const APP_VERSION = '3.18';
 const WHATS_NEW = {
+  '3.18': [
+    'The iPhone alerts tip is now a tap-to-open dropdown.'
+  ],
   '3.17': [
     'Alert types now just say Drop chatter and Drop LIVE.'
   ],
@@ -1183,7 +1186,7 @@ async function renderWatch(){
   const alerts = (f && f.alerts) || [];
   $('watchBox').innerHTML = `
     <div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
-    ${!dwStandalone() && !sub ? `<p class="err" style="margin-top:14px">To get alerts on your iPhone, tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p>` : ''}
+    ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
