@@ -5,6 +5,7 @@
 //   DISCORD_TOKEN       your Discord login token
 //   DISCORD_CHANNEL_ID  the channel to watch
 //   VAULT_KEY           the Vault password (the site sends it to read the feed / turn on alerts)
+//   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
 
 // ---------- Alert rules (edit these) ----------
 // need = how many separate messages must match within windowMin minutes.
@@ -220,9 +221,21 @@ export class Watcher {
     return v;
   }
 
+  async ntfy(p) {
+    const topic = this.env.NTFY_TOPIC;
+    if (!topic) return 0;
+    try {
+      const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, title: p.title, message: p.body || '', click: p.link || 'https://gallery.ratlabgolf.com/#watch',
+          priority: p.level === 'live' ? 5 : p.level === 'heads' ? 4 : 3, tags: [p.level === 'live' ? 'rotating_light' : 'golf'] }) });
+      return r.ok ? 1 : 0;
+    } catch (e) { return 0; }
+  }
+
   async pushAll(payload) {
+    const viaNtfy = await this.ntfy(payload);
     const subs = (await this.s.get('subs')) || [];
-    if (!subs.length) return 0;
+    if (!subs.length) return viaNtfy;
     const v = await this.vapid();
     const dead = new Set(); let sent = 0;
     await Promise.all(subs.map(async sub => {
@@ -233,7 +246,7 @@ export class Watcher {
       } catch (e) {}
     }));
     if (dead.size) await this.s.put('subs', subs.filter(s => !dead.has(s.endpoint)));
-    return sent;
+    return sent + viaNtfy;
   }
 }
 

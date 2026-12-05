@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.9';
 const WHATS_NEW = {
+  '3.9': [
+    'Drop alerts now also go to your ntfy app.'
+  ],
   '3.8': [
     'On a computer, photo galleries now have left/right arrows. You can also click the dots.'
   ],
@@ -1143,7 +1146,7 @@ async function renderWatch(){
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       <button class="btn" onclick="dwTest()">Send test</button>
     </div>
-    <p class="note" style="margin-top:10px">🔴 <b>Drop is LIVE</b> — someone says “drop live”. 🟠 <b>Drop chatter</b> — “drop” comes up in 2 messages within 10 minutes.</p>
+    <p class="note" style="margin-top:10px">🔴 <b>Drop is LIVE</b> — someone says “drop live”. 🟠 <b>Drop chatter</b> — “drop” comes up in 2 messages within 10 minutes. Alerts also go to ntfy.</p>
     <div class="sec h" style="margin-top:22px"><h3>Alerts</h3><small>${alerts.length || 'None yet'}</small></div>
     ${alerts.map(a => `<a class="dw-alert ${a.level === 'live' ? 'live' : ''}" href="${esc(a.link)}" target="_blank" rel="noopener">
       <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
