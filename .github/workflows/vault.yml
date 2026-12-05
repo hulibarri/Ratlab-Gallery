@@ -1,0 +1,67 @@
+name: Vault check
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vault-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vault/package-lock.json
+
+      - name: Install
+        working-directory: vault
+        run: npm ci
+
+      - name: Cache Chromium
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('vault/package-lock.json') }}
+
+      - name: Install Chromium
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        working-directory: vault
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium system libs
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        working-directory: vault
+        run: npx playwright install-deps chromium
+
+      - name: Check the store
+        working-directory: vault
+        env:
+          VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node check.mjs
+
+      - name: Save results
+        run: |
+          git add data/vault.enc.json
+          if git diff --cached --quiet; then echo "Nothing to save"; exit 0; fi
+          git config user.name "ratlab-vault"
+          git config user.email "ratlab-vault@users.noreply.github.com"
+          git commit -m "vault: update [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q && git push -q && exit 0
+            sleep 5
+          done
+          exit 1
