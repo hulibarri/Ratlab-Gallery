@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.15';
+const APP_VERSION = '3.16';
 const WHATS_NEW = {
+  '3.16': [
+    'Cleaner Vault: simpler status line and alert descriptions.'
+  ],
   '3.15': [
     'The Vault locks itself after 15 minutes away. No more Lock button.'
   ],
@@ -1172,7 +1175,7 @@ async function renderWatch(){
   const ok = f && st.state === 'ok';
   const statusLine = dwErr ? dwErr
     : !f ? 'Connecting…'
-    : ok ? `Watching #${esc(st.channel || 'channel')} · checked ${dwAgo(st.checked)}`
+    : ok ? `Watching · checked ${dwAgo(st.checked)}`
     : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
   const alerts = (f && f.alerts) || [];
   $('watchBox').innerHTML = `
@@ -1182,7 +1185,7 @@ async function renderWatch(){
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
     </div>
-    <p class="note" style="margin-top:10px">🔴 <b>Drop is LIVE</b> — someone says “drop live”. 🟠 <b>Drop chatter</b> — “drop” comes up in 2 messages within 10 minutes. Alerts also go to ntfy.</p>
+    <div class="note" style="margin-top:12px;line-height:1.7">🔴 <b>Drop LIVE</b> — someone posts “drop live”<br>🟠 <b>Drop chatter</b> — “drop” posted twice in 10 minutes</div>
     ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:18px;background:var(--panel);padding:12px 14px">
       <summary style="cursor:pointer;font-weight:600">Get alerts with ntfy</summary>
       <p class="note" style="margin-top:10px">For anyone with Vault access. Works on iPhone and Android, even without adding this site to the Home Screen.</p>
