@@ -14,7 +14,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
-      VAULT_KEY: ${{ secrets.VAULT_KEY }}
+      VAULT_KEY: ${{ secrets.VAULT_PASSWORD }}
     steps:
       - name: Check secrets
         id: ready
