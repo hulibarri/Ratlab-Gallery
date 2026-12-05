@@ -558,8 +558,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.29';
+const APP_VERSION = '3.30';
 const WHATS_NEW = {
+  '3.30': [
+    'New drop alerts built from a year of chat history: Drop incoming (site slowing) and Drop LIVE.'
+  ],
   '3.29': [
     'Sharper Guides characters: no more light outline around them.'
   ],
@@ -1274,7 +1277,7 @@ async function renderWatch(){
       <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
     </details>` : ''}
     ${dwHistPanel()}
-    <div class="note dw-types"><span>🟠</span><b>Drop chatter</b><span>50% chance of a drop</span><span>🔴</span><b>Drop LIVE</b><span>99% chance of a drop</span></div>
+    <div class="note dw-types"><span>🟠</span><b>Drop incoming</b><span>60% chance of a drop</span><span>🔴</span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
 `;
 }
 
