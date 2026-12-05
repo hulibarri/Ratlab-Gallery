@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.12';
+const APP_VERSION = '3.13';
 const WHATS_NEW = {
+  '3.13': [
+    'Owner password: unlocks the Vault plus owner-only tools on any device.'
+  ],
   '3.12': [
     'Fixed the Vault feed saying "Load failed".'
   ],
@@ -1085,14 +1088,19 @@ async function vaultDecrypt(box, pw){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function watchLoad(fromButton){
-  const pw = fromButton ? $('watchPw').value : (store.get('rlg_watch') || '');
+  let pw = fromButton ? $('watchPw').value : (store.get('rlg_watch') || '');
   if(!pw) return;
   if(fromButton) $('watchErr').textContent = 'Unlocking…';
   let box;
   try{ box = await (await fetch(VAULT_URL + '?t=' + Date.now(), {cache:'no-store'})).json(); }
   catch(e){ $('watchErr').textContent = "Couldn't reach RatLab Vault. Try again in a minute."; return; }
   try{ vault = await vaultDecrypt(box, pw); }
-  catch(e){ $('watchErr').textContent = 'Wrong password'; store.set('rlg_watch',''); return; }
+  catch(e){
+    let o = null;
+    if(fromButton){ try{ const r = await fetch(DROP_API + '/owner/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); if(r.ok) o = await r.json(); }catch(_){} }
+    if(o && o.vaultKey){ try{ vault = await vaultDecrypt(box, o.vaultKey); pw = o.vaultKey; store.set('rlg_owner', o.token); }catch(_){ vault = null; } }
+    if(!vault){ $('watchErr').textContent = 'Wrong password'; store.set('rlg_watch',''); return; }
+  }
   store.set('rlg_watch', pw); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
   renderWatch();
 }
@@ -1136,11 +1144,6 @@ async function dwAlertsOff(){
   catch(e){ toast(e.message); }
 }
 async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(/403/.test(e.message) ? 'Only the owner can send tests' : e.message); } }
-async function dwClaim(){
-  if(!confirm('Make this device the owner? Only this device will be able to send test alerts.')) return;
-  try{ const r = await dwCall('/owner/claim', {}); store.set('rlg_owner', r.token); toast('This device is the owner'); dwRefresh(); }
-  catch(e){ toast(/403/.test(e.message) ? 'An owner is already set' : e.message); }
-}
 
 async function renderWatch(){
   if(!vault) return;
@@ -1181,8 +1184,7 @@ async function renderWatch(){
       <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
     <div class="sec h" style="margin-top:22px"><h3>Chatter</h3><small>${recent.length ? 'Tap to open' : ''}</small></div>
     ${recent.map(m => `<a class="dw-msg" href="${esc(m.link)}" target="_blank" rel="noopener"><b>${esc(m.author)}</b><span>${dwAgo(m.at)}</span><br>${esc(m.text || '—')}</a>`).join('') || '<p class="note">Nothing yet.</p>'}
-    ${f && !f.ownerSet && !store.get('rlg_owner') ? `<button class="btn" style="margin-top:24px;margin-right:10px" onclick="dwClaim()">Make this my device</button>` : ''}
-    <button class="btn" style="margin-top:24px" onclick="store.set('rlg_watch','');location.reload()">Lock</button>`;
+    <button class="btn" style="margin-top:24px" onclick="store.set('rlg_watch','');store.set('rlg_owner','');location.reload()">Lock</button>`;
 }
 
 /* ---------- Coming soon + spotted in the Gallery ---------- */

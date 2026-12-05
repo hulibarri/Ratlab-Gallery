@@ -5,6 +5,7 @@
 //   DISCORD_TOKEN       your Discord login token
 //   DISCORD_CHANNEL_ID  the channel to watch
 //   VAULT_KEY           the Vault password (the site sends it to read the feed / turn on alerts)
+//   OWNER_PASSWORD      your own password: typed into the Vault box, it unlocks the Vault plus owner-only tools
 //   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
 
 // ---------- Alert rules (edit these) ----------
@@ -61,13 +62,25 @@ export class Watcher {
     await this.ensureAlarm();
     if (p === '/kick') return json({ ok: true });
     if (p === '/vapid') return json({ key: (await this.vapid()).pub });
+    if (p === '/owner/login' && req.method === 'POST') { // owner password -> Vault key + owner token
+      const lock = (await this.s.get('ownerLock')) || { n: 0, t: 0 };
+      if (lock.n >= 5 && Date.now() - lock.t < 15 * 60000) return json({ error: 'too many tries, wait 15 minutes' }, 429);
+      const { password } = await req.json().catch(() => ({}));
+      const want = this.env.OWNER_PASSWORD || '';
+      if (!want || !password || (await sha(password)) !== (await sha(want))) {
+        await this.s.put('ownerLock', { n: (Date.now() - lock.t < 15 * 60000 ? lock.n : 0) + 1, t: Date.now() });
+        return json({ error: 'no' }, 401);
+      }
+      await this.s.delete('ownerLock');
+      return json({ ok: true, vaultKey: this.env.VAULT_KEY, token: await this.ownerToken() });
+    }
     if (!(await this.authed(req))) return json({ error: 'locked' }, 401);
 
     if (p === '/feed') {
       const [st, alerts, recent, subs] = await Promise.all([
         this.s.get('status'), this.s.get('alerts'), this.s.get('recent'), this.s.get('subs')]);
       return json({ status: st || { state: 'starting' }, alerts: alerts || [], recent: recent || [],
-        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', ownerSet: !!(await this.s.get('ownerHash')), rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
+        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
       const { sub, name } = await req.json();
@@ -82,12 +95,6 @@ export class Watcher {
       const subs = ((await this.s.get('subs')) || []).filter(x => x.endpoint !== endpoint);
       await this.s.put('subs', subs);
       return json({ ok: true, devices: subs.length });
-    }
-    if (p === '/owner/claim' && req.method === 'POST') { // one-time: the first device to claim becomes the owner
-      if (await this.s.get('ownerHash')) return json({ error: 'owner already set' }, 403);
-      const token = b64u(crypto.getRandomValues(new Uint8Array(24)));
-      await this.s.put('ownerHash', await sha(token));
-      return json({ ok: true, token });
     }
     if (p === '/owner/check') return json({ owner: await this.isOwner(req) });
     if (p === '/test' && req.method === 'POST') {
@@ -108,11 +115,13 @@ export class Watcher {
     return d === 0;
   }
 
+  async ownerToken() { return sha('ratlab-owner:' + (this.env.OWNER_PASSWORD || '') + ':' + (this.env.VAULT_KEY || '')); }
   async isOwner(req) {
-    const want = await this.s.get('ownerHash'), got = req.headers.get('X-Owner-Token') || '';
-    if (!want || !got) return false;
-    const h = await sha(got); let d = 0; for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ want.charCodeAt(i);
-    return d === 0 && h.length === want.length;
+    const got = req.headers.get('X-Owner-Token') || '';
+    if (!this.env.OWNER_PASSWORD || !got) return false;
+    const want = await this.ownerToken();
+    let d = got.length ^ want.length; for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ got.charCodeAt(i);
+    return d === 0;
   }
 
   async ensureAlarm() {

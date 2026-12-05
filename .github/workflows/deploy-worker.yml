@@ -16,12 +16,13 @@ jobs:
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
       VAULT_KEY: ${{ secrets.VAULT_PASSWORD }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
     steps:
       - name: Check secrets
         id: ready
         run: |
           missing=""
-          for s in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DISCORD_TOKEN DISCORD_CHANNEL_ID VAULT_KEY; do
+          for s in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DISCORD_TOKEN DISCORD_CHANNEL_ID VAULT_KEY OWNER_PASSWORD; do
             [ -z "${!s}" ] && missing="$missing $s"
           done
           if [ -n "$missing" ]; then echo "Skipping deploy — add these repo secrets:$missing"; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
@@ -38,3 +39,4 @@ jobs:
             DISCORD_CHANNEL_ID
             VAULT_KEY
             NTFY_TOPIC
+            OWNER_PASSWORD
