@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.18';
+const APP_VERSION = '3.19';
 const WHATS_NEW = {
+  '3.19': [
+    'Vault layout: alerts button first, then the setup dropdowns.'
+  ],
   '3.18': [
     'The iPhone alerts tip is now a tap-to-open dropdown.'
   ],
@@ -1186,13 +1189,13 @@ async function renderWatch(){
   const alerts = (f && f.alerts) || [];
   $('watchBox').innerHTML = `
     <div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
-    ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:14px;padding:10px 12px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
     </div>
     <div class="note" style="margin-top:12px;line-height:1.7">🟠 <b>Drop chatter</b><br>🔴 <b>Drop LIVE</b></div>
-    ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:18px;background:var(--panel);padding:12px 14px">
+    ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:18px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}
+    ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:10px;background:var(--panel);padding:12px 14px">
       <summary style="cursor:pointer;font-weight:600">Get alerts with ntfy</summary>
       <p class="note" style="margin-top:10px">For anyone with Vault access. Works on iPhone and Android, even without adding this site to the Home Screen.</p>
       <ol class="note" style="padding-left:20px;margin:8px 0 0">
