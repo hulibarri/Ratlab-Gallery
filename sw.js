@@ -8,7 +8,7 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title || 'RatLab Vault', {
     body: d.body || '',
     icon: 'apple-touch-icon.png',
-    badge: 'favicon.png',
+    badge: 'brand/badge.png',
     tag: d.tag || 'drop',
     renotify: true,
     requireInteraction: d.level === 'live' || !!d.owner,

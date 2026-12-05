@@ -9,6 +9,16 @@
 <meta name="apple-mobile-web-app-title" content="RatLab Gallery">
 <meta name="theme-color" content="#080808">
 <title>RatLab Gallery</title>
+<meta name="description" content="Unofficial collector's guide to the Scotty Cameron Gallery: drops, the Wednesday drawing, the archive and guides.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RatLab Gallery">
+<meta property="og:title" content="RatLab Gallery · The Collector's Underground">
+<meta property="og:description" content="Drops, the Wednesday drawing, the archive and collector guides. Unofficial fan tracker.">
+<meta property="og:url" content="https://gallery.ratlabgolf.com/">
+<meta property="og:image" content="https://gallery.ratlabgolf.com/brand/share-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.png">
@@ -17,7 +27,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#080808; --panel:#131313; --line:#232323; --text:#f4f4f2; --muted:#8f8f8a;
+    --bg:#080808; --panel:#171717; --line:#51483c; --text:#f3e5cc; --muted:#b9b0a0;
     --red:#e8242a; --red-soft:#241011; --green:#4ade80; --green-soft:#10221a; --amber:#f5c542; --amber-soft:#241f0e;
   }
   body.light{
@@ -31,17 +41,22 @@
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   a{color:inherit}
   .h{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+  /* Static titles: rounded retro serif (Collector's Underground). Dynamic text and numbers stay Inter / Oswald. */
+  .serif,.banner h2,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:"Bookman Old Style",Bookman,"URW Bookman",Georgia,serif;font-weight:700;letter-spacing:.03em}
+  :focus-visible{outline:2px solid var(--text);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
   /* Header */
   header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
     padding-top:env(safe-area-inset-top)}
   .top{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
   .top img{width:42px;height:42px;object-fit:contain}
-  .top .brand{font-size:20px;letter-spacing:.14em;flex:1}
+  .top .brand{font-size:19px;letter-spacing:.06em;flex:1}
   .top .brand b{color:var(--red);font-weight:600}
   .refresh{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:18px}
   #menuBtn{margin-left:6px}
-  @media(max-width:430px){.top .brand{font-size:17px;letter-spacing:.1em}}
+  @media(max-width:430px){.top .brand{font-size:16px;letter-spacing:.04em}}
+  @media(max-width:360px){.top .brand{font-size:14px;letter-spacing:.02em;white-space:nowrap}}
   .menu{position:fixed;inset:0;z-index:40;display:none}
   .menu.show{display:block}
   .menu .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
@@ -63,12 +78,20 @@
   .screen.active{display:block}
 
   /* Hero countdown */
-  .hero{text-align:center;padding:40px 18px 32px;margin:0 -16px;position:relative;overflow:hidden;color:#fff;
-    background:radial-gradient(120% 80% at 85% 0%,rgba(232,36,42,.28),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 14px),linear-gradient(180deg,#141414,#080808)}
-  .hero .when{color:rgba(255,255,255,.75)!important}
-  .hero .clock span{color:rgba(255,255,255,.6)}
-  .hero .cta{border-color:#fff;color:#fff}
-  .hero a{color:#fff}
+  .hero{text-align:center;padding:40px 18px 32px;margin:0 -16px;position:relative;overflow:hidden;color:var(--text);min-height:300px;
+    border-bottom:1px solid var(--line);background:#080808 var(--art,none) no-repeat right center/contain}
+  .hero.waiting{--art:url('art/banners/hero-waiting-wide.webp')}
+  .hero.live{--art:url('art/banners/hero-live-wide.webp')}
+  @media(max-width:619px){
+    .hero{background-position:right bottom;padding-bottom:108px}
+    .hero.waiting{--art:url('art/banners/hero-waiting-narrow.webp')}
+    .hero.live{--art:url('art/banners/hero-live-narrow.webp')}
+  }
+  @media(max-width:340px){.hero{background-image:none}}
+  .hero .when{color:var(--muted)!important}
+  .hero .clock span{color:var(--muted)}
+  .hero .cta{border-color:var(--text);color:var(--text)}
+  .hero a{color:var(--text)}
   .eyebrow{font-size:13px;color:var(--red);letter-spacing:.2em}
   .hero h2{font-size:30px;margin:8px 0 4px;font-weight:500}
   .hero .when{color:var(--muted);font-size:15px}
@@ -121,6 +144,9 @@
   .item .meta{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
   .item .meta .go{color:var(--text);font-weight:600}
   .item.out .name,.item.out .price{color:var(--muted)}
+  .item,.soon,.spot,.opt,.gcard,.acard,.sched,.warn,.tip,a.lk,.empty,.authtabs{border-radius:10px}
+  .spot,.acard,.sched,.authtabs{overflow:hidden}
+  .btn,.cta,.live-banner,.search,.chip,.tag,.drop .date,.feat .flag{border-radius:8px}
   .empty{border:1px dashed var(--line);padding:26px;text-align:center;color:var(--muted);font-size:15px}
 
   /* Coming soon + spotted */
@@ -209,6 +235,15 @@
   .gcard .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:18px}
   .gcard .d{color:var(--muted);font-size:14px;margin-top:3px;line-height:1.4}
   .gcard .chev{color:var(--red);font-size:24px}
+  #guides .gcard{background:#f3e5cc;border-color:#f3e5cc;color:#080808;gap:16px}
+  #guides .gcard .d{color:#493f34}
+  #guides .gcard .chev{color:#080808}
+  #guides .gcard:hover{border-color:var(--red)}
+  .gcard .mi{width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+  .opt h3 .fi{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
+  .dw-types img{width:16px;height:16px;display:block;margin:0 auto}
+  .state-art{display:block;margin:18px auto 6px;width:140px;height:140px;object-fit:contain}
+  .menu .mascot{display:block;width:130px;height:130px;margin:22px auto 0;object-fit:contain}
   .back{display:inline-block;margin-top:18px;color:var(--muted);font-size:14px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase}
   .terms{margin:0;padding:0;list-style:none}
   .terms li{display:flex;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
@@ -225,10 +260,21 @@
   .spots .n a{font-size:13px;color:var(--muted);white-space:nowrap}
   .spots p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  .banner{margin:0 -16px;padding:44px 20px 30px;color:#fff;background:radial-gradient(120% 80% at 85% 0%,rgba(232,36,42,.28),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 14px),linear-gradient(180deg,#141414,#080808);
-    border-bottom:3px solid var(--red)}
-  .banner h2{font-size:34px;margin:6px 0 6px;font-weight:500;letter-spacing:.06em}
-  .banner p{margin:0;max-width:260px;color:rgba(255,255,255,.78);font-size:15px;line-height:1.45}
+  .banner{margin:0 -16px;padding:40px 20px 28px;color:var(--text);min-height:172px;border-bottom:1px solid var(--line);
+    background:#080808 var(--art,none) no-repeat right bottom/contain}
+  .banner > *{position:relative;max-width:58%}
+  .banner.art-guides{--art:url('art/banners/banner-guides-wide.webp')}
+  .banner.art-archive{--art:url('art/banners/banner-archive-wide.webp')}
+  .banner.art-vault{--art:url('art/banners/banner-vault-wide.webp')}
+  @media(max-width:619px){
+    .banner.art-guides{--art:url('art/banners/banner-guides-narrow.webp')}
+    .banner.art-archive{--art:url('art/banners/banner-archive-narrow.webp')}
+    .banner.art-vault{--art:url('art/banners/banner-vault-narrow.webp')}
+    .banner > *,.banner p{max-width:60%}
+  }
+  @media(max-width:340px){.banner{--art:none!important;background-image:none}.banner > *{max-width:100%}}
+  .banner h2{font-size:32px;margin:6px 0 6px;line-height:1.1}
+  .banner p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
   .sched{border:1px solid var(--line)}
   .srow{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-top:1px solid var(--line);min-height:46px}
   .srow:first-child{border-top:0}
@@ -248,7 +294,7 @@
   .drop .date.exp{border-style:dashed}
 
   /* Featured drop */
-  .feat{margin:0 -16px;border-bottom:3px solid var(--red);background:#000;color:#fff}
+  .feat{margin:0 -16px;border-bottom:1px solid var(--line);background:#000;color:var(--text)}
   .feat .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0}
   .feat .flag{background:var(--red);color:#fff;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:12px;padding:5px 10px}
   .feat .cnt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
@@ -346,7 +392,7 @@
 
 <header>
   <div class="top">
-    <img src="logo.png" alt="">
+    <img src="brand/runtime/logo-mark.png" alt="" width="42" height="42">
     <div class="brand h">RatLab <b>Gallery</b></div>
     <button class="refresh" id="refreshBtn" onclick="checkUpdate()" aria-label="Update">↻</button>
     <button class="refresh" id="menuBtn" onclick="toggleMenu()" aria-label="Menu">☰</button>
@@ -372,7 +418,7 @@
 
   <!-- ARCHIVE -->
   <section class="screen" id="archive">
-    <div class="banner">
+    <div class="banner art-archive">
       <div class="eyebrow h">Wednesday drawings</div>
       <h2 class="h">Drop Archive</h2>
       <p id="arcCount">Every Gallery putter from the 2026 Wednesday drawings.</p>
@@ -391,7 +437,7 @@
 
   <!-- WATCH (hidden, password) -->
   <section class="screen" id="watch">
-    <div class="banner">
+    <div class="banner art-vault">
       <div class="eyebrow h">Members only</div>
       <h2 class="h">RatLab Vault</h2>
     </div>
@@ -419,7 +465,7 @@
   <!-- LINKS -->
   <section class="screen" id="links">
     <div style="text-align:center;padding:30px 0 6px">
-      <img src="logo-full.png" alt="Rat Lab Golf" style="width:200px;max-width:70%;height:auto">
+      <img src="brand/runtime/logo-golf-lockup.png" alt="Rat Lab Golf" loading="lazy" width="200" height="142" style="width:200px;max-width:70%;height:auto">
       <h2 class="h" style="font-size:26px;margin:14px 0 6px;font-weight:500;letter-spacing:.14em">Rat Lab <span style="color:var(--red)">Golf</span></h2>
       <p class="note" id="linksBio" style="max-width:380px;margin:0 auto"></p>
     </div>
@@ -431,15 +477,15 @@
 
   <!-- GUIDES INDEX -->
   <section class="screen" id="guides">
-    <div class="banner">
+    <div class="banner art-guides">
       <div class="eyebrow h">Collector's corner</div>
       <h2 class="h">Guides</h2>
       <p>Drawings, Circle Ts, models, and where to eat on the trip.</p>
     </div>
-    <button class="gcard" onclick="go('howto')"><div class="ic"><img src="icons/chars/mad-rabbit.png" alt=""></div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
-    <button class="gcard" onclick="go('circlet')"><div class="ic"><img src="icons/chars/reaper.png" alt=""></div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
-    <button class="gcard" onclick="go('models')"><div class="ic"><img src="icons/chars/lab-rat.png" alt=""></div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
-    <button class="gcard" onclick="go('food')"><div class="ic"><img src="icons/chars/rotten-apple.png" alt=""></div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('howto')"><div class="ic"><img src="icons/objects/runtime/drawing-ticket.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('circlet')"><div class="ic"><img src="icons/objects/runtime/magnifier.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('models')"><div class="ic"><img src="icons/objects/runtime/drafting-compass.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
+    <button class="gcard" onclick="go('food')"><div class="ic"><img src="icons/objects/runtime/burger-and-soda.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></button>
   </section>
 
   <!-- PUTTER MODELS -->
@@ -461,7 +507,7 @@
       <h2 class="h">Food &amp; Drink Around the Gallery</h2>
       <p>Encinitas has a crazy good food scene. Here’s a starting list of local spots for your Gallery trip.</p>
     </div>
-<div class="opt"><h3 class="h">🌮 Seafood &amp; Tacos</h3><ul class="spots"><li><div class="n"><b>Fish Shop</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Fish+Shop+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Famous for the Dorado tacos, shrimp and chowder. A little pricey, but totally worth it.</p></li><li><div class="n"><b>Lobster West</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Lobster+West+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Killer lobster rolls. Pricey, but worth finally trying.</p></li><li><div class="n"><b>Pina</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Pina+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Newer, fancier spot with great ceviche. The location used to turn over constantly, but Pina looks like it’s sticking.</p></li></ul></div><div class="opt"><h3 class="h">🍺 Bars &amp; Happy Hour</h3><ul class="spots"><li><div class="n"><b>Union Kitchen &amp; Tap</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Union+Kitchen+%26+Tap+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li><li><div class="n"><b>Beachside Bar &amp; Grill</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Beachside+Bar+%26+Grill+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li><li><div class="n"><b>Bier Garden</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Bier+Garden+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li></ul><p class="note">All three have solid happy hours and rotating beer lists. Good places to wind down after the Gallery.</p></div><div class="opt"><h3 class="h">🍕 Pizza &amp; Casual Eats</h3><ul class="spots"><li><div class="n"><b>Blue Ribbon Pizza</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Blue+Ribbon+Pizza+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Wood-fired with creative toppings. Don’t miss the parmesan or truffle popcorn starter.</p></li><li><div class="n"><b>Leucadia Pizza</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Leucadia+Pizza+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Big menu, solid pies. Closer to the Best Western if you’re staying up that way.</p></li></ul></div><div class="opt"><h3 class="h">☕ Breakfast &amp; Cafés</h3><ul class="spots"><li><div class="n"><b>Encinitas Café</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Encinitas+Caf%C3%A9+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Old-school diner with a small-town feel. Great breakfast.</p></li><li><div class="n"><b>Honey’s</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Honey%E2%80%99s+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Local go-to for a quick coffee and breakfast stop.</p></li><li><div class="n"><b>St. Tropez Bistro</b><a href="https://www.google.com/maps/search/?api=1&amp;query=St.+Tropez+Bistro+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Right by the Gallery courtyard. Convenient option.</p></li></ul></div><div class="opt"><h3 class="h">🌯 Mexican &amp; Taco Stands</h3><ul class="spots"><li><div class="n"><b>Raul’s</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Raul%E2%80%99s+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Classic taco stand vibe. Been around forever.</p></li><li><div class="n"><b>Filibertos</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Filibertos+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Classic taco stand vibe. Been around forever.</p></li><li><div class="n"><b>The Taco Stand</b><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Taco+Stand+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>A step above fast-food tacos, but expect long lines (20–30 people at lunch).</p></li></ul></div><div class="opt"><h3 class="h">🍽️ Sit-Down &amp; Dinner</h3><ul class="spots"><li><div class="n"><b>Q’ero</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Q%E2%80%99ero+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Upscale Latin American. Very good.</p></li><li><div class="n"><b>Herb &amp; Sea</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Herb+%26+Sea+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Trendy seafood spot. Usually needs a reservation.</p></li><li><div class="n"><b>I Trulli</b><a href="https://www.google.com/maps/search/?api=1&amp;query=I+Trulli+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Cozy Italian.</p></li></ul></div><div class="opt"><h3 class="h">🥗 Organic &amp; Vegan Friendly</h3><ul class="spots"><li><div class="n"><b>Goodonya</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Goodonya+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Healthy, organic menu and great juices.</p></li><li><div class="n"><b>Lotus Café</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Lotus+Caf%C3%A9+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Veggie-forward and casual.</p></li><li><div class="n"><b>East Village Asian Diner</b><a href="https://www.google.com/maps/search/?api=1&amp;query=East+Village+Asian+Diner+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Solid choice. The Monk Bowl is a must-try.</p></li><li><div class="n"><b>Everest Himalayan Cuisine</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Everest+Himalayan+Cuisine+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Has a good reputation.</p></li></ul></div>
+<div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-seafood.svg" alt="" loading="lazy">Seafood &amp; Tacos</h3><ul class="spots"><li><div class="n"><b>Fish Shop</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Fish+Shop+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Famous for the Dorado tacos, shrimp and chowder. A little pricey, but totally worth it.</p></li><li><div class="n"><b>Lobster West</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Lobster+West+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Killer lobster rolls. Pricey, but worth finally trying.</p></li><li><div class="n"><b>Pina</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Pina+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Newer, fancier spot with great ceviche. The location used to turn over constantly, but Pina looks like it’s sticking.</p></li></ul></div><div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-bars.svg" alt="" loading="lazy">Bars &amp; Happy Hour</h3><ul class="spots"><li><div class="n"><b>Union Kitchen &amp; Tap</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Union+Kitchen+%26+Tap+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li><li><div class="n"><b>Beachside Bar &amp; Grill</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Beachside+Bar+%26+Grill+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li><li><div class="n"><b>Bier Garden</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Bier+Garden+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div></li></ul><p class="note">All three have solid happy hours and rotating beer lists. Good places to wind down after the Gallery.</p></div><div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-pizza.svg" alt="" loading="lazy">Pizza &amp; Casual Eats</h3><ul class="spots"><li><div class="n"><b>Blue Ribbon Pizza</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Blue+Ribbon+Pizza+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Wood-fired with creative toppings. Don’t miss the parmesan or truffle popcorn starter.</p></li><li><div class="n"><b>Leucadia Pizza</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Leucadia+Pizza+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Big menu, solid pies. Closer to the Best Western if you’re staying up that way.</p></li></ul></div><div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-breakfast.svg" alt="" loading="lazy">Breakfast &amp; Cafés</h3><ul class="spots"><li><div class="n"><b>Encinitas Café</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Encinitas+Caf%C3%A9+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Old-school diner with a small-town feel. Great breakfast.</p></li><li><div class="n"><b>Honey’s</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Honey%E2%80%99s+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Local go-to for a quick coffee and breakfast stop.</p></li><li><div class="n"><b>St. Tropez Bistro</b><a href="https://www.google.com/maps/search/?api=1&amp;query=St.+Tropez+Bistro+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Right by the Gallery courtyard. Convenient option.</p></li></ul></div><div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-mexican.svg" alt="" loading="lazy">Mexican &amp; Taco Stands</h3><ul class="spots"><li><div class="n"><b>Raul’s</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Raul%E2%80%99s+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Classic taco stand vibe. Been around forever.</p></li><li><div class="n"><b>Filibertos</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Filibertos+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Classic taco stand vibe. Been around forever.</p></li><li><div class="n"><b>The Taco Stand</b><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Taco+Stand+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>A step above fast-food tacos, but expect long lines (20–30 people at lunch).</p></li></ul></div><div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-dinner.svg" alt="" loading="lazy">Sit-Down &amp; Dinner</h3><ul class="spots"><li><div class="n"><b>Q’ero</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Q%E2%80%99ero+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Upscale Latin American. Very good.</p></li><li><div class="n"><b>Herb &amp; Sea</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Herb+%26+Sea+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Trendy seafood spot. Usually needs a reservation.</p></li><li><div class="n"><b>I Trulli</b><a href="https://www.google.com/maps/search/?api=1&amp;query=I+Trulli+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Cozy Italian.</p></li></ul></div><div class="opt"><h3 class="h"><img class="fi" src="icons/ui/food-vegan.svg" alt="" loading="lazy">Organic &amp; Vegan Friendly</h3><ul class="spots"><li><div class="n"><b>Goodonya</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Goodonya+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Healthy, organic menu and great juices.</p></li><li><div class="n"><b>Lotus Café</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Lotus+Caf%C3%A9+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Veggie-forward and casual.</p></li><li><div class="n"><b>East Village Asian Diner</b><a href="https://www.google.com/maps/search/?api=1&amp;query=East+Village+Asian+Diner+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Solid choice. The Monk Bowl is a must-try.</p></li><li><div class="n"><b>Everest Himalayan Cuisine</b><a href="https://www.google.com/maps/search/?api=1&amp;query=Everest+Himalayan+Cuisine+Encinitas+CA" target="_blank" rel="noopener">Map ›</a></div><p>Has a good reputation.</p></li></ul></div>
     <p class="note" style="margin-top:16px">Check hours before you go.</p>
   </section>
 
@@ -580,11 +626,15 @@
   <button onclick="toggleMenu();go('links')">Links</button>
   <button id="menuAcct" onclick="toggleMenu();go('login')">Sign in</button>
   <button onclick="toggleMenu();go('watch')" style="color:var(--red)">Vault 🔒</button>
+  <img class="mascot" src="art/states/menu-mascot.webp" alt="" loading="lazy">
 </div></div>
 
 <script>
-const APP_VERSION = '3.37';
+const APP_VERSION = '3.38';
 const WHATS_NEW = {
+  '3.38': [
+    'New look: the Collector\'s Underground artwork, new rat logo and app icon, illustrated guides, banners and countdown.'
+  ],
   '3.37': [
     'Sign-up now asks for an email. Vault access is a separate switch the owner turns on per account.'
   ],
@@ -876,6 +926,7 @@ function renderHero(){
   if(!drops) return;
   const n = nextDrawing();
   const w = drops.weekly;
+  $('hero').classList.toggle('waiting', !!(n && !n.open)); $('hero').classList.toggle('live', !!(n && n.open));
   if(!n){ $('hero').innerHTML = ''; return; }
   if(n.open){
     const left = Math.max(0, Math.ceil((n.end - Date.now()) / 60000));
@@ -1079,7 +1130,7 @@ function renderFeatured(){
     ${f.intro ? `<p style="font-size:16px;line-height:1.6;margin:22px 0 0">${esc(f.intro)}</p>` : ''}
     ${f.specs ? `<div class="opt"><h3 class="h">Specs</h3><ul class="terms">${f.specs.map(([k,v]) => `<li><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></li>`).join('')}</ul></div>` : ''}
     ${f.stores ? `<div class="opt"><h3 class="h">Where to Buy</h3><p style="margin:0 0 6px;color:var(--muted)">${esc(f.storesNote || '')}</p>
-      ${f.stores.map(s => `<a class="gcard" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="tx"><div class="t">${esc(s.name)}</div></div><div class="chev">›</div></a>`).join('')}</div>` : ''}
+      ${f.stores.map(s => `<a class="gcard" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="mi" style="--m:url('icons/ui/store.svg')"></span><div class="tx"><div class="t">${esc(s.name)}</div></div><div class="chev">›</div></a>`).join('')}</div>` : ''}
     ${f.fine ? `<div class="warn"><b>Good to know:</b><ul class="bul">${f.fine.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`;
   bindSlider('h26Slides', f.images.length);
 }
@@ -1138,7 +1189,7 @@ function renderArchive(){
           <div class="bd"><div class="nm">${esc(p.name)}</div><div class="pr">${esc(p.price)}</div></div>
         </button>`).join('')}</div>`;
   });
-  $('arcList').innerHTML = html || '<div class="empty2">No putters match that search.</div>';
+  $('arcList').innerHTML = html || '<div class="empty2"><img class="state-art" src="art/states/archive-empty.webp" alt="" loading="lazy">No putters match that search.</div>';
 }
 function openPutter(di, pi){
   const d = archive.drops[di], p = d.putters[pi];
@@ -1149,7 +1200,7 @@ function openPutter(di, pi){
     <div style="font-size:20px;font-weight:700">${esc(p.price)}</div>
     <div class="note" style="margin-top:4px">Gallery drawing · ${esc(fmtDrop(d.date))} · ${esc(p.family)}</div>
     ${p.desc ? `<p style="font-size:16px;line-height:1.6;margin:18px 0 0">${esc(p.desc)}</p>` : ''}
-    <a class="gcard" href="${esc(p.post)}" target="_blank" rel="noopener" style="margin-top:20px"><div class="tx"><div class="t">See the forum post</div><div class="d">The Cameron Collector · members only</div></div><div class="chev">›</div></a>`;
+    <a class="gcard" href="${esc(p.post)}" target="_blank" rel="noopener" style="margin-top:20px"><span class="mi" style="--m:url('icons/ui/forum.svg')"></span><div class="tx"><div class="t">See the forum post</div><div class="d">The Cameron Collector · members only</div></div><div class="chev">›</div></a>`;
   bindSlider('pSlides', p.photos.length);
   go('putter');
 }
@@ -1383,7 +1434,7 @@ function dwHistPanel(){
 async function renderWatch(){
   if(!vault) return;
   if(!vault.access){
-    $('watchBox').innerHTML = `<div class="tip" style="margin-top:18px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The owner can turn it on.</div>
+    $('watchBox').innerHTML = `<img class="state-art" src="art/states/vault-locked.webp" alt=""><div class="tip" style="margin-top:6px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The owner can turn it on.</div>
       <a class="back" href="#" onclick="go('login');return false">‹ Your account</a>`;
     return;
   }
@@ -1399,8 +1450,10 @@ async function renderWatch(){
     : !f ? 'Connecting…'
     : ok ? `Watching · checked ${dwAgo(st.checked)}`
     : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
+  const down = !!(dwErr || (f && !ok && st.state !== 'starting'));
   $('watchBox').innerHTML = `
-    <p class="note" style="margin-top:18px">Signed in as <b style="color:var(--text)">${esc(vault.user)}</b>${vault.owner ? ' · owner' : ''}</p>
+    <img class="state-art" style="width:96px;height:96px;margin-bottom:0" src="art/states/${down ? 'watcher-offline' : 'vault-unlocked'}.webp" alt="">
+    <p class="note" style="margin-top:10px;text-align:center">Signed in as <b style="color:var(--text)">${esc(vault.user)}</b>${vault.owner ? ' · owner' : ''}</p>
     <div class="dw-stat" style="margin-top:8px"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
@@ -1423,7 +1476,7 @@ async function renderWatch(){
       <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
     </details>` : ''}
     ${dwHistPanel()}
-    <div class="note dw-types"><span>🟠</span><b>Drop incoming</b><span>60% chance of a drop</span><span>🔴</span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
+    <div class="note dw-types"><span><img src="icons/ui/status-incoming.svg" alt=""></span><b>Drop incoming</b><span>60% chance of a drop</span><span><img src="icons/ui/status-live.svg" alt=""></span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
     ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Owner: your alerts repeat every 10 seconds until you tap one (up to 5 minutes).</p>` : ''}
 `;
 }
