@@ -112,22 +112,25 @@ export class Watcher {
     }
     // ---------- Accounts ----------
     if (p.startsWith('/auth/')) return this.auth(req, p);
-    if (!(await this.authed(req))) return json({ error: 'locked' }, 401);
+    const sess = await this.session(req);
+    if (!sess) return json({ error: 'locked' }, 401);
 
     // Owner: approve / remove accounts
     if (p.startsWith('/admin/')) {
       if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
       const users = (await this.s.get('users')) || {};
-      if (p === '/admin/users') return json({ users: Object.values(users).map(u => ({ name: u.name, status: u.status, created: u.created, approved: u.approved || null, last: u.last || null })) });
-      const { name } = await req.json().catch(() => ({}));
+      if (p === '/admin/users') return json({ users: Object.values(users).map(u => ({ name: u.name, email: u.email || '', status: u.status, vault: hasVault(u), created: u.created, approved: u.approved || null, last: u.last || null })) });
+      const ab = await req.json().catch(() => ({})), name = ab.name, vault = ab.vault;
       const key = String(name || '').toLowerCase(), u = users[key];
       if (!u) return json({ error: 'no such account' }, 404);
-      if (p === '/admin/approve' && req.method === 'POST') { u.status = 'approved'; u.approved = Date.now(); await this.s.put('users', users); return json({ ok: true }); }
+      if (p === '/admin/approve' && req.method === 'POST') { u.status = 'approved'; u.approved = Date.now(); u.vault = !!vault; await this.s.put('users', users); return json({ ok: true }); }
+      if (p === '/admin/vault' && req.method === 'POST') { u.vault = !!vault; await this.s.put('users', users); return json({ ok: true, vault: u.vault }); }
       if (p === '/admin/remove' && req.method === 'POST') {
         delete users[key]; await this.s.put('users', users); await this.endSessions(key); return json({ ok: true });
       }
       return json({ error: 'not found' }, 404);
     }
+    if (!sess.vault) return json({ error: 'no vault access' }, 403);
 
     if (p === '/feed') {
       const [st, alerts, subs] = await Promise.all([this.s.get('status'), this.s.get('alerts'), this.s.get('subs')]);
@@ -197,7 +200,17 @@ export class Watcher {
     const key = name.toLowerCase();
     if (p === '/auth/me') {
       const s = await this.session(req);
-      return s ? json({ user: s.name, owner: !!s.owner }) : json({ error: 'signed out' }, 401);
+      return s ? json({ user: s.name, owner: !!s.owner, vault: !!s.vault, email: s.email || '' }) : json({ error: 'signed out' }, 401);
+    }
+    if (p === '/auth/email' && post) {
+      const s = await this.session(req); if (!s) return json({ error: 'signed out' }, 401);
+      if (s.owner) return json({ error: 'The owner account has no email here.' }, 400);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!EMAIL_RX.test(email)) return json({ error: 'Enter a valid email.' }, 400);
+      const users = (await this.s.get('users')) || {};
+      if (Object.entries(users).some(([k, u]) => k !== s.u && u.email === email)) return json({ error: 'That email is already used.' }, 409);
+      users[s.u].email = email; await this.s.put('users', users);
+      return json({ ok: true, email });
     }
     if (p === '/auth/logout' && post) {
       const t = bearer(req); if (t) await this.s.delete('sess:' + await sha(t));
@@ -206,14 +219,17 @@ export class Watcher {
     if (p === '/auth/signup' && post) {
       if (!/^[a-z0-9_.-]{3,20}$/i.test(name)) return json({ error: 'Username must be 3–20 letters, numbers, dots, dashes or underscores.' }, 400);
       if (pw.length < 8 || pw.length > 200) return json({ error: 'Password must be at least 8 characters.' }, 400);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!EMAIL_RX.test(email)) return json({ error: 'Enter a valid email.' }, 400);
       const users = (await this.s.get('users')) || {};
       if (users[key] || key === OWNER_NAME) return json({ error: 'That username is taken.' }, 409);
+      if (Object.values(users).some(u => u.email === email)) return json({ error: 'That email already has an account.' }, 409);
       if (Object.values(users).filter(u => u.status === 'pending').length >= 25) return json({ error: 'Too many sign-ups waiting. Try again later.' }, 429);
       const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
-      users[key] = { name, salt, hash: await pwHash(pw, salt), status: 'pending', created: Date.now() };
+      users[key] = { name, email, salt, hash: await pwHash(pw, salt), status: 'pending', vault: false, created: Date.now() };
       await this.s.put('users', users);
       // let the owner know on their phone
-      await this.sendTo((await this.s.get('subs')) || [], { title: '👤 New Vault sign-up', body: name + ' is waiting for approval', level: 'test', url: '/#watch' }, null, true).catch(() => 0);
+      await this.sendTo((await this.s.get('subs')) || [], { title: '👤 New Vault sign-up', body: name + ' (' + email + ') is waiting for approval', level: 'test', url: '/#watch' }, null, true).catch(() => 0);
       return json({ ok: true, status: 'pending' });
     }
     if (p === '/auth/login' && post) {
@@ -234,7 +250,8 @@ export class Watcher {
       await this.s.delete(lk);
       const token = b64u(crypto.getRandomValues(new Uint8Array(32)));
       await this.s.put('sess:' + await sha(token), { u: key, name: display, owner, exp: Date.now() + SESSION_MS });
-      return json({ ok: true, token, user: display, owner });
+      const me = await this.session({ headers: new Headers({ Authorization: 'Bearer ' + token }) });
+      return json({ ok: true, token, user: display, owner, vault: !!me.vault, email: me.email || '' });
     }
     return json({ error: 'not found' }, 404);
   }
@@ -243,14 +260,15 @@ export class Watcher {
     const k = 'sess:' + await sha(t), s = await this.s.get(k);
     if (!s) return null;
     if (s.exp < Date.now()) { await this.s.delete(k); return null; }
-    if (!s.owner) { const users = (await this.s.get('users')) || {}; if (!users[s.u] || users[s.u].status !== 'approved') { await this.s.delete(k); return null; } }
-    return s;
+    if (s.owner) return { ...s, vault: true, email: '' };
+    const users = (await this.s.get('users')) || {}, u = users[s.u];
+    if (!u || u.status !== 'approved') { await this.s.delete(k); return null; }
+    return { ...s, vault: hasVault(u), email: u.email || '' };
   }
   async endSessions(key) {
     const all = await this.s.list({ prefix: 'sess:' });
     for (const [k, v] of all) if (v && v.u === key) await this.s.delete(k);
   }
-  async authed(req) { return !!(await this.session(req)); }
   async isOwner(req) { const s = await this.session(req); return !!(s && s.owner); }
 
   async ensureAlarm() {
@@ -477,6 +495,8 @@ export class Watcher {
   }
 }
 
+const EMAIL_RX = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+const hasVault = u => u.vault !== false;   // accounts approved before the Vault switch existed keep access
 const bearer = req => { const h = req.headers.get('Authorization') || ''; return h.startsWith('Bearer ') ? h.slice(7).trim() : ''; };
 async function pwHash(pw, salt) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);

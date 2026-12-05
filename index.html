@@ -331,9 +331,11 @@
   .authtabs{display:flex;border:1px solid var(--line)}
   .authtabs button{flex:1;padding:11px 6px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--muted)}
   .authtabs button.on{background:var(--red-soft);color:var(--text);box-shadow:inset 0 -2px 0 var(--red)}
-  .acct{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  .acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-top:1px solid var(--line)}
+  .acct .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .acct .vlab{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--muted)}
   .acct:first-of-type{border-top:0}
-  .acct .n{flex:1;min-width:0}
+  .acct .n{flex:1 1 180px;min-width:0}
   .acct .n b{display:block;font-weight:600;word-break:break-all}
   .acct .n span{font-size:12px;color:var(--muted)}
   .acct .btn{margin:0;padding:8px 12px;font-size:12px}
@@ -405,6 +407,7 @@
     <div id="watchLogin" style="margin-top:18px">
       <div class="authtabs"><button id="tabIn" class="on" onclick="authMode('in')">Sign in</button><button id="tabUp" onclick="authMode('up')">Create account</button></div>
       <input class="search" id="watchUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input class="search" id="watchEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" style="margin-top:10px;display:none">
       <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
       <button class="btn red" id="authBtn" style="width:100%;margin-top:10px" onclick="authGo()">Sign in</button>
       <p class="note" id="watchErr" style="color:var(--red)"></p>
@@ -580,8 +583,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.36';
+const APP_VERSION = '3.37';
 const WHATS_NEW = {
+  '3.37': [
+    'Sign-up now asks for an email. Vault access is a separate switch the owner turns on per account.'
+  ],
   '3.36': [
     'Owner username is now RatLab.'
   ],
@@ -1178,10 +1184,11 @@ function authMode(m){
   authModeNow = m;
   $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up');
   $('authBtn').textContent = m === 'in' ? 'Sign in' : 'Request access';
+  $('watchEmail').style.display = m === 'in' ? 'none' : '';
   $('watchPw').autocomplete = m === 'in' ? 'current-password' : 'new-password';
   $('watchPw').placeholder = m === 'in' ? 'Password' : 'Password (8+ characters)';
   $('authHint').textContent = m === 'in' ? 'New here? Create an account. The owner approves new accounts before they can get in.'
-    : 'Pick a username and password. You can sign in once the owner approves you.';
+    : 'Pick a username, add your email and a password. You can sign in once the owner approves you.';
   $('watchErr').textContent = ''; $('watchErr').style.color = 'var(--red)';
 }
 async function authPost(path, body){
@@ -1197,15 +1204,17 @@ async function authGo(){
   err.style.color = 'var(--muted)'; err.textContent = authModeNow === 'in' ? 'Signing in…' : 'Sending…';
   try{
     if(authModeNow === 'up'){
-      await authPost('/auth/signup', { username, password });
-      $('watchPw').value = ''; authMode('in');
+      const email = $('watchEmail').value.trim();
+      if(!email){ err.style.color = 'var(--red)'; err.textContent = 'Enter your email.'; return; }
+      await authPost('/auth/signup', { username, email, password });
+      $('watchPw').value = ''; $('watchEmail').value = ''; authMode('in');
       err.style.color = 'var(--green)'; err.textContent = 'Request sent. You can sign in once the owner approves your account.';
       return;
     }
     const j = await authPost('/auth/login', { username, password });
     store.set('rlg_sess', j.token); store.set('rlg_owner', j.owner ? '1' : '');
     $('watchPw').value = ''; err.textContent = '';
-    vault = { user: j.user, owner: !!j.owner };
+    vault = { user: j.user, owner: !!j.owner, access: !!j.vault, email: j.email || '' };
     vaultTouch(); renderAccount();
     const next = afterLogin; afterLogin = null;
     if(next) go(next);
@@ -1221,7 +1230,7 @@ async function watchLoad(){   // already signed in on this device: check the ses
     const r = await fetch(DROP_API + '/auth/me', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } });
     if(r.status === 401){ vaultSignOut(false); return; }
     const j = await r.json();
-    vault = { user: j.user, owner: !!j.owner }; store.set('rlg_owner', j.owner ? '1' : '');
+    vault = { user: j.user, owner: !!j.owner, access: !!j.vault, email: j.email || '' }; store.set('rlg_owner', j.owner ? '1' : '');
     renderAccount(); renderWatch();
   }catch(e){}
 }
@@ -1244,11 +1253,23 @@ function renderAccount(){
   if(!on){ $('acctBox').innerHTML = ''; return; }
   $('acctBox').innerHTML = `
     <p style="font-size:16px;margin:20px 0 0">Signed in as <b>${esc(vault.user)}</b>${vault.owner ? ' <span class="note">· owner</span>' : ''}</p>
-    <button class="gcard" onclick="go('watch')"><div class="tx"><div class="t">Open the Vault</div><div class="d">Drop alerts and the watcher.</div></div><div class="chev">›</div></button>
+    ${vault.owner ? '' : `<div class="opt" style="margin-top:14px"><div class="lab h">Email</div>
+      <div id="emailView" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
+        <span style="word-break:break-all">${vault.email ? esc(vault.email) : '<span style="color:var(--amber)">No email on file yet</span>'}</span>
+        <button class="btn" style="margin:0;padding:8px 12px;font-size:12px" onclick="emailEdit(true)">${vault.email ? 'Change' : 'Add'}</button></div>
+      <div id="emailForm" style="display:none;margin-top:8px"><input class="search" id="emailNew" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(vault.email)}">
+        <div class="dw-row"><button class="btn red" onclick="emailSave()">Save</button><button class="btn" onclick="emailEdit(false)">Cancel</button></div></div></div>`}
+    ${vault.access ? `<button class="gcard" onclick="go('watch')"><div class="tx"><div class="t">Open the Vault</div><div class="d">Drop alerts and the watcher.</div></div><div class="chev">›</div></button>`
+      : `<div class="tip" style="margin-top:14px"><b>Vault</b>Your account doesn't have Vault access. The owner can turn it on.</div>`}
     ${dwAcctsPanel()}
     <button class="btn" style="width:100%;margin-top:18px" onclick="vaultSignOut(true)">Sign out</button>
-    <p class="note" style="margin-top:10px">You're signed out automatically after 15 minutes away from the Vault.</p>`;
+    <p class="note" style="margin-top:10px">You're signed out automatically after 15 minutes away.</p>`;
   if(vault.owner && dwAccts === null){ dwAccts = undefined; dwAcctsLoad().then(renderAccount); }
+}
+function emailEdit(on){ $('emailView').style.display = on ? 'none' : 'flex'; $('emailForm').style.display = on ? '' : 'none'; if(on) $('emailNew').focus(); }
+async function emailSave(){
+  try{ const j = await dwCall('/auth/email', { email: $('emailNew').value.trim() }); vault.email = j.email; toast('Email saved'); renderAccount(); }
+  catch(e){ toast(e.message); }
 }
 /* ---------- Vault auto-lock: 15 minutes away from the Vault ---------- */
 const VAULT_IDLE_MS = 15 * 60000;
@@ -1265,7 +1286,7 @@ async function dwCall(path, body){
     headers: Object.assign(dwAuth(), body ? { 'Content-Type': 'application/json' } : {}),
     body: body ? JSON.stringify(body) : undefined });
   if(r.status === 401){ vaultSignOut(false); throw new Error('Signed out. Sign in again.'); }
-  if(!r.ok) throw new Error('Watcher said ' + r.status);
+  if(!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.error && r.status < 500 ? j.error : 'Watcher said ' + r.status); }
   return r.json();
 }
 async function dwRefresh(){
@@ -1314,9 +1335,13 @@ async function dwHistDownload(){
 }
 let dwAccts = null;
 async function dwAcctsLoad(){ if(!store.get('rlg_owner')) return; try{ dwAccts = (await dwCall('/admin/users')).users; }catch(e){ dwAccts = { error: e.message }; } }
-async function dwAcct(action, name){
-  if(action === 'remove' && !confirm('Remove ' + name + '? They lose Vault access right away.')) return;
-  try{ await dwCall('/admin/' + action, { name }); toast(action === 'approve' ? name + ' approved' : name + ' removed'); await dwAcctsLoad(); renderAccount(); }
+async function dwAcct(action, name, on){
+  if(action === 'remove' && !confirm('Remove ' + name + '? Their account is deleted and they are signed out right away.')) return;
+  try{
+    await dwCall('/admin/' + action, { name, vault: !!on });
+    toast(action === 'approve' ? name + ' approved' + (on ? ' with Vault access' : '') : action === 'vault' ? (on ? 'Vault access on for ' : 'Vault access off for ') + name : name + ' removed');
+    await dwAcctsLoad(); renderAccount();
+  }
   catch(e){ toast(e.message); }
 }
 function dwAcctsPanel(){
@@ -1326,14 +1351,14 @@ function dwAcctsPanel(){
   const list = Array.isArray(a) ? a : [];
   const pend = list.filter(u => u.status === 'pending').sort((x,y) => x.created - y.created);
   const ok = list.filter(u => u.status === 'approved').sort((x,y) => x.name.localeCompare(y.name));
-  const row = (u, btns) => `<div class="acct"><div class="n"><b>${esc(u.name)}</b><span>${u.status === 'pending' ? 'Asked ' + esc(dwAgo(u.created)) : u.last ? 'Last in ' + esc(dwAgo(u.last)) : 'Not signed in yet'}</span></div>${btns}</div>`;
+  const row = (u, btns) => `<div class="acct"><div class="n"><b>${esc(u.name)}</b><span>${u.email ? esc(u.email) + ' · ' : ''}${u.status === 'pending' ? 'Asked ' + esc(dwAgo(u.created)) : u.last ? 'Last in ' + esc(dwAgo(u.last)) : 'Not signed in yet'}</span></div><div class="acts">${btns}</div></div>`;
   const q = n => esc(JSON.stringify(n));
   return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${pend.length ? 'open' : ''}>
     <summary style="cursor:pointer;font-weight:600">Accounts (owner)${pend.length ? ` · <span style="color:var(--red)">${pend.length} waiting</span>` : ''}</summary>
     ${!a ? '<p class="note" style="margin-top:10px">Loading…</p>' : ''}
     ${pend.length ? `<div class="lgroup" style="margin:14px 0 4px">Waiting for approval</div>` + pend.map(u => row(u,
-      `<button class="btn red" onclick='dwAcct("approve",${q(u.name)})'>Approve</button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Deny</button>`)).join('') : ''}
-    ${a ? `<div class="lgroup" style="margin:14px 0 4px">Approved · ${ok.length}</div>` + (ok.length ? ok.map(u => row(u, `<button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Remove</button>`)).join('') : '<p class="note" style="margin:4px 0 0">No approved accounts yet.</p>') : ''}
+      `<button class="btn red" onclick='dwAcct("approve",${q(u.name)},true)'>Approve + Vault</button><button class="btn" onclick='dwAcct("approve",${q(u.name)},false)'>Approve</button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Deny</button>`)).join('') : ''}
+    ${a ? `<div class="lgroup" style="margin:14px 0 4px">Approved · ${ok.length}</div>` + (ok.length ? ok.map(u => row(u, `<span class="vlab">Vault</span><button class="tog ${u.vault ? 'on' : ''}" aria-label="Vault access" onclick='dwAcct("vault",${q(u.name)},${!u.vault})'></button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Remove</button>`)).join('') : '<p class="note" style="margin:4px 0 0">No approved accounts yet.</p>') : ''}
   </details>`;
 }
 function dwHistPanel(){
@@ -1357,6 +1382,11 @@ function dwHistPanel(){
 
 async function renderWatch(){
   if(!vault) return;
+  if(!vault.access){
+    $('watchBox').innerHTML = `<div class="tip" style="margin-top:18px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The owner can turn it on.</div>
+      <a class="back" href="#" onclick="go('login');return false">‹ Your account</a>`;
+    return;
+  }
   if(!dwTimer){ dwTimer = setInterval(() => { if(!document.hidden && curScreen === 'watch'){ vaultTouch(); dwRefresh(); } }, 20000); dwRefresh(); }
   if(!document.hidden && curScreen === 'watch') vaultTouch();
   const f = dwFeed, st = f && f.status || {};
