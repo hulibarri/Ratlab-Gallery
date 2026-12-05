@@ -368,8 +368,7 @@
   <section class="screen" id="watch">
     <div class="banner">
       <div class="eyebrow h">Members only</div>
-      <h2 class="h">RatLab Watch</h2>
-      <p>Checks Scotty Cameron's New Releases every minute and pings your phone when something new drops.</p>
+      <h2 class="h">RatLab Vault</h2>
     </div>
     <div id="watchLogin" style="margin-top:18px">
       <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password">
@@ -541,11 +540,11 @@
   <button onclick="toggleMenu();go('drops')">Releases</button>
   <button onclick="toggleMenu();go('archive')">Archive</button>
   <button onclick="toggleMenu();go('links')">Links</button>
-  <button onclick="toggleMenu();go('watch')" style="color:var(--red)">Watch 🔒</button>
+  <button onclick="toggleMenu();go('watch')" style="color:var(--red)">Vault 🔒</button>
 </div></div>
 
 <script>
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const WHATS_NEW = {
   '2.1': [
     'Archive: search by date — try "Dec 2", "11/12" or "October".',
@@ -1027,7 +1026,7 @@ async function watchLoad(fromButton){
     store.set('rlg_watch', pw); $('watchErr').textContent = ''; $('watchLogin').style.display = 'none';
     renderWatch(d);
     clearInterval(watchTimer); watchTimer = setInterval(() => { if(curScreen === 'watch' && !document.hidden) watchLoad(false); }, 60000);
-  }catch(e){ $('watchErr').textContent = "Couldn't reach RatLab Watch. Try again in a minute."; }
+  }catch(e){ $('watchErr').textContent = "Couldn't reach RatLab Vault. Try again in a minute."; }
 }
 function ago2(t){ return t ? ago(new Date(t).toISOString()) : '—'; }
 function renderWatch(d){
