@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.10';
+const APP_VERSION = '3.11';
 const WHATS_NEW = {
+  '3.11': [
+    'Only the owner\u2019s device can send test alerts.'
+  ],
   '3.10': [
     'Vault: setup steps for getting drop alerts in the ntfy app.'
   ],
@@ -1096,7 +1099,7 @@ let dwFeed = null, dwErr = '', dwTimer = null;
 const dwKey = () => store.get('rlg_watch') || '';
 async function dwCall(path, body){
   const r = await fetch(DROP_API + path, { method: body ? 'POST' : 'GET', cache: 'no-store',
-    headers: Object.assign({ 'X-Vault-Key': dwKey() }, body ? { 'Content-Type': 'application/json' } : {}),
+    headers: Object.assign({ 'X-Vault-Key': dwKey(), 'X-Owner-Token': store.get('rlg_owner') || '' }, body ? { 'Content-Type': 'application/json' } : {}),
     body: body ? JSON.stringify(body) : undefined });
   if(!r.ok) throw new Error(r.status === 401 ? 'The watcher doesn’t know your Vault password yet' : 'Watcher said ' + r.status);
   return r.json();
@@ -1129,7 +1132,12 @@ async function dwAlertsOff(){
   try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
   catch(e){ toast(e.message); }
 }
-async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(e.message); } }
+async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(/403/.test(e.message) ? 'Only the owner can send tests' : e.message); } }
+async function dwClaim(){
+  if(!confirm('Make this device the owner? Only this device will be able to send test alerts.')) return;
+  try{ const r = await dwCall('/owner/claim', {}); store.set('rlg_owner', r.token); toast('This device is the owner'); dwRefresh(); }
+  catch(e){ toast(/403/.test(e.message) ? 'An owner is already set' : e.message); }
+}
 
 async function renderWatch(){
   if(!vault) return;
@@ -1147,7 +1155,7 @@ async function renderWatch(){
     ${!dwStandalone() && !sub ? `<p class="err" style="margin-top:14px">To get alerts on your iPhone, tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p>` : ''}
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
-      <button class="btn" onclick="dwTest()">Send test</button>
+      ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
     </div>
     <p class="note" style="margin-top:10px">🔴 <b>Drop is LIVE</b> — someone says “drop live”. 🟠 <b>Drop chatter</b> — “drop” comes up in 2 messages within 10 minutes. Alerts also go to ntfy.</p>
     ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:18px;background:var(--panel);padding:12px 14px">
@@ -1170,6 +1178,7 @@ async function renderWatch(){
       <div class="t">${esc(a.title)}</div><div class="w">${dwAgo(a.at)} · ${esc(a.author)}</div><p>${esc(a.text)}</p></a>`).join('')}
     <div class="sec h" style="margin-top:22px"><h3>Chatter</h3><small>${recent.length ? 'Tap to open' : ''}</small></div>
     ${recent.map(m => `<a class="dw-msg" href="${esc(m.link)}" target="_blank" rel="noopener"><b>${esc(m.author)}</b><span>${dwAgo(m.at)}</span><br>${esc(m.text || '—')}</a>`).join('') || '<p class="note">Nothing yet.</p>'}
+    ${f && !f.ownerSet && !store.get('rlg_owner') ? `<button class="btn" style="margin-top:24px;margin-right:10px" onclick="dwClaim()">Make this my device</button>` : ''}
     <button class="btn" style="margin-top:24px" onclick="store.set('rlg_watch','');location.reload()">Lock</button>`;
 }
 

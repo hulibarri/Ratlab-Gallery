@@ -67,7 +67,7 @@ export class Watcher {
       const [st, alerts, recent, subs] = await Promise.all([
         this.s.get('status'), this.s.get('alerts'), this.s.get('recent'), this.s.get('subs')]);
       return json({ status: st || { state: 'starting' }, alerts: alerts || [], recent: recent || [],
-        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
+        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', ownerSet: !!(await this.s.get('ownerHash')), rules: RULES.map(r => ({ id: r.id, title: r.title, need: r.need, windowMin: r.windowMin })) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
       const { sub, name } = await req.json();
@@ -83,7 +83,15 @@ export class Watcher {
       await this.s.put('subs', subs);
       return json({ ok: true, devices: subs.length });
     }
+    if (p === '/owner/claim' && req.method === 'POST') { // one-time: the first device to claim becomes the owner
+      if (await this.s.get('ownerHash')) return json({ error: 'owner already set' }, 403);
+      const token = b64u(crypto.getRandomValues(new Uint8Array(24)));
+      await this.s.put('ownerHash', await sha(token));
+      return json({ ok: true, token });
+    }
+    if (p === '/owner/check') return json({ owner: await this.isOwner(req) });
     if (p === '/test' && req.method === 'POST') {
+      if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
       const sent = await this.pushAll({ title: '🧪 Test alert', body: 'RatLab Vault alerts are working.', level: 'test', url: '/#watch' });
       return json({ ok: true, sent });
     }
@@ -98,6 +106,13 @@ export class Watcher {
     const [a, b] = await Promise.all([h(want), h(got)]);
     let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
     return d === 0;
+  }
+
+  async isOwner(req) {
+    const want = await this.s.get('ownerHash'), got = req.headers.get('X-Owner-Token') || '';
+    if (!want || !got) return false;
+    const h = await sha(got); let d = 0; for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ want.charCodeAt(i);
+    return d === 0 && h.length === want.length;
   }
 
   async ensureAlarm() {
@@ -249,6 +264,8 @@ export class Watcher {
     return sent + viaNtfy;
   }
 }
+
+async function sha(t) { return b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))); }
 
 // ---------- Web Push helpers (RFC 8291 aes128gcm + RFC 8292 VAPID) ----------
 const enc = new TextEncoder();
