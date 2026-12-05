@@ -26,6 +26,7 @@ const RULES = [
 
 const ORIGINS = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const POLL_MIN_MS = 40000, POLL_JITTER_MS = 20000; // check every 40–60 s
+const HIST_MIN_MS = 4000, HIST_JITTER_MS = 3000;   // history: one page of 100 messages every 4–7 s
 const KEEP_ALERTS = 60;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -102,6 +103,34 @@ export class Watcher {
       return json({ ok: true, sent });
     }
     if (p === '/check' && req.method === 'POST') { await this.poll(); return json({ ok: true }); }
+
+    // History collection: owner only
+    if (p.startsWith('/history/')) {
+      if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
+      const h = (await this.s.get('hist')) || {};
+      if (p === '/history/status') return json({ running: !!h.running, count: h.count || 0, oldest: h.oldest || null, done: h.done || null, error: h.error || '' });
+      if (p === '/history/start' && req.method === 'POST') {
+        const nh = { ...h, running: true, error: '', until: h.until || Date.now() - 365 * 86400000 };
+        if (h.done) { nh.done = null; } // resume from where it stopped
+        await this.s.put('hist', nh); await this.s.setAlarm(Date.now() + 1000);
+        return json({ ok: true });
+      }
+      if (p === '/history/pause' && req.method === 'POST') { await this.s.put('hist', { ...h, running: false }); return json({ ok: true }); }
+      if (p === '/history/export') {
+        const q = this.sql(); const te = new TextEncoder();
+        let lastTs = -1, lastId = '';
+        const body = new ReadableStream({
+          pull(ctrl) {
+            const rows = q.exec('SELECT id, ts, a, b, c, at FROM msgs WHERE ts > ? OR (ts = ? AND id > ?) ORDER BY ts, id LIMIT 2000', lastTs, lastTs, lastId).toArray();
+            if (!rows.length) { ctrl.close(); return; }
+            const last = rows[rows.length - 1]; lastTs = last.ts; lastId = last.id;
+            ctrl.enqueue(te.encode(rows.map(r => JSON.stringify(r)).join('\n') + '\n'));
+          }
+        }).pipeThrough(new CompressionStream('gzip'));
+        return new Response(body, { headers: { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="ratlab-discord-history.ndjson.gz"', 'Cache-Control': 'no-store' } });
+      }
+      return json({ error: 'not found' }, 404);
+    }
     return json({ error: 'not found' }, 404);
   }
 
@@ -129,10 +158,52 @@ export class Watcher {
   }
 
   async alarm() {
-    let wait = POLL_MIN_MS + Math.floor(Math.random() * POLL_JITTER_MS);
-    try { const w = await this.poll(); if (w) wait = Math.max(wait, w); }
-    catch (e) { await this.setStatus({ state: 'error', error: String(e && e.message || e).slice(0, 200) }); }
-    await this.s.setAlarm(Date.now() + wait);
+    // Live check every 40–60 s; when a history collection is running, one history page every ~5 s in between.
+    const now = Date.now();
+    let nextPoll = (await this.s.get('nextPoll')) || 0;
+    if (now >= nextPoll) {
+      let wait = POLL_MIN_MS + Math.floor(Math.random() * POLL_JITTER_MS);
+      try { const w = await this.poll(); if (w) wait = Math.max(wait, w); }
+      catch (e) { await this.setStatus({ state: 'error', error: String(e && e.message || e).slice(0, 200) }); }
+      nextPoll = Date.now() + wait; await this.s.put('nextPoll', nextPoll);
+    }
+    let next = nextPoll;
+    const h = await this.s.get('hist');
+    if (h && h.running) {
+      let hw = HIST_MIN_MS + Math.floor(Math.random() * HIST_JITTER_MS);
+      try { const w = await this.histPage(h); if (w) hw = Math.max(hw, w); }
+      catch (e) { h.error = String(e && e.message || e).slice(0, 200); h.running = false; await this.s.put('hist', h); }
+      const h2 = await this.s.get('hist');
+      if (h2 && h2.running) next = Math.min(next, Date.now() + hw);
+    }
+    await this.s.setAlarm(Math.max(next, Date.now() + 1000));
+  }
+
+  // ---------- History collection (owner only) ----------
+  sql() {
+    const q = this.state.storage.sql;
+    q.exec('CREATE TABLE IF NOT EXISTS msgs (id TEXT PRIMARY KEY, ts INTEGER, a TEXT, b INTEGER, c TEXT, at INTEGER)');
+    return q;
+  }
+  async histPage(h) {
+    const cid = this.env.DISCORD_CHANNEL_ID;
+    const r = await this.discord(`/channels/${cid}/messages?limit=100` + (h.before ? '&before=' + h.before : ''));
+    if (r.status === 429) { const b = await r.json().catch(() => ({})); return Math.ceil((b.retry_after || 30) * 1000) + 5000; }
+    if (!r.ok) { h.running = false; h.error = 'Discord said ' + r.status; await this.s.put('hist', h); return; }
+    const msgs = await r.json();
+    if (!msgs.length) { h.running = false; h.done = Date.now(); await this.s.put('hist', h); return; }
+    const q = this.sql(); let stop = false, added = 0;
+    for (const m of msgs) {
+      const ts = Date.parse(m.timestamp) || 0;
+      if (ts < h.until) { stop = true; continue; }
+      const a = (await sha('u:' + (m.author && m.author.id))).slice(0, 10);
+      q.exec('INSERT OR IGNORE INTO msgs (id, ts, a, b, c, at) VALUES (?, ?, ?, ?, ?, ?)',
+        m.id, ts, a, m.author && m.author.bot ? 1 : 0, this.text(m).slice(0, 1000), (m.attachments || []).length);
+      added++; h.oldest = Math.min(h.oldest || ts, ts);
+    }
+    h.before = msgs[msgs.length - 1].id; h.count = (h.count || 0) + added; h.error = '';
+    if (stop) { h.running = false; h.done = Date.now(); }
+    await this.s.put('hist', h);
   }
 
   async setStatus(st) {
