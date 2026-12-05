@@ -556,8 +556,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 const WHATS_NEW = {
+  '3.5': [
+    'RatLab Vault now checks scottycameron.com every minute.'
+  ],
   '3.4': [
     'RatLab Vault rebuilt: a headless browser checks scottycameron.com every 5 minutes.',
     'Feed of new items, restocks, drawings, price changes and sold-outs, plus every item on the store.',
@@ -1107,7 +1110,7 @@ function renderWatch(){
   $('watchBox').innerHTML = `
     <div class="vstat${h.anyOk === false ? ' bad' : ''}"><div class="dot"></div>
       <div class="tx">${h.anyOk === false ? 'Checker can\'t reach the store' : `Watching ${live.length} items`}
-        <small>Checked ${esc(ago(vault.checkedAt))} · runs every 5 min${vault.changedAt ? ' · last change ' + esc(ago(vault.changedAt)) : ''}</small></div>
+        <small>Checked ${esc(ago(vault.checkedAt))} · checks every minute${vault.changedAt ? ' · last change ' + esc(ago(vault.changedAt)) : ''}</small></div>
       <button onclick="watchLoad(false);toast('Refreshing…')">Refresh</button></div>
     ${bad.length ? `<ul class="vhealth">${bad.map(p => `<li><b>${esc(p.name)}:</b> ${esc(p.error)}</li>`).join('')}</ul>` : ''}
     <div class="vtabs">${[['feed','Feed'],['new','New'],['all','All items']].map(([k,l]) => `<button class="chip${vaultTab === k ? ' on' : ''}" onclick="vaultTab='${k}';renderWatch()">${l}</button>`).join('')}</div>

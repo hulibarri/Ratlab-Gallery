@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
 
@@ -46,22 +46,8 @@ jobs:
         working-directory: vault
         run: npx playwright install-deps chromium
 
-      - name: Check the store
-        working-directory: vault
+      - name: Check the store every minute
         env:
           VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: node check.mjs
-
-      - name: Save results
-        run: |
-          git add data/vault.enc.json
-          if git diff --cached --quiet; then echo "Nothing to save"; exit 0; fi
-          git config user.name "ratlab-vault"
-          git config user.email "ratlab-vault@users.noreply.github.com"
-          git commit -m "vault: update [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase --autostash -q && git push -q && exit 0
-            sleep 5
-          done
-          exit 1
+        run: bash vault/loop.sh

@@ -1,5 +1,5 @@
 // RatLab Vault checker — headless Chromium pass over the Scotty Cameron Studio Store.
-// Runs on GitHub Actions every 5 minutes. Results are AES-GCM encrypted with the
+// Runs on GitHub Actions once a minute (see loop.sh). Results are AES-GCM encrypted with the
 // Vault password and committed to data/vault.enc.json, so the public repo only
 // ever holds ciphertext. The Vault page decrypts it in the browser.
 
@@ -23,7 +23,7 @@ const ITER = 250000;
 const HEARTBEAT_MIN = 60;   // rewrite the file at least this often so "last checked" stays fresh
 const GONE_AFTER = 2;       // clean checks an item must be missing before it counts as gone
 const FEED_MAX = 400;
-const FAIL_ALERT_AFTER = 6; // ~30 min of failed checks → one heads-up alert
+const FAIL_ALERT_AFTER = 20; // ~20 min of failed checks → one heads-up alert
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 if (!PW) { console.error('VAULT_PASSWORD is not set'); process.exit(1); }
@@ -173,8 +173,7 @@ const firstRun = !prev || !Object.keys(state.items).length;
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.VAULT_CHROME || undefined });
 const ctx = await browser.newContext({ userAgent: UA, viewport: { width: 1366, height: 900 }, locale: 'en-US', timezoneId: 'America/Los_Angeles' });
-const results = [];
-for (const pg of PAGES) results.push(await scrapePage(ctx, pg));
+const results = await Promise.all(PAGES.map(pg => scrapePage(ctx, pg)));
 await browser.close();
 
 for (const r of results) console.log(`${r.ok ? 'OK ' : 'ERR'} ${r.name.padEnd(16)} http=${r.http} items=${r.count}${r.showing != null ? ' showing=' + r.showing : ''} ${r.error}`);
