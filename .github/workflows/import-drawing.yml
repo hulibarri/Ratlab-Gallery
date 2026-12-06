@@ -1,11 +1,12 @@
 name: Import Gallery drawing
 # Adds new Gallery drawing putters to the archive from The Cameron Collector catalog thread.
-# Runs every 3 hours, every day (drops are usually Wednesday 8:30 AM Pacific, but not always, and the forum post can
-# come hours or a day later). Times below are UTC on purpose: checking every 3 hours around the clock makes daylight
-# saving irrelevant. The owner only hears about it when something needs them.
+# Runs once a day, every day, in the evening Pacific time (6:17 PM in winter, 7:17 PM in summer), after the day's forum
+# post is usually up. Drops are usually Wednesday 8:30 AM Pacific but not always; a late post is picked up the next day.
+# The cron time is UTC; the hour of drift between winter and summer time doesn't matter for a once-a-day check.
+# The owner only hears about it when something needs them.
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '17 2 * * *'
   workflow_dispatch:
     inputs:
       drawing_date:

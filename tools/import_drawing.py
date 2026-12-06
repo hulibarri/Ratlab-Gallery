@@ -31,7 +31,7 @@ FORUM = 'https://www.cameroncollector.com/forum/'
 BOARD = FORUM + 'index.php/board,298.{}.html'            # Scotty Cameron Gallery board
 UA = 'RatLabGalleryImporter/1.0 (+https://gallery.ratlabgolf.com)'
 PT = ZoneInfo('America/Los_Angeles')
-ALERT_AFTER_H = 6          # a problem has to last this long (two scheduled runs) before the owner hears about it
+ALERT_AFTER_H = 20         # a problem has to last into the next daily run before the owner hears about it
 PRODUCT_PHOTO = re.compile(r'-\d{6}(?:-main\d+)?\.(?:jpe?g|png|webp)$', re.I)   # official photo names end in the 6-digit product number
 SHOT_DATE = re.compile(r'Screenshot[ _-]?(\d{4})-(\d{2})-(\d{2})', re.I)
 

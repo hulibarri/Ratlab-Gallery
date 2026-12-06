@@ -948,9 +948,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.9"></script>
+<script src="search.js?v=4.10"></script>
 <script>
-const APP_VERSION = '4.9';
+const APP_VERSION = '4.10';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1861,7 +1861,7 @@ function impPanel(){
   const when = r => { try { return new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(e){ return r.at; } };
   return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${bad ? 'open' : ''}>
     <summary style="cursor:pointer;font-weight:600">Archive importer (owner)${bad ? ' · <span style="color:var(--red)">needs you</span>' : ''}</summary>
-    <p class="note" style="margin-top:10px">Checks The Cameron Collector catalog every 3 hours and adds new drawing putters to the archive. You only hear from it when something needs you.</p>
+    <p class="note" style="margin-top:10px">Checks The Cameron Collector catalog once a day and adds new drawing putters to the archive. You only hear from it when something needs you.</p>
     ${impLog === undefined ? '<p class="note">Loading…</p>' : runs.length ? runs.map(r => `<p class="note" style="margin:6px 0 0;color:var(--text)"><b>${esc(when(r))}</b> · ${esc(r.message || r.status)}</p>`).join('') : '<p class="note">No runs logged yet.</p>'}
     <div class="dw-row" style="margin-top:10px"><a class="btn" href="${IMP_RUN}" target="_blank" rel="noopener">Retry on GitHub ›</a></div>
     <p class="note" style="margin-top:6px">On GitHub tap “Run workflow”. If a drop was held because the forum post didn't give a clear date, type the drawing date there.</p>
