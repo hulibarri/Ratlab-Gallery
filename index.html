@@ -894,7 +894,6 @@
     </section>
     <section class="psec" id="drawCard"><div class="hhead"><h2>Wednesday drawing</h2><a class="more" href="#howto" onclick="go('howto');return false">How it works ›</a></div><div class="drawcard" id="hero"></div></section>
     <section class="psec"><div class="hhead"><h2>At Titleist shops</h2></div><div class="rels" id="shopList"></div></section>
-    <section class="psec"><div class="hhead"><h2>Any time</h2></div><div class="rels" id="anyList"></div></section>
     <p class="note" style="margin-top:20px">"Expected" dates are based on last year and aren't announcements.</p>
   </section>
 
@@ -942,9 +941,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.2"></script>
+<script src="search.js?v=4.3"></script>
 <script>
-const APP_VERSION = '4.2';
+const APP_VERSION = '4.3';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1361,9 +1360,7 @@ function renderDrops(){
     }).join('');
   $('shopList').innerHTML = (drops.annual || []).map((a, i) => `
     <div class="rel" id="shop-${i}"><span class="dt">${a.month ? `<small>${MON[a.month - 1]}</small><b>${a.day ? '~' + a.day : '·'}</b>` : '<small>Yearly</small><b>·</b>'}</span>
-      <span><span class="nm">${esc(a.name)}</span><p>Usually ${esc(a.window)} · last year ${esc(a.lastYear)} · ${esc(a.where)}</p><a class="src" href="${esc(a.source)}" target="_blank" rel="noopener">Source ›</a></span><span></span></div>`).join('');
-  $('anyList').innerHTML = (drops.anytime || []).map((a, i) => `
-    <div class="rel" id="any-${i}"><span class="dt"><small>Any</small><b>·</b></span><span><span class="nm">${esc(a.name)}</span><p>${esc(a.note)}</p></span><span></span></div>`).join('');
+      <span><span class="nm">${esc(a.name)}</span><p>${a.statusNote ? esc(a.statusNote) + ' · ' : ''}Usually ${esc(a.window)} · last year ${esc(a.lastYear)} · ${esc(a.where)}</p><a class="src" href="${esc(a.source)}" target="_blank" rel="noopener">Source ›</a></span>${a.status ? `<span class="pill muted">${esc(a.status)}</span>` : '<span></span>'}</div>`).join('');
   setRelView(relView, true);
 }
 let relView = store.get('rlg_relview') === 'table' ? 'table' : 'timeline';

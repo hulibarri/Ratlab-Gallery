@@ -29,13 +29,9 @@
       "window": "mid to late November",
       "lastYear": "2025 My Girl announced Nov 18, available Nov 21, 2025",
       "where": "Select Titleist golf shops",
-      "source": "https://www.scottycameron.com/articles/introducing-the-scotty-cameron-2025-my-girl-limited-release-putter/"
-    }
-  ],
-  "anytime": [
-    {
-      "name": "Limited Release putters",
-      "note": "A few times a year, made in low quantities for select golf shops."
+      "source": "https://www.scottycameron.com/articles/introducing-the-scotty-cameron-2025-my-girl-limited-release-putter/",
+      "status": "Released",
+      "statusNote": "The 2026 My Girl has already been released"
     }
   ]
 }

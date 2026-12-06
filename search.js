@@ -466,14 +466,12 @@
     const D = src.drops || {};
     const fTok = F && F.show ? tokens(F.name)[0] : null;          // e.g. "h26"
     (D.annual || []).forEach((a, i) => {
-      const d = { type: 'release', key: 'shop:' + i, title: a.name, dates: [], sources: ['At Titleist shops'], alsoKeys: [], meta: 'At Titleist shops · usually ' + (a.window || ''), go: { screen: 'drops', el: 'shop-' + i }, boost: 1,
-        fields: [{ text: a.name, w: 4 }, { text: [a.window, a.lastYear, a.where, 'titleist shop'].join(' '), w: 1 }] };
+      const d = { type: 'release', key: 'shop:' + i, title: a.name, dates: [], sources: ['At Titleist shops'], alsoKeys: [], meta: 'At Titleist shops · ' + (a.status ? a.status : 'usually ' + (a.window || '')), go: { screen: 'drops', el: 'shop-' + i }, boost: 1,
+        fields: [{ text: a.name, w: 4 }, { text: [a.statusNote, a.window, a.lastYear, a.where, 'titleist shop'].filter(Boolean).join(' '), w: 1 }] };
       const feat = byKey.get('screen:h26');
       if (feat && fTok && tokens(a.lastYear + ' ' + a.window).includes(fTok)) absorb(feat, d);   // "This year: H26 drops…" is the same release
       else push(d);
     });
-    (D.anytime || []).forEach((a, i) => push({ type: 'release', key: 'any:' + i, title: a.name, dates: [], sources: ['Any time'], meta: 'Any time · ' + (a.note || ''), go: { screen: 'drops', el: 'any-' + i }, boost: 1,
-      fields: [{ text: a.name, w: 4 }, { text: a.note || '', w: 1 }] }));
     if (D.weekly) push({ type: 'release', key: 'weekly', title: 'Wednesday Gallery putter drawing', dates: [], meta: 'Most Wednesdays · live countdown on Releases', go: { screen: 'drops', el: 'drawCard' }, boost: 1,
       fields: [{ text: 'Wednesday Gallery putter drawing countdown', w: 3 }, { text: D.weekly.note || '', w: 1 }] });
     for (const g of src.guides || []) push(g);
