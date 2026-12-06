@@ -9,16 +9,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Diagnose the 403
+      - name: Deploy temporary probe worker
+        id: dep
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: probe
+      - name: Call probe
         run: |
           mkdir -p import-test
-          for u in https://www.scottycameron.com/store/gallery-putters/ https://www.scottycameron.com/ https://www.scottycameron.com/robots.txt "https://api.scottycameron.com/Data/Media/Catalog/1/1000/7206aa9a-df60-452b-afb2-fd268c8617f62026-A082129-stdstylfbwcncbp-083715-main1.jpg"; do
-            echo "== $u" >> import-test/diag.txt
-            curl -s -D - -o body.bin -A "RatLabGalleryImporter/1.0 (+https://gallery.ratlabgolf.com)" "$u" | head -25 >> import-test/diag.txt
-            head -c 600 body.bin | tr -d '\0' >> import-test/diag.txt; echo >> import-test/diag.txt
-          done
-          curl -s https://api.ipify.org >> import-test/diag.txt; echo " (runner IP)" >> import-test/diag.txt
+          url="${{ steps.dep.outputs.deployment-url }}"
+          [ -z "$url" ] && url=$(echo "${{ steps.dep.outputs.command-output }}" | grep -o 'https://[a-z0-9.-]*workers.dev' | head -1)
+          echo "probe at $url" > import-test/probe.txt
+          sleep 10
+          curl -s "$url" >> import-test/probe.txt || echo "call failed" >> import-test/probe.txt
+      - name: Delete probe worker
+        if: always()
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: probe
+          command: delete --force
       - name: Save results
+        if: always()
         run: |
           git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
-          git add import-test; git commit -m "Importer diag" && git push || true
+          git add import-test; git commit -m "Importer probe" && git push || true
