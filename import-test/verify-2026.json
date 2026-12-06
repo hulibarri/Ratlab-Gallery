@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-05T22:51:06.920889-08:00",
+ "mode": "verify",
+ "result": {
+  "at": "2026-12-06T06:51:06Z",
+  "status": "waiting",
+  "kind": "setup",
+  "message": "CC_USERNAME / CC_PASSWORD secrets are not set"
+ }
+}
