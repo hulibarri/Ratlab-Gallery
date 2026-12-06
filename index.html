@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RatLab Gallery">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#0b0a08">
 <title>RatLab Gallery</title>
 <meta name="description" content="Unofficial collector's guide to the Scotty Cameron Gallery: drops, the Wednesday drawing, the archive and guides.">
 <meta property="og:type" content="website">
@@ -25,11 +25,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="brand/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0b0b0b; --panel:#161616; --raised:#1d1b19; --line:#302d28; --line-2:#4a4540; --text:#f3e5cc; --muted:#b9b0a0;
-    --red:#e8242a; --red-ink:#ff5a5f; --red-soft:#241011; --green:#4ade80; --green-soft:#10221a; --amber:#f5c542; --amber-soft:#241f0e;
+    --bg:#0b0a08; --panel:#15130f; --raised:#1e1b16; --line:#2e2922; --line-2:#51493b; --text:#fff3d0; --muted:#c0b59e;
+    --red:#e92329; --red-ink:#ff494a; --red-soft:#2a1111; --ink:#080706; --cream:#fff3d0;
+    --ease:cubic-bezier(.22,.8,.2,1); --ease-io:cubic-bezier(.7,0,.2,1); --green:#4ade80; --green-soft:#10221a; --amber:#f5c542; --amber-soft:#241f0e;
   }
   body.light{
     --bg:#ffffff; --panel:#f6f6f4; --line:#e4e4e0; --text:#111111; --muted:#6b6b66;
@@ -41,9 +42,9 @@
   body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   a{color:inherit}
-  .h{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+  .h{font-family:Archivo,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
   /* Static display headings: Caprasimo (one weight). Dynamic text, labels and numbers stay Inter / Oswald. */
-  .serif,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:Caprasimo,Georgia,serif;font-weight:400;letter-spacing:0;text-transform:none}
+  .serif,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:Archivo,"Arial Black",sans-serif;font-weight:400;letter-spacing:0;text-transform:none}
   .top .brand b{font-weight:400}
   :focus-visible{outline:2px solid var(--text);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -110,7 +111,7 @@
 
   /* ---------- Gallery home ---------- */
   .hubhead{padding:28px 0 0}
-  .hubhead h1{font:400 32px/1.1 Caprasimo,Georgia,serif;margin:0}
+  .hubhead h1{font:400 32px/1.1 Archivo,"Arial Black",sans-serif;margin:0}
   .hubhead p{margin:6px 0 0;color:var(--muted);font-size:15px}
   .hub.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:40px;align-items:start}
   .hub-col{min-width:0}
@@ -145,8 +146,8 @@
   .rel{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
   .rel .dt{display:flex;flex-direction:column;align-items:center;line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
   .rel .dt small{font:600 10px Inter,sans-serif;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-  .rel .dt b{font:500 21px Oswald,sans-serif;font-variant-numeric:tabular-nums}
-  .rel .dt b.word{font:500 15px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:auto 0}
+  .rel .dt b{font:500 21px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+  .rel .dt b.word{font:500 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:auto 0}
   .rel .nm{font:600 14.5px/1.3 Inter,sans-serif}
   .rel p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -154,7 +155,7 @@
   .pcard img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#000;display:block}
   .pcard .bd{padding:10px 12px 12px;display:grid;gap:6px}
   .pcard b{font:600 13px/1.35 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
-  .pcard strong{font:500 15px Oswald,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .pcard strong{font:500 15px Archivo,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
   .subline{margin:-4px 0 10px;font-size:13px;color:var(--muted)}
   .glist{display:grid;gap:10px}
   .gitem{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;text-align:left}
@@ -192,12 +193,12 @@
   .eyebrow{font-size:13px;color:var(--red);letter-spacing:.2em}
   .clock{display:flex;justify-content:center;gap:10px;margin:22px 0 6px}
   .clock div{min-width:70px}
-  .clock b{display:block;font-family:Oswald,sans-serif;font-size:46px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+  .clock b{display:block;font-family:Archivo,sans-serif;font-size:46px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
   .clock span{font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
   .live-banner{display:inline-block;margin-top:18px;background:var(--red);color:#fff;padding:12px 22px;
-    font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+    font-family:Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
   .cta{display:inline-block;margin-top:16px;border:1px solid var(--text);padding:11px 22px;text-decoration:none;
-    font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+    font-family:Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
 
   /* Section headings */
   .sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 14px}
@@ -234,7 +235,7 @@
   .tag.soldout{background:var(--panel);color:var(--muted)}
   .tag.drawing{background:var(--amber-soft);color:var(--amber)}
   .tag.unknown{background:var(--panel);color:var(--muted)}
-  .item .name{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;line-height:1.3;font-weight:500}
+  .item .name{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;line-height:1.3;font-weight:500}
   .item .price{font-size:18px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
   .item .meta{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
   .item .meta .go{color:var(--text);font-weight:600}
@@ -249,14 +250,14 @@
   #soonBox{padding-top:8px}
   .soon .pulse{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
-  .soon .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:19px}
+  .soon .t{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:19px}
   .soon .w{color:var(--red);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
   .soon p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
   .spot{border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
   .spot .ph{background:#000;overflow:hidden}
   .spot .ph img{width:100%;height:auto;display:block}
   .spot .bd{padding:14px 16px 16px}
-  .spot .name{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;line-height:1.3}
+  .spot .name{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;line-height:1.3}
   .spot p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 
   /* Drops */
@@ -264,9 +265,9 @@
   .drop:last-child{border-bottom:1px solid var(--line)}
   .drop .date{width:64px;flex:none;text-align:center;border:1px solid var(--line);padding:8px 0}
   .drop .date .m{font-size:12px;color:var(--red);letter-spacing:.14em}
-  .drop .date .d{font-family:Oswald,sans-serif;font-size:26px;line-height:1.1}
+  .drop .date .d{font-family:Archivo,sans-serif;font-size:26px;line-height:1.1}
   .drop .body{flex:1}
-  .drop .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:18px}
+  .drop .t{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:18px}
   .drop .away{font-size:14px;font-weight:600;margin-top:2px}
   .drop p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
   .drop a.src{font-size:13px;color:var(--muted)}
@@ -280,8 +281,8 @@
   /* Settings */
   .set{border-top:1px solid var(--line);padding:18px 0}
   .set:last-child{border-bottom:1px solid var(--line)}
-  .set .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:17px;margin-bottom:6px}
-  .btn{display:inline-block;margin-top:10px;padding:12px 20px;border:1px solid var(--text);font-family:Oswald,sans-serif;
+  .set .t{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:17px;margin-bottom:6px}
+  .btn{display:inline-block;margin-top:10px;padding:12px 20px;border:1px solid var(--text);font-family:Archivo,sans-serif;
     text-transform:uppercase;letter-spacing:.14em;font-size:14px;text-decoration:none}
   .btn.red{background:var(--red);border-color:var(--red);color:#fff}
   .switch{display:flex;align-items:center;justify-content:space-between}
@@ -341,9 +342,9 @@
   .steps2 li{position:relative;padding:12px 0 12px 46px;border-top:1px solid var(--line);counter-increment:s}
   .steps2 li:first-child{border-top:0}
   .steps2 li::before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border:1px solid var(--text);
-    display:flex;align-items:center;justify-content:center;font-family:Oswald,sans-serif;font-size:16px}
+    display:flex;align-items:center;justify-content:center;font-family:Archivo,sans-serif;font-size:16px}
   .steps2 .when{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
-  .steps2 li b{display:block;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:500;font-size:16px}
+  .steps2 li b{display:block;font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:500;font-size:16px}
   .steps2 .wait{display:block;width:max-content;margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
   .warn{border-left:4px solid var(--red);background:var(--red-soft);padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.5}
   .warn b{color:var(--red)}
@@ -353,14 +354,14 @@
   .steps2 .bul li::before{content:none}
   .rank{counter-reset:r;list-style:none;padding:0;margin:10px 0 0}
   .rank li{counter-increment:r;padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}
-  .rank li::before{content:counter(r);color:var(--red);font-family:Oswald,sans-serif;font-size:18px;width:18px}
+  .rank li::before{content:counter(r);color:var(--red);font-family:Archivo,sans-serif;font-size:18px;width:18px}
 
   .gcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line);padding:16px;margin-top:12px;text-decoration:none;width:100%;text-align:left}
   .gcard:hover{border-color:var(--text)}
   .gcard .ic{width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex:none}
   .gcard .ic img{width:100%;height:100%;object-fit:contain;display:block}
   .gcard .tx{flex:1}
-  .gcard .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:18px}
+  .gcard .t{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:18px}
   .gcard .d{color:var(--muted);font-size:14px;margin-top:3px;line-height:1.4}
   .gcard .chev{color:var(--red);font-size:24px}
   .gidx{display:grid;gap:10px;margin-top:18px}
@@ -381,10 +382,10 @@
   .terms{margin:0;padding:0;list-style:none}
   .terms li{display:flex;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
   .terms li:first-child{border-top:0}
-  .terms .k{flex:none;width:96px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:15px}
+  .terms .k{flex:none;width:96px;font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:15px}
   .terms .v{flex:1}
   .tip{background:var(--panel);padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5}
-  .tip b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-weight:500;font-size:13px;color:var(--red);display:block;margin-bottom:2px}
+  .tip b{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-weight:500;font-size:13px;color:var(--red);display:block;margin-bottom:2px}
   .spots{list-style:none;padding:0;margin:0}
   .spots li{padding:12px 0;border-top:1px solid var(--line)}
   .spots li:first-child{border-top:0}
@@ -405,7 +406,7 @@
   .crow .dt{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .crow .dt.ly{color:var(--muted)}
   .crow.head{background:var(--panel);min-height:40px}
-  .crow.head > div{font:500 12px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+  .crow.head > div{font:500 12px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
   .crow.head .dt.cur{color:var(--text)}
   .crow .na{color:var(--muted);opacity:.7;font-size:13px}
   .crow .tent{color:var(--amber);font-weight:600}
@@ -428,7 +429,7 @@
   /* Featured drop */
   .feat{margin:0 -16px;border-bottom:1px solid var(--line);background:#000;color:var(--text)}
   .feat .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0}
-  .feat .flag{background:var(--red);color:#fff;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:12px;padding:5px 10px}
+  .feat .flag{background:var(--red);color:#fff;font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:12px;padding:5px 10px}
   .feat .cnt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
   .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .slides::-webkit-scrollbar{display:none}
@@ -446,12 +447,12 @@
   .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
   .dots i.on{background:var(--red)}
   .feat .info{padding:8px 18px 18px;text-align:center}
-  .feat .nm{font-family:Oswald,sans-serif;font-size:40px;line-height:1;letter-spacing:.08em;font-weight:500}
-  .feat .sub{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:14px;color:rgba(255,255,255,.7);margin-top:6px}
+  .feat .nm{font-family:Archivo,sans-serif;font-size:40px;line-height:1;letter-spacing:.08em;font-weight:500}
+  .feat .sub{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:14px;color:rgba(255,255,255,.7);margin-top:6px}
   .feat .row{display:flex;justify-content:center;gap:0;margin-top:12px;border:1px solid rgba(255,255,255,.18)}
   .feat .row div{flex:1;padding:12px 6px}
   .feat .row div+div{border-left:1px solid rgba(255,255,255,.18)}
-  .feat .row b{display:block;font-family:Oswald,sans-serif;font-size:24px;font-weight:500;letter-spacing:.04em}
+  .feat .row b{display:block;font-family:Archivo,sans-serif;font-size:24px;font-weight:500;letter-spacing:.04em}
   .feat .row span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
   .feat .row .hot b{color:var(--red)}
 
@@ -461,7 +462,7 @@
   a.lk .ic{width:22px;height:22px;flex:none;background:var(--text);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
   a.lk .t{flex:1}
   a.lk .chev{color:var(--red);font-size:22px;line-height:1}
-  .lgroup{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:12px;color:var(--red);margin:24px 0 10px 2px}
+  .lgroup{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:12px;color:var(--red);margin:24px 0 10px 2px}
 
   .search{width:100%;margin-top:18px;padding:13px 14px;background:var(--panel);border:1px solid var(--line);color:var(--text);
     font:inherit;font-size:16px;border-radius:0;-webkit-appearance:none}
@@ -474,7 +475,7 @@
   .srch select.search{flex:1;width:auto;padding-right:10px;color:var(--text)}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;padding:8px 12px;border:1px solid var(--line);font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
+  .chip{flex:none;padding:8px 12px;border:1px solid var(--line);font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted)}
   .chip.lefty{border-style:dashed}
   .chip.lefty.on{border-style:solid}
   .chip.on{border-color:var(--red);color:var(--text);background:var(--red-soft)}
@@ -487,7 +488,7 @@
   .acard:hover{border-color:var(--red)}
   .acard img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#000;display:block}
   .acard .bd{padding:10px 10px 12px;background:var(--panel);flex:1;display:flex;flex-direction:column}
-  .acard .nm{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:13px;line-height:1.3}
+  .acard .nm{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:13px;line-height:1.3}
   .nfs{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-top:2px}
   .acard .pr{font-weight:700;font-size:14px;margin-top:auto;padding-top:6px}
   .empty2{color:var(--muted);text-align:center;padding:30px 0}
@@ -507,11 +508,11 @@
     background:var(--text);color:var(--bg);padding:11px 18px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
   .toast.show{opacity:1}
   .authtabs{display:flex;border:1px solid var(--line)}
-  .authtabs button{flex:1;padding:11px 6px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--muted)}
+  .authtabs button{flex:1;padding:11px 6px;font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--muted)}
   .authtabs button.on{background:var(--red-soft);color:var(--text);box-shadow:inset 0 -2px 0 var(--red)}
   .acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-top:1px solid var(--line)}
   .acct .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .acct .vlab{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--muted)}
+  .acct .vlab{font-family:Archivo,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--muted)}
   .acct:first-of-type{border-top:0}
   .acct .n{flex:1 1 180px;min-width:0}
   .acct .n b{display:block;font-weight:600;word-break:break-all}
@@ -521,7 +522,7 @@
 
   /* ---------- Gallery 2.0 phase 2: page heads, search, releases, archive, detail ---------- */
   .pagehead{padding:28px 0 4px}
-  .pagehead h1{font:400 32px/1.1 Caprasimo,Georgia,serif;margin:0}
+  .pagehead h1{font:400 32px/1.1 Archivo,"Arial Black",sans-serif;margin:0}
   .pagehead p{margin:6px 0 0;color:var(--muted);font-size:15px}
   .psec{margin-top:28px}
   .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
@@ -551,7 +552,7 @@
   .drawcard .dt2{font-size:13.5px;color:var(--muted);margin-top:2px}
   .drawcard .clock{display:flex;gap:6px;margin:0}
   .drawcard .clock div{min-width:54px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 4px}
-  .drawcard .clock b{font:500 22px Oswald,sans-serif;line-height:1.1;font-variant-numeric:tabular-nums;display:block}
+  .drawcard .clock b{font:500 22px Archivo,sans-serif;line-height:1.1;font-variant-numeric:tabular-nums;display:block}
   .drawcard .clock span{font:600 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
   .drawcard.live{border-color:rgba(232,36,42,.6);background:#1c0c0d}
   .drawcard.live .dk{color:var(--red-ink)}
@@ -591,7 +592,7 @@
   #archive .acard img{height:auto}
   #archive .acard .bd{padding:10px 12px 12px;background:none;gap:6px}
   #archive .acard .nm{font:600 13px/1.35 Inter,sans-serif;text-transform:none;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
-  #archive .acard .pr{font:500 15px Oswald,sans-serif;letter-spacing:.02em;padding-top:0}
+  #archive .acard .pr{font:500 15px Archivo,sans-serif;letter-spacing:.02em;padding-top:0}
   .empty3{text-align:center;padding:28px 0;color:var(--muted);font-size:14.5px}
   .empty3 img{width:120px;height:120px;display:block;margin:0 auto 10px}
   .empty3 b{display:block;color:var(--text);font:600 16px Inter,sans-serif;margin-bottom:4px}
@@ -630,7 +631,7 @@
   .pd-media .feat{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
   .pd-media .slides img{flex-basis:100%;height:auto;aspect-ratio:1}
   .pd-title{font:650 26px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:6px 0 8px}
-  .pd-price{font:500 26px Oswald,sans-serif;letter-spacing:.02em}.pd-price span{font:500 14px Inter,sans-serif;color:var(--muted);letter-spacing:0}
+  .pd-price{font:500 26px Archivo,sans-serif;letter-spacing:.02em}.pd-price span{font:500 14px Inter,sans-serif;color:var(--muted);letter-spacing:0}
   .pd-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .pd-desc{font-size:16px;line-height:1.6;margin:18px 0 0}
   .pd-body .opt{border-radius:12px}
@@ -675,7 +676,7 @@
   .srow .th.cover{object-fit:cover}
   .srow .th.icon{background:var(--panel);padding:6px}
   .srow .cal{width:56px;height:56px;border-radius:10px;flex:none;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
-  .srow .cal small{font:700 10px Inter,sans-serif;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}.srow .cal b{font:500 20px Oswald,sans-serif}
+  .srow .cal small{font:700 10px Inter,sans-serif;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}.srow .cal b{font:500 20px Archivo,sans-serif}
   .srow .tx{flex:1;min-width:0;display:block}
   .srow .tt{font:600 14.5px/1.3 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .srow .tt mark{background:none;color:var(--text);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
@@ -694,6 +695,234 @@
     .sbar{top:0;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
     .sghead{padding:0 0 6px}.srow{padding:8px 0}.srow:hover{background:none}.rrow button.go{padding:0}
   }
+
+  /* =====================================================================================
+     RatLab motion design (approved concept board · RatLab Website Kit tokens)
+     Cream / ink / red, one display family (Archivo, wide), fluid contours, drips.
+     Everything moves on transform / opacity; everything stops for reduced motion.
+     ===================================================================================== */
+  html{background:var(--bg)}
+  body{font-feature-settings:"ss01","cv11"}
+  ::selection{background:var(--red);color:var(--cream)}
+  /* Display type: wide, heavy capitals */
+  .hero-title,.pagehead h1,.hubhead h1,.guide-hero h2,.pd-title,.sec h3,.opt h3,.serif,.hhead h2,.wk h3,.sghead h2,.menu-list button,.homenav button,.portal b{
+    font-family:Archivo,"Arial Black",sans-serif;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.005em}
+  .pagehead h1{font-size:clamp(30px,5.2vw,54px);line-height:.98;margin:0}
+  .pagehead p{font-size:15px;color:var(--muted);margin-top:10px}
+  .hhead h2{font-size:15px;letter-spacing:.02em}
+  .sghead h2{font-size:13px;letter-spacing:.04em}
+  .guide-hero h2{font-size:clamp(26px,4.4vw,44px);line-height:1}
+  .opt h3{font-size:17px;letter-spacing:.01em}
+  .pd-title{font-size:clamp(24px,3.4vw,40px)!important;line-height:1.02}
+  .h,.kick,.eyebrow{font-family:Inter,sans-serif;font-weight:600;letter-spacing:.26em;text-transform:uppercase;font-size:11.5px}
+  .eyebrow,.kick{color:var(--muted)}
+  .kick.red,.pagehead .kick{color:var(--red-ink)}
+  .rel .dt b,.clock b,.pcard strong{font-stretch:75%;font-weight:700}
+  .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+
+  /* ---------- Header: approved wordmark, gliding red underline ---------- */
+  header{background:rgba(11,10,8,.86)}
+  .brandlink .wordmark{width:auto;height:34px;object-fit:contain;transition:transform .5s var(--ease)}
+  .brandlink:hover .wordmark{transform:rotate(-2deg) scale(1.03)}
+  nav.tabs{position:relative}
+  nav.tabs button{font:600 14px Inter,sans-serif;letter-spacing:.01em;background:none!important;color:var(--muted);transition:color .3s}
+  nav.tabs button.on{color:var(--text)}
+  .nav-ink{position:absolute;bottom:2px;left:0;height:3px;width:100px;border-radius:3px;background:var(--red);transform-origin:0 50%;
+    transform:translateX(var(--nx,0)) scaleX(var(--nw,0));transition:transform .55s var(--ease-io);pointer-events:none}
+  .nav-ink.stretch{transition:transform .28s var(--ease-io)}
+  .iconbtn{border-radius:50%;background:transparent;border-color:transparent;transition:background .25s,transform .2s var(--ease)}
+  .iconbtn:hover{background:var(--raised);border-color:var(--line)}
+  .iconbtn:active{transform:scale(.92)}
+  .menubtn{display:none;flex-direction:column;gap:5px;place-items:initial;align-items:center;justify-content:center}
+  .menubtn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--text);transition:transform .35s var(--ease),opacity .2s}
+  .menubtn span:nth-child(2){width:14px;margin-left:6px}
+  @media(max-width:767px){
+    nav.tabs{display:none!important}
+    body{padding-bottom:env(safe-area-inset-bottom)!important}
+    .toast{bottom:calc(20px + env(safe-area-inset-bottom))!important}
+    .menubtn{display:flex}
+    /* account button stays on phones: it carries the signed-in initial */
+    .brandlink .wordmark{height:30px}
+  }
+  /* Mobile menu: a cream sheet that drips down from the top */
+  .menu{position:fixed;inset:0;z-index:60}
+  .menu[hidden]{display:none}
+  .menu::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .35s}
+  .menu.open::before{opacity:1}
+  .menu-panel{position:relative;background:var(--cream);color:var(--ink);padding:calc(10px + env(safe-area-inset-top)) 18px 18px;transform:translateY(-105%);
+    transition:transform .6s var(--ease)}
+  .menu.open .menu-panel{transform:none}
+  .menu-top{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+  .menu-top .wm-ink{height:30px;width:auto;filter:brightness(0)}
+  .menu-x{width:44px;height:44px;position:relative}
+  .menu-x span{position:absolute;left:12px;top:21px;width:20px;height:2px;background:var(--ink);border-radius:2px;transform:rotate(45deg)}
+  .menu-x span+span{transform:rotate(-45deg)}
+  .menu-list{display:flex;flex-direction:column;margin-top:8px}
+  .menu-list button,.homenav button{display:flex;align-items:center;gap:14px;min-height:58px;border-bottom:1.5px solid rgba(8,7,6,.14);font-size:19px;color:var(--ink);text-align:left;
+    opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .5s var(--ease)}
+  .menu.open .menu-list button{opacity:1;transform:none}
+  .menu.open .menu-list button:nth-child(2){transition-delay:.04s}.menu.open .menu-list button:nth-child(3){transition-delay:.08s}
+  .menu.open .menu-list button:nth-child(4){transition-delay:.12s}.menu.open .menu-list button:nth-child(5){transition-delay:.16s}.menu.open .menu-list button:nth-child(6){transition-delay:.2s}
+  .menu-list button i,.homenav button i{margin-left:auto;font-style:normal;transition:transform .3s var(--ease)}
+  .menu-list button:hover i,.homenav button:hover i{transform:translateX(4px)}
+  .menu-drip{position:absolute;left:0;right:0;top:100%;width:100%;height:54px;fill:var(--cream)}
+
+  /* ---------- Liquid curtain (page change) ---------- */
+  .curtain{position:fixed;left:0;right:0;top:0;height:100vh;z-index:70;pointer-events:none;transform:translateY(-120%);visibility:hidden}
+  .curtain .c-body{position:absolute;inset:0 0 0 0;background:var(--cream)}
+  .curtain .c-drip{position:absolute;left:0;top:100%;width:100%;height:16vh;fill:var(--cream);margin-top:-1px}
+  .curtain .c-waves{position:absolute;left:0;bottom:100%;width:100%;height:24vh;margin-bottom:-1px}
+  .curtain .c-waves path{fill:none;stroke:var(--cream);stroke-width:9}
+  .curtain.run{visibility:visible}
+  /* the RatLab rat rides the curtain: rises into place as the cream falls, then drifts on with it */
+  .curtain .c-rat{position:absolute;left:50%;top:50%;width:min(30vw,200px);height:auto;transform:translate(-50%,-46%) scale(.9);opacity:0;transition:transform .5s var(--ease),opacity .3s}
+  .curtain.run .c-rat{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .foot-rat{display:block;width:96px;height:auto;margin:0 auto 18px;transition:transform .6s var(--ease)}
+  .foot-rat:hover{transform:rotate(-4deg) scale(1.04)}
+  .menu-rat{display:block;width:84px;height:auto;margin:18px auto 4px;opacity:.95}
+  @media(max-height:640px){.menu-rat{display:none}}
+
+  /* ---------- Home: hero (ink) dripping into the cream zone ---------- */
+  #now .hero{position:relative;margin:0 calc(50% - 50vw);background:#060504;overflow:hidden;color:var(--cream);isolation:isolate}
+  .hero-in{position:relative;max-width:1200px;margin:0 auto;padding:0 24px;min-height:min(70vh,620px);display:flex;align-items:stretch}
+  #featBox{flex:1;display:flex}
+  .hero .fcard{all:unset;cursor:pointer;flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;position:relative}
+  .hero .fcard:focus-visible{outline:2px solid var(--cream);outline-offset:-6px;border-radius:16px}
+  .hero .hero-copy{position:relative;z-index:2;padding:72px 24px 120px 0;order:-1}
+  .hero .fcard img{background:none;aspect-ratio:1}
+  .hero-copy .eyebrow{color:#c9bc9b;margin-bottom:18px}
+  .hero .hero-title{display:block;font-family:Archivo,"Arial Black",sans-serif;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(34px,5.4vw,70px);line-height:.94;margin:0;color:var(--cream);max-width:13ch}
+  .hero .hero-sub{margin:18px 0 0;color:#cbbf9f;font-size:16px}
+  .hero .btn-cream{margin-top:26px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--cream);color:var(--ink);font:650 14.5px Inter,sans-serif;gap:10px;
+    transition:transform .35s var(--ease),box-shadow .35s}
+  .hero .btn-cream i{font-style:normal;color:var(--red);transition:transform .35s var(--ease)}
+  .hero .fcard:hover .btn-cream{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,243,208,.12)}
+  .hero .fcard:hover .btn-cream i{transform:translateX(4px)}
+  .hero-photo{position:relative;z-index:1;align-self:stretch;display:flex;align-items:center;justify-content:center;margin-right:-24px}
+  .hero-photo img{width:100%;max-width:640px;height:auto;aspect-ratio:1;object-fit:contain;display:block;
+    -webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);
+    transition:transform 1.2s var(--ease)}
+  .hero .fcard:hover .hero-photo img{transform:scale(1.035) rotate(-.6deg)}
+  .hero-contour{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.42}
+  .hero-contour svg{position:absolute;right:-4%;top:-8%;width:66%;height:116%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+  .hero-contour path{fill:none;stroke:var(--cream);stroke-linecap:round}
+  .hero-drip{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:110px;fill:var(--cream);z-index:3;pointer-events:none}
+  .hero.plain .hero-in{min-height:min(52vh,460px)}
+  #featBox{flex:1;display:flex}
+  .hero.plain #featBox{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:center}
+  .hero.plain .hero-copy{order:0}
+  .hero-rat{display:flex;justify-content:center;position:relative;z-index:1;padding:40px 0 110px}
+  .hero-rat img{width:min(250px,60%);height:auto}
+  @media(max-width:767px){.hero.plain #featBox{grid-template-columns:1fr}.hero-rat{order:-1;padding-top:24px}.hero-rat img{width:150px}}
+  @media(max-width:767px){
+    .hero-in{padding:0 16px;min-height:0}
+    .hero .fcard{grid-template-columns:1fr;grid-template-rows:auto auto}
+    .hero-photo{order:-1;margin:0 -16px;max-height:44vh}
+    .hero-photo img{max-width:420px;max-height:44vh}
+    .hero .hero-copy{padding:0 0 96px;order:0}
+    .hero .hero-title{font-size:clamp(30px,9vw,44px)}
+    .hero-drip{height:64px}
+    .hero-contour svg{width:120%;right:-40%;top:-20%;height:90%;opacity:.55}
+  }
+  /* cream zone: the kit's light tokens, so every component inside re-themes itself */
+  #now .cream{--bg:#fff3d0;--panel:#fff9eb;--raised:#fffcf5;--line:#e2d4b2;--line-2:#c9b68c;--text:#080706;--muted:#665d50;--red-ink:#bc1b24;--red-soft:#f9e0d4;
+    --amber:#8a5a00;--amber-soft:#f6e3b4;--green:#23633d;--green-soft:#dcefdc;
+    margin:0 calc(50% - 50vw);padding:8px max(24px,calc((100vw - 1200px)/2 + 24px)) 72px;background:var(--bg);color:var(--text);position:relative}
+  #now .cream .homesearch{background:var(--raised);border:1.5px solid var(--ink);border-radius:999px;height:54px;margin-top:0;box-shadow:0 3px 0 var(--ink);transition:transform .25s var(--ease),box-shadow .25s}
+  #now .cream .homesearch:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--ink)}
+  #now .cream .homesearch:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  #now .cream .homesearch kbd{background:var(--bg);border-color:var(--line-2);color:var(--muted)}
+  #now .cream .pill.muted,#now .cream .pill{border-color:var(--line-2)}
+  #now .cream .pill{background:#f1e3bd;color:var(--text)}#now .cream .pill.amber{background:var(--amber-soft);color:var(--amber)}#now .cream .pill.green{background:var(--green-soft);color:var(--green)}#now .cream .pill.muted{color:var(--muted)}
+  #now .cream .gitem img{background:var(--ink);border-radius:50%;padding:8px;width:44px;height:44px}
+  #now .cream .sight span.tg{color:var(--amber)}
+  #now .cream .acard,#now .cream .pcard,#now .cream .sight,#now .cream .gitem,#now .cream .rel{box-shadow:none}
+  #now .cream .pcard img,#now .cream .sight img{background:#0b0a08}
+  #now .cream .hhead{border-bottom:1.5px solid var(--ink);padding-bottom:8px}
+  #now .cream .more{color:var(--ink);font-weight:600}
+  #now .cream .more::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:8px;vertical-align:1px}
+  .homenav{display:none;flex-direction:column;margin-top:18px}
+  .homenav button{opacity:1;transform:none;font-size:16px;min-height:54px}
+  @media(max-width:767px){.homenav{display:flex}}
+  /* Portals (signature graphics): tilt toward the pointer, rings turn */
+  .portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .portal{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px 18px 20px;border-radius:24px;background:#0b0a08;color:var(--cream);
+    text-align:left;overflow:hidden;transform:perspective(800px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .6s var(--ease),box-shadow .4s;
+    box-shadow:0 3px 0 var(--ink)}
+  .portal:hover{box-shadow:0 14px 40px rgba(8,7,6,.28)}
+  .portal .pg{width:min(150px,70%);aspect-ratio:1;align-self:center;margin:6px 0 12px;transform:translate(var(--px,0),var(--py,0));transition:transform .6s var(--ease)}
+  .portal .pg svg{width:100%;height:100%;display:block;overflow:visible}
+  .portal .pg .rings{transform-origin:128px 128px;animation:spinslow 26s linear infinite;animation-play-state:paused}
+  .portal:hover .pg .rings,.portal:focus-visible .pg .rings{animation-play-state:running}
+  .portal b{font-size:20px;letter-spacing:.01em}
+  .portal small{color:#bfb393;font-size:13px}
+  .portal::after{content:'→';position:absolute;right:18px;bottom:18px;color:var(--red-ink);font-size:18px;transition:transform .35s var(--ease)}
+  .portal:hover::after{transform:translateX(4px)}
+  @keyframes spinslow{to{transform:rotate(360deg)}}
+  @media(max-width:767px){
+    .portals{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px -16px 0;padding:0 16px 8px;scrollbar-width:none}
+    .portals::-webkit-scrollbar{display:none}
+    .portal{scroll-snap-align:start}
+  }
+
+  /* ---------- Contour ripple on photos and cards (pointer-centred rings) ---------- */
+  .rip{position:relative;overflow:hidden;isolation:isolate}
+  .rip::after{content:'';position:absolute;inset:-60%;pointer-events:none;z-index:3;opacity:0;
+    background:repeating-radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0 14px,rgba(255,243,208,.55) 15px 16.5px,transparent 17.5px 30px);
+    -webkit-mask-image:radial-gradient(circle at var(--x,50%) var(--y,50%),#000 0,#000 18%,transparent 46%);mask-image:radial-gradient(circle at var(--x,50%) var(--y,50%),#000 0,#000 18%,transparent 46%);
+    transform:scale(.6);transition:opacity .5s,transform .9s var(--ease)}
+  .rip.rippling::after{opacity:.9;transform:scale(1)}
+  .acard img,.pcard img,.sight img{transition:transform .8s var(--ease),filter .6s}
+  .acard:hover img,.pcard:hover img{transform:scale(1.045)}
+  .acard,.pcard,.gcard,.sight,.gitem,.rel,.btn-line,.chip,.pill-btn{transition:transform .35s var(--ease),border-color .3s,box-shadow .35s,background .3s}
+  .acard:hover,.pcard:hover,.gcard:hover,.sight:hover,.gitem:hover{transform:translateY(-3px)}
+  .acard:active,.pcard:active,.gcard:active,.sight:active,.gitem:active,.btn-line:active,.btn-cream:active{transform:scale(.98)}
+  .acard .bd{position:relative}
+  #archive .acard .nm::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:2px}
+
+  /* ---------- Scroll reveals ---------- */
+  .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:var(--rd,0s)}
+  .rv.in{opacity:1;transform:none}
+  .agrid .acard{animation:rise .7s var(--ease) both}
+  #archive.typing .agrid .acard{animation:none}
+  .agrid .acard:nth-child(2){animation-delay:.04s}.agrid .acard:nth-child(3){animation-delay:.08s}.agrid .acard:nth-child(4){animation-delay:.12s}
+  .agrid .acard:nth-child(5){animation-delay:.16s}.agrid .acard:nth-child(6){animation-delay:.2s}.agrid .acard:nth-child(n+7){animation-delay:.24s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+
+  /* ---------- Page headers: wide title with a slowly flowing contour on the right ---------- */
+  .pagehead{position:relative;padding-top:44px;padding-bottom:10px}
+  .pagehead .pc{position:absolute;right:calc(50% - 50vw);top:0;width:min(520px,60vw);height:100%;min-height:180px;pointer-events:none;opacity:.55;z-index:-1;-webkit-mask-image:radial-gradient(120% 90% at 100% 30%,#000 35%,transparent 80%);mask-image:radial-gradient(120% 90% at 100% 30%,#000 35%,transparent 80%)}
+  .pagehead .pc svg{width:100%;height:100%}
+  .pagehead .pc path{fill:none;stroke:var(--cream);stroke-linecap:round}
+  .screen{position:relative;isolation:isolate}
+  @media(max-width:767px){.pagehead{padding-top:30px}.pagehead .pc{opacity:.4;width:80vw}}
+
+  /* ---------- Archive per concept: big header, pill search, card labels ---------- */
+  #archive .arcbar input,#arcSearch{border-radius:999px!important}
+  #archive .agrid{gap:14px}
+  #archive .acard{border-radius:16px;background:#0f0d0b;border:1px solid var(--line)}
+  #archive .acard:hover{border-color:var(--line-2)}
+  #archive .acard .bd{padding:10px 12px 12px}
+  #archive .acard .nm{font-size:13.5px;font-weight:600}
+  .wk h3{font-size:13px;letter-spacing:.04em}
+
+  /* ---------- Shared components ---------- */
+  .btn-line,.btn{border-radius:999px!important}
+  .gcard,.gitem,.sight,.pcard,.rel,.opt,.tip,.authcard,.idrow,.vstat{border-radius:18px}
+  .pill{letter-spacing:.02em}
+  .pd-media .feat{border-radius:20px}
+  .sitefoot{position:relative;border-top:0;padding-top:64px!important;margin-top:40px}
+  .sitefoot::before{content:'';position:absolute;left:0;right:0;top:0;height:40px;opacity:.35;
+    background:url("art/patterns/contour-waves-dark.svg") center/240px repeat-x}
+  /* View-transition timing (photo to detail, and the drip reveal fallback) */
+  ::view-transition-group(photo){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+  @media(prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none}
+    .curtain{display:none}
+    .portal{transform:none!important}
+    ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -701,28 +930,66 @@
 <header>
   <div class="top">
     <a class="brandlink" href="#now" onclick="go('now');return false" aria-label="RatLab Gallery home">
-      <img src="brand/mark.webp" alt="" width="36" height="36"><span class="brand">RatLab <b>Gallery</b></span></a>
+      <img class="wordmark" src="brand/wordmark.webp" alt="RatLab" width="113" height="48"><span class="brand sr">RatLab Gallery</span></a>
     <nav class="tabs" aria-label="Primary">
       <button data-go="now" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z M9.5 21v-6.5h5V21"/></svg>Gallery</button>
       <button data-go="drops"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5v5M16 2.5v5M3 11h18"/></svg>Releases</button>
       <button data-go="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v11h14V9M9.5 13.5h5"/></svg>Archive</button>
       <button data-go="guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.5 6.5 4 3 4.8v14.5c3.5-.8 6.5-.3 9 1.7 2.5-2 5.5-2.5 9-1.7V4.8C17.5 4 14.5 4.5 12 6.5zM12 6.5V21"/></svg>Guides</button>
+      <span class="nav-ink" aria-hidden="true"></span>
     </nav>
     <div class="tools">
       <button class="iconbtn" id="searchBtn" onclick="openSearch()" aria-label="Search the archive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
       <button class="iconbtn" id="acctBtn" onclick="acctToggle()" aria-label="Account" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg></button>
+      <button class="iconbtn menubtn" id="menuBtn" onclick="menuToggle()" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
 
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu-panel">
+    <div class="menu-top"><img src="brand/wordmark.webp" alt="RatLab" width="113" height="48" class="wm-ink"><button class="menu-x" onclick="menuToggle(false)" aria-label="Close menu"><span></span><span></span></button></div>
+    <nav class="menu-list" aria-label="Site">
+      <button onclick="menuGo('now')"><img src="art/icons/light/gallery.svg" alt="" width="28" height="28">Gallery<i>→</i></button>
+      <button onclick="menuGo('archive')"><img src="art/icons/light/archive.svg" alt="" width="28" height="28">Archive<i>→</i></button>
+      <button onclick="menuGo('guides')"><img src="art/icons/light/lab-flask.svg" alt="" width="28" height="28">Guides<i>→</i></button>
+      <button onclick="menuGo('drops')"><img src="art/icons/light/release-calendar.svg" alt="" width="28" height="28">Releases<i>→</i></button>
+      <button onclick="menuToggle(false);openSearch()"><img src="art/icons/light/search.svg" alt="" width="28" height="28">Search<i>→</i></button>
+      <button onclick="menuToggle(false);acctToggle(true)"><img src="art/icons/light/profile.svg" alt="" width="28" height="28">Account<i>→</i></button>
+    </nav>
+    <img class="menu-rat" src="brand/rat-ink.webp" alt="" width="480" height="637" loading="lazy" decoding="async">
+    <svg class="menu-drip" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V18C380 18 376 30 372 44C369 54 360 54 358 44C355 30 350 20 330 20C300 20 296 24 292 34C290 40 284 40 282 34C278 24 262 20 240 20C210 20 206 30 204 46C202 58 190 58 188 46C186 30 180 22 160 22C130 22 126 26 122 36C120 42 114 42 112 36C108 26 96 18 70 18C50 18 46 28 44 40C42 50 32 50 30 40C28 28 22 18 0 18Z"/></svg>
+  </div>
+</div>
+
+<!-- liquid curtain for page changes -->
+<div class="curtain" id="curtain" aria-hidden="true"><div class="c-body"></div><img class="c-rat" src="brand/rat-ink.webp" alt="" width="480" height="637" decoding="async"><svg class="c-drip" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 0H1200V40C1160 40 1150 70 1146 104C1142 138 1118 138 1114 104C1110 70 1100 46 1050 46C990 46 980 58 974 82C970 98 956 98 952 82C946 56 930 44 860 44C800 44 790 70 786 120C783 152 760 152 757 120C753 74 742 50 690 50C630 50 618 60 612 76C608 88 596 88 592 76C586 58 570 42 500 42C440 42 430 66 426 96C422 124 402 124 398 96C394 66 382 48 330 48C280 48 268 58 262 72C258 82 246 82 242 72C236 56 222 40 160 40C110 40 100 62 96 88C92 112 74 112 70 88C66 62 56 40 0 40Z"/></svg><svg class="c-waves" viewBox="0 0 1200 220" preserveAspectRatio="none"></svg></div>
+
 <main>
   <!-- NOW -->
   <section class="screen active" id="now">
-    <div class="hubhead"><h1>At the Gallery</h1><p>Collector intelligence, in one place.</p></div>
+    <section class="hero" id="featSec">
+      <div class="hero-contour" aria-hidden="true"></div>
+      <div class="hero-in"><div class="hhead sr"><h2>Featured release</h2><span class="pill" id="featPill"></span></div>
+        <div id="featBox"><div class="hero-copy"><div class="eyebrow">RatLab Gallery</div><h1 class="hero-title">At the Gallery</h1><p class="hero-sub">Collector intelligence, in one place.</p></div><span class="hero-rat"><img src="brand/rat-cream.webp" alt="" width="480" height="637" decoding="async"></span></div></div>
+      <svg class="hero-drip" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V64C60 64 90 60 120 60C170 60 180 74 184 92C187 106 200 106 203 92C208 70 220 58 300 58C420 58 432 70 436 82C440 94 452 94 456 82C462 62 480 50 560 50C640 50 652 64 656 96C659 118 680 118 683 96C687 66 700 54 790 54C880 54 890 66 894 78C898 90 910 90 914 78C920 60 936 52 1010 52C1080 52 1090 64 1094 84C1097 98 1110 98 1113 84C1118 64 1130 60 1200 60V120Z"/></svg>
+    </section>
+    <div class="cream">
+    <div class="hubhead sr"><h1>At the Gallery</h1><p>Collector intelligence, in one place.</p></div>
     <button class="homesearch" onclick="openSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="homeSearchTx">Search putters, models, releases and guides</span><kbd>/</kbd></button>
     <div class="dnote" id="drawNote" role="status" hidden></div>
+    <nav class="homenav" aria-label="Explore">
+      <button onclick="go('archive')"><img src="art/icons/light/archive.svg" alt="" width="26" height="26">Archive<i>→</i></button>
+      <button onclick="go('guides')"><img src="art/icons/light/lab-flask.svg" alt="" width="26" height="26">Guides<i>→</i></button>
+      <button onclick="go('drops')"><img src="art/icons/light/release-calendar.svg" alt="" width="26" height="26">Releases<i>→</i></button>
+      <button onclick="acctToggle(true)"><img src="art/icons/light/profile.svg" alt="" width="26" height="26">Account<i>→</i></button>
+    </nav>
+    <div class="portals" aria-label="Explore the lab">
+      <button class="portal" onclick="go('archive')" data-portal="archive-portal"><span class="pg"></span><b>Archive</b><small>Every drawing putter since 2023</small></button>
+      <button class="portal" onclick="go('drops')" data-portal="identify-portal"><span class="pg"></span><b>Releases</b><small>What drops next, and when</small></button>
+      <button class="portal" onclick="go('guides')" data-portal="lab-portal"><span class="pg"></span><b>Guides</b><small>Build · Care · Collect</small></button>
+    </div>
     <div class="hub">
-      <section class="hsec hs-feat" id="featSec"><div class="hhead"><h2>Featured release</h2><span class="pill" id="featPill"></span></div><div id="featBox"><div class="fcard sk-card"><span class="sk" style="aspect-ratio:1;display:block"></span><div class="copy"><span class="sk sk-s" style="width:30%"></span><span class="sk sk-h"></span><span class="sk sk-s" style="width:40%"></span></div></div></div></section>
       <section class="hsec hs-now" id="nowSec"><div class="hhead"><h2>In the Gallery now</h2><span class="pill muted" id="nowCount"></span></div><div class="sightings" id="spottedBox"><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div></div></section>
       <section class="hsec hs-up"><div class="hhead"><h2>Upcoming releases</h2><a class="more" href="#drops" onclick="go('drops');return false">All releases ›</a></div><div class="rels" id="soonBox"><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div></div></section>
       <section class="hsec hs-latest" id="latestSec"><div class="hhead"><h2>Latest drops</h2><a class="more" href="#archive" onclick="go('archive');return false">Archive ›</a></div><p class="subline" id="latestSub"></p><div class="pgrid" id="latestBox"><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div></div></section>
@@ -732,6 +999,7 @@
         <button class="gitem" onclick="go('models')"><img src="art/icons/books.svg" alt="" width="48" height="48" loading="lazy"><div><b>Putter Models</b><span>Head shapes and model names</span></div><span class="chev">›</span></button>
         <button class="gitem" onclick="go('food')"><img src="art/icons/globe.svg" alt="" width="48" height="48" loading="lazy"><div><b>Food &amp; Drink</b><span>Where to eat around the Gallery</span></div><span class="chev">›</span></button>
       </div></section>
+    </div>
     </div>
   </section>
 
@@ -932,6 +1200,7 @@
 </main>
 
 <footer class="sitefoot">
+  <img class="foot-rat" src="brand/rat-cream.webp" alt="RatLab Golf" width="480" height="637" loading="lazy" decoding="async">
   Unofficial fan tracker. Not affiliated with Scotty Cameron, Titleist or Acushnet. Dates and prices can change.
   <div style="margin-top:6px"><a href="#links" onclick="go('links');return false">Rat Lab Golf links</a> · <a href="#login" onclick="go('login');return false">Account</a></div>
   <div class="ver h" id="ver"></div>
@@ -962,9 +1231,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=5.0"></script>
+<script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '5.0';
+const APP_VERSION = '6.0-preview';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1207,15 +1476,16 @@ const GUIDE_IDS = ['howto','circlet','models','food'];
 const scrollMem = {};
 let curScreen = null;
 const DETAIL = {putter:'archive', h26:'now', howto:'guides', circlet:'guides', models:'guides', food:'guides'};
-function go(id, fromHistory){
+function goNow(id, fromHistory){
   if(!$('acctSheet').hidden) acctToggle(false);
+  if(!$('menu').hidden) menuToggle(false);
   if(!$('fSheet').hidden) closeFilters(true);
   if(id === 'watch' && !store.get('rlg_sess')){ afterLogin = 'watch'; id = 'login'; }
   if(curScreen) scrollMem[curScreen] = window.scrollY;
   const back = DETAIL[curScreen] === id;        // leaving a detail page for its list
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   const tab = GUIDE_IDS.includes(id) ? 'guides' : id === 'h26' ? 'now' : id === 'putter' ? 'archive' : id;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   store.set('rlg_tab', id);
   if(!fromHistory && curScreen && curScreen !== id) history.pushState({screen:id, depth:((history.state && history.state.depth) || 0) + 1}, '');
   document.body.classList.toggle('searching', id === 'search');
@@ -1225,8 +1495,8 @@ function go(id, fromHistory){
   requestAnimationFrame(() => window.scrollTo(0, y));
 }
 function goBack(fallback){ if(history.state && history.state.depth > 0) history.back(); else go(fallback); }
-window.addEventListener('popstate', e => { const s = e.state && e.state.screen; go(s && $(s) ? s : 'now', true); });
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.go));
+window.addEventListener('popstate', e => { const s = e.state && e.state.screen; const id = s && $(s) ? s : 'now'; if(!popMorph(id)) go(id, true); });
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.go));
 
 /* ---------- Time helpers ---------- */
 // Offset (minutes) of a time zone at a given instant
@@ -1477,14 +1747,15 @@ function bindSlider(id, n){
 }
 function renderFeatured(){
   const f = featured;
-  if(!f || !f.show){ $('featBox').innerHTML = ''; $('h26Box').innerHTML = ''; $('featSec').hidden = true; return; }
-  $('featSec').hidden = false;
+  if(!f || !f.show){ $('featBox').innerHTML = `<div class="hero-copy"><div class="eyebrow">RatLab Gallery</div><h1 class="hero-title">At the Gallery</h1><p class="hero-sub">Collector intelligence, in one place.</p></div><span class="hero-rat"><img src="brand/rat-cream.webp" alt="" width="480" height="637" decoding="async"></span>`; $('h26Box').innerHTML = ''; $('featSec').classList.add('plain'); return; }
+  $('featSec').classList.remove('plain');
   const fd = isDate(f.date) ? toDate(f.date) : null;
   $('featPill').textContent = fd ? MON[fd.getMonth()] + ' ' + fd.getDate() + ' · ' + daysAway(fd) : '';
-  $('featBox').innerHTML = `<button class="fcard" onclick="go('h26')" aria-label="${esc(f.name + ' ' + (f.subtitle || ''))}, view details">
-    <img src="${esc(f.images[0])}" alt="" width="500" height="500">
-    <div class="copy"><div class="kick">${esc(f.eyebrow || 'Featured')}</div><h3>${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h3>
-      <p>${esc(f.price || '')}${f.price ? ' retail' : ''}</p><span class="btn-cream">View details ›</span></div></button>`;
+  $('featBox').innerHTML = `<button class="fcard" onclick="openFeatured(this)" aria-label="${esc(f.name + ' ' + (f.subtitle || ''))}, view details">
+    <span class="hero-photo"><img src="${esc(f.images[0])}" alt="" width="900" height="900" fetchpriority="high"></span>
+    <div class="copy hero-copy"><div class="eyebrow">RatLab Gallery · Featured release${fd ? ' · ' + esc(MON[fd.getMonth()] + ' ' + fd.getDate()) : ''}</div>
+      <h3 class="hero-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h3>
+      <p class="hero-sub">${esc(f.price || '')}${f.price ? ' retail' : ''}${fd ? ' · ' + esc(daysAway(fd)) : ''}</p><span class="btn-cream">View release <i>→</i></span></div></button>`;
 
   // Detail page
   const [y,m,d] = f.date.split('-').map(Number);
@@ -2020,7 +2291,7 @@ function renderAcctBtn(){
 }
 // Desktop (1024px+): the home page becomes two independent columns, so neither column waits on the other's row heights.
 // Phones and tablets keep one column in reading order: featured, in the Gallery now, upcoming, latest drops, guides.
-const HUB_ORDER = ['hs-feat','hs-now','hs-up','hs-latest','hs-guides'], HUB_LEFT = ['hs-feat','hs-now','hs-latest'], HUB_RIGHT = ['hs-up','hs-guides'];
+const HUB_ORDER = ['hs-up','hs-now','hs-latest','hs-guides'], HUB_LEFT = ['hs-now','hs-latest'], HUB_RIGHT = ['hs-up','hs-guides'];
 const hubMQ = window.matchMedia('(min-width:1024px)');
 function layoutHub(){
   const hub = document.querySelector('.hub'), get = c => hub.querySelector('.' + c);
@@ -2279,7 +2550,7 @@ buildTocs(); setHdrVar(); addEventListener('resize', setHdrVar);
 if(store.get('rlg_sess')) watchLoad();
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ vaultAutoLock(); if((curScreen === 'watch' || curScreen === 'login') && vault) vaultTouch(); } });
 setInterval(vaultAutoLock, 30000);
-$('arcSearch').addEventListener('input', e => { arcQ = e.target.value; renderArchive(); });
+$('arcSearch').addEventListener('input', e => { arcQ = e.target.value; $('archive').classList.add('typing'); clearTimeout(window._arcT); window._arcT = setTimeout(() => $('archive').classList.remove('typing'), 600); renderArchive(); });
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 $('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
 const hashTab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
@@ -2295,6 +2566,187 @@ window.addEventListener('pageshow', e => { if(e.persisted) autoUpdate(); });
 setInterval(renderHero, 1000);
 setInterval(() => { if(!document.hidden) load(false); }, 120000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) load(false); });
+
+/* =====================================================================================
+   RatLab motion: liquid page curtain, gliding nav underline, mobile drip menu, fluid contour
+   lines, scroll reveals, contour ripples, interactive portals, photo-to-detail transitions.
+   Pure DOM + Web Animations + SMIL. Turned off for reduced motion; page changes stay
+   instant for automated test browsers (?nomotion forces the same).
+   ===================================================================================== */
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+const MOTION = () => !RM.matches && !navigator.webdriver && !/[?&]nomotion\b/.test(location.search);
+var booted = false, curtainBusy = false, inVT = false;
+setTimeout(() => { booted = true; }, 700);
+
+// ---- fluid contour lines (parallel waves that slowly breathe) ----
+function contourPaths(n, w, h, gap, amp, ph){
+  const out = [], steps = 9;
+  for(let i = 0; i < n; i++){
+    const pts = [];
+    for(let k = 0; k <= steps; k++){
+      const x = -w * .1 + (w * 1.2) * k / steps;
+      const y = h * .15 + i * gap + amp * Math.sin(k * .9 + ph + i * .18) + amp * .45 * Math.sin(k * 1.7 + ph * 1.6 - i * .1);
+      pts.push([x, y]);
+    }
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for(let k = 0; k < pts.length - 1; k++){          // Catmull-Rom -> cubic Bézier: smooth, organic curves
+      const p0 = pts[k - 1] || pts[k], p1 = pts[k], p2 = pts[k + 1], p3 = pts[k + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    out.push(d);
+  }
+  return out;
+}
+function contourSVG({ n = 8, w = 600, h = 400, gap = 22, amp = 34, stroke = 8, dur = 11, animate = true }){
+  const A = contourPaths(n, w, h, gap, amp, 0), B = contourPaths(n, w, h, gap, amp * 1.15, 1.9);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` + A.map((d, i) =>
+    `<path d="${d}" stroke-width="${stroke}">${animate ? `<animate attributeName="d" dur="${dur + i * .35}s" repeatCount="indefinite" values="${d};${B[i]};${d}" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>` : ''}</path>`).join('') + '</svg>';
+}
+const contourIO = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => {
+  const svg = e.target.querySelector('svg'); if(!svg || !svg.pauseAnimations) return;
+  e.isIntersecting && MOTION() ? svg.unpauseAnimations() : svg.pauseAnimations();
+}), { rootMargin: '100px' }) : null;
+function placeContour(host, opts){ host.innerHTML = contourSVG({ ...opts, animate: !RM.matches }); if(contourIO) contourIO.observe(host); }
+function decorate(){
+  const hc = document.querySelector('.hero-contour');
+  if(hc && !hc.firstChild) placeContour(hc, { n: 15, w: 640, h: 560, gap: 26, amp: 46, stroke: 2.2, dur: 12 });
+  document.querySelectorAll('.pagehead').forEach(ph => {
+    if(ph.querySelector('.pc')) return;
+    const c = document.createElement('div'); c.className = 'pc'; c.setAttribute('aria-hidden', 'true'); ph.prepend(c);
+    placeContour(c, { n: 7, w: 520, h: 220, gap: 18, amp: 22, stroke: 3.2, dur: 14 });
+  });
+  const cw = document.querySelector('.curtain .c-waves');
+  if(cw && !cw.firstChild) cw.innerHTML = contourPaths(5, 1200, 220, 30, 26, .6).map(d => `<path d="${d}"/>`).join('');
+}
+
+// ---- page changes: the cream curtain drips down, the page changes underneath, the curtain flows away ----
+function curtainTo(run){
+  const c = $('curtain');
+  if(curtainBusy || !c.animate){ run(); return; }
+  curtainBusy = true; c.classList.add('run');
+  const down = c.animate([{ transform: 'translateY(-125%)' }, { transform: 'translateY(0)' }], { duration: 430, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+  down.onfinish = () => {
+    run();
+    const away = c.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(135%)' }], { duration: 640, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+    away.onfinish = () => { c.classList.remove('run'); c.getAnimations().forEach(a => a.cancel()); curtainBusy = false; };
+  };
+}
+const INSTANT = new Set(['search']);           // the search box must open in the same tap (iPhone keyboard)
+function go(id, fromHistory){
+  const target = (id === 'watch' && !store.get('rlg_sess')) ? 'login' : id;
+  if(!booted || inVT || !MOTION() || !curScreen || target === curScreen || INSTANT.has(target) || INSTANT.has(curScreen) || document.hidden) return goNow(id, fromHistory);
+  curtainTo(() => goNow(id, fromHistory));
+}
+// shared-element photo transitions (Safari 18+, Chrome): the tapped photo grows into the detail page
+function photoTransition(fromImg, run, findTo){
+  if(!document.startViewTransition || !MOTION() || !fromImg){ inVT = true; try { run(); } finally { inVT = false; } return; }
+  fromImg.style.viewTransitionName = 'photo';
+  const vt = document.startViewTransition(() => {
+    fromImg.style.viewTransitionName = '';
+    inVT = true; try { run(); } finally { inVT = false; }
+    const to = findTo(); if(to) to.style.viewTransitionName = 'photo';
+  });
+  vt.finished.finally(() => document.querySelectorAll('[style*="view-transition-name"]').forEach(e => e.style.viewTransitionName = ''));
+}
+let lastCard = null;
+document.addEventListener('click', e => { const c = e.target.closest('.acard,.pcard'); if(c) lastCard = { el: c, t: Date.now() }; }, true);
+const _openPutter = openPutter;
+openPutter = function(di, pi){
+  const fromImg = lastCard && Date.now() - lastCard.t < 800 ? lastCard.el.querySelector('img') : null;
+  if(!fromImg) return _openPutter(di, pi);
+  photoTransition(fromImg, () => _openPutter(di, pi), () => document.querySelector('#putter .pd-media img'));
+};
+function openFeatured(btn){
+  const img = btn && btn.querySelector('.hero-photo img');
+  photoTransition(img, () => go('h26'), () => document.querySelector('#h26 .pd-media img'));
+}
+// back from a detail page: the photo flies back into its card
+function popMorph(id){
+  if(curScreen !== 'putter' || id !== 'archive' || !lastCard || !document.contains(lastCard.el) || !document.startViewTransition || !MOTION()) return false;
+  const from = document.querySelector('#putter .pd-media img');
+  photoTransition(from, () => goNow('archive', true), () => lastCard.el.querySelector('img'));
+  return true;
+}
+
+// ---- nav underline glides (and stretches) between tabs ----
+function navInk(instant){
+  const nav = document.querySelector('nav.tabs'), ink = nav && nav.querySelector('.nav-ink'), on = nav && nav.querySelector('button.on');
+  if(!ink) return;
+  if(!on || getComputedStyle(nav).display === 'none'){ ink.style.setProperty('--nw', 0); return; }
+  const x = on.offsetLeft + 14, w = Math.max(10, on.offsetWidth - 28);
+  const px = parseFloat(ink.style.getPropertyValue('--nx')) || x, pw = (parseFloat(ink.style.getPropertyValue('--nw')) || 0) * 100;
+  if(instant || !MOTION() || !pw){ ink.style.transition = 'none'; ink.style.setProperty('--nx', x + 'px'); ink.style.setProperty('--nw', w / 100); ink.offsetWidth; ink.style.transition = ''; return; }
+  // stretch across old and new, then settle: a liquid morph rather than a slide
+  const l = Math.min(px, x), r = Math.max(px + pw, x + w);
+  ink.classList.add('stretch'); ink.style.setProperty('--nx', l + 'px'); ink.style.setProperty('--nw', (r - l) / 100);
+  setTimeout(() => { ink.classList.remove('stretch'); ink.style.setProperty('--nx', x + 'px'); ink.style.setProperty('--nw', w / 100); }, 230);
+}
+new MutationObserver(ms => { if(ms.some(m => m.target.tagName === 'BUTTON')) navInk(); }).observe(document.querySelector('nav.tabs'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+addEventListener('resize', () => navInk(true));
+document.fonts && document.fonts.ready.then(() => navInk(true));
+
+// ---- mobile menu ----
+function menuToggle(open){
+  const m = $('menu'), b = $('menuBtn');
+  open = open === undefined ? m.hidden : open;
+  if(open){ m.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('open'))); b.setAttribute('aria-expanded', 'true'); setTimeout(() => m.querySelector('.menu-list button').focus({ preventScroll: true }), 300); }
+  else { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); setTimeout(() => { if(!m.classList.contains('open')) m.hidden = true; }, RM.matches ? 0 : 420); }
+}
+function menuGo(id){ menuToggle(false); setTimeout(() => go(id), RM.matches ? 0 : 160); }
+$('menu').addEventListener('click', e => { if(e.target === $('menu')) menuToggle(false); });
+addEventListener('keydown', e => { if(e.key === 'Escape' && !$('menu').hidden) menuToggle(false); });
+
+// ---- scroll reveals ----
+const RV_SEL = '.pagehead,.hsec,.portal,.homesearch,.gcard,.opt,.tip,.psec,.sec,.pd-head,.pd-body,.pd-more,.guide-hero,.toc,.idrow,.vstat,.authcard,.linkshead,.lk,.homenav';
+const rvIO = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('in'); rvIO.unobserve(e.target); }
+}), { rootMargin: '0px 0px -6% 0px', threshold: .01 }) : null;
+function tagReveals(root){
+  if(!rvIO || !MOTION()) return;
+  root.querySelectorAll(RV_SEL).forEach(el => {
+    if(el.classList.contains('rv') || el.closest('#search,#acctSheet,#fSheet,header,.menu,.modal')) return;
+    const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+    el.style.setProperty('--rd', Math.min(sib, 5) * .06 + 's');
+    el.classList.add('rv'); rvIO.observe(el);
+  });
+}
+new MutationObserver(ms => { for(const m of ms) for(const n of m.addedNodes) if(n.nodeType === 1) tagReveals(n.parentElement || n); }).observe(document.querySelector('main'), { childList: true, subtree: true });
+
+// ---- contour ripple: rings spread from the pointer over photos and cards ----
+const RIP_SEL = '.acard,.pcard,.sight,.gcard,.gitem,.portal,.fcard';
+function ripAt(el, e){ const r = el.getBoundingClientRect(); el.style.setProperty('--x', (e.clientX - r.left) + 'px'); el.style.setProperty('--y', (e.clientY - r.top) + 'px'); }
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest(RIP_SEL); if(!el || !MOTION() || el.closest('.hero')) return;
+  el.classList.add('rip'); ripAt(el, e); el.classList.add('rippling');
+});
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest(RIP_SEL); if(!el || !el.classList.contains('rippling')) return;
+  ripAt(el, e);
+  if(el.classList.contains('portal')){
+    const r = el.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+    el.style.setProperty('--rx', (dx * 10).toFixed(2) + 'deg'); el.style.setProperty('--ry', (-dy * 8).toFixed(2) + 'deg');
+    el.style.setProperty('--px', (dx * 10).toFixed(1) + 'px'); el.style.setProperty('--py', (dy * 10).toFixed(1) + 'px');
+  }
+}, { passive: true });
+document.addEventListener('pointerout', e => {
+  const el = e.target.closest(RIP_SEL); if(!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+  el.classList.remove('rippling'); ['--rx', '--ry', '--px', '--py'].forEach(v => el.style.removeProperty(v));
+  if(e.pointerType === 'touch') setTimeout(() => el.classList.remove('rippling'), 450);
+});
+
+// ---- portals: inline the kit's signature graphics so their contour rings can turn ----
+const portalSVG = {};
+document.querySelectorAll('.portal[data-portal]').forEach(async p => {
+  const name = p.dataset.portal;
+  try {
+    portalSVG[name] = portalSVG[name] || fetch('art/portals/' + name + '.svg').then(r => r.text());
+    const svg = (await portalSVG[name]).replace(/<g fill="none" stroke="#FFF3D0"/, '<g class="rings" fill="none" stroke="#FFF3D0"').replace(/role="img"/, 'aria-hidden="true"');
+    p.querySelector('.pg').innerHTML = svg;
+  } catch(e){}
+});
+
+decorate(); tagReveals(document); navInk(true);
 </script>
 </body>
 </html>
