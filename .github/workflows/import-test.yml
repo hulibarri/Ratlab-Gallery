@@ -9,31 +9,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy temporary probe worker
-        id: dep
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: probe
-      - name: Call probe
+      - name: Can GitHub reach The Cameron Collector? (public pages only, no sign-in)
         run: |
           mkdir -p import-test
-          url="${{ steps.dep.outputs.deployment-url }}"
-          [ -z "$url" ] && url=$(echo "${{ steps.dep.outputs.command-output }}" | grep -o 'https://[a-z0-9.-]*workers.dev' | head -1)
-          echo "probe at $url" > import-test/probe.txt
-          sleep 10
-          curl -s "$url" >> import-test/probe.txt || echo "call failed" >> import-test/probe.txt
-      - name: Delete probe worker
-        if: always()
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: probe
-          command: delete --force
+          for u in https://www.cameroncollector.com/forum/index.php "https://www.cameroncollector.com/forum/index.php?action=login" https://www.cameroncollector.com/forum/index.php/topic,280685.0.html; do
+            curl -s -o body.html -w "$u -> %{http_code} %{size_download}B\n" -A "RatLabGalleryImporter/1.0 (+https://gallery.ratlabgolf.com)" "$u" >> import-test/cc.txt
+            grep -o '<title>[^<]*' body.html | head -1 >> import-test/cc.txt
+            grep -io 'captcha\|verification\|cloudflare\|access denied' body.html | sort | uniq -c >> import-test/cc.txt
+          done
+          curl -s -o /dev/null -w "probe worker gone? -> %{http_code}\n" https://ratlab-import-probe.hulibarri.workers.dev >> import-test/cc.txt
       - name: Save results
         if: always()
         run: |
           git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
-          git add import-test; git commit -m "Importer probe" && git push || true
+          git add import-test; git commit -m "Importer CC test" && git push || true
