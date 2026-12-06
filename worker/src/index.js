@@ -118,6 +118,14 @@ export class Watcher {
     // Owner: approve / remove accounts
     if (p.startsWith('/admin/')) {
       if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
+      if (p === '/admin/notify' && req.method === 'POST') {   // archive importer -> owner's devices only (never Vault members or ntfy)
+        const b = await req.json().catch(() => ({}));
+        const subs = (await this.s.get('subs')) || [];
+        if (b.test) return json({ ok: true, ownerDevices: subs.filter(x => x.owner).length });
+        const sent = await this.sendTo(subs, { title: String(b.title || 'RatLab archive importer').slice(0, 80), body: String(b.body || '').slice(0, 300),
+          level: 'info', url: '/#login', tag: 'importer' }, null, true);
+        return json({ ok: true, sent });
+      }
       const users = (await this.s.get('users')) || {};
       if (p === '/admin/users') return json({ users: Object.values(users).map(u => ({ name: u.name, email: u.email || '', status: u.status, vault: hasVault(u), created: u.created, approved: u.approved || null, last: u.last || null })) });
       const ab = await req.json().catch(() => ({})), name = ab.name, vault = ab.vault;

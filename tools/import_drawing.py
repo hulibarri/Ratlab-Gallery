@@ -174,8 +174,13 @@ def near(w):
     """An unknown word one letter away from a word the archive uses at least 5 times (OCR: 'Scoity's', 'painffill')."""
     V = vocab()
     if w in V or len(w) < 5: return w
-    best = [k for k, n in V.items() if n >= 5 and abs(len(k) - len(w)) <= 1 and editdist(k.lower(), w.lower()) == 1]
-    return best[0] if len(best) == 1 else w
+    cand = {}
+    for k, n in V.items():
+        if n >= 5 and abs(len(k) - len(w)) <= 1 and editdist(k.lower(), w.lower()) == 1: cand[k.lower()] = cand.get(k.lower(), 0) + n
+    ranked = sorted(cand.items(), key=lambda kv: -kv[1])
+    if not ranked or (len(ranked) > 1 and ranked[0][1] < 3 * ranked[1][1]): return w     # no clear single answer: leave it
+    k = ranked[0][0]
+    return k[0].upper() + k[1:] if w[0].isupper() else k
 
 def editdist(a, b):
     prev = list(range(len(b) + 1))
@@ -331,6 +336,9 @@ def main():
     new = putters_from(posts, set() if a.verify else known)
     report['candidates'] = len(new)
     if not new:
+        last = max(d['date'] for d in archive['drops'])
+        if not a.verify and (now.date() - dt.date.fromisoformat(last)).days > 21:
+            return problem('stale', f'no new drawing putters since {last}; check the forum thread is still being updated')
         state['problem'] = None
         return done(0, {'status': 'no-new', 'message': 'no new putters on the forum'})
 

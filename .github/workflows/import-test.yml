@@ -5,20 +5,29 @@ on:
 permissions:
   contents: write
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: sudo apt-get install -y -qq tesseract-ocr >/dev/null && pip install -q requests pillow
-      - name: Re-import all of 2026 from the forum and compare with the archive (writes nothing)
-        env:
-          CC_USERNAME: ${{ secrets.CC_USERNAME }}
-          CC_PASSWORD: ${{ secrets.CC_PASSWORD }}
+      - name: 1. Whole-year comparison with the archive (writes nothing)
+        env: { CC_USERNAME: '${{ secrets.CC_USERNAME }}', CC_PASSWORD: '${{ secrets.CC_PASSWORD }}' }
         run: python tools/import_drawing.py --verify 2026 --report import-test/verify-2026.json || true
-      - name: Save results
+      - name: 2. Real import on this test branch (the Dec 2 drop was removed here first, so it should come back)
+        env: { CC_USERNAME: '${{ secrets.CC_USERNAME }}', CC_PASSWORD: '${{ secrets.CC_PASSWORD }}' }
+        run: |
+          set +e; python tools/import_drawing.py --report import-test/run1.json; echo "exit $?" > import-test/run1-exit.txt
+          python tools/make_thumbs.py > import-test/thumbs.txt
+      - name: 3. Second run straight after (must add nothing)
+        env: { CC_USERNAME: '${{ secrets.CC_USERNAME }}', CC_PASSWORD: '${{ secrets.CC_PASSWORD }}' }
+        run: set +e; python tools/import_drawing.py --report import-test/run2.json; echo "exit $?" > import-test/run2-exit.txt
+      - name: 4. Wrong password is handled (no crash)
+        env: { CC_USERNAME: '${{ secrets.CC_USERNAME }}', CC_PASSWORD: 'definitely-wrong-password' }
+        run: set +e; cp data/import-state.json /tmp/st.json; python tools/import_drawing.py --report import-test/badpw.json; echo "exit $?" > import-test/badpw-exit.txt; cp /tmp/st.json data/import-state.json; git checkout data/import-log.json 2>/dev/null; true
+      - name: Save results to the test branch
         if: always()
         run: |
           git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
-          git add import-test; git commit -m "Importer verify results" && git push || true
+          git add -A import-test data photos thumbs; git commit -q -m "Importer end-to-end test results" && git push || true
