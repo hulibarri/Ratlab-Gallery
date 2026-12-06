@@ -28,8 +28,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#080808; --panel:#171717; --line:#51483c; --text:#f3e5cc; --muted:#b9b0a0;
-    --red:#e8242a; --red-soft:#241011; --green:#4ade80; --green-soft:#10221a; --amber:#f5c542; --amber-soft:#241f0e;
+    --bg:#0b0b0b; --panel:#161616; --raised:#1d1b19; --line:#302d28; --line-2:#4a4540; --text:#f3e5cc; --muted:#b9b0a0;
+    --red:#e8242a; --red-ink:#ff5a5f; --red-soft:#241011; --green:#4ade80; --green-soft:#10221a; --amber:#f5c542; --amber-soft:#241f0e;
   }
   body.light{
     --bg:#ffffff; --panel:#f6f6f4; --line:#e4e4e0; --text:#111111; --muted:#6b6b66;
@@ -48,36 +48,145 @@
   :focus-visible{outline:2px solid var(--text);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-  /* Header */
-  header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
-    padding-top:env(safe-area-inset-top)}
-  .top{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
-  .top img{width:42px;height:42px;object-fit:contain}
-  .top .brand{font-size:21px;flex:1;line-height:1.1}
-  .top .brand b{color:var(--red);font-weight:600}
-  .refresh{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:18px}
-  #menuBtn{margin-left:6px}
-  @media(max-width:430px){.top .brand{font-size:19px}}
-  @media(max-width:360px){.top .brand{font-size:16px;white-space:nowrap}}
-  .menu{position:fixed;inset:0;z-index:40;display:none}
-  .menu.show{display:block}
-  .menu .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-  .menu .panel{position:absolute;top:0;right:0;bottom:0;width:min(300px,80vw);background:var(--panel);border-left:3px solid var(--red);
-    padding:calc(22px + env(safe-area-inset-top)) 18px 20px}
-  .menu .panel button{display:block;width:100%;text-align:left;padding:16px 4px;border-bottom:1px solid var(--line);
-    font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:16px}
-  .menu .panel .x{border:0;text-align:right;font-size:24px;padding:0 4px 10px}
-  .refresh.spin{animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  nav{max-width:960px;margin:0 auto;display:flex;padding:0 8px;overflow-x:auto;scrollbar-width:none}
-  nav::-webkit-scrollbar{display:none}
-  nav button{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:12px;
-    padding:12px 7px 11px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
-  nav button.on{color:var(--text);border-bottom-color:var(--red)}
-
-  main{max-width:960px;margin:0 auto;padding:0 16px 48px}
+  /* ---------- Shell (Gallery 2.0): one header, one nav. Top bar from 768px, bottom tab bar below. ---------- */
+  header{position:sticky;top:0;z-index:20;background:rgba(11,11,11,.94);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);
+    border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .top{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:10px 24px;min-height:64px}
+  .brandlink{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none;min-height:44px}
+  .brandlink img{width:36px;height:36px;object-fit:contain}
+  .top .brand{font-size:21px;line-height:1.1;white-space:nowrap}
+  .top .brand b{color:var(--text)}
+  nav.tabs{display:flex;gap:4px}
+  nav.tabs button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:10px;font:500 14px Inter,sans-serif;color:var(--muted)}
+  nav.tabs button:hover{color:var(--text)}
+  nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;display:none}
+  nav.tabs button.on{color:var(--text);background:var(--raised)}
+  .tools{margin-left:auto;display:flex;gap:8px}
+  .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;color:var(--text);flex:none}
+  .iconbtn:hover{border-color:var(--line-2)}
+  .iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .iconbtn .ini{font:700 15px Inter,sans-serif;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:#15110b}
+  main{max-width:1200px;margin:0 auto;padding:0 24px 64px}
   .screen{display:none}
   .screen.active{display:block}
+  .screen:not(#now){max-width:960px;margin:0 auto}   /* pages not yet redesigned keep their reading width */
+  @media(max-width:767px){
+    header{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}   /* a filter here would trap the fixed tab bar inside the header */
+    .top{padding:8px 16px;gap:10px;min-height:56px}
+    .top .brand{font-size:19px}
+    nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,16,16,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+      border-top:1px solid var(--line);justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0}
+    nav.tabs button{flex:1;flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:6px 0;font-size:11px;background:none!important}
+    nav.tabs button svg{display:block}
+    nav.tabs button::after{content:'';width:16px;height:3px;border-radius:3px;background:transparent}
+    nav.tabs button.on::after{background:var(--red)}
+    main{padding:0 16px 40px}
+    body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  }
+  @media(max-width:360px){.top .brand{font-size:17px}.brandlink img{width:32px;height:32px}}
+  .refresh.spin,.spin svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Account sheet: bottom sheet on phones, dropdown panel on desktop */
+  .acct-wrap{position:fixed;inset:0;z-index:40}
+  .acct-wrap[hidden]{display:none}
+  .acct-wrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+  .asheet{position:absolute;right:max(24px,calc((100vw - 1200px)/2 + 24px));top:calc(70px + env(safe-area-inset-top));width:320px;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .ahead{display:flex;align-items:center;gap:10px;padding:8px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .ahead .who{flex:1;min-width:0}
+  .ahead .who b{display:block;font:600 15px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ahead .who span{font-size:12.5px;color:var(--muted)}
+  .aitem{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px;border-radius:10px;text-align:left;font:500 15px Inter,sans-serif}
+  .aitem:hover{background:var(--raised)}
+  .aitem svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .aitem .c{margin-left:auto;color:var(--muted)}
+  .afoot{font-size:11.5px;color:var(--muted);padding:8px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
+  @media(max-width:767px){
+    .asheet{left:0;right:0;top:auto;bottom:0;width:auto;border-radius:18px 18px 0 0;padding:6px 10px calc(14px + env(safe-area-inset-bottom));border-bottom:0}
+    .asheet::before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:var(--line-2);margin:4px auto 6px}
+  }
+
+  /* ---------- Gallery home ---------- */
+  .hubhead{padding:28px 0 0}
+  .hubhead h1{font:400 32px/1.1 Caprasimo,Georgia,serif;margin:0}
+  .hubhead p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .hub.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:40px;align-items:start}
+  .hub-col{min-width:0}
+  .hsec{margin-top:28px;min-width:0}
+  .hsec[hidden]{display:none}
+  .hhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;min-height:32px}
+  .hhead h2{font:600 19px Inter,sans-serif;letter-spacing:-.02em;margin:0}
+  .more{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:13.5px;color:var(--muted);text-decoration:none}
+  .more:hover{color:var(--text)}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#24211e;padding:4px 9px;font:600 11.5px Inter,sans-serif;white-space:nowrap;color:var(--text)}
+  .pill.amber{color:var(--amber)}.pill.green{color:var(--green)}.pill.muted{color:var(--muted)}
+  .fcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    align-items:center;width:100%;text-align:left;padding:0;transition:border-color .15s}
+  .fcard:hover,.sight:hover,.rel:hover .nm,.pcard:hover,.gitem:hover{border-color:var(--line-2)}
+  .fcard img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#000;display:block}
+  .fcard .copy{padding:22px}
+  .kick{font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .fcard h3{font:650 24px/1.15 Inter,sans-serif;letter-spacing:-.02em;margin:8px 0 4px}
+  .fcard p{margin:0;color:var(--muted);font-size:14.5px}
+  .btn-cream{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--text);color:#15110b;
+    font:650 14px Inter,sans-serif;margin-top:16px;white-space:nowrap}
+  @media(min-width:768px) and (max-width:1023px){.fcard{grid-template-columns:300px minmax(0,1fr)}}
+  @media(max-width:380px){.fcard{grid-template-columns:42% minmax(0,1fr)}.fcard h3{font-size:17px}.btn-cream{padding:0 12px;font-size:13px}.fcard .copy{padding:12px}}
+  .sightings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .sight{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;width:100%;min-width:0}
+  .sight img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#000;flex:none}
+  .sight div{min-width:0}
+  .sight b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 14px/1.3 Inter,sans-serif}
+  .sight span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+  .sight span.tg{color:var(--amber)}
+  .rels{border-top:1px solid var(--line)}
+  .rel{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+  .rel .dt{display:flex;flex-direction:column;align-items:center;line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
+  .rel .dt small{font:600 10px Inter,sans-serif;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  .rel .dt b{font:500 21px Oswald,sans-serif;font-variant-numeric:tabular-nums}
+  .rel .nm{font:600 14.5px/1.3 Inter,sans-serif}
+  .rel p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;min-width:0}
+  .pcard img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#000;display:block}
+  .pcard .bd{padding:10px 12px 12px;display:grid;gap:6px}
+  .pcard b{font:600 13px/1.35 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+  .pcard strong{font:500 15px Oswald,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .subline{margin:-4px 0 10px;font-size:13px;color:var(--muted)}
+  .glist{display:grid;gap:10px}
+  .gitem{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;text-align:left}
+  .gitem img{width:48px;height:48px;object-fit:contain;flex:none}
+  .gitem b{display:block;font:600 14.5px Inter,sans-serif}
+  .gitem span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .gitem .chev{margin-left:auto;color:var(--muted);font-size:22px;padding-left:6px}
+  .sk{display:block;background:linear-gradient(90deg,#181716 0%,#211f1c 50%,#181716 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite;border-radius:6px}
+  .sk-t{height:13px;width:75%;margin:3px 0 6px}.sk-s{height:11px;width:55%}.sk-h{height:22px;width:80%;margin:10px 0}
+  .sk-card,.sk-row{pointer-events:none}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .dnote{display:flex;align-items:center;gap:10px;border:1px solid rgba(232,36,42,.5);background:#1c0c0d;border-radius:12px;padding:8px 8px 8px 14px;margin-top:18px}
+  .dnote[hidden]{display:none}
+  .dnote .dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;animation:pulse 1.4s ease-in-out infinite}
+  .dnote .tx{flex:1;font-size:14px;line-height:1.35}.dnote .tx b{font-weight:650}
+  .dnote a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;background:var(--red);color:#fff;font:650 13.5px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+  .dnote .x{width:40px;height:40px;border-radius:9px;color:var(--muted);font-size:20px}
+  .lightbox{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+  .lightbox[hidden]{display:none}
+  .lightbox .lb{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;width:min(520px,100%);max-height:92vh;display:flex;flex-direction:column}
+  .lightbox img{width:100%;max-height:68vh;object-fit:contain;background:#000;display:block}
+  .lightbox .lbd{padding:14px 16px 16px;display:flex;gap:12px;align-items:flex-start}
+  .lightbox .lbd div{flex:1}.lightbox .lbd b{font:600 16px Inter,sans-serif}.lightbox .lbd p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .sitefoot a{color:var(--muted)}
+  @media(max-width:767px){
+    .hubhead{padding-top:20px}.hubhead h1{font-size:27px}.hubhead p{font-size:14px}
+    .hsec{margin-top:24px}
+    .fcard .copy{padding:14px}.fcard h3{font-size:19px}.fcard p{font-size:13.5px}
+    .btn-cream{min-height:40px;padding:0 14px;margin-top:12px;font-size:13.5px}
+    .sightings{grid-template-columns:1fr;gap:8px}
+    .sight{padding:8px}.sight img{width:56px;height:56px}
+    .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  }
 
   /* Hero countdown */
   .hero{text-align:center;padding:40px 18px 32px;margin:0 -16px;position:relative;overflow:hidden;color:var(--text);min-height:300px;
@@ -367,7 +476,7 @@
   .acard .pr{font-weight:700;font-size:14px;margin-top:auto;padding-top:6px}
   .empty2{color:var(--muted);text-align:center;padding:30px 0}
 
-  footer{max-width:960px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
+  footer{max-width:1200px;margin:0 auto;padding:22px 16px 40px;color:var(--muted);font-size:12px;line-height:1.5;
     border-top:1px solid var(--line);text-align:center}
   footer .ver{letter-spacing:.14em;margin-top:6px}
 
@@ -399,26 +508,38 @@
 
 <header>
   <div class="top">
-    <img src="brand/runtime/logo-mark.png" alt="" width="42" height="42">
-    <div class="brand h">RatLab <b>Gallery</b></div>
-    <button class="refresh" id="refreshBtn" onclick="checkUpdate()" aria-label="Update">↻</button>
-    <button class="refresh" id="menuBtn" onclick="toggleMenu()" aria-label="Menu">☰</button>
+    <a class="brandlink" href="#now" onclick="go('now');return false" aria-label="RatLab Gallery home">
+      <img src="brand/runtime/logo-mark.png" alt="" width="36" height="36"><span class="brand">RatLab <b>Gallery</b></span></a>
+    <nav class="tabs" aria-label="Primary">
+      <button data-go="now" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z M9.5 21v-6.5h5V21"/></svg>Gallery</button>
+      <button data-go="drops"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5v5M16 2.5v5M3 11h18"/></svg>Releases</button>
+      <button data-go="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v11h14V9M9.5 13.5h5"/></svg>Archive</button>
+      <button data-go="guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.5 6.5 4 3 4.8v14.5c3.5-.8 6.5-.3 9 1.7 2.5-2 5.5-2.5 9-1.7V4.8C17.5 4 14.5 4.5 12 6.5zM12 6.5V21"/></svg>Guides</button>
+    </nav>
+    <div class="tools">
+      <button class="iconbtn" id="searchBtn" onclick="openSearch()" aria-label="Search the archive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button class="iconbtn" id="acctBtn" onclick="acctToggle()" aria-label="Account" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg></button>
+    </div>
   </div>
-  <nav>
-    <button data-go="now" class="on">At the Gallery</button>
-    <button data-go="guides">Guides</button>
-    <button data-go="drops">Releases</button>
-    <button data-go="archive">Archive</button>
-    <button data-go="links">Links</button>
-  </nav>
 </header>
 
 <main>
   <!-- NOW -->
   <section class="screen active" id="now">
-    <div id="featBox"></div>
-    <div id="soonBox"></div>
-    <div id="spottedBox"></div>
+    <div class="hubhead"><h1>At the Gallery</h1><p>Collector intelligence, in one place.</p></div>
+    <div class="dnote" id="drawNote" role="status" hidden></div>
+    <div class="hub">
+      <section class="hsec hs-feat" id="featSec"><div class="hhead"><h2>Featured release</h2><span class="pill" id="featPill"></span></div><div id="featBox"><div class="fcard sk-card"><span class="sk" style="aspect-ratio:1;display:block"></span><div class="copy"><span class="sk sk-s" style="width:30%"></span><span class="sk sk-h"></span><span class="sk sk-s" style="width:40%"></span></div></div></div></section>
+      <section class="hsec hs-now" id="nowSec"><div class="hhead"><h2>In the Gallery now</h2><span class="pill muted" id="nowCount"></span></div><div class="sightings" id="spottedBox"><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div></div></section>
+      <section class="hsec hs-up"><div class="hhead"><h2>Upcoming releases</h2><a class="more" href="#drops" onclick="go('drops');return false">All releases ›</a></div><div class="rels" id="soonBox"><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div></div></section>
+      <section class="hsec hs-latest" id="latestSec"><div class="hhead"><h2>Latest drops</h2><a class="more" href="#archive" onclick="go('archive');return false">Archive ›</a></div><p class="subline" id="latestSub"></p><div class="pgrid" id="latestBox"><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div></div></section>
+      <section class="hsec hs-guides"><div class="hhead"><h2>Collector guides</h2></div><div class="glist">
+        <button class="gitem" onclick="go('howto')"><img src="icons/objects/runtime/drawing-ticket.webp" alt="" width="48" height="48" loading="lazy"><div><b>Wednesday Drawing</b><span>How to enter the weekly drawing</span></div><span class="chev">›</span></button>
+        <button class="gitem" onclick="go('circlet')"><img src="icons/objects/runtime/magnifier.webp" alt="" width="48" height="48" loading="lazy"><div><b>Circle T Guide</b><span>Four ways to get a Circle T putter</span></div><span class="chev">›</span></button>
+        <button class="gitem" onclick="go('models')"><img src="icons/objects/runtime/drafting-compass.webp" alt="" width="48" height="48" loading="lazy"><div><b>Putter Models</b><span>Head shapes and model names</span></div><span class="chev">›</span></button>
+        <button class="gitem" onclick="go('food')"><img src="icons/objects/runtime/burger-and-soda.webp" alt="" width="48" height="48" loading="lazy"><div><b>Food &amp; Drink</b><span>Where to eat around the Gallery</span></div><span class="chev">›</span></button>
+      </div></section>
+    </div>
   </section>
 
 
@@ -611,8 +732,9 @@
 
 </main>
 
-<footer>
+<footer class="sitefoot">
   Unofficial fan tracker. Not affiliated with Scotty Cameron, Titleist or Acushnet. Dates and prices can change.
+  <div style="margin-top:6px"><a href="#links" onclick="go('links');return false">Rat Lab Golf links</a> · <a href="#login" onclick="go('login');return false">Account</a></div>
   <div class="ver h" id="ver"></div>
 </footer>
 
@@ -625,21 +747,17 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="menu" id="menu"><div class="scrim" onclick="toggleMenu()"></div><div class="panel">
-  <button class="x" onclick="toggleMenu()" aria-label="Close">×</button>
-  <button onclick="toggleMenu();go('now')">At the Gallery</button>
-  <button onclick="toggleMenu();go('guides')">Guides</button>
-  <button onclick="toggleMenu();go('drops')">Releases</button>
-  <button onclick="toggleMenu();go('archive')">Archive</button>
-  <button onclick="toggleMenu();go('links')">Links</button>
-  <button id="menuAcct" onclick="toggleMenu();go('login')">Sign in</button>
-  <button onclick="toggleMenu();go('watch')" style="color:var(--red)">Vault 🔒</button>
-  <img class="mascot" src="art/states/menu-mascot.webp" alt="" loading="lazy">
-</div></div>
+<div class="acct-wrap" id="acctSheet" hidden><div class="scrim" onclick="acctToggle(false)"></div>
+  <div class="asheet" role="dialog" aria-modal="true" aria-label="Account"><div id="acctBody"></div></div></div>
+<div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
 <script>
-const APP_VERSION = '3.40';
+const APP_VERSION = '4.0';
 const WHATS_NEW = {
+  '4.0': [
+    'Gallery 2.0 preview: new navigation and Gallery home.'
+  ],
   '3.40': [
     'Fixed an empty box showing on the Sign In page.'
   ],
@@ -876,6 +994,7 @@ const scrollMem = {};
 let curScreen = null;
 const DETAIL = {putter:'archive', h26:'now', howto:'guides', circlet:'guides', models:'guides', food:'guides'};
 function go(id, fromHistory){
+  if(!$('acctSheet').hidden) acctToggle(false);
   if(id === 'watch' && !store.get('rlg_sess')){ afterLogin = 'watch'; id = 'login'; }
   if(curScreen) scrollMem[curScreen] = window.scrollY;
   const back = DETAIL[curScreen] === id;        // leaving a detail page for its list
@@ -939,6 +1058,7 @@ function ago(iso){
 function renderHero(){
   if(!drops) return;
   const n = nextDrawing();
+  renderDrawNote(n);
   const w = drops.weekly;
   $('hero').classList.toggle('waiting', !!(n && !n.open)); $('hero').classList.toggle('live', !!(n && n.open));
   if(!n){ $('hero').innerHTML = ''; return; }
@@ -967,6 +1087,18 @@ function renderHero(){
     <a class="cta" href="#" onclick="go('howto');return false">How to enter ›</a>`;
 }
 
+function renderDrawNote(n){
+  const el = $('drawNote'), key = n && n.open ? String(+n.start) : '';
+  const show = !!key && store.get('rlg_dnote') !== key;
+  if(!show){ if(!el.hidden){ el.hidden = true; el.innerHTML = ''; } return; }
+  const txt = `<b>Gallery drawing is open.</b> Entries close at ${fmtTime(n.end)}.`;
+  if(el.hidden || el.dataset.k !== key){
+    el.dataset.k = key;
+    el.innerHTML = `<span class="dot"></span><span class="tx">${txt}</span><a href="${esc(drops.weekly.link)}" target="_blank" rel="noopener">Enter ›</a>
+      <button class="x" aria-label="Dismiss" onclick="store.set('rlg_dnote','${key}');renderDrawNote(nextDrawing())">✕</button>`;
+    el.hidden = false;
+  }
+}
 /* ---------- Release calendar ---------- */
 let releases = null;
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1048,7 +1180,7 @@ function daysAway(d, approx){
 
 /* ---------- Data ---------- */
 async function load(manual){
-  const btn = $('refreshBtn'); btn.classList.add('spin');
+  const btn = $('refreshBtn') || { classList: { add(){}, remove(){} } }; btn.classList.add('spin');
   try{
     const t = Date.now();
     const [d, s, rl, ft, lk, ar] = await Promise.all([
@@ -1061,7 +1193,7 @@ async function load(manual){
     ]);
     links = lk;
     const achanged = JSON.stringify(ar) !== JSON.stringify(archive); archive = ar;
-    if(achanged) renderArchive();
+    if(achanged){ renderArchive(); renderLatest(); }
     drops = d; spotted = s; releases = rl;
     const fchanged = JSON.stringify(ft) !== JSON.stringify(featured); featured = ft;
     if(fchanged) renderFeatured();
@@ -1069,6 +1201,7 @@ async function load(manual){
     if(manual) toast('Up to date');
   }catch(e){
     if(manual) toast("Couldn't refresh");
+    document.querySelectorAll('#now .sk-card, #now .sk-row').forEach(x => x.remove());
     renderAll();
   }finally{ btn.classList.remove('spin'); }
 }
@@ -1119,16 +1252,14 @@ function bindSlider(id, n){
 }
 function renderFeatured(){
   const f = featured;
-  if(!f || !f.show){ $('featBox').innerHTML = ''; $('h26Box').innerHTML = ''; return; }
-  $('featBox').innerHTML = `<div class="feat">
-    ${sliderHTML('slides', f)}
-    <div class="info">
-      <div class="nm">${esc(f.name)}</div>
-      <div class="sub">${esc(f.subtitle || '')}</div>
-      <button class="cta" style="border-color:#fff;color:#fff;margin-top:14px" onclick="go('h26')">See details ›</button>
-    </div>
-  </div>`;
-  bindSlider('slides', f.images.length);
+  if(!f || !f.show){ $('featBox').innerHTML = ''; $('h26Box').innerHTML = ''; $('featSec').hidden = true; return; }
+  $('featSec').hidden = false;
+  const fd = isDate(f.date) ? toDate(f.date) : null;
+  $('featPill').textContent = fd ? MON[fd.getMonth()] + ' ' + fd.getDate() + ' · ' + daysAway(fd) : '';
+  $('featBox').innerHTML = `<button class="fcard" onclick="go('h26')" aria-label="${esc(f.name + ' ' + (f.subtitle || ''))}, view details">
+    <img src="${esc(f.images[0])}" alt="" width="500" height="500">
+    <div class="copy"><div class="kick">${esc(f.eyebrow || 'Featured')}</div><h3>${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h3>
+      <p>${esc(f.price || '')}${f.price ? ' retail' : ''}</p><span class="btn-cream">View details ›</span></div></button>`;
 
   // Detail page
   const [y,m,d] = f.date.split('-').map(Number);
@@ -1241,7 +1372,6 @@ function renderLinks(){
 }
 
 /* ---------- Menu + Watch ---------- */
-function toggleMenu(){ $('menu').classList.toggle('show'); }
 let vault = null;          // { user, owner } once signed in
 let afterLogin = null;     // where to go once signed in (the Vault, when it sent you here)
 let authModeNow = 'in';
@@ -1325,7 +1455,7 @@ function renderAccount(){
   const on = !!vault;
   $('watchLogin').style.display = on ? 'none' : '';
   $('loginTitle').textContent = on ? 'Your Account' : 'Sign In';
-  $('menuAcct').textContent = on ? 'Account · ' + vault.user : 'Sign in';
+  renderAcctBtn(); if(!$('acctSheet').hidden) renderAcctSheet();
   if(!on){ $('acctBox').innerHTML = ''; return; }
   $('acctBox').innerHTML = `
     <p style="font-size:16px;margin:20px 0 0">Signed in as <b>${esc(vault.user)}</b>${vault.owner ? ' <span class="note">· owner</span>' : ''}</p>
@@ -1506,24 +1636,111 @@ async function renderWatch(){
 `;
 }
 
-/* ---------- Coming soon + spotted in the Gallery ---------- */
+/* ---------- Gallery home: in the Gallery now, upcoming, latest drops ---------- */
 function renderSpotted(){
   const soon = (spotted && spotted.comingSoon) || [];
   const seen = (spotted && spotted.spotted) || [];
-  $('soonBox').innerHTML = soon.map(c => `
-    <div class="soon" ${c.link ? `onclick="go('${esc(c.link)}')" style="cursor:pointer"` : ''}><div class="pulse"></div>
-      <div><div class="w">${esc(c.when)}${c.date ? ' · ' + daysAway(new Date(c.date + 'T12:00')) : ''}</div><div class="t">${esc(c.name)}</div>${c.note ? `<p>${esc(c.note)}</p>` : ''}${c.link ? '<p style="color:var(--text);font-weight:600">See details ›</p>' : ''}</div>
-    </div>`).join('');
-  $('spottedBox').innerHTML = seen.length ? `
-    <div class="sec h"><h3>Spotted in the Gallery</h3><small>${seen.length} item${seen.length === 1 ? '' : 's'}</small></div>
-    <div class="grid">${seen.map(x => `
-      <div class="spot">
-        <div class="ph"><img src="${esc(x.photo)}" alt="${esc(x.name)}" loading="lazy"></div>
-        <div class="bd">
-          <div class="name">${esc(x.name)}</div>${x.tag ? `<div class="nfs" style="font-size:11px;color:var(--amber);margin-top:4px">${esc(x.tag)}</div>` : ''}${x.price ? `<div class="price" style="font-size:18px;font-weight:700;margin-top:4px">${esc(x.price)}</div><div class="nfs" style="font-size:11px">Gallery price · Not for sale</div>` : `<div class="price" style="font-size:16px;font-weight:600;margin-top:4px;color:var(--muted)">Price unknown</div>`}
-        </div>
-      </div>`).join('')}</div>` : '';
+  // In the Gallery now
+  $('nowSec').hidden = !seen.length;
+  $('nowCount').textContent = seen.length + (seen.length === 1 ? ' item' : ' items');
+  $('spottedBox').innerHTML = seen.map((x, i) => `
+    <button class="sight" onclick="openSight(${i})" aria-label="${esc(x.name)}, view photo">
+      <img src="${esc(x.photo)}" alt="" width="72" height="72" loading="lazy">
+      <div><b>${esc(x.name)}</b><span>${x.price ? esc(x.price) + ' · Not for sale' : 'Price unknown'}</span>${x.tag ? `<span class="tg">${esc(x.tag)}</span>` : ''}</div></button>`).join('');
+  // Upcoming: every Coming Soon entry (dated or not) plus the next scheduled releases
+  const today = new Date(); today.setHours(0,0,0,0);
+  const items = soon.map(c => {
+    const d = isDate(c.date) ? toDate(c.date) : null;
+    const st = /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
+    return { d, sort: d ? +d : +today + 10 * 86400000, name: c.name, pill: st[0], cls: st[1],
+      note: (d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || ''), go: c.link || 'drops' };
+  });
+  const rel = (releases && releases.releases) || [];
+  rel.filter(r => !(r.featured && featured && featured.show)).map(r => ({ r, nx: nextOf(r) })).filter(x => x.nx)
+    .sort((a,b) => a.nx.date - b.nx.date).slice(0, 4).forEach(({r, nx}) => items.push({ d: nx.date, sort: +nx.date, name: r.name,
+      pill: nx.kind === 'Scheduled' ? 'Confirmed' : nx.kind, cls: nx.kind === 'Scheduled' ? '' : 'amber',
+      note: daysAway(nx.date, nx.kind !== 'Scheduled') + (nx.basis ? ' · last time ' + nx.basis.replace(/^\d{4} was /, '') : ''), go: 'drops', approx: nx.kind !== 'Scheduled' }));
+  items.sort((a,b) => a.sort - b.sort);
+  const shown = items.slice(0, Math.max(soon.length, 6));
+  $('soonBox').innerHTML = shown.map(it => `
+    <button class="rel" onclick="go('${esc(it.go)}')">
+      <span class="dt">${it.d ? `<small>${MON[it.d.getMonth()]}</small><b>${it.approx ? '~' : ''}${it.d.getDate()}</b>` : '<small>Soon</small><b>·</b>'}</span>
+      <span><span class="nm">${esc(it.name)}</span><p>${esc(it.note)}</p></span>
+      <span class="pill ${it.cls}">${esc(it.pill)}</span></button>`).join('') || '<p class="note" style="padding:12px 0">Nothing scheduled right now.</p>';
 }
+function renderLatest(){
+  const d = archive && archive.drops && archive.drops[0];
+  $('latestSec').hidden = !d;
+  if(!d) return;
+  $('latestSub').textContent = fmtDrop(d.date) + ' · ' + d.putters.length + (d.putters.length === 1 ? ' putter' : ' putters');
+  $('latestBox').innerHTML = d.putters.slice(0, 4).map((p, i) => `
+    <button class="pcard" onclick="openPutter(0,${i})" aria-label="${esc(p.name)}, ${esc(p.price)}">
+      ${p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="" loading="lazy" width="300" height="300">` : ''}
+      <span class="bd"><b>${esc(p.name)}</b><strong>${esc(p.price)}</strong></span></button>`).join('');
+}
+let lightReturn = null;
+function openSight(i){
+  const x = spotted.spotted[i]; if(!x) return;
+  lightReturn = document.activeElement;
+  $('lbImg').src = x.photo; $('lbName').textContent = x.name;
+  $('lbMeta').textContent = [x.price ? x.price + ' · Gallery price · Not for sale' : 'Price unknown', x.tag].filter(Boolean).join(' · ');
+  $('lightbox').hidden = false; $('lightbox').querySelector('.iconbtn').focus();
+}
+function closeLight(){ $('lightbox').hidden = true; if(lightReturn) lightReturn.focus(); }
+
+/* ---------- Account sheet (replaces the old menu and update button) ---------- */
+const ICON = {
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>',
+  vault:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="15" rx="2"/><circle cx="12" cy="11.5" r="3.2"/><path d="M12 8.3v1M12 13.7v1M6.5 19v1.5M17.5 19v1.5"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  update:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5"/></svg>',
+};
+let acctReturn = null;
+function acctToggle(open){
+  const w = $('acctSheet'); open = open === undefined ? w.hidden : open;
+  if(open === !w.hidden) return;
+  w.hidden = !open; $('acctBtn').setAttribute('aria-expanded', String(open));
+  if(open){ acctReturn = document.activeElement; renderAcctSheet(); const f = w.querySelector('.aitem'); if(f) f.focus(); }
+  else if(acctReturn){ acctReturn.focus(); acctReturn = null; }
+}
+function acctGo(id){ acctToggle(false); go(id); }
+function renderAcctSheet(){
+  const v = vault, row = (ic, label, fn, extra = '') => `<button class="aitem" onclick="${fn}">${ICON[ic]}<span>${label}</span>${extra}<span class="c">›</span></button>`;
+  $('acctBody').innerHTML = `
+    <div class="ahead"><span class="iconbtn" style="border:0;background:none">${v ? `<span class="ini">${esc((v.user || '?')[0].toUpperCase())}</span>` : ICON.user}</span>
+      <div class="who"><b>${v ? esc(v.user) : 'Not signed in'}</b><span>${v ? (v.owner ? 'Owner' : v.access ? 'Member · Vault access' : 'Member') : 'Accounts are approved by the owner'}</span></div></div>
+    ${v ? row('user', 'Your account', "acctGo('login')") : row('user', 'Sign in or create account', "acctGo('login')")}
+    ${v && v.access ? row('vault', 'Vault', "acctGo('watch')") : ''}
+    ${row('link', 'Rat Lab Golf links', "acctGo('links')")}
+    ${row('update', 'Check for updates', "acctToggle(false);checkUpdate()")}
+    <div class="afoot">Version ${esc(APP_VERSION)} · Unofficial fan tracker</div>`;
+}
+function renderAcctBtn(){
+  const v = vault;
+  $('acctBtn').innerHTML = v ? `<span class="ini">${esc((v.user || '?')[0].toUpperCase())}</span>` : ICON.user;
+  $('acctBtn').setAttribute('aria-label', v ? 'Account: ' + v.user : 'Account');
+}
+// Desktop (1024px+): the home page becomes two independent columns, so neither column waits on the other's row heights.
+// Phones and tablets keep one column in reading order: featured, in the Gallery now, upcoming, latest drops, guides.
+const HUB_ORDER = ['hs-feat','hs-now','hs-up','hs-latest','hs-guides'], HUB_LEFT = ['hs-feat','hs-now','hs-latest'], HUB_RIGHT = ['hs-up','hs-guides'];
+const hubMQ = window.matchMedia('(min-width:1024px)');
+function layoutHub(){
+  const hub = document.querySelector('.hub'), get = c => hub.querySelector('.' + c);
+  const secs = Object.fromEntries(HUB_ORDER.map(c => [c, get(c)]));
+  hub.querySelectorAll('.hub-col').forEach(x => x.remove());
+  if(hubMQ.matches){
+    const L = document.createElement('div'), R = document.createElement('div');
+    L.className = R.className = 'hub-col';
+    HUB_LEFT.forEach(c => L.appendChild(secs[c])); HUB_RIGHT.forEach(c => R.appendChild(secs[c]));
+    hub.append(L, R); hub.classList.add('cols');
+  } else { HUB_ORDER.forEach(c => hub.appendChild(secs[c])); hub.classList.remove('cols'); }
+}
+hubMQ.addEventListener('change', layoutHub);
+function openSearch(){ go('archive'); setTimeout(() => { const i = $('arcSearch'); i.focus(); i.select(); }, 60); }
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ if(!$('lightbox').hidden) closeLight(); else if(!$('acctSheet').hidden) acctToggle(false); }
+  if(e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); openSearch(); }
+});
 
 /* ---------- Settings ---------- */
 function toggleLight(){
@@ -1577,6 +1794,7 @@ $('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') authGo(); 
 $('watchUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('watchPw').focus(); });
 store.set('rlg_watch','');   // old shared Vault password, no longer used
 vaultAutoLock();
+layoutHub();
 renderAccount();
 if(store.get('rlg_sess')) watchLoad();
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ vaultAutoLock(); if((curScreen === 'watch' || curScreen === 'login') && vault) vaultTouch(); } });
