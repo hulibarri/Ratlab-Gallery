@@ -12,9 +12,9 @@ jobs:
       - name: Owner alert path (test mode: counts owner devices, sends nothing)
         env: { OWNER_PASSWORD: '${{ secrets.OWNER_PASSWORD }}' }
         run: |
-          sleep 120
-          python - <<'PY' > import-test-notify.txt
-          import json, os, urllib.request
+                    mkdir -p import-test
+          python - <<'PY' > import-test/notify.txt 2>&1 || true
+          import json, os, urllib.request, urllib.error
           API = 'https://api.ratlabgolf.com'
           def call(path, body, tok=None):
               h = {'Content-Type': 'application/json'}
@@ -27,7 +27,6 @@ jobs:
           print('notify test:', call('/admin/notify', {'test': True}, tok))
           print('logout:', call('/auth/logout', {}, tok))
           PY
-          mkdir -p import-test; mv import-test-notify.txt import-test/notify.txt
       - name: Save
         if: always()
         run: |
