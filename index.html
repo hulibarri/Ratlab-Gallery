@@ -942,9 +942,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.5"></script>
+<script src="search.js?v=4.6"></script>
 <script>
-const APP_VERSION = '4.5';
+const APP_VERSION = '4.6';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1619,7 +1619,6 @@ function openPutter(di, pi){
       <div class="pd-media"><div class="feat">${sliderHTML('pSlides', {eyebrow: fmtDrop(d.date), name: p.name, images: p.photos})}</div></div>
       <div class="pd-body">
         ${p.desc ? `<p class="pd-desc">${esc(p.desc)}</p>` : ''}
-        <a class="gcard" href="${esc(p.post)}" target="_blank" rel="noopener" style="margin-top:20px"><span class="mi" style="--m:url('icons/ui/forum.svg')"></span><div class="tx"><div class="t">See the forum post</div><div class="d">The Cameron Collector · members only</div></div><div class="chev">›</div></a>
         ${others.length ? `<div class="pd-more"><div class="hhead"><h2>Same drop</h2><span class="pill muted">${others.length} more</span></div><div class="pgrid">${others.map(({q, j}) => `<button class="pcard" onclick="openPutter(${di},${j})">${q.photos[0] ? timg(q.photos[0], 'm', 300, 300) : ''}<span class="bd"><b>${esc(q.name)}</b><strong>${atDrop(q.price)}</strong></span></button>`).join('')}</div></div>` : ''}
       </div>
     </div>`;
