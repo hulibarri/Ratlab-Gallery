@@ -146,6 +146,7 @@
   .rel .dt{display:flex;flex-direction:column;align-items:center;line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
   .rel .dt small{font:600 10px Inter,sans-serif;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
   .rel .dt b{font:500 21px Oswald,sans-serif;font-variant-numeric:tabular-nums}
+  .rel .dt b.word{font:500 15px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:auto 0}
   .rel .nm{font:600 14.5px/1.3 Inter,sans-serif}
   .rel p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -941,9 +942,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.4"></script>
+<script src="search.js?v=4.5"></script>
 <script>
-const APP_VERSION = '4.4';
+const APP_VERSION = '4.5';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1332,7 +1333,7 @@ function upcomingItems(){
   return items.sort((a,b) => a.sort - b.sort);
 }
 function relRow(it, onclick, idAttr){
-  const inner = `<span class="dt">${it.d ? `<small>${MON[it.d.getMonth()]}</small><b>${it.approx ? '~' : ''}${it.d.getDate()}</b>` : '<small>Soon</small><b>·</b>'}</span>
+  const inner = `<span class="dt">${it.d ? `<small>${MON[it.d.getMonth()]}</small><b>${it.approx ? '~' : ''}${it.d.getDate()}</b>` : '<b class="word">Soon</b>'}</span>
       <span><span class="nm">${esc(it.name)}</span><p>${esc(it.note)}</p></span><span class="pill ${it.cls}">${esc(it.pill)}</span>`;
   const id = idAttr ? ` id="${it.id}"` : '';
   return onclick ? `<button class="rel"${id} onclick="${onclick}">${inner}</button>` : `<div class="rel"${id}>${inner}</div>`;
