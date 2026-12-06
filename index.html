@@ -766,17 +766,11 @@
   .menu-list button:hover i,.homenav button:hover i{transform:translateX(4px)}
   .menu-drip{position:absolute;left:0;right:0;top:100%;width:100%;height:54px;fill:var(--cream)}
 
-  /* ---------- Liquid curtain (page change) ---------- */
-  .curtain{position:fixed;left:0;right:0;top:0;height:100vh;z-index:70;pointer-events:none;transform:translateY(-120%);visibility:hidden}
-  .curtain .c-body{position:absolute;inset:0 0 0 0;background:var(--cream)}
-  .curtain .c-drip{position:absolute;left:0;top:100%;width:100%;height:16vh;fill:var(--cream);margin-top:-1px}
-  .curtain .c-waves{position:absolute;left:0;bottom:100%;width:100%;height:24vh;margin-bottom:-1px}
-  .curtain .c-waves path{fill:none;stroke:var(--cream);stroke-width:9}
-  .curtain.run{visibility:visible;will-change:transform}
-  .curtain .c-body,.curtain .c-drip,.curtain .c-rat{backface-visibility:hidden}
-  /* the RatLab rat rides the curtain: rises into place as the cream falls, then drifts on with it */
-  .curtain .c-rat{position:absolute;left:50%;top:50%;width:min(30vw,200px);height:auto;transform:translate(-50%,-46%) scale(.9);opacity:0;transition:transform .65s var(--ease),opacity .4s}
-  .curtain.run .c-rat{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  /* ---------- Liquid sweep (tab change): a short cream drip just under the header; never blocks anything ---------- */
+  .sweep{position:fixed;left:0;right:0;top:0;height:88px;z-index:19;pointer-events:none;overflow:hidden;visibility:hidden;transform:translateY(-100%)}
+  .sweep.run{visibility:visible;will-change:transform}
+  .sweep svg{display:block;width:100%;height:100%}
+  @media(min-width:768px){.sweep{height:112px}}
   .foot-rat{display:block;width:96px;height:auto;margin:0 auto 18px;transition:transform .6s var(--ease)}
   .foot-rat:hover{transform:rotate(-4deg) scale(1.04)}
   .menu-rat{display:block;width:84px;height:auto;margin:18px auto 4px;opacity:.95}
@@ -919,7 +913,7 @@
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
   @media(prefers-reduced-motion:reduce){
     .rv{opacity:1;transform:none}
-    .curtain{display:none}
+    .sweep{display:none}
     .portal{transform:none!important}
     ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   }
@@ -996,8 +990,8 @@
   </div>
 </div>
 
-<!-- liquid curtain for page changes -->
-<div class="curtain" id="curtain" aria-hidden="true"><div class="c-body"></div><img class="c-rat" src="brand/rat-ink.webp" alt="" width="480" height="637" decoding="async"><svg class="c-drip" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 0H1200V40C1160 40 1150 70 1146 104C1142 138 1118 138 1114 104C1110 70 1100 46 1050 46C990 46 980 58 974 82C970 98 956 98 952 82C946 56 930 44 860 44C800 44 790 70 786 120C783 152 760 152 757 120C753 74 742 50 690 50C630 50 618 60 612 76C608 88 596 88 592 76C586 58 570 42 500 42C440 42 430 66 426 96C422 124 402 124 398 96C394 66 382 48 330 48C280 48 268 58 262 72C258 82 246 82 242 72C236 56 222 40 160 40C110 40 100 62 96 88C92 112 74 112 70 88C66 62 56 40 0 40Z"/></svg><svg class="c-waves" viewBox="0 0 1200 220" preserveAspectRatio="none"></svg></div>
+<!-- liquid sweep for tab changes -->
+<div class="sweep" id="sweep" aria-hidden="true"><svg viewBox="0 0 2560 112" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="#fff3d0" d="M0 0V50L84 50C98 50 98 62 99 68C101 72 117 72 119 67C120 59 121 50 132 50L266 50C285 50 284 74 286 86C288 95 310 95 311 83C313 68 314 50 329 50L448 50C460 50 459 60 461 65C462 68 476 68 477 64C478 58 479 50 489 50L610 50C626 50 626 70 627 80C629 87 648 87 650 77C651 65 653 50 666 50L780 50C802 50 801 79 803 93C806 103 831 103 833 90C835 72 837 50 854 50L986 50C999 50 998 64 1000 71C1001 77 1017 77 1018 70C1019 61 1020 50 1030 50L1120 50C1136 50 1136 72 1137 83C1139 91 1158 91 1160 80C1161 67 1163 50 1176 50L1254 50C1274 50 1273 82 1275 98C1277 109 1300 109 1302 94C1304 74 1305 50 1321 50L1388 50C1400 50 1399 61 1401 66C1402 70 1416 70 1417 65C1418 58 1419 50 1429 50L1490 50C1506 50 1506 75 1507 88C1509 97 1528 97 1530 85C1531 69 1533 50 1546 50L1674 50C1688 50 1688 63 1689 70C1691 74 1707 74 1709 68C1710 60 1711 50 1722 50L1842 50C1863 50 1862 78 1864 91C1866 101 1891 101 1893 88C1894 71 1896 50 1912 50L2028 50C2040 50 2039 66 2041 75C2042 81 2056 81 2057 73C2058 63 2059 50 2069 50L2198 50C2216 50 2215 74 2217 86C2218 95 2239 95 2241 83C2242 68 2243 50 2257 50L2394 50C2408 50 2408 62 2409 68C2411 72 2427 72 2429 67C2430 59 2431 50 2442 50L2560 50V0Z"/><g fill="none" stroke="#0b0a08" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M-20 10.2Q-20 10.2 0 11.0Q20 11.8 40 12.5Q60 13.2 80 13.6Q100 14.1 120 14.2Q140 14.3 160 14.2Q180 14.0 200 13.8Q220 13.5 240 13.3Q260 13.0 280 13.0Q300 12.9 320 13.0Q340 13.1 360 13.3Q380 13.5 400 13.6Q420 13.7 440 13.6Q460 13.6 480 13.2Q500 12.8 520 12.2Q540 11.6 560 10.8Q580 10.0 600 9.3Q620 8.6 640 8.1Q660 7.6 680 7.4Q700 7.2 720 7.3Q740 7.5 760 7.8Q780 8.1 800 8.5Q820 8.8 840 9.0Q860 9.3 880 9.3Q900 9.4 920 9.3Q940 9.2 960 9.1Q980 9.0 1000 9.0Q1020 9.0 1040 9.3Q1060 9.6 1080 10.1Q1100 10.7 1120 11.4Q1140 12.1 1160 12.8Q1180 13.6 1200 14.1Q1220 14.7 1240 14.9Q1260 15.1 1280 15.0Q1300 14.9 1320 14.6Q1340 14.2 1360 13.8Q1380 13.3 1400 13.0Q1420 12.6 1440 12.4Q1460 12.2 1480 12.2Q1500 12.1 1520 12.2Q1540 12.3 1560 12.3Q1580 12.3 1600 12.1Q1620 11.9 1640 11.5Q1660 11.1 1680 10.4Q1700 9.8 1720 9.1Q1740 8.4 1760 7.8Q1780 7.2 1800 6.9Q1820 6.7 1840 6.7Q1860 6.8 1880 7.1Q1900 7.5 1920 8.0Q1940 8.6 1960 9.1Q1980 9.6 2000 9.9Q2020 10.2 2040 10.4Q2060 10.5 2080 10.5Q2100 10.5 2120 10.5Q2140 10.4 2160 10.5Q2180 10.6 2200 11.0Q2220 11.3 2240 11.8Q2260 12.4 2280 13.0Q2300 13.6 2320 14.2Q2340 14.8 2360 15.1Q2380 15.4 2400 15.4Q2420 15.4 2440 15.0Q2460 14.7 2480 14.1Q2500 13.5 2520 12.9Q2540 12.3 2560 11.8"/><path d="M-20 23.7Q-20 23.7 0 24.2Q20 24.6 40 24.7Q60 24.8 80 24.7Q100 24.5 120 24.1Q140 23.8 160 23.4Q180 23.1 200 22.9Q220 22.6 240 22.6Q260 22.6 280 22.7Q300 22.8 320 22.9Q340 23.0 360 22.9Q380 22.8 400 22.5Q420 22.2 440 21.6Q460 21.0 480 20.2Q500 19.5 520 18.8Q540 18.1 560 17.6Q580 17.1 600 17.0Q620 16.8 640 17.0Q660 17.2 680 17.5Q700 17.9 720 18.4Q740 18.9 760 19.2Q780 19.6 800 19.8Q820 19.9 840 19.9Q860 19.9 880 19.9Q900 19.8 920 19.8Q940 19.8 960 20.1Q980 20.3 1000 20.8Q1020 21.3 1040 21.9Q1060 22.6 1080 23.3Q1100 23.9 1120 24.5Q1140 25.0 1160 25.2Q1180 25.4 1200 25.3Q1220 25.1 1240 24.7Q1260 24.3 1280 23.7Q1300 23.2 1320 22.7Q1340 22.2 1360 21.9Q1380 21.6 1400 21.5Q1420 21.4 1440 21.4Q1460 21.4 1480 21.4Q1500 21.5 1520 21.3Q1540 21.2 1560 20.8Q1580 20.5 1600 19.9Q1620 19.3 1640 18.7Q1660 18.1 1680 17.6Q1700 17.0 1720 16.8Q1740 16.5 1760 16.6Q1780 16.7 1800 17.2Q1820 17.6 1840 18.2Q1860 18.8 1880 19.4Q1900 20.0 1920 20.4Q1940 20.9 1960 21.1Q1980 21.3 2000 21.3Q2020 21.4 2040 21.3Q2060 21.3 2080 21.3Q2100 21.4 2120 21.6Q2140 21.8 2160 22.3Q2180 22.7 2200 23.3Q2220 23.8 2240 24.3Q2260 24.8 2280 25.1Q2300 25.4 2320 25.3Q2340 25.3 2360 24.9Q2380 24.5 2400 23.8Q2420 23.2 2440 22.5Q2460 21.8 2480 21.3Q2500 20.7 2520 20.4Q2540 20.0 2560 19.9"/><path d="M-20 35.2Q-20 35.2 0 34.8Q20 34.5 40 34.1Q60 33.6 80 33.1Q100 32.7 120 32.4Q140 32.1 160 32.0Q180 31.9 200 31.9Q220 31.9 240 32.0Q260 32.0 280 31.9Q300 31.8 320 31.5Q340 31.1 360 30.5Q380 30.0 400 29.3Q420 28.6 440 28.0Q460 27.4 480 27.0Q500 26.7 520 26.7Q540 26.6 560 26.9Q580 27.2 600 27.8Q620 28.3 640 28.8Q660 29.4 680 29.9Q700 30.3 720 30.5Q740 30.8 760 30.8Q780 30.8 800 30.8Q820 30.8 840 30.8Q860 30.8 880 31.1Q900 31.3 920 31.7Q940 32.2 960 32.8Q980 33.4 1000 33.9Q1020 34.5 1040 34.9Q1060 35.3 1080 35.4Q1100 35.4 1120 35.2Q1140 34.9 1160 34.3Q1180 33.8 1200 33.1Q1220 32.5 1240 31.9Q1260 31.4 1280 31.0Q1300 30.7 1320 30.5Q1340 30.4 1360 30.4Q1380 30.4 1400 30.5Q1420 30.5 1440 30.4Q1460 30.3 1480 30.0Q1500 29.7 1520 29.2Q1540 28.7 1560 28.2Q1580 27.6 1600 27.2Q1620 26.9 1640 26.7Q1660 26.6 1680 26.9Q1700 27.1 1720 27.7Q1740 28.2 1760 28.9Q1780 29.6 1800 30.3Q1820 30.9 1840 31.4Q1860 31.9 1880 32.1Q1900 32.3 1920 32.3Q1940 32.3 1960 32.3Q1980 32.2 2000 32.2Q2020 32.2 2040 32.4Q2060 32.5 2080 32.9Q2100 33.2 2120 33.7Q2140 34.1 2160 34.5Q2180 34.9 2200 35.0Q2220 35.1 2240 34.9Q2260 34.7 2280 34.2Q2300 33.7 2320 33.0Q2340 32.3 2360 31.5Q2380 30.8 2400 30.2Q2420 29.7 2440 29.3Q2460 29.0 2480 29.0Q2500 28.9 2520 29.0Q2540 29.1 2560 29.2"/><path d="M-20 42.1Q-20 42.1 0 41.5Q20 41.0 40 40.6Q60 40.2 80 40.1Q100 39.9 120 40.0Q140 40.0 160 40.0Q180 40.0 200 39.9Q220 39.8 240 39.5Q260 39.2 280 38.7Q300 38.2 320 37.6Q340 37.0 360 36.5Q380 36.0 400 35.8Q420 35.6 440 35.7Q460 35.8 480 36.2Q500 36.7 520 37.3Q540 37.9 560 38.6Q580 39.2 600 39.7Q620 40.2 640 40.5Q660 40.7 680 40.8Q700 40.8 720 40.8Q740 40.7 760 40.7Q780 40.8 800 40.9Q820 41.1 840 41.5Q860 41.9 880 42.4Q900 42.9 920 43.3Q940 43.8 960 44.0Q980 44.3 1000 44.2Q1020 44.1 1040 43.7Q1060 43.3 1080 42.7Q1100 42.0 1120 41.3Q1140 40.6 1160 40.0Q1180 39.4 1200 39.0Q1220 38.6 1240 38.5Q1260 38.4 1280 38.5Q1300 38.5 1320 38.6Q1340 38.7 1360 38.6Q1380 38.6 1400 38.3Q1420 38.1 1440 37.7Q1460 37.4 1480 36.9Q1500 36.5 1520 36.3Q1540 36.0 1560 36.0Q1580 36.1 1600 36.4Q1620 36.8 1640 37.5Q1660 38.1 1680 38.9Q1700 39.6 1720 40.3Q1740 41.0 1760 41.5Q1780 41.9 1800 42.1Q1820 42.3 1840 42.2Q1860 42.2 1880 42.1Q1900 41.9 1920 41.8Q1940 41.7 1960 41.8Q1980 41.9 2000 42.1Q2020 42.4 2040 42.7Q2060 43.1 2080 43.3Q2100 43.5 2120 43.6Q2140 43.6 2160 43.3Q2180 43.0 2200 42.4Q2220 41.7 2240 41.0Q2260 40.2 2280 39.5Q2300 38.7 2320 38.2Q2340 37.6 2360 37.4Q2380 37.1 2400 37.1Q2420 37.1 2440 37.3Q2460 37.5 2480 37.7Q2500 37.9 2520 38.0Q2540 38.1 2560 38.0"/></g><circle cx="1289" cy="100" r="4.5" fill="#e92329"/></svg></div>
 
 <main>
   <!-- NOW -->
@@ -2603,14 +2597,14 @@ setInterval(() => { if(!document.hidden) load(false); }, 120000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) load(false); });
 
 /* =====================================================================================
-   RatLab motion: liquid page curtain, gliding nav underline, mobile drip menu, fluid contour
+   RatLab motion: liquid tab sweep, gliding nav underline, mobile drip menu, fluid contour
    lines, scroll reveals, contour ripples, interactive portals, photo-to-detail transitions.
    Pure DOM + Web Animations + SMIL. Turned off for reduced motion; page changes stay
    instant for automated test browsers (?nomotion forces the same).
    ===================================================================================== */
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const MOTION = () => !RM.matches && !navigator.webdriver && !/[?&]nomotion\b/.test(location.search);
-var booted = false, curtainBusy = false, inVT = false;
+var booted = false, inVT = false;
 setTimeout(() => { booted = true; }, 700);
 
 // ---- fluid contour lines (parallel waves that slowly breathe) ----
@@ -2651,34 +2645,33 @@ function decorate(){
     const c = document.createElement('div'); c.className = 'pc'; c.setAttribute('aria-hidden', 'true'); ph.prepend(c);
     placeContour(c, { n: 7, w: 520, h: 220, gap: 18, amp: 22, stroke: 3.2, dur: 14 });
   });
-  const cw = document.querySelector('.curtain .c-waves');
-  if(cw && !cw.firstChild) cw.innerHTML = contourPaths(5, 1200, 220, 30, 26, .6).map(d => `<path d="${d}"/>`).join('');
 }
 
-// ---- page changes: the cream curtain drips down, the page changes underneath, the curtain flows away ----
-function curtainTo(run){
-  const c = $('curtain');
-  if(curtainBusy || !c.animate){ run(); return; }
-  curtainBusy = true; c.classList.add('run');
-  const live = [...document.querySelectorAll('.hero-contour svg,.pagehead .pc svg')];
-  live.forEach(v => v.pauseAnimations && v.pauseAnimations());   // nothing else repaints while the curtain moves
-  // slow, syrupy fall; the page changes while fully covered, then a short hold before the cream flows away
-  const down = c.animate([{ transform: 'translateY(-125%)' }, { transform: 'translateY(0)' }], { duration: 560, easing: 'cubic-bezier(.55,.06,.35,1)', fill: 'forwards' });
-  down.onfinish = () => {
-    run();
-    // wait until the new page has painted (it can be heavy) so the exit starts smoothly instead of with a hitch
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
-      const away = c.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(135%)' }], { duration: 760, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
-      away.onfinish = () => { c.classList.remove('run'); c.getAnimations().forEach(a => a.cancel()); curtainBusy = false;
-        live.forEach(v => { const r = v.getBoundingClientRect(); if(v.unpauseAnimations && r.height && r.bottom > 0 && r.top < innerHeight) v.unpauseAnimations(); }); };
-    }, 70)));
-  };
+// ---- tab changes: the page switches at once; a short cream drip sweeps in under the header and retreats,
+//      while the new page rises into place. Never delays navigation; a new tap cancels the old motion. ----
+var E_IN = 'cubic-bezier(.2,.7,.3,1)', E_OUT = 'cubic-bezier(.22,1,.36,1)', E_CONTENT = 'cubic-bezier(.16,1,.3,1)';
+var sweepAnims = [];
+function sweep(){
+  sweepAnims.forEach(a => a.cancel()); sweepAnims = [];
+  const el = $('sweep'), scr = document.querySelector('.screen.active'); if(!el.animate) return;
+  const phone = innerWidth < 768, inT = phone ? 100 : 120, outT = phone ? 180 : 220, rise = phone ? 6 : 10;
+  el.style.top = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom) + 'px';
+  el.classList.add('run');
+  const s1 = el.animate([
+    { transform: 'translateY(-100%)', easing: E_IN },
+    { transform: 'translateY(0)', easing: E_OUT, offset: inT / (inT + outT) },
+    { transform: 'translateY(-100%)' }], { duration: inT + outT });
+  s1.onfinish = () => { if(sweepAnims.includes(s1)) el.classList.remove('run'); };
+  sweepAnims.push(s1);
+  if(scr && scr.animate) sweepAnims.push(scr.animate([{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: 'none' }], { duration: outT, easing: E_CONTENT }));
 }
-const INSTANT = new Set(['search']);           // the search box must open in the same tap (iPhone keyboard)
+var INSTANT = new Set(['search']);           // the search box must open in the same tap (iPhone keyboard)
 function go(id, fromHistory){
   const target = (id === 'watch' && !store.get('rlg_sess')) ? 'login' : id;
-  if(!booted || inVT || !MOTION() || !curScreen || target === curScreen || INSTANT.has(target) || INSTANT.has(curScreen) || document.hidden) return goNow(id, fromHistory);
-  curtainTo(() => goNow(id, fromHistory));
+  const animate = booted && !inVT && MOTION() && curScreen && !fromHistory && target !== curScreen && !INSTANT.has(target) && !INSTANT.has(curScreen) && !document.hidden;
+  if(!animate){ if(sweepAnims && sweepAnims.length){ sweepAnims.forEach(a => a.cancel()); sweepAnims = []; $('sweep').classList.remove('run'); } return goNow(id, fromHistory); }
+  goNow(id, fromHistory);                       // the destination is committed first
+  sweep();
 }
 // shared-element photo transitions (Safari 18+, Chrome): the tapped photo grows into the detail page
 function photoTransition(fromImg, run, findTo){
