@@ -126,7 +126,7 @@ def read_listing(raw):
     lines, confs = ocr(raw)
     text = [l.strip() for l in lines if l.strip()]
     pi = next((i for i, l in enumerate(text) if re.fullmatch(r'\$\s?[\d,]+\.\d{2}', l.replace(' ', ''))), None)
-    out = {'name': '', 'price': None, 'desc': '', 'conf': round(min(confs), 1) if confs else 0, 'meanConf': round(sum(confs) / len(confs), 1) if confs else 0}
+    out = {'name': '', 'price': None, 'desc': '', 'conf': round(min(confs), 1) if confs else 0, 'meanConf': round(sum(confs) / len(confs), 1) if confs else 0, 'lines': text[:14]}
     if pi is None: return out
     out['name'] = fix(' '.join(text[:pi]))
     out['price'] = '$' + '{:,.0f}'.format(float(re.sub(r'[^\d.]', '', text[pi])))
@@ -267,7 +267,7 @@ def main():
             d, x = by_msg.get(p['msg'], (None, {}))
             r = {'msg': p['msg'], 'archiveDate': d, 'date': p['date'], 'archiveName': x.get('name'), 'name': p['read']['name'],
                  'archivePrice': x.get('price'), 'price': p['read']['price'], 'photos': p['photos_n'], 'archivePhotos': len(x.get('photos', [])),
-                 'errs': p['errs'], 'meanConf': p['read']['meanConf']}
+                 'errs': p['errs'], 'meanConf': p['read']['meanConf'], 'lines': p['read'].get('lines')}
             r['ok'] = {'date': d == p['date'], 'name': norm(x.get('name')) == norm(p['read']['name']), 'price': x.get('price') == p['read']['price'],
                        'desc': norm(x.get('desc')) == norm(p['read']['desc']), 'photos': len(x.get('photos', [])) == p['photos_n'], 'valid': not p['errs']}
             if not r['ok']['desc']: r['archiveDesc'], r['desc'] = x.get('desc'), p['read']['desc']
