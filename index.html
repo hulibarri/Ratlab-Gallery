@@ -245,6 +245,7 @@
   .opt h3 .fi{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
   .dw-types img{width:16px;height:16px;display:block;margin:0 auto}
   .state-art{display:block;margin:18px auto 6px;width:140px;height:140px;object-fit:contain}
+  .account-pending-art[hidden],img[hidden]{display:none!important}
   .account-pending-art{display:block;width:144px;height:144px;max-width:100%;margin:16px auto 8px;object-fit:contain}
   .menu .mascot{display:block;width:130px;height:130px;margin:22px auto 0;object-fit:contain}
   .back{display:inline-block;margin-top:18px;color:var(--muted);font-size:14px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase}
@@ -637,8 +638,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.39';
+const APP_VERSION = '3.40';
 const WHATS_NEW = {
+  '3.40': [
+    'Fixed an empty box showing on the Sign In page.'
+  ],
   '3.39': [
     'New Sign In and Account artwork, a request-sent illustration, a sharper browser icon, and Caprasimo headings.'
   ],
