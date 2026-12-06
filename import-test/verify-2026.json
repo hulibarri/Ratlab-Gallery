@@ -1,135 +1,17 @@
 {
- "at": "2026-12-05T23:08:32.605747-08:00",
+ "at": "2026-12-05T23:12:43.270566-08:00",
  "mode": "verify",
  "candidates": 187,
- "compared": 187,
+ "compared": 184,
  "agree": {
-  "date": 170,
+  "date": 177,
   "name": 182,
   "price": 183,
-  "desc": 168,
+  "desc": 173,
   "photos": 181,
-  "valid": 165
+  "valid": 173
  },
  "passedButWrong": [
-  {
-   "msg": "3519564",
-   "archiveDate": "2026-02-18",
-   "date": "2026-02-18",
-   "archiveName": "Select Masterful+ Buttonback Tour Prototype",
-   "name": "Select Masterful+ Buttonback Tour Prototype",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 94.4,
-   "lines": [
-    "Select Masterful+ Buttonback Tour Prototype",
-    "$3,000.00",
-    "Eo seas)",
-    "With its classic Newport-style shape in a slightly wider format, this 34-inch",
-    "Select Masterful+ Buttonback Tour Prototype has a Teryllium inlay and",
-    "Scoity's popular Button Back design. Without sight lines or dots—naked—this",
-    "stunner comes with a Tour Only Pistolero grip and a Bright Stick Figure Circle",
-    "T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "posted": "February 18, 2026, 11:40:39 am",
-   "shotNames": [
-    "Screenshot 2026-02-18 103522.jpg"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful+ Buttonback Tour Prototype has a Teryllium inlay and Scotty's popular Button Back design. Without sight lines or dots—naked—this stunner comes with a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful+ Buttonback Tour Prototype has a Teryllium inlay and Scoity's popular Button Back design. Without sight lines or dots—naked—this stunner comes with a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3522389",
-   "archiveDate": "2026-04-22",
-   "date": "2026-04-22",
-   "archiveName": "Tour Rat II",
-   "name": "Tour Rat II",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.2,
-   "lines": [
-    "Tour Rat Il",
-    "$2,500.00",
-    "sar",
-    "Accented in rich translucent purple with a milled sight line on the topline, this",
-    "34-inch Tour Rat Il is a versatile Newport 2 design with removable sole",
-    "weights for a model that includes a purple Baller Boy Circle T headcover and",
-    "a Tour Only Pistolini Plus grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "posted": "April 22, 2026, 11:53:19 am",
-   "shotNames": [
-    "Screenshot 2026-04-22 103335.jpg"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Accented in rich translucent purple with a milled sight line on the topline, this 34-inch Tour Rat II is a versatile Newport 2 design with removable sole weights for a model that includes a purple Baller Boy Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "Accented in rich translucent purple with a milled sight line on the topline, this 34-inch Tour Rat Il is a versatile Newport 2 design with removable sole weights for a model that includes a purple Baller Boy Circle T headcover and a Tour Only Pistolini Plus grip."
-  },
-  {
-   "msg": "3522965",
-   "archiveDate": "2026-05-06",
-   "date": "2026-05-06",
-   "archiveName": "Tour Rat II",
-   "name": "Tour Rat II",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 94.5,
-   "lines": [
-    "Tour Rat Il",
-    "$2,500.00",
-    "Eo san",
-    "Accented in rich translucent red with a milled sight dot on the topline, this 34-",
-    "inch Tour Rat Il is a versatile Newport 2 design with removable sole weights",
-    "for a model that includes a new Primary Stick Figure Circle T headcover and",
-    "a Tour Only Pistolini Plus grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "posted": "May 07, 2026, 07:35:42 am",
-   "shotNames": [
-    "Screenshot 2026-05-06 104338.jpg"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Accented in rich translucent red with a milled sight dot on the topline, this 34-inch Tour Rat II is a versatile Newport 2 design with removable sole weights for a model that includes a new Primary Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "Accented in rich translucent red with a milled sight dot on the topline, this 34- inch Tour Rat Il is a versatile Newport 2 design with removable sole weights for a model that includes a new Primary Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip."
-  },
   {
    "msg": "3523359",
    "archiveDate": "2026-05-13",
@@ -329,46 +211,6 @@
    "desc": "As a first-ever offering here in Scotty's Gallery online store, this 34-inch Phantom 7 Tour model includes a double-bend shaft that complements nearly straight-back, straight-through putting strokes. This instant gamer includes a Tour Only Full Contact grip and a yellow Baller Boy Circle T mid-round headcover."
   },
   {
-   "msg": "3526435",
-   "archiveDate": "2026-08-12",
-   "date": "2026-08-12",
-   "archiveName": "Tour Rat II",
-   "name": "Tour Rat II",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 94.7,
-   "lines": [
-    "Tour Rat Il",
-    "$2,500.00",
-    "cic",
-    "The evolution of Scotty's Tour Rat Il continues with this model that embodies",
-    "the best aspects of the Newport 2 head shape with its crisp profile and",
-    "mechanical lines. With removable sole weights for a balance and feel that can",
-    "be adjusted to player preference, this 34-inch model includes a new pink",
-    "Neon Bulldog Circle T headcover and a Tour Only Pistolini Plus grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "posted": "August 12, 2026, 01:32:21 pm",
-   "shotNames": [
-    "Screenshot 2026-08-12 103747.jpg"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "The evolution of Scotty's Tour Rat II continues with this model that embodies the best aspects of the Newport 2 head shape with its crisp profile and mechanical lines. With removable sole weights for a balance and feel that can be adjusted to player preference, this 34-inch model includes a new pink Neon Bulldog Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "The evolution of Scotty's Tour Rat Il continues with this model that embodies the best aspects of the Newport 2 head shape with its crisp profile and mechanical lines. With removable sole weights for a balance and feel that can be adjusted to player preference, this 34-inch model includes a new pink Neon Bulldog Circle T headcover and a Tour Only Pistolini Plus grip."
-  },
-  {
    "msg": "3526794",
    "archiveDate": "2026-08-19",
    "date": "2026-08-19",
@@ -405,7 +247,7 @@
     "valid": true
    },
    "archiveDesc": "With a classic hand-stamped Crowned Circle T, Scotty Dog and more, this 34-inch 0O9M (Masterful) SSS is a true stunner. Offered here from Scotty's Gallery Private Reserve, this putter comes with a Tour Only Pistolini Plus grip and a Scotty Blue-accented Camo Bulldog Circle T headcover.",
-   "desc": "With a classic hand-stamped Crowned Circle T, Scotty Dog and more, this 34- inch OO9M (Masterful) SSS is a true stunner. Offered here from Scotty's Gallery Private Reserve, this putter comes with a Tour Only Pistolini Plus grip and a Scotty Blue-accented Camo Bulldog Circle T headcover."
+   "desc": "With a classic hand-stamped Crowned Circle T, Scotty Dog and more, this 34-inch 009M (Masterful) SSS is a true stunner. Offered here from Scotty's Gallery Private Reserve, this putter comes with a Tour Only Pistolini Plus grip and a Scotty Blue-accented Camo Bulldog Circle T headcover."
   },
   {
    "msg": "3526842",
@@ -447,45 +289,6 @@
    "desc": "This 34-inch Select Timeless Tourtype SSS lives up to its name in every way. From its milled sight dot to its tri-sole design, this is a world-class setup from all angles. This gamer includes a yellow Baller Boy Circle T headcover and a Tour Only Pistolini Plus grip."
   },
   {
-   "msg": "3528245",
-   "archiveDate": "2026-10-07",
-   "date": "2026-10-07",
-   "archiveName": "Select Newport Tour Prototype",
-   "name": "Select Newport Tour Prototype",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 93.9,
-   "lines": [
-    "Select Newport Tour Prototype",
-    "$2,500.00",
-    "| ee",
-    "The classics are always in style with this 34-inch Select Newport Tour",
-    "Prototype, brilliantly accented in bright red cherry translucent painffill, game-",
-    "ready and clean with a Tour Only Pistolini grip and a red, white and blue Stick",
-    "Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "posted": "October 07, 2026, 11:52:23 am",
-   "shotNames": [
-    "Screenshot 2026-10-07 104011.png"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "The classics are always in style with this 34-inch Select Newport Tour Prototype, brilliantly accented in bright red cherry translucent paintfill, game- ready and clean with a Tour Only Pistolini grip and a red, white and blue Stick Figure Circle T headcover.",
-   "desc": "The classics are always in style with this 34-inch Select Newport Tour Prototype, brilliantly accented in bright red cherry translucent painffill, game- ready and clean with a Tour Only Pistolini grip and a red, white and blue Stick Figure Circle T headcover."
-  },
-  {
    "msg": "3529368",
    "archiveDate": "2026-11-04",
    "date": "2026-11-04",
@@ -523,7 +326,7 @@
     "valid": true
    },
    "archiveDesc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white painttfill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover.",
-   "desc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white painffill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover."
+   "desc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white paintfill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover."
   },
   {
    "msg": "3529710",
@@ -563,86 +366,9 @@
    },
    "archiveDesc": "Set off from the others with translucent Pacific Blue paintfill and a brilliant Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover.",
    "desc": "Set off from the others with translucent Pacific Blue painftfill and a brilliant Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover."
-  },
-  {
-   "msg": "3529712",
-   "archiveDate": "2026-11-12",
-   "date": "2026-11-12",
-   "archiveName": "Tour Rat II",
-   "name": "Tour Rat II",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 94.8,
-   "lines": [
-    "Tour Rat Il",
-    "$2,500.00",
-    "oe",
-    "Accented in rich translucent red with a milled sight dot on the topline, this 34-",
-    "inch Tour Rat Il is a versatile Newport 2 design with removable sole weights",
-    "for a model that includes a red, white and blue Stick Figure Circle T",
-    "headcover and a Tour Only Pistolini Plus grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "posted": "November 13, 2026, 12:26:06 pm",
-   "shotNames": [
-    "Screenshot 2026-11-12 111116.png"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Accented in rich translucent red with a milled sight dot on the topline, this 34-inch Tour Rat II is a versatile Newport 2 design with removable sole weights for a model that includes a red, white and blue Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "Accented in rich translucent red with a milled sight dot on the topline, this 34- inch Tour Rat Il is a versatile Newport 2 design with removable sole weights for a model that includes a red, white and blue Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip."
   }
  ],
  "rows": [
-  {
-   "msg": "3517340",
-   "archiveDate": "2026-01-07",
-   "date": null,
-   "archiveName": "Select Timeless 2.5+ Tourtype SSS Tour Black Prototype",
-   "name": "(a —— Select Timeless 2.5+ Tourtype SSS Tour Black Select Masterful 1.5+ Buttonback Tour Select F-3 Del Mar Tourtype SSS Prototype Prototype $2.500.00 $3,000.00 $3,000.00 DRAWING ENDED DRAWING ENDED DRAWING ENDED Select Newport Circle T",
-   "archivePrice": "$3,000",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 5,
-   "errs": [
-    "description unreadable",
-    "no drawing date stated on the forum"
-   ],
-   "meanConf": 90.9,
-   "lines": [
-    "(a ——",
-    "Select Timeless 2.5+ Tourtype SSS Tour Black Select Masterful 1.5+ Buttonback Tour Select F-3 Del Mar Tourtype SSS",
-    "Prototype Prototype $2.500.00",
-    "$3,000.00 $3,000.00",
-    "DRAWING ENDED DRAWING ENDED DRAWING ENDED",
-    "Select Newport Circle T",
-    "$2,500.00",
-    "DRAWING ENDED"
-   ],
-   "posted": "January 07, 2026, 02:15:40 pm",
-   "shotNames": [
-    "Screenshot 2026-01-07 125103.jpg"
-   ],
-   "ok": {
-    "date": false,
-    "name": false,
-    "price": false,
-    "desc": true,
-    "photos": false,
-    "valid": false
-   }
-  },
   {
    "msg": "3517341",
    "archiveDate": "2026-01-07",
@@ -885,10 +611,7 @@
    "price": "$2,500",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "name has unreadable characters (Phantom T5/S Prototype)",
-    "description has unreadable characters"
-   ],
+   "errs": [],
    "meanConf": 95.1,
    "lines": [
     "Phantom T5/S Prototype",
@@ -911,12 +634,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
-    "valid": false
-   },
-   "archiveDesc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent paintfill.",
-   "desc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent painffill."
+    "valid": true
+   }
   },
   {
    "msg": "3518159",
@@ -1071,7 +792,7 @@
   {
    "msg": "3518606",
    "archiveDate": "2026-01-28",
-   "date": null,
+   "date": "2026-01-28",
    "archiveName": "Select Masterful 1.5 Tourtype SSS Mystic Blue Prototype",
    "name": "",
    "archivePrice": "$3,500",
@@ -1081,8 +802,7 @@
    "errs": [
     "name unreadable",
     "price unreadable",
-    "description unreadable",
-    "drawing date unclear ('1-28-26  Weird Glitch today with a members only button, but even members cannot enter.')"
+    "description unreadable"
    ],
    "meanConf": 95.1,
    "lines": [
@@ -1103,7 +823,7 @@
     "Screenshot 2026-01-28 103548.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": false,
     "price": false,
     "desc": false,
@@ -1116,16 +836,14 @@
   {
    "msg": "3518622",
    "archiveDate": "2026-01-28",
-   "date": null,
+   "date": "2026-01-28",
    "archiveName": "Select Timeless+ Buttonback Tour Prototype",
    "name": "Select Timeless+ Buttonback Tour Prototype",
    "archivePrice": "$3,000",
    "price": "$3,000",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('1-28-26  Weird Glitch today with a members only button, but even members cannot enter.')"
-   ],
+   "errs": [],
    "meanConf": 94.7,
    "lines": [
     "Select Timeless+ Buttonback Tour Prototype",
@@ -1145,29 +863,25 @@
     "Screenshot 2026-01-28 103640.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
-    "valid": false
-   },
-   "archiveDesc": "With its classic Newport 2-style shape with a slightly wider flange, this 34-inch Select Timeless+ Buttonback Tour Prototype not only has a Teryllium inlay, but also Scotty's popular Button Back design for a Tour Only model accessorized with a Tour Only Slim Full Contact grip and a Rush Rocket Stick Figure Circle T headcover.",
-   "desc": "With its classic Newport 2-style shape with a slightly wider flange, this 34-inch Select Timeless+ Buttonback Tour Prototype not only has a Teryilium inlay, but also Scotty's popular Button Back design for a Tour Only model accessorized with a Tour Only Slim Full Contact grip and a Rush Rocket Stick Figure Circle T headcover."
+    "valid": true
+   }
   },
   {
    "msg": "3518625",
    "archiveDate": "2026-01-28",
-   "date": null,
+   "date": "2026-01-28",
    "archiveName": "Phantom T-11.5 Welded Neck Prototype",
    "name": "Phantom T-11.5 Welded Neck Prototype",
    "archivePrice": "$3,000",
    "price": "$3,000",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('1-28-26  Weird Glitch today with a members only button, but even members cannot enter.')"
-   ],
+   "errs": [],
    "meanConf": 94.5,
    "lines": [
     "Phantom T-11.5 Welded Neck Prototype",
@@ -1186,27 +900,25 @@
     "Screenshot 2026-01-28 103716.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
     "desc": true,
     "photos": true,
-    "valid": false
+    "valid": true
    }
   },
   {
    "msg": "3518626",
    "archiveDate": "2026-01-28",
-   "date": null,
+   "date": "2026-01-28",
    "archiveName": "Studio Style Newport Tour",
    "name": "Studio Style Newport Tour",
    "archivePrice": "$3,000",
    "price": "$3,000",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('1-28-26  Weird Glitch today with a members only button, but even members cannot enter.')"
-   ],
+   "errs": [],
    "meanConf": 94.8,
    "lines": [
     "Studio Style Newport Tour",
@@ -1226,50 +938,12 @@
     "Screenshot 2026-01-28 104003.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
     "desc": true,
     "photos": true,
-    "valid": false
-   }
-  },
-  {
-   "msg": "3519215",
-   "archiveDate": null,
-   "date": null,
-   "archiveName": null,
-   "name": "a ate Be —- ® SS SS Select Masterful 1.5 Tourtype SSS Mystic Blue Select Timeless+ Buttonback Tour Prototype Phantom T-11.5 Welded Neck Prototype Protoiene $3,000.00 $3,000.00 3000 Members Only Studio Style Newport Tour",
-   "archivePrice": null,
-   "price": "$3,000",
-   "photos": 1,
-   "archivePhotos": 0,
-   "errs": [
-    "description unreadable",
-    "drawing date unclear ('1-28-26  Weird Glitch today with a members only button, but even members cannot enter.')"
-   ],
-   "meanConf": 80.1,
-   "lines": [
-    "a ate Be —-",
-    "®",
-    "SS SS",
-    "Select Masterful 1.5 Tourtype SSS Mystic Blue Select Timeless+ Buttonback Tour Prototype Phantom T-11.5 Welded Neck Prototype",
-    "Protoiene $3,000.00 $3,000.00",
-    "3000 Members Only",
-    "Studio Style Newport Tour",
-    "$3,000.00"
-   ],
-   "posted": "February 10, 2026, 08:18:08 pm",
-   "shotNames": [
-    "Screenshot 2026-01-28 103133.jpg"
-   ],
-   "ok": {
-    "date": true,
-    "name": false,
-    "price": false,
-    "desc": true,
-    "photos": false,
-    "valid": false
+    "valid": true
    }
   },
   {
@@ -1530,12 +1204,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful+ Buttonback Tour Prototype has a Teryllium inlay and Scotty's popular Button Back design. Without sight lines or dots—naked—this stunner comes with a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful+ Buttonback Tour Prototype has a Teryllium inlay and Scoity's popular Button Back design. Without sight lines or dots—naked—this stunner comes with a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3519565",
@@ -2919,12 +2591,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Accented in rich translucent purple with a milled sight line on the topline, this 34-inch Tour Rat II is a versatile Newport 2 design with removable sole weights for a model that includes a purple Baller Boy Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "Accented in rich translucent purple with a milled sight line on the topline, this 34-inch Tour Rat Il is a versatile Newport 2 design with removable sole weights for a model that includes a purple Baller Boy Circle T headcover and a Tour Only Pistolini Plus grip."
+   }
   },
   {
    "msg": "3522390",
@@ -3341,12 +3011,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Accented in rich translucent red with a milled sight dot on the topline, this 34-inch Tour Rat II is a versatile Newport 2 design with removable sole weights for a model that includes a new Primary Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "Accented in rich translucent red with a milled sight dot on the topline, this 34- inch Tour Rat Il is a versatile Newport 2 design with removable sole weights for a model that includes a new Primary Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip."
+   }
   },
   {
    "msg": "3523354",
@@ -4185,16 +3853,14 @@
   {
    "msg": "3524708",
    "archiveDate": "2026-06-17",
-   "date": null,
+   "date": "2026-06-17",
    "archiveName": "Phantom 7.5 Tour",
    "name": "Phantom 7.5 Tour",
    "archivePrice": "$3,000",
    "price": "$3,000",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('6-17-26, Last weeks was posted in the wrong thread.')"
-   ],
+   "errs": [],
    "meanConf": 95.4,
    "lines": [
     "Phantom 7.5 Tour",
@@ -4215,27 +3881,25 @@
     "Screenshot 2026-06-17 103705.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
     "desc": true,
     "photos": true,
-    "valid": false
+    "valid": true
    }
   },
   {
    "msg": "3524710",
    "archiveDate": "2026-06-17",
-   "date": null,
+   "date": "2026-06-17",
    "archiveName": "Studio Style Newport Tour",
    "name": "Studio Style Newport Tour",
    "archivePrice": "$3,000",
    "price": "$3,000",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('6-17-26, Last weeks was posted in the wrong thread.')"
-   ],
+   "errs": [],
    "meanConf": 95.0,
    "lines": [
     "Studio Style Newport Tour",
@@ -4255,27 +3919,25 @@
     "Screenshot 2026-06-17 103811.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
     "desc": true,
     "photos": true,
-    "valid": false
+    "valid": true
    }
   },
   {
    "msg": "3524711",
    "archiveDate": "2026-06-17",
-   "date": null,
+   "date": "2026-06-17",
    "archiveName": "Phantom T-7.5 Welded Neck Prototype",
    "name": "Phantom T-7.5 Welded Neck Prototype",
    "archivePrice": "$3,000",
    "price": "$3,000",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('6-17-26, Last weeks was posted in the wrong thread.')"
-   ],
+   "errs": [],
    "meanConf": 94.4,
    "lines": [
     "Phantom T-7.5 Welded Neck Prototype",
@@ -4293,27 +3955,25 @@
     "Screenshot 2026-06-17 103845.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
     "desc": true,
     "photos": true,
-    "valid": false
+    "valid": true
    }
   },
   {
    "msg": "3524712",
    "archiveDate": "2026-06-17",
-   "date": null,
+   "date": "2026-06-17",
    "archiveName": "Select Timeless Tourtype SSS",
    "name": "Select Timeless Tourtype SSS",
    "archivePrice": "$2,500",
    "price": "$2,500",
    "photos": 4,
    "archivePhotos": 4,
-   "errs": [
-    "drawing date unclear ('6-17-26, Last weeks was posted in the wrong thread.')"
-   ],
+   "errs": [],
    "meanConf": 94.2,
    "lines": [
     "Select Timeless Tourtype SSS",
@@ -4333,12 +3993,12 @@
     "Screenshot 2026-06-17 103950.jpg"
    ],
    "ok": {
-    "date": false,
+    "date": true,
     "name": true,
     "price": true,
     "desc": true,
     "photos": true,
-    "valid": false
+    "valid": true
    }
   },
   {
@@ -5099,44 +4759,6 @@
    }
   },
   {
-   "msg": "3525692",
-   "archiveDate": null,
-   "date": "2026-07-22",
-   "archiveName": null,
-   "name": "009M (Masterful) SSS Upside Down Studio Style Newport Tour Phantom 7 Tour $4,500.00 $3,000.00 $3,000.00 rn Gin (a \\ —— Ss Select Timeless+ Tourtype SSS Tour Black Prototype",
-   "archivePrice": null,
-   "price": "$3,000",
-   "photos": 2,
-   "archivePhotos": 0,
-   "errs": [
-    "name has unreadable characters (009M (Masterful) SSS Upside Down Studio Style Newport Tour Phantom 7 Tour $4,500.00 $3,000.00 $3,000.00 rn Gin (a \\ —— Ss Select Timeless+ Tourtype SSS Tour Black Prototype)",
-    "description unreadable"
-   ],
-   "meanConf": 83.8,
-   "lines": [
-    "009M (Masterful) SSS Upside Down Studio Style Newport Tour Phantom 7 Tour",
-    "$4,500.00 $3,000.00 $3,000.00",
-    "rn Gin (a",
-    "\\",
-    "—— Ss",
-    "Select Timeless+ Tourtype SSS Tour Black",
-    "Prototype",
-    "$3,000.00"
-   ],
-   "posted": "July 23, 2026, 12:38:51 pm",
-   "shotNames": [
-    "Screenshot 2026-07-22 105130.jpg"
-   ],
-   "ok": {
-    "date": false,
-    "name": false,
-    "price": false,
-    "desc": true,
-    "photos": false,
-    "valid": false
-   }
-  },
-  {
    "msg": "3526423",
    "archiveDate": "2026-08-12",
    "date": "2026-08-12",
@@ -5284,12 +4906,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "The evolution of Scotty's Tour Rat II continues with this model that embodies the best aspects of the Newport 2 head shape with its crisp profile and mechanical lines. With removable sole weights for a balance and feel that can be adjusted to player preference, this 34-inch model includes a new pink Neon Bulldog Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "The evolution of Scotty's Tour Rat Il continues with this model that embodies the best aspects of the Newport 2 head shape with its crisp profile and mechanical lines. With removable sole weights for a balance and feel that can be adjusted to player preference, this 34-inch model includes a new pink Neon Bulldog Circle T headcover and a Tour Only Pistolini Plus grip."
+   }
   },
   {
    "msg": "3526794",
@@ -5328,7 +4948,7 @@
     "valid": true
    },
    "archiveDesc": "With a classic hand-stamped Crowned Circle T, Scotty Dog and more, this 34-inch 0O9M (Masterful) SSS is a true stunner. Offered here from Scotty's Gallery Private Reserve, this putter comes with a Tour Only Pistolini Plus grip and a Scotty Blue-accented Camo Bulldog Circle T headcover.",
-   "desc": "With a classic hand-stamped Crowned Circle T, Scotty Dog and more, this 34- inch OO9M (Masterful) SSS is a true stunner. Offered here from Scotty's Gallery Private Reserve, this putter comes with a Tour Only Pistolini Plus grip and a Scotty Blue-accented Camo Bulldog Circle T headcover."
+   "desc": "With a classic hand-stamped Crowned Circle T, Scotty Dog and more, this 34-inch 009M (Masterful) SSS is a true stunner. Offered here from Scotty's Gallery Private Reserve, this putter comes with a Tour Only Pistolini Plus grip and a Scotty Blue-accented Camo Bulldog Circle T headcover."
   },
   {
    "msg": "3526795",
@@ -6605,12 +6225,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "The classics are always in style with this 34-inch Select Newport Tour Prototype, brilliantly accented in bright red cherry translucent paintfill, game- ready and clean with a Tour Only Pistolini grip and a red, white and blue Stick Figure Circle T headcover.",
-   "desc": "The classics are always in style with this 34-inch Select Newport Tour Prototype, brilliantly accented in bright red cherry translucent painffill, game- ready and clean with a Tour Only Pistolini grip and a red, white and blue Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3528574",
@@ -6771,7 +6389,7 @@
    "photos": 4,
    "archivePhotos": 4,
    "errs": [
-    "name has unreadable characters (Phantom T/7 Tour Prototype)"
+    "name has an unfamiliar code (T/7)"
    ],
    "meanConf": 93.1,
    "lines": [
@@ -7148,7 +6766,7 @@
     "valid": true
    },
    "archiveDesc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white painttfill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover.",
-   "desc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white painffill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover."
+   "desc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white paintfill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover."
   },
   {
    "msg": "3529369",
@@ -7411,12 +7029,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Accented in rich translucent red with a milled sight dot on the topline, this 34-inch Tour Rat II is a versatile Newport 2 design with removable sole weights for a model that includes a red, white and blue Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip.",
-   "desc": "Accented in rich translucent red with a milled sight dot on the topline, this 34- inch Tour Rat Il is a versatile Newport 2 design with removable sole weights for a model that includes a red, white and blue Stick Figure Circle T headcover and a Tour Only Pistolini Plus grip."
+   }
   },
   {
    "msg": "3529944",
@@ -7725,8 +7341,8 @@
   }
  ],
  "result": {
-  "at": "2026-12-06T07:10:56Z",
+  "at": "2026-12-06T07:14:50Z",
   "status": "verified",
-  "message": "187 putters: date 170/187, name 182/187, price 183/187, desc 168/187, photos 181/187, valid 165/187; passed-but-wrong 15"
+  "message": "184 putters: date 177/184, name 182/184, price 183/184, desc 173/184, photos 181/184, valid 173/184; passed-but-wrong 9"
  }
 }
