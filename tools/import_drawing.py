@@ -135,7 +135,7 @@ def read_listing(raw):
     desc = []
     for l in text[pi + 1:]:
         if re.search(r'THIS ITEM IS LIMITED|FINAL SALE|The Gallery may', l, re.I): break
-        if re.fullmatch(r'(\d+\s*)?(ENTER TO BUY|ADD TO CART|SOLD OUT|NOTIFY ME)?', l, re.I) or re.fullmatch(r'[\d\W]{1,4}', l): continue
+        if re.fullmatch(r'(\d+\s*)?(ENTER TO BUY|ADD TO CART|SOLD OUT|NOTIFY ME|DRAWING ENDED|DRAWING CLOSED)?', l, re.I) or re.fullmatch(r'[\d\W]{1,4}', l): continue
         desc.append(l)
     out['desc'] = fix(' '.join(desc))
     return out
@@ -169,7 +169,7 @@ def putters_from(posts, known):
             if a['name'] not in seenn: seenn.add(a['name']); uniq.append(a)
         m = next((SHOT_DATE.search(a['name']) for a in shots if SHOT_DATE.search(a['name'])), None)
         found.append({'msg': p['msg'], 'url': p['url'], 'posted': p['posted'], 'shot': shots[0] if len(shots) == 1 else None,
-                      'shots': len(shots), 'photos': uniq, 'date': '-'.join(m.groups()) if m else None,
+                      'shots': len(shots), 'shotNames': [x['name'] for x in shots], 'photos': uniq, 'date': '-'.join(m.groups()) if m else None,
                       'sku': re.search(r'-(\d{6})(?:-main\d+)?\.', uniq[0]['name']).group(1)})
     return found
 
@@ -269,7 +269,7 @@ def main():
             d, x = by_msg.get(p['msg'], (None, {}))
             r = {'msg': p['msg'], 'archiveDate': d, 'date': p['date'], 'archiveName': x.get('name'), 'name': p['read']['name'],
                  'archivePrice': x.get('price'), 'price': p['read']['price'], 'photos': p['photos_n'], 'archivePhotos': len(x.get('photos', [])),
-                 'errs': p['errs'], 'meanConf': p['read']['meanConf'], 'lines': p['read'].get('lines')}
+                 'errs': p['errs'], 'meanConf': p['read']['meanConf'], 'lines': p['read'].get('lines'), 'posted': p['posted'], 'shotNames': p['shotNames']}
             r['ok'] = {'date': d == p['date'], 'name': norm(x.get('name')) == norm(p['read']['name']), 'price': x.get('price') == p['read']['price'],
                        'desc': norm(x.get('desc')) == norm(p['read']['desc']), 'photos': len(x.get('photos', [])) == p['photos_n'], 'valid': not p['errs']}
             if not r['ok']['desc']: r['archiveDesc'], r['desc'] = x.get('desc'), p['read']['desc']
