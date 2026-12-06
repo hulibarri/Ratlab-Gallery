@@ -2670,7 +2670,7 @@ function curtainTo(id, fromHistory){
   if(curtain && curtain.timer){ curtain.dest = [id, fromHistory]; return; }          // still pouring in: just retarget
   let fromY = -125;
   if(curtain){ const m = new DOMMatrix(getComputedStyle(c).transform); fromY = m.m42 / innerHeight * 100; curtainStop(); }
-  const phone = innerWidth < 768, inT0 = phone ? 220 : 280, outT = phone ? 280 : 370;
+  const phone = innerWidth < 768, inT0 = phone ? 380 : 440, outT = phone ? 480 : 560;
   const inT = Math.max(90, Math.round(inT0 * Math.min(1, Math.abs(fromY) / 125)));       // turning around mid-screen takes less time
   document.querySelectorAll('.hero-contour svg,.pagehead .pc svg').forEach(v => v.pauseAnimations && v.pauseAnimations());
   c.classList.add('run'); document.body.classList.add('curtaining');
