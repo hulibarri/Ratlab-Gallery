@@ -68,7 +68,7 @@ jobs:
           import json, os, urllib.request
           API = 'https://api.ratlabgolf.com'
           def call(path, body, tok=None):
-              h = {'Content-Type': 'application/json'}
+              h = {'Content-Type': 'application/json', 'User-Agent': 'RatLabGalleryImporter/1.0 (+https://gallery.ratlabgolf.com)'}
               if tok: h['Authorization'] = 'Bearer ' + tok
               req = urllib.request.Request(API + path, data=json.dumps(body).encode(), headers=h, method='POST')
               return json.loads(urllib.request.urlopen(req, timeout=30).read())
