@@ -21,10 +21,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="brand/runtime/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="brand/runtime/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#080808; --panel:#171717; --line:#51483c; --text:#f3e5cc; --muted:#b9b0a0;
@@ -41,8 +42,9 @@
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   a{color:inherit}
   .h{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
-  /* Static titles: rounded retro serif (Collector's Underground). Dynamic text and numbers stay Inter / Oswald. */
-  .serif,.banner h2,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:"Bookman Old Style",Bookman,"URW Bookman",Georgia,serif;font-weight:700;letter-spacing:.03em}
+  /* Static display headings: Caprasimo (one weight). Dynamic text, labels and numbers stay Inter / Oswald. */
+  .serif,.banner h2,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:Caprasimo,Georgia,serif;font-weight:400;letter-spacing:0;text-transform:none}
+  .top .brand b{font-weight:400}
   :focus-visible{outline:2px solid var(--text);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
@@ -51,12 +53,12 @@
     padding-top:env(safe-area-inset-top)}
   .top{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
   .top img{width:42px;height:42px;object-fit:contain}
-  .top .brand{font-size:19px;letter-spacing:.06em;flex:1}
+  .top .brand{font-size:21px;flex:1;line-height:1.1}
   .top .brand b{color:var(--red);font-weight:600}
   .refresh{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:18px}
   #menuBtn{margin-left:6px}
-  @media(max-width:430px){.top .brand{font-size:16px;letter-spacing:.04em}}
-  @media(max-width:360px){.top .brand{font-size:14px;letter-spacing:.02em;white-space:nowrap}}
+  @media(max-width:430px){.top .brand{font-size:19px}}
+  @media(max-width:360px){.top .brand{font-size:16px;white-space:nowrap}}
   .menu{position:fixed;inset:0;z-index:40;display:none}
   .menu.show{display:block}
   .menu .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
@@ -243,6 +245,7 @@
   .opt h3 .fi{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
   .dw-types img{width:16px;height:16px;display:block;margin:0 auto}
   .state-art{display:block;margin:18px auto 6px;width:140px;height:140px;object-fit:contain}
+  .account-pending-art{display:block;width:144px;height:144px;max-width:100%;margin:16px auto 8px;object-fit:contain}
   .menu .mascot{display:block;width:130px;height:130px;margin:22px auto 0;object-fit:contain}
   .back{display:inline-block;margin-top:18px;color:var(--muted);font-size:14px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase}
   .terms{margin:0;padding:0;list-style:none}
@@ -266,10 +269,13 @@
   .banner.art-guides{--art:url('art/banners/banner-guides-wide.webp')}
   .banner.art-archive{--art:url('art/banners/banner-archive-wide.webp')}
   .banner.art-vault{--art:url('art/banners/banner-vault-wide.webp')}
+  .banner.art-account{--art:url('art/banners/banner-account-wide.webp')}
   @media(max-width:619px){
     .banner.art-guides{--art:url('art/banners/banner-guides-narrow.webp')}
     .banner.art-archive{--art:url('art/banners/banner-archive-narrow.webp')}
     .banner.art-vault{--art:url('art/banners/banner-vault-narrow.webp')}
+    .banner.art-account{--art:url('art/banners/banner-account-narrow.webp')}
+    .banner.art-account > *{max-width:49%}
     .banner > *,.banner p{max-width:60%}
   }
   @media(max-width:340px){.banner{--art:none!important;background-image:none}.banner > *{max-width:100%}}
@@ -446,7 +452,7 @@
 
   <!-- SIGN IN / ACCOUNT (everyone) -->
   <section class="screen" id="login">
-    <div class="banner">
+    <div class="banner art-account">
       <div class="eyebrow h">RatLab account</div>
       <h2 class="h" id="loginTitle">Sign In</h2>
     </div>
@@ -456,6 +462,7 @@
       <input class="search" id="watchEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" style="margin-top:10px;display:none">
       <input class="search" id="watchPw" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
       <button class="btn red" id="authBtn" style="width:100%;margin-top:10px" onclick="authGo()">Sign in</button>
+      <img class="account-pending-art" id="pendingArt" alt="" width="144" height="144" hidden>
       <p class="note" id="watchErr" style="color:var(--red)"></p>
       <p class="note" id="authHint">New here? Create an account. The owner approves new accounts before they can get in.</p>
     </div>
@@ -630,8 +637,11 @@
 </div></div>
 
 <script>
-const APP_VERSION = '3.38';
+const APP_VERSION = '3.39';
 const WHATS_NEW = {
+  '3.39': [
+    'New Sign In and Account artwork, a request-sent illustration, a sharper browser icon, and Caprasimo headings.'
+  ],
   '3.38': [
     'New look: the Collector\'s Underground artwork, new rat logo and app icon, illustrated guides, banners and countdown.'
   ],
@@ -1241,17 +1251,24 @@ function authMode(m){
   $('authHint').textContent = m === 'in' ? 'New here? Create an account. The owner approves new accounts before they can get in.'
     : 'Pick a username, add your email and a password. You can sign in once the owner approves you.';
   $('watchErr').textContent = ''; $('watchErr').style.color = 'var(--red)';
+  showPending(false);
+}
+function showPending(on){   // only for a real pending account: request just sent, or the server says it's awaiting approval
+  const a = $('pendingArt');
+  if(on && !a.getAttribute('src')) a.src = 'art/states/account-pending.webp';
+  a.hidden = !on;
 }
 async function authPost(path, body){
   const r = await fetch(DROP_API + path, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if(!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')');
+  if(!r.ok){ const e = new Error(j.error || 'Something went wrong (' + r.status + ')'); e.status = r.status; throw e; }
   return j;
 }
 async function authGo(){
   const username = $('watchUser').value.trim(), password = $('watchPw').value;
   const err = $('watchErr'); err.style.color = 'var(--red)';
   if(!username || !password){ err.textContent = 'Enter a username and password.'; return; }
+  showPending(false);
   err.style.color = 'var(--muted)'; err.textContent = authModeNow === 'in' ? 'Signing in…' : 'Sending…';
   try{
     if(authModeNow === 'up'){
@@ -1259,7 +1276,8 @@ async function authGo(){
       if(!email){ err.style.color = 'var(--red)'; err.textContent = 'Enter your email.'; return; }
       await authPost('/auth/signup', { username, email, password });
       $('watchPw').value = ''; $('watchEmail').value = ''; authMode('in');
-      err.style.color = 'var(--green)'; err.textContent = 'Request sent. You can sign in once the owner approves your account.';
+      err.style.color = 'var(--green)'; err.textContent = 'Request sent. Your account is awaiting owner approval.';
+      showPending(true);
       return;
     }
     const j = await authPost('/auth/login', { username, password });
@@ -1271,6 +1289,9 @@ async function authGo(){
     if(next) go(next);
     renderWatch();
   }catch(e){
+    if(e.status === 403 && /approval/i.test(e.message)){   // server: this account exists and is still pending
+      err.style.color = 'var(--muted)'; err.textContent = 'Your account is awaiting owner approval.'; showPending(true); return;
+    }
     err.style.color = 'var(--red)';
     err.textContent = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? "Couldn't reach RatLab Vault. Try again in a minute." : e.message;
   }
