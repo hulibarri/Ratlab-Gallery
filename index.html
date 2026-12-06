@@ -2661,7 +2661,8 @@ function sweep(){
     { transform: 'translateY(-100%)', easing: E_IN },
     { transform: 'translateY(0)', easing: E_OUT, offset: inT / (inT + outT) },
     { transform: 'translateY(-100%)' }], { duration: inT + outT });
-  s1.onfinish = () => { if(sweepAnims.includes(s1)) el.classList.remove('run'); };
+  const done = () => { if(sweepAnims.includes(s1)) el.classList.remove('run'); };
+  s1.onfinish = done; setTimeout(done, inT + outT + 120);   // timer too, in case the tab was in the background
   sweepAnims.push(s1);
   if(scr && scr.animate) sweepAnims.push(scr.animate([{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: 'none' }], { duration: outT, easing: E_CONTENT }));
 }
