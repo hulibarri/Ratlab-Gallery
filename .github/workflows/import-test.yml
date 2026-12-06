@@ -9,10 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Owner alert path (test mode: counts owner devices, sends nothing)
+      - name: 'Owner alert path (test mode, counts owner devices, sends nothing)'
         env: { OWNER_PASSWORD: '${{ secrets.OWNER_PASSWORD }}' }
         run: |
-                    mkdir -p import-test
+          mkdir -p import-test
           python - <<'PY' > import-test/notify.txt 2>&1 || true
           import json, os, urllib.request, urllib.error
           API = 'https://api.ratlabgolf.com'
