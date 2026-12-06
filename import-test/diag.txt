@@ -1,0 +1,117 @@
+== https://www.scottycameron.com/store/gallery-putters/
+HTTP/2 403 
+mime-version: 1.0
+content-type: text/html
+content-length: 409
+expires: Sun, 06 Dec 2026 06:33:22 GMT
+date: Sun, 06 Dec 2026 06:33:22 GMT
+x-frame-options: SAMEORIGIN
+server: Acushnet Holdings Corp. Web Server
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+strict-transport-security: max-age=31557600; includeSubdomains
+
+<HTML><HEAD>
+<TITLE>Access Denied</TITLE>
+</HEAD><BODY>
+<H1>Access Denied</H1>
+ 
+You don't have permission to access "http&#58;&#47;&#47;www&#46;scottycameron&#46;com&#47;store&#47;gallery&#45;putters&#47;" on this server.<P>
+Reference&#32;&#35;18&#46;d46adc17&#46;1796538802&#46;f7faed5a
+<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;d46adc17&#46;1796538802&#46;f7faed5a</P>
+</BODY>
+</HTML>
+
+== https://www.scottycameron.com/
+HTTP/2 403 
+mime-version: 1.0
+content-type: text/html
+content-length: 375
+expires: Sun, 06 Dec 2026 06:33:22 GMT
+date: Sun, 06 Dec 2026 06:33:22 GMT
+x-frame-options: SAMEORIGIN
+server: Acushnet Holdings Corp. Web Server
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+strict-transport-security: max-age=31557600; includeSubdomains
+
+<HTML><HEAD>
+<TITLE>Access Denied</TITLE>
+</HEAD><BODY>
+<H1>Access Denied</H1>
+ 
+You don't have permission to access "http&#58;&#47;&#47;www&#46;scottycameron&#46;com&#47;" on this server.<P>
+Reference&#32;&#35;18&#46;db6adc17&#46;1796538802&#46;a1cc2693
+<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;db6adc17&#46;1796538802&#46;a1cc2693</P>
+</BODY>
+</HTML>
+
+== https://www.scottycameron.com/robots.txt
+HTTP/2 200 
+content-type: text/plain
+last-modified: Sat, 05 Dec 2026 02:52:30 GMT
+etag: "1dd8463ab352961"
+x-xss-protection: 1; mode=block
+permissions-policy: accelerometer=(self), camera=(self), geolocation=(self), gyroscope=(self), magnetometer=(self), microphone=(self), payment=(self), usb=(self), fullscreen=(self), sync-xhr=(self), midi=(self), fullscreen=(self)
+content-security-policy: default-src 'self' *.usablenet.com *.usablenet.dev; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: *.facebook.net scottycameron.usablenet.com foursixty.com *.foursixty.com *.scottycameron.com hcaptcha.com *.hcaptcha.com www.googletagmanager.com *.newrelic.com *.cookiebot.com *.usercentrics.eu web.cmp.usercentrics.eu *.nr-data.net www.google-analytics.com www.youtube.com connect.facebook.net cdn.scarabresearch.com *.udev1a.net *.usablenet.com *.usablenet.dev *.googleapis.com cdnjs.cloudflare.com ajax.aspnetcdn.com googleads.g.doubleclick.net www.googleadservices.com *.clarity.ms; script-src-elem 'self' 'unsafe-inline' *.facebook.net connect.facebook.net scottycameron.usablenet.com *.usablenet.com *.usablenet.dev foursixty.com *.foursixty.com *.scottycameron.com hcaptcha.com *.hcaptcha.com www.googletagmanager.com *.newrelic.com *.cookiebot.com *.usercentrics.eu web.cmp.usercentrics.eu *.nr-data.net www.google-analytics.com www.youtube.com cdn.scarabresearch.com *.udev1a.net *.googleapis.com cdnjs.cloudflare.com *.typekit.net ajax.aspnetcdn.com *.clarity.ms googleads.g.doubleclick.net www.googleadservices.com; style-src-elem 'self' 'unsafe-inline' *.googleapis.com scottycameron.usablenet.com *.usablenet.com *.usablenet.dev *.foursixty.com foursixty.com *.udev1a.net cdnjs.cloudflare.com *.typekit.net ajax.aspnetcdn.com www.googletagmanager.com *.usercentrics.eu web.cmp.usercentrics.eu; font-src 'self' data: *.gstatic.com use.typekit.net *.clarity.ms; style-src 'self' 'unsafe-inline' scottycameron.usablenet.com *.scottycameron.com hcaptcha.com *.hcaptcha.com *.udev1a.net *.usablenet.com *.usablenet.dev *.foursixty.com foursixty.com *.usercentrics.eu web.cmp.usercentrics.eu; img-src 'self' 'unsafe-inline' data: scottycameron.usablenet.com *.cdninstagram.com scottycameron.com *.scottycameron.com acushnet.scene7.com *.cookiebot.com *.usercentrics.eu web.cmp.usercentrics.eu *.google-analytics.com www.facebook.com www.googletagmanager.com www.paypalobjects.com maps.gstatic.com *.googleapis.com foursixty.com *.googlesyndication.com *.titleist.com www.google.com google.com googleads.g.doubleclick.net fonts.gstatic.com *.clarity.ms c.bing.com pagead2.googlesyndication.com www.googleadservices.com; frame-src 'self' *.scottycameron.com hcaptcha.com *.hcaptcha.com scottycameron.usablenet.com *.usablenet.com *.usablenet.dev *.cookiebot.com *.usercentrics.eu web.cmp.usercentrics.eu www.facebook.com www.emjcd.com cj.dotomi.com *.youtube.com *.googletagmanager.com; connect-src 'self' 'unsafe-inline' hcaptcha.com *.hcaptcha.com *.scottycameron.com *.foursixty.com foursixty.com *.nr-data.net stats.g.doubleclick.net *.cookiebot.com *.usercentrics.eu web.cmp.usercentrics.eu *.google-analytics.com *.analytics.google.com *.googleapis.com *.facebook.com *.googlesyndication.com www.googletagmanager.com www.google.com google.com googleads.g.doubleclick.net pagead2.googlesyndication.com www.googleadservices.com *.clarity.ms c.bing.com;
+svr: 25
+cache-control: max-age=289069
+expires: Wed, 09 Dec 2026 14:51:11 GMT
+date: Sun, 06 Dec 2026 06:33:22 GMT
+content-length: 609
+x-frame-options: SAMEORIGIN
+server: Acushnet Holdings Corp. Web Server
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+strict-transport-security: max-age=31557600; includeSubdomains
+
+User-agent: *
+
+Disallow: /store/login.aspx
+Disallow: /store/shoppingcart.aspx
+Disallow: /store/EditAddress.aspx
+Disallow: /store/Checkout.aspx
+Disallow: /store/OrderReceipt.aspx
+
+Disallow: /account/Login.aspx
+Disallow: /account/EditAccount.aspx
+Disallow: /account/ResetPassword.aspx
+Disallow: /store/AddressBook.aspx
+Disallow: /custom-shop/store/OrderHistory.aspx
+Disallow: /custom-shop/your-putters.aspx
+
+Disallow: /store/AddressBook.aspx
+Disallow: /store/AddressBook.aspx
+Disallow: /store/AddressBook.aspx
+Disallow: /ajax/*
+
+Allow: /
+
+Sitemap: https://www.scottycameron.com/si
+== https://api.scottycameron.com/Data/Media/Catalog/1/1000/7206aa9a-df60-452b-afb2-fd268c8617f62026-A082129-stdstylfbwcncbp-083715-main1.jpg
+HTTP/2 200 
+content-type: image/jpeg
+last-modified: Mon, 30 Nov 2026 23:13:17 GMT
+accept-ranges: bytes
+etag: "e5f618622081dd1:0"
+access-control-allow-origin: *
+svr: App003_Api
+content-length: 75564
+cache-control: max-age=35850
+expires: Sun, 06 Dec 2026 16:30:52 GMT
+date: Sun, 06 Dec 2026 06:33:22 GMT
+x-frame-options: SAMEORIGIN
+server: Acushnet Holdings Corp. Web Server
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+strict-transport-security: max-age=31557600; includeSubdomains
+
+ÿØÿàJFIF``ÿÛC
+
+
+ÿÛC		ÿÀè"ÿÄ	
+ÿÄµ}!1AQa"q2‘¡#B±ÁRÑğ$3br‚	
+%&'()*456789:CDEFGHIJSTUVWXYZcdefghijstuvwxyzƒ„…†‡ˆ‰Š’“”•–—˜™š¢£¤¥¦§¨©ª²³´µ¶·¸¹ºÂÃÄÅÆÇÈÉÊÒÓÔÕÖ×ØÙÚáâãäåæçèéêñòóôõö÷øùúÿÄ	
+ÿÄµw!1AQaq"2B‘¡±Á	#3RğbrÑ
+$4á%ñ&'()*56789:CDEFGHIJSTUVWXYZcdefghijstuvwxyz‚ƒ„…†‡ˆ‰Š’“”•–—˜™š¢£¤¥¦§¨©ª²³´µ¶·¸¹ºÂÃÄÅÆÇÈÉÊÒÓÔÕÖ×ØÙÚâãäåæçèéê
+40.76.239.144 (runner IP)
