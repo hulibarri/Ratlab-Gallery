@@ -1783,7 +1783,8 @@ function vaultExpired(){ return !!store.get('rlg_sess') && Number(store.get('rlg
 function vaultAutoLock(){ if(vaultExpired()) vaultSignOut(true); }
 
 /* ---------- Drop Watch (Discord → Vault alerts) ---------- */
-const DROP_API = 'https://api.ratlabgolf.com';
+// The preview site (ratlab-gallery-preview.pages.dev) reaches the same account/Vault server through its own /api proxy
+const DROP_API = /\.pages\.dev$/.test(location.hostname) ? location.origin + '/api' : 'https://api.ratlabgolf.com';
 let dwFeed = null, dwErr = '', dwTimer = null;
 const dwAuth = () => ({ Authorization: 'Bearer ' + (store.get('rlg_sess') || '') });
 async function dwCall(path, body){
