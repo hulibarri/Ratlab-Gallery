@@ -1,0 +1,11 @@
+{
+ "checkedAtPT": "2026-12-05T22:31:22.302233-08:00",
+ "mode": "replay",
+ "listing": [],
+ "products": [],
+ "result": {
+  "status": "waiting",
+  "kind": "source",
+  "message": "Gallery Putters page unavailable: could not load https://www.scottycameron.com/store/gallery-putters/: HTTP Error 403: Forbidden"
+ }
+}
