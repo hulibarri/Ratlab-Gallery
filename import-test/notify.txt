@@ -1,3 +1,3 @@
-owner login ok: False
-notify test: {'http': 403, 'body': 'error code: 1010\n'}
-logout: {'http': 403, 'body': 'error code: 1010\n'}
+owner login ok: True
+notify test: {'ok': True, 'ownerDevices': 1}
+logout: {'ok': True}
