@@ -124,16 +124,21 @@ def ocr(raw):
         lines.setdefault(key, []).append(c[11]); confs.append(float(c[10]))
     return [' '.join(w) for _, w in sorted(lines.items())], confs
 
-def read_listing(raw):
-    lines, confs = ocr(raw)
+def read_listing(raws):
+    lines, confs = [], []
+    for raw in raws:
+        l, c = ocr(raw); lines += l; confs += c
     text = [l.strip() for l in lines if l.strip()]
     pi = next((i for i, l in enumerate(text) if re.fullmatch(r'\$\s?[\d,]+\.\d{2}', l.replace(' ', ''))), None)
     out = {'name': '', 'price': None, 'desc': '', 'conf': round(min(confs), 1) if confs else 0, 'meanConf': round(sum(confs) / len(confs), 1) if confs else 0, 'lines': text[:14]}
     if pi is None: return out
-    out['name'] = fix(' '.join(text[:pi]))
+    out['name'] = fix_name(' '.join(text[:pi]))
     out['price'] = '$' + '{:,.0f}'.format(float(re.sub(r'[^\d.]', '', text[pi])))
-    desc = []
+    desc, started = [], False
     for l in text[pi + 1:]:
+        if not started:
+            if len(re.findall(r'[A-Za-z]{2,}', l)) < 5: continue
+            started = True
         if re.search(r'THIS ITEM IS LIMITED|FINAL SALE|The Gallery may', l, re.I): break
         if re.fullmatch(r'(\d+\s*)?(ENTER TO BUY|ADD TO CART|SOLD OUT|NOTIFY ME|DRAWING ENDED|DRAWING CLOSED)?', l, re.I) or re.fullmatch(r'[\d\W]{1,4}', l): continue
         desc.append(l)
@@ -145,8 +150,20 @@ def fix(s):
     s = s.replace('‘', "'").replace('’', "'").replace('“', '"').replace('”', '"').replace(' ,', ',').replace(' .', '.')
     return s
 
+def fix_name(s):
+    # capital I and lowercase l look the same in the store's font: model numerals are always capitals
+    s = fix(s)
+    s = re.sub(r'(?<=\s)(?:\||l)(?=\s|$)', 'I', s)
+    s = re.sub(r'(?<=\s)(?:Il|lI|ll|\|\||1l|l1)(?=\s|$)', 'II', s)
+    s = re.sub(r'(?<=\s)(?:Ill|lll|Il1)(?=\s|$)', 'III', s)
+    return s
+
+ODD = re.compile(r'[|\\{}\[\]<>«»~_@^=*#]|(?<=[A-Za-z])/(?=\d)|(?<=\d)/(?=[A-Za-z])')
+
 def problems(r):
     e = []
+    if ODD.search(r['name']): e.append(f"name has unreadable characters ({r['name']})")
+    if ODD.search(r['desc']): e.append('description has unreadable characters')
     if len(r['name']) < 3: e.append('name unreadable')
     if not r['price'] or not (100 <= float(re.sub(r'[^\d.]', '', r['price'])) <= 500000): e.append('price unreadable')
     if len(r['desc']) < 30 or not r['desc'].endswith('.'): e.append('description unreadable')
@@ -156,21 +173,44 @@ def problems(r):
 
 
 # ---------------- build drops from the thread ----------------
+IMAGE = re.compile(r'\.(png|jpe?g|webp)$', re.I)
+SHOT = re.compile(r'^screen ?shot', re.I)                  # the poster's listing screenshots
+STATED = re.compile(r'(?<![\d/-])(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?![\d/-])')
+RELATIVE = re.compile(r'yesterday|today|tomorrow|last week|this morning', re.I)
+
 def putters_from(posts, known):
-    """Each putter reply = one listing screenshot + official photos. Replies already archived are skipped."""
-    found = []
+    """A drop on the forum = an overview reply stating the drawing date ("7-8-26") with the whole-drop screenshot,
+    then one reply per putter ("#1", "#2"...) with its listing screenshot(s) and the official photos.
+    The drawing date is the date the poster states, so drops on other weekdays and late posts get the right day.
+    Replies already in the archive are skipped."""
+    found, overview = [], None
     for p in posts:
+        imgs = [a for a in p['atts'] if IMAGE.search(a['name'])]
+        shots = [a for a in imgs if SHOT.search(a['name'])]
+        photos = [a for a in imgs if not SHOT.search(a['name'])]
+        if not photos:                                   # an overview (or a "no drawing this week" note)
+            m = STATED.search(p['body'])
+            if m or shots:
+                date = None
+                if m:
+                    mo, d, y = int(m.group(1)), int(m.group(2)), int(m.group(3)); y += 2000 if y < 100 else 0
+                    try: date = dt.date(y, mo, d).isoformat()
+                    except ValueError: date = None
+                overview = {'msg': p['msg'], 'date': date, 'relative': bool(RELATIVE.search(p['body'])), 'text': p['body'][:120], 'shots': shots}
+            continue
         if p['msg'] in known: continue
-        photos = [a for a in p['atts'] if PRODUCT_PHOTO.search(a['name'])]
-        shots = [a for a in p['atts'] if not PRODUCT_PHOTO.search(a['name']) and re.search(r'\.(png|jpe?g|webp)$', a['name'], re.I)]
-        if not photos: continue                    # overview / chat reply, not a putter
         uniq, seenn = [], set()
         for a in photos:
             if a['name'] not in seenn: seenn.add(a['name']); uniq.append(a)
-        m = next((SHOT_DATE.search(a['name']) for a in shots if SHOT_DATE.search(a['name'])), None)
-        found.append({'msg': p['msg'], 'url': p['url'], 'posted': p['posted'], 'shot': shots[0] if len(shots) == 1 else None,
-                      'shots': len(shots), 'shotNames': [x['name'] for x in shots], 'photos': uniq, 'date': '-'.join(m.groups()) if m else None,
-                      'sku': re.search(r'-(\d{6})(?:-main\d+)?\.', uniq[0]['name']).group(1)})
+        if not shots and overview and len(overview['shots']) == 1 and overview.get('lent') is None:
+            shots = overview['shots']; overview['lent'] = p['msg']           # first putter's listing posted with the overview
+        why = None
+        if not overview or not overview['date']: why = 'no drawing date stated on the forum'
+        elif overview['relative']: why = f"drawing date unclear ('{overview['text']}')"
+        sku = next((m.group(1) for a in uniq for m in [re.search(r'-(\d{6})(?:-main\d+[a-z]?)?\.', a['name'])] if m), '')
+        found.append({'msg': p['msg'], 'url': p['url'], 'posted': p['posted'], 'shotList': shots, 'shots': len(shots),
+                      'shotNames': [x['name'] for x in shots], 'photos': uniq, 'date': None if why else overview['date'],
+                      'dateProblem': why, 'sku': sku})
     return found
 
 
@@ -255,11 +295,11 @@ def main():
     # read every listing screenshot and check it
     for p in new:
         p['photos_n'] = len(p['photos'])
-        if not p['shot']: p['read'] = {'name': '', 'price': None, 'desc': '', 'conf': 0, 'meanConf': 0}; p['errs'] = [f"{p['shots']} listing screenshots in the reply (expected 1)"]; continue
-        try: p['read'] = read_listing(f.get(p['shot']['url'], binary=True))
+        if not p['shotList']: p['read'] = {'name': '', 'price': None, 'desc': '', 'conf': 0, 'meanConf': 0}; p['errs'] = ['no listing screenshot']; continue
+        try: p['read'] = read_listing([f.get(x['url'], binary=True) for x in p['shotList']])
         except Exception as e: p['read'] = {'name': '', 'price': None, 'desc': '', 'conf': 0, 'meanConf': 0}; p['errs'] = [f'screenshot unreadable ({e})']; continue
         p['read']['photos'] = p['photos']
-        p['errs'] = problems(p['read']) + ([] if p['date'] else ['no drawing date in the screenshot name'])
+        p['errs'] = problems(p['read']) + ([p['dateProblem']] if p['dateProblem'] else [])
 
     if a.verify:   # compare with what is already in the archive, putter by putter (by forum message id)
         by_msg = {re.search(r'msg(\d+)', x['post']).group(1): (d['date'], x) for d in archive['drops'] for x in d['putters']}
