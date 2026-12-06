@@ -394,20 +394,26 @@
   .spots p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 
   .sched{border:1px solid var(--line)}
-  .srow{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-top:1px solid var(--line);min-height:46px}
-  .srow:first-child{border-top:0}
-  .srow > div{padding:10px 10px}
-  .srow .nm{font-size:15px;font-weight:600}
-  .srow .dt{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);height:100%;
-    display:flex;align-items:center;justify-content:center}
-  .srow.head{background:var(--panel)}
-  .srow.head > div{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);font-weight:500}
-  .srow.head .dt.cur{color:var(--red)}
-  .srow .na{color:var(--muted);opacity:.6}
-  .srow .tent{background:var(--amber-soft);color:var(--amber);font-weight:700}
-  .srow.past .nm{color:var(--muted)}
-  .srow.soon{background:var(--red-soft)}
-  .srow.soon .nm::after{content:" • Next";color:var(--red);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  /* Release calendar (Releases → Calendar). Own class: .srow is the search result row. */
+  .crow{display:grid;grid-template-columns:minmax(0,1fr) 72px 100px;align-items:center;border-top:1px solid var(--line);min-height:48px}
+  .crow:first-child{border-top:0}
+  #schedWrap{max-width:720px}
+  @media(min-width:768px){.crow{grid-template-columns:minmax(0,1fr) 110px 130px}}
+  .crow > div{padding:10px 12px}
+  .crow .nm{font-size:15px;font-weight:500;line-height:1.3}
+  .crow .nm small{display:block;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red-ink);margin-top:2px}
+  .crow .dt{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .crow .dt.ly{color:var(--muted)}
+  .crow.head{background:var(--panel);min-height:40px}
+  .crow.head > div{font:500 12px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+  .crow.head .dt.cur{color:var(--text)}
+  .crow .na{color:var(--muted);opacity:.7;font-size:13px}
+  .crow .tent{color:var(--amber);font-weight:600}
+  .crow .done{color:var(--muted)}
+  .crow .done::before{content:"✓ ";font-size:12px}
+  .crow.cnext{background:var(--red-soft);box-shadow:inset 3px 0 0 var(--red)}
+  .crow.cnext .nm{font-weight:600}
+  .crow.cnext .dt:last-child{font-weight:700}
   .tent-key{display:inline-block;width:10px;height:10px;background:var(--amber);vertical-align:middle;margin-right:4px}
   .drop .date.exp{border-style:dashed}
 
@@ -891,7 +897,7 @@
     <section class="psec">
       <div class="hhead"><h2>Upcoming</h2><div class="seg" role="group" aria-label="View"><button id="vTimeline" class="on" onclick="setRelView('timeline')" aria-pressed="true">Timeline</button><button id="vTable" onclick="setRelView('table')" aria-pressed="false">Calendar</button></div></div>
       <div id="dropList"></div>
-      <div id="schedWrap" hidden><p class="note keyline"><span class="tent-key"></span> Tentative date &nbsp;·&nbsp; <span class="nextkey"></span> Next up</p><div class="sched" id="schedTable"></div></div>
+      <div id="schedWrap" hidden><p class="note" style="margin:0 0 12px">Every Gallery release, last year next to this year. <span style="color:var(--amber)">Yellow</span> = date not confirmed · TBA = not announced · Skipped = not held that year.</p><div class="sched" id="schedTable"></div></div>
     </section>
     <section class="psec" id="drawCard"><div class="hhead"><h2>Wednesday drawing</h2><a class="more" href="#howto" onclick="go('howto');return false">How it works ›</a></div><div class="drawcard" id="hero"></div></section>
     <section class="psec"><div class="hhead"><h2>At Titleist shops</h2></div><div class="rels" id="shopList"></div></section>
@@ -942,9 +948,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.6"></script>
+<script src="search.js?v=4.7"></script>
 <script>
-const APP_VERSION = '4.6';
+const APP_VERSION = '4.7';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1293,10 +1299,10 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 const toDate = v => { const [y,m,d] = v.split('-').map(Number); return new Date(y, m-1, d, 12); };
 const short = v => { const d = toDate(v); return MON[d.getMonth()] + ' ' + d.getDate(); };
-function cell(v, end, tent){
-  if(isDate(v)) return `<div class="dt ${tent ? 'tent' : ''}">${short(v)}${end ? '–' + toDate(end).getDate() : ''}</div>`;
-  if(v === '?') return '<div class="dt tent">?</div>';
-  if(v === 'N/A') return '<div class="dt na">N/A</div>';
+function cell(v, end, tent, cls){
+  if(isDate(v)) return `<div class="dt ${cls || ''} ${tent ? 'tent' : ''}">${short(v)}${end ? '–' + toDate(end).getDate() : ''}</div>`;
+  if(v === '?') return '<div class="dt na">TBA</div>';
+  if(v === 'N/A') return '<div class="dt na">Skipped</div>';
   return '<div class="dt na">—</div>';
 }
 // Next occurrence of a release: a 2026 date still ahead, or last year's date rolled forward
@@ -1351,13 +1357,14 @@ function renderDrops(){
   $('dropList').innerHTML = html || '<p class="note">Nothing scheduled right now.</p>';
   // Calendar table (2025 vs 2026)
   const rel = (releases && releases.releases) || [];
-  const nextName = (items.find(it => it.rel) || {}).name;
   const today = new Date(); today.setHours(0,0,0,0);
-  $('schedTable').innerHTML = `<div class="srow head"><div>Release</div><div class="dt">2025</div><div class="dt cur">2026</div></div>` +
+  const ahead = r => isDate(r.y2026) && toDate(r.y2026End || r.y2026) >= today;
+  const nextR = rel.filter(ahead).sort((a, b) => a.y2026.localeCompare(b.y2026))[0];
+  $('schedTable').innerHTML = `<div class="crow head"><div>Release</div><div class="dt">2025</div><div class="dt cur">2026</div></div>` +
     rel.map(r => {
-      const done = isDate(r.y2026) ? toDate(r.y2026) < today : (r.y2026 === 'N/A');
-      return `<div class="srow ${r.name === nextName ? 'soon' : done ? 'past' : ''}">
-        <div class="nm">${esc(r.name)}</div>${cell(r.y2025)}${cell(r.y2026, r.y2026End, r.tentative2026)}</div>`;
+      const isNext = r === nextR, done = isDate(r.y2026) && !ahead(r);
+      return `<div class="crow${isNext ? ' cnext' : ''}">
+        <div class="nm">${esc(r.name)}${isNext ? `<small>Next · ${esc(daysAway(toDate(r.y2026)))}</small>` : ''}</div>${cell(r.y2025, '', false, 'ly')}${cell(r.y2026, r.y2026End, r.tentative2026, done ? 'done' : '')}</div>`;
     }).join('');
   $('shopList').innerHTML = (drops.annual || []).map((a, i) => `
     <div class="rel" id="shop-${i}"><span class="dt">${a.month ? `<small>${MON[a.month - 1]}</small><b>${a.day ? '~' + a.day : '·'}</b>` : '<small>Yearly</small><b>·</b>'}</span>
