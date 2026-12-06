@@ -2670,7 +2670,7 @@ function curtainTo(id, fromHistory){
   if(curtain && curtain.timer){ curtain.dest = [id, fromHistory]; return; }          // still pouring in: just retarget
   let fromY = -125;
   if(curtain){ const m = new DOMMatrix(getComputedStyle(c).transform); fromY = m.m42 / innerHeight * 100; curtainStop(); }
-  const phone = innerWidth < 768, inT0 = phone ? 460 : 520, outT = phone ? 580 : 660;
+  const phone = innerWidth < 768, inT0 = phone ? 500 : 560, outT = phone ? 700 : 780;
   const inT = Math.max(90, Math.round(inT0 * Math.min(1, Math.abs(fromY) / 125)));       // turning around mid-screen takes less time
   document.querySelectorAll('.hero-contour svg,.pagehead .pc svg').forEach(v => v.pauseAnimations && v.pauseAnimations());
   c.classList.add('run'); document.body.classList.add('curtaining');
@@ -2678,8 +2678,8 @@ function curtainTo(id, fromHistory){
   const btns = [...document.querySelectorAll('nav.tabs button')], bi = btns.findIndex(b => b.dataset.go === id);
   if(bi >= 0) btns.forEach((b, i) => { b.classList.toggle('on', i === bi); i === bi ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); b.parentElement.style.setProperty('--rail-i', bi); });
   const anim = c.animate([
-    { transform: `translateY(${fromY}%)`, easing: 'cubic-bezier(.42,0,.72,.86)' },          // pours in, still moving when it covers
-    { transform: 'translateY(0)', easing: 'cubic-bezier(.28,.42,.24,1)', offset: inT / (inT + outT) },   // and flows straight on out
+    { transform: `translateY(${fromY}%)`, easing: 'cubic-bezier(.3,.05,.25,1)' },           // pours in and eases as it covers, so the rat is clearly seen
+    { transform: 'translateY(0)', easing: 'cubic-bezier(.62,0,.38,1)', offset: inT / (inT + outT) },     // then gathers speed and flows away (no stop)
     { transform: 'translateY(135%)' }], { duration: inT + outT, fill: 'forwards' });
   const me = curtain = { anim, dest: [id, fromHistory] };
   me.timer = setTimeout(() => { me.timer = 0; goNow(me.dest[0], me.dest[1]); }, inT);
