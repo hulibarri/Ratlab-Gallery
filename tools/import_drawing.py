@@ -23,7 +23,7 @@ Exit codes: 0 fine · 2 needs the owner (the workflow sends the alert) · 1 cras
 import argparse, datetime as dt, html, io, json, os, re, subprocess, sys, tempfile, time
 from zoneinfo import ZoneInfo
 import requests
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE, STATE, LOG = (os.path.join(ROOT, 'data', f) for f in ('archive.json', 'import-state.json', 'import-log.json'))
@@ -108,7 +108,9 @@ def parse_posts(page, topic):
 
 # ---------------- listing screenshot -> name / price / description ----------------
 def ocr(raw):
-    im = Image.open(io.BytesIO(raw)).convert('L')
+    rgb = Image.open(io.BytesIO(raw)).convert('RGB')
+    r, g, b = rgb.split()
+    im = ImageChops.lighter(ImageChops.lighter(r, g), b)    # brightest channel, so the red price stays as bright as the white text
     im = im.resize((im.width * 3, im.height * 3), Image.LANCZOS)
     if sum(im.getdata()) / (im.width * im.height) < 128: im = ImageOps.invert(im)     # light text on the store's black page
     with tempfile.TemporaryDirectory() as d:
