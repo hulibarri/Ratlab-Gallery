@@ -1,0 +1,25 @@
+name: Importer reachability test
+on:
+  push:
+    branches: [importer-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - name: Replay (current listing treated as new, nothing written)
+        run: python tools/import_drawing.py --replay --report import-test/replay.json || true
+      - name: Raw reachability
+        run: |
+          mkdir -p import-test
+          curl -s -o /dev/null -w "listing %{http_code} %{size_download}B %{time_total}s\n" -A "RatLabGalleryImporter/1.0 (+https://gallery.ratlabgolf.com)" https://www.scottycameron.com/store/gallery-putters/ > import-test/curl.txt || true
+          date -u >> import-test/curl.txt
+      - name: Save results to the branch
+        run: |
+          git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
+          git add import-test; git commit -m "Importer test results" && git push || true
