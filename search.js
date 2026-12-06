@@ -11,7 +11,12 @@
 
   // ---------- Text normalisation ----------
   const STOP = new Set('a an the with w of and for to is at by on or its it as from this that'.split(' '));
-  const SOFT = new Set('putter putters scotty cameron scottycameron sc'.split(' '));   // never required to match
+  const SOFT = new Set(('putter putters scotty cameron scottycameron sc how do does did can i my what whats why when where which who ' +
+    'next upcoming coming soon explain explained meaning mean means difference between vs versus guide guides tips about info ' +
+    'release releases released schedule calendar dates date').split(' '));   // never required to match
+  // Words that reveal what kind of answer is wanted
+  const INTENT_GUIDE = new Set('how what whats why explain explained meaning mean means difference vs versus guide guides tips rules eat food drink drinks restaurant restaurants dinner lunch breakfast coffee'.split(' '));
+  const INTENT_RELEASE = new Set('when next upcoming coming soon release releases released schedule calendar'.split(' '));
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const MON3 = MONTHS.map(m => m.slice(0, 3));
   const MERGE_BASE = 'newport|timeless|squareback|fastback|flowback|concept|catalina|laguna|monterey|futura|delmar|napa|sonoma|mizzen';
@@ -137,6 +142,10 @@
     cut(new RegExp('(?:\\b(?:under|below|less than|cheaper than|max|up to)\\s*|<=?\\s*)' + P, 'g'), m => { const v = money(m[1]); if (v < 50) return false; setPrice(0, v - 0.01, 'Under ' + fmt(v)); });
     cut(new RegExp('(?:\\b(?:over|above|more than|greater than|min|at least)\\s*|>=?\\s*)' + P, 'g'), m => { const v = money(m[1]); if (v < 50) return false; setPrice(v + 0.01, 1e9, 'Over ' + fmt(v)); });
     cut(/(\$\s*\d[\d,]*(?:\.\d+)?k?|\b\d[\d,]*(?:\.\d+)?k\b)/g, m => { const v = money(m[1]); setPrice(v, v, fmt(v)); });
+    // exclusions: "-welded", "without welded", "excluding gss"
+    f.exclude = [];
+    cut(/(?:^|\s)-([a-z][\w.+]*)/g, m => { const t = tokens(m[1]); if (!t.length) return false; f.exclude.push(...t); f.labels.push('Excluding ' + m[1]); });
+    cut(/\b(?:without|excluding|except|minus)\s+([a-z][\w.+-]*)/g, m => { const t = tokens(m[1]); if (!t.length) return false; f.exclude.push(...t); f.labels.push('Excluding ' + m[1]); });
     // handedness
     const toks = tokens(s);
     const terms = [];
@@ -147,16 +156,27 @@
     }
     // was the last character a space? (then the last term is complete, not being typed)
     const typing = /[^\s"]$/.test(String(raw || ''));
-    return { terms, filters: f, typing, hasFilter: !!(f.price || f.date || f.monthDay || f.hand || f.phrases.length) };
+    const words = tokens(raw, true);
+    const intent = words.some(w => INTENT_GUIDE.has(w)) ? 'guide' : words.some(w => INTENT_RELEASE.has(w)) ? 'release' : null;
+    return { terms, filters: f, typing, intent, hasFilter: !!(f.price || f.date || f.monthDay || f.hand || f.phrases.length || f.exclude.length) };
   }
 
   // ---------- Index ----------
-  function Engine(docs) {
-    const t0 = now();
+  // Build is split into steps so a browser can spread it over several frames (Engine.build) instead of
+  // blocking the phone for one long task. new Engine(docs) still builds everything at once.
+  function Engine(docs, deferred) {
+    this.t0 = now();
     this.docs = docs;
-    const post = new Map();        // term -> Map(docIdx -> weight)
+    this.post = new Map();         // term -> Map(docIdx -> weight)
+    this.sug = new Map();          // autocomplete phrase -> counts
+    this.done = 0;
+    if (!deferred) { this.indexSome(docs.length); this.finish(); }
+  }
+  Engine.prototype.indexSome = function (n) {
+    const post = this.post, docs = this.docs, sug = this.sug, end = Math.min(docs.length, this.done + n);
     const add = (t, i, w) => { let m = post.get(t); if (!m) post.set(t, m = new Map()); const o = m.get(i) || 0; m.set(i, Math.max(o, w) + (o ? 0.15 * Math.min(o, w) : 0)); };   // repeated hits add a little
-    docs.forEach((d, i) => {
+    for (let i = this.done; i < end; i++) {
+      const d = docs[i];
       d.seqs = [];
       d.titleToks = tokens(d.title);
       for (const fld of d.fields) {
@@ -164,14 +184,7 @@
         d.seqs.push(seq);
         for (const t of seq) { add(t, i, fld.w); for (const a of aliases(t)) add(a, i, fld.w * 0.55); }
       }
-    });
-    this.post = post;
-    this.vocab = [...post.keys()].sort();
-    this.df = t => (post.get(t) || { size: 0 }).size;
-    this.N = docs.length;
-    // autocomplete phrases: 1-4 word openings and model phrases from titles
-    const sug = new Map();
-    for (const d of docs) {
+      // autocomplete phrases: 1-4 word openings and model phrases from titles
       if (d.type === 'guide' && d.level !== 'guide') continue;
       const words = d.title.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+-\s+.*$/, '').split(/\s+/).filter(Boolean);
       for (let a = 0; a < words.length; a++) for (let b = a + 1; b <= Math.min(words.length, a + 4); b++) {
@@ -184,13 +197,40 @@
         sug.set(key, e);
       }
     }
+    this.done = end;
+    return end >= docs.length;
+  };
+  // Time-sliced build: indexes for ~sliceMs, yields to the page, repeats. Resolves with the finished engine.
+  Engine.build = function (docs, opts) {
+    opts = opts || {};
+    const slice = opts.sliceMs || 8, yieldFn = opts.yieldFn || (fn => setTimeout(fn, 0));
+    const e = new Engine(docs, true);
+    let tasks = 0, longest = 0;
+    return new Promise(resolve => {
+      const step = () => {
+        const t = now(); tasks++;
+        let finished = false;
+        while (!finished && now() - t < slice) finished = e.indexSome(16);
+        if (finished) e.finish();
+        longest = Math.max(longest, now() - t);
+        if (finished) { e.slices = tasks; e.longestSliceMs = longest; resolve(e); } else yieldFn(step);
+      };
+      yieldFn(step);
+    });
+  };
+  Engine.prototype.finish = function () {
+    const post = this.post, docs = this.docs;
+    this.vocab = [...post.keys()].sort();
+    this.df = t => (post.get(t) || { size: 0 }).size;
+    this.N = docs.length;
+    const sug = this.sug;
     this.suggest = [...sug.entries()].map(([key, e]) => ({ key, text: e.text, n: e.n, start: e.start })).filter(e => e.n >= 2 || e.start >= 1);
     // filter and terminology suggestions (these words never appear as plain title words)
     [['Left-handed', 'lefthanded'], ['Circle T', 'circlet'], ['GSS insert', 'gss insert'], ['Under $3,000', 'under 3000'], ['Under $2,500', 'under 2500'],
      ['Over $4,000', 'over 4000'], ['Newest', 'newest'], ['2026', '2026'], ['2025', '2025'], ['2024', '2024'], ['2023', '2023'], ['Tour Type', 'tourtype']]
       .forEach(([text, key]) => this.suggest.push({ key, text, n: 50, start: 50, special: true }));
-    this.buildMs = now() - t0;
-  }
+    this.buildMs = now() - this.t0;
+  };
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
   Engine.prototype.lowerBound = function (p) { let lo = 0, hi = this.vocab.length; while (lo < hi) { const m = (lo + hi) >> 1; if (this.vocab[m] < p) lo = m + 1; else hi = m; } return lo; };
@@ -266,6 +306,7 @@
       if (f.price && (d.price == null || d.price < f.price.min || d.price > f.price.max)) return false;
       if ((f.date || f.monthDay) && !inDate(d, f)) return false;
       for (const ph of f.phrases) if (!d.seqs.some(s => phraseIn(s, ph))) return false;
+      for (const x of f.exclude) if (d.titleToks.includes(x)) return false;     // exclusions apply to the name
       return true;
     };
     const required = groups.filter(g => !g.soft);
@@ -289,8 +330,10 @@
     const build = partial => {
       const out = [];
       const cand = required.length ? scores.keys() : this.docs.keys();
+      const onlyPutters = !required.length && !q.hasFilter && f.sort;          // "newest putter", "cheapest"
       for (const di of cand) {
         const d = this.docs[di]; if (!pass(d)) continue;
+        if (onlyPutters && d.type !== 'putter') continue;
         const s = scores.get(di) || [];
         let hit = 0, sum = 0, approx = false;
         groups.forEach((g, gi) => { if (s[gi] > 0) { sum += s[gi] * (g.soft ? 0.3 : 1); if (!g.soft) hit++; const m = (matched.get(di) || [])[gi]; if (m && m.kind !== 'exact') approx = true; } });
@@ -306,24 +349,36 @@
         if (f.phrases.length) score += 5;
         if (!required.length) score = 1;             // filter-only query
         score *= d.boost || 1;
+        if (intent && d.type === intent) score *= 1.8;                              // "how do I…" -> guides, "when is…" -> releases
         out.push({ d, score, approx, terms: mm.filter(Boolean).map(x => x.term) });
       }
       return out;
     };
-    if (required.length || q.hasFilter) {
+    const intent = q.intent || (q.filters.price || q.filters.hand || q.terms.some(t => /\d/.test(t)) ? 'putter' : null);
+    if (!required.length && !q.hasFilter && !f.sort && q.intent) {
+      // only question words ("upcoming releases", "what's next"): list that kind of content
+      const today = iso((opts.now || new Date()).getFullYear(), (opts.now || new Date()).getMonth() + 1, (opts.now || new Date()).getDate());
+      const nextDate = d => (d.dates || []).filter(x => x >= today).sort()[0] || '9999';
+      results = this.docs.filter(d => d.type === q.intent && pass(d) && (q.intent !== 'guide' || d.level === 'guide'))
+        .map(d => ({ d, score: 1, approx: false, terms: [] }));
+      if (q.intent === 'release') results.sort((a, b) => nextDate(a.d).localeCompare(nextDate(b.d)));
+      results.listed = true;
+    } else if (required.length || q.hasFilter || f.sort) {
       results = build(false);
-      if (!results.length && required.length > 1) { results = build(true); results.partial = true; }
+      // loose "closest match" fallback only for plain word searches; never when a price/date/hand filter was asked for
+      if (!results.length && required.length > 1 && !q.hasFilter) { results = build(true); results.partial = true; }
     }
     // explicit sorts keep only strong matches (e.g. "newest phantom" = Phantom putters, not every description that mentions one)
     if (f.sort && required.length && results.length) { const top = Math.max(...results.map(x => x.score)); results = results.filter(x => x.score >= 0.35 * top); }
+    const listed = !!results.listed;
     const byDate = (a, b) => ((b.d.dates && b.d.dates[0]) || '').localeCompare((a.d.dates && a.d.dates[0]) || '');
     if (f.sort === 'new') results.sort((a, b) => byDate(a, b) || b.score - a.score);
     else if (f.sort === 'old') results.sort((a, b) => -byDate(a, b) || b.score - a.score);
     else if (f.sort === 'price-asc') results.sort((a, b) => (a.d.price ?? 1e12) - (b.d.price ?? 1e12));
     else if (f.sort === 'price-desc') results.sort((a, b) => (b.d.price ?? -1) - (a.d.price ?? -1));
-    else results.sort((a, b) => (b.score - a.score) || byDate(a, b) || a.d.title.localeCompare(b.d.title));
+    else if (!listed) results.sort((a, b) => (b.score - a.score) || byDate(a, b) || a.d.title.localeCompare(b.d.title));
     const partial = !!results.partial;
-    const res = { query: raw, terms: q.terms, filters: f, labels: f.labels, results, partial, corrections, ms: 0 };
+    const res = { query: raw, terms: q.terms, filters: f, labels: f.labels, results, partial, corrections, intent, ms: 0 };
     // did-you-mean for empty searches
     if (!results.length && q.terms.length) res.didYouMean = this.didYouMean(q.terms);
     res.ms = now() - t0;
@@ -378,22 +433,46 @@
     (S.spotted || []).forEach((x, i) => push({ type: 'gallery', key: 'sight:' + i, title: x.name, price: price(x.price), priceText: x.price || '',
       dates: x.added ? [String(x.added).slice(0, 10)] : [], thumb: x.photo, tag: x.tag || '', go: { sight: i }, boost: 1.25,
       fields: [{ text: x.name, w: 4 }, { text: x.tag || '', w: 1.5 }, { text: 'in the gallery now spotted', w: 0.4 }] }));
-    const F = src.featured;
-    if (F && F.show) push({ type: 'release', key: 'featured', title: (F.name + ' ' + (F.subtitle || '')).trim(), price: price(F.price), priceText: F.price || '',
-      dates: F.date ? [F.date] : [], thumb: F.images && F.images[0] || '', featured: true, go: { screen: 'h26' }, boost: 1.4,
+    // Releases: one result per real-world release. The featured release, its Coming Soon card and its calendar row
+    // are the same drop, so they merge into one result that keeps every source (and its dates and details).
+    const F = src.featured, rel = [], byKey = new Map();
+    const nameKey = n => tokens(n).filter(t => !/^(holiday|limited|putter|the)$/.test(t)).join(' ');
+    const addRel = (d, keys) => { rel.push(d); for (const k of keys) if (k) byKey.set(k, d); return d; };
+    const absorb = (into, d) => {
+      into.sources.push(...d.sources); into.fields.push(...d.fields.map(x => ({ text: x.text, w: Math.min(x.w, 3) })));
+      for (const x of d.dates) if (!into.dates.includes(x)) into.dates.push(x);
+      if (d.y2025 && !into.y2025) into.y2025 = d.y2025; if (d.y2026 && !into.y2026) into.y2026 = d.y2026;
+      if (d.when && !into.when) into.when = d.when; into.alsoKeys.push(d.key);
+    };
+    if (F && F.show) addRel({ type: 'release', key: 'featured', title: (F.name + ' ' + (F.subtitle || '')).trim(), price: price(F.price), priceText: F.price || '',
+      dates: F.date ? [F.date] : [], thumb: F.images && F.images[0] || '', featured: true, go: { screen: 'h26' }, boost: 1.4, sources: ['Featured release'], alsoKeys: [],
       fields: [{ text: F.name + ' ' + (F.subtitle || ''), w: 4 }, { text: F.eyebrow || '', w: 1 },
-        { text: [F.intro, (F.specs || []).map(s => s.join(' ')).join(' '), (F.fine || []).join(' ')].join(' '), w: 1 }] });
-    (S.comingSoon || []).forEach((c, i) => push({ type: 'release', key: 'soon:' + i, title: c.name, dates: c.date ? [c.date] : [], when: c.when || '',
-      go: c.link ? { screen: c.link } : { screen: 'drops', el: 'tl-soon-' + i }, boost: 1.2,
-      fields: [{ text: c.name, w: 4 }, { text: (c.when || '') + ' ' + (c.note || ''), w: 1 }, { text: 'coming soon upcoming release', w: 0.4 }] }));
-    const R = src.releases && src.releases.releases || [];
-    R.forEach((r, i) => push({ type: 'release', key: 'rel:' + i, title: r.name, dates: [r.y2025, r.y2026].filter(x => /^\d{4}-\d\d-\d\d$/.test(x || '')),
-      y2025: r.y2025, y2026: r.y2026, go: { screen: 'drops', el: 'tl-rel-' + i }, boost: 1.05,
-      fields: [{ text: r.name, w: 4 }, { text: 'release calendar schedule', w: 0.4 }] }));
+        { text: [F.intro, (F.specs || []).map(s => s.join(' ')).join(' '), (F.fine || []).join(' ')].join(' '), w: 1 }] }, ['screen:h26', 'name:' + nameKey(F.name + ' ' + (F.subtitle || ''))]);
+    (S.comingSoon || []).forEach((c, i) => {
+      const d = { type: 'release', key: 'soon:' + i, title: c.name, dates: c.date ? [c.date] : [], when: c.when || '', sources: ['Coming soon'], alsoKeys: [],
+        go: c.link ? { screen: c.link } : { screen: 'drops', el: 'tl-soon-' + i }, boost: 1.2,
+        fields: [{ text: c.name, w: 4 }, { text: (c.when || '') + ' ' + (c.note || ''), w: 1 }, { text: 'coming soon upcoming release', w: 0.4 }] };
+      const same = (c.link && byKey.get('screen:' + c.link)) || byKey.get('name:' + nameKey(c.name));
+      if (same) absorb(same, d); else addRel(d, ['name:' + nameKey(c.name)]);
+    });
+    (src.releases && src.releases.releases || []).forEach((r, i) => {
+      const d = { type: 'release', key: 'rel:' + i, title: r.name, dates: [r.y2025, r.y2026].filter(x => /^\d{4}-\d\d-\d\d$/.test(x || '')), sources: ['Release calendar'], alsoKeys: [],
+        y2025: r.y2025, y2026: r.y2026, go: { screen: 'drops', el: 'tl-rel-' + i }, boost: 1.05,
+        fields: [{ text: r.name, w: 4 }, { text: 'release calendar schedule', w: 0.4 }] };
+      const same = (r.featured && F && F.show && byKey.get('screen:h26')) || byKey.get('name:' + nameKey(r.name));
+      if (same) absorb(same, d); else addRel(d, ['name:' + nameKey(r.name)]);
+    });
+    rel.forEach(push);
     const D = src.drops || {};
-    (D.annual || []).forEach((a, i) => push({ type: 'release', key: 'shop:' + i, title: a.name, dates: [], meta: 'At Titleist shops · usually ' + (a.window || ''), go: { screen: 'drops', el: 'shop-' + i }, boost: 1,
-      fields: [{ text: a.name, w: 4 }, { text: [a.window, a.lastYear, a.where, 'titleist shop'].join(' '), w: 1 }] }));
-    (D.anytime || []).forEach((a, i) => push({ type: 'release', key: 'any:' + i, title: a.name, dates: [], meta: 'Any time · ' + (a.note || ''), go: { screen: 'drops', el: 'any-' + i }, boost: 1,
+    const fTok = F && F.show ? tokens(F.name)[0] : null;          // e.g. "h26"
+    (D.annual || []).forEach((a, i) => {
+      const d = { type: 'release', key: 'shop:' + i, title: a.name, dates: [], sources: ['At Titleist shops'], alsoKeys: [], meta: 'At Titleist shops · usually ' + (a.window || ''), go: { screen: 'drops', el: 'shop-' + i }, boost: 1,
+        fields: [{ text: a.name, w: 4 }, { text: [a.window, a.lastYear, a.where, 'titleist shop'].join(' '), w: 1 }] };
+      const feat = byKey.get('screen:h26');
+      if (feat && fTok && tokens(a.lastYear + ' ' + a.window).includes(fTok)) absorb(feat, d);   // "This year: H26 drops…" is the same release
+      else push(d);
+    });
+    (D.anytime || []).forEach((a, i) => push({ type: 'release', key: 'any:' + i, title: a.name, dates: [], sources: ['Any time'], meta: 'Any time · ' + (a.note || ''), go: { screen: 'drops', el: 'any-' + i }, boost: 1,
       fields: [{ text: a.name, w: 4 }, { text: a.note || '', w: 1 }] }));
     if (D.weekly) push({ type: 'release', key: 'weekly', title: 'Wednesday Gallery putter drawing', dates: [], meta: 'Most Wednesdays · live countdown on Releases', go: { screen: 'drops', el: 'drawCard' }, boost: 1,
       fields: [{ text: 'Wednesday Gallery putter drawing countdown', w: 3 }, { text: D.weekly.note || '', w: 1 }] });
@@ -410,8 +489,9 @@
     for (const [id, name, icon] of G) {
       const sec = doc.getElementById(id); if (!sec) continue;
       const hero = sec.querySelector('.guide-hero');
+      const card = doc.querySelector('#guides [data-guide="' + id + '"]');            // the guide's card on the Guides page
       out.push({ type: 'guide', level: 'guide', key: 'g:' + id, title: txt(hero && hero.querySelector('h2')) || name, guide: name, thumb: icon, go: { screen: id }, boost: 1.15,
-        fields: [{ text: txt(hero && hero.querySelector('h2')) + ' ' + name, w: 3.5 }, { text: txt(hero && hero.querySelector('p')), w: 1 }] });
+        fields: [{ text: txt(hero && hero.querySelector('h2')) + ' ' + name, w: 3.5 }, { text: txt(hero && hero.querySelector('p')) + ' ' + txt(card), w: 1 }] });
       sec.querySelectorAll('.opt').forEach((opt, i) => {
         if (!opt.id) opt.id = id + '-s' + i;
         const h = opt.querySelector('h3'); const sTitle = txt(h).replace(/^\W+/, '') || txt(opt.querySelector('.lab')) || name;
@@ -442,6 +522,6 @@
     return out;
   }
 
-  const api = { Engine, buildDocs, guideDocs, parseQuery, tokens, prep, matchesWord, editDist };
+  const api = { Engine, buildDocs, guideDocs, parseQuery, tokens, aliases, prep, matchesWord, editDist };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RLSearch = api;
 })(typeof window !== 'undefined' ? window : globalThis);

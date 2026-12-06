@@ -43,7 +43,7 @@
   a{color:inherit}
   .h{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
   /* Static display headings: Caprasimo (one weight). Dynamic text, labels and numbers stay Inter / Oswald. */
-  .serif,.banner h2,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:Caprasimo,Georgia,serif;font-weight:400;letter-spacing:0;text-transform:none}
+  .serif,.guide-hero h2,.sec h3,.opt h3,.top .brand{font-family:Caprasimo,Georgia,serif;font-weight:400;letter-spacing:0;text-transform:none}
   .top .brand b{font-weight:400}
   :focus-visible{outline:2px solid var(--text);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -188,24 +188,7 @@
     .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   }
 
-  /* Hero countdown */
-  .hero{text-align:center;padding:40px 18px 32px;margin:0 -16px;position:relative;overflow:hidden;color:var(--text);min-height:300px;
-    border-bottom:1px solid var(--line);background:#080808 var(--art,none) no-repeat right center/contain}
-  .hero.waiting{--art:url('art/banners/hero-waiting-wide.webp')}
-  .hero.live{--art:url('art/banners/hero-live-wide.webp')}
-  @media(max-width:619px){
-    .hero{background-position:right bottom;padding-bottom:108px}
-    .hero.waiting{--art:url('art/banners/hero-waiting-narrow.webp')}
-    .hero.live{--art:url('art/banners/hero-live-narrow.webp')}
-  }
-  @media(max-width:340px){.hero{background-image:none}}
-  .hero .when{color:var(--muted)!important}
-  .hero .clock span{color:var(--muted)}
-  .hero .cta{border-color:var(--text);color:var(--text)}
-  .hero a{color:var(--text)}
   .eyebrow{font-size:13px;color:var(--red);letter-spacing:.2em}
-  .hero h2{font-size:30px;margin:8px 0 4px;font-weight:500}
-  .hero .when{color:var(--muted);font-size:15px}
   .clock{display:flex;justify-content:center;gap:10px;margin:22px 0 6px}
   .clock div{min-width:70px}
   .clock b{display:block;font-family:Oswald,sans-serif;font-size:46px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
@@ -310,9 +293,42 @@
   code{background:var(--panel);padding:1px 5px;font-size:13px}
 
   /* Guides */
-  .guide-hero{padding:30px 0 22px;border-bottom:1px solid var(--line)}
-  .guide-hero h2{font-size:28px;margin:6px 0 8px;font-weight:500}
-  .guide-hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .guide-hero{padding:14px 0 18px}
+  .guide-hero h2{font-size:30px;margin:6px 0 8px;font-weight:500;line-height:1.12}
+  .guide-hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.5;max-width:680px}
+  @media(max-width:767px){.guide-hero h2{font-size:25px}.guide-hero p{font-size:14px}}
+  /* "On this page" jump chips for the longer guides; sticks under the header while you read */
+  .toc{position:sticky;top:var(--hdr,64px);z-index:5;margin:0 -16px;padding:8px 16px;background:rgba(11,11,11,.94);border-bottom:1px solid var(--line);
+    display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .toc::-webkit-scrollbar{display:none}
+  .toc > span{flex:none;align-self:center;font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .toc button{flex:none;min-height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:99px;font:500 13px Inter,sans-serif;color:var(--text);background:var(--panel);white-space:nowrap}
+  .toc button:hover,.toc button.on{border-color:var(--text)}
+  .toc + .opt,.toc + div{margin-top:16px}
+  @media(min-width:768px){.toc{margin:0;padding:10px 0;flex-wrap:wrap;overflow:visible}}
+  #login details,#watch details{border-radius:12px}
+  /* Account and Vault: one narrow column; status first */
+  .narrow{max-width:520px}
+  .kick.red{color:var(--red-ink)}
+  .pagehead .kick{margin-bottom:6px}
+  .authcard{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .authcard .search{background:var(--bg)}
+  .idrow{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .idrow .av{width:40px;height:40px;border-radius:50%;background:var(--text);color:#0b0b0b;font:700 17px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+  .idrow b{display:block;font-size:16px}
+  .idrow small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+  .role{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line-2);font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);vertical-align:2px}
+  .vstat{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .vstat .dw-stat{margin:0;color:var(--text);font-size:15px;font-weight:600}
+  .vstat small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+  .vstat img{width:44px;height:44px;object-fit:contain;flex:none}
+  .gcard.vlink{background:var(--panel);border-radius:12px}
+  .gcard.vlink .t{font:600 16px Inter,sans-serif;text-transform:none;letter-spacing:0}
+  .linkshead{text-align:center;padding:24px 0 6px}
+  .linkshead img{width:180px;max-width:60%;height:auto}
+  .linkshead .note{max-width:380px;margin:12px auto 0}
+  #links .narrow,#login .narrow,#watch .narrow{margin:0 auto}
+  #login .pagehead,#watch .pagehead{max-width:520px;margin:0 auto}
   .opt{border:1px solid var(--line);padding:18px 16px;margin-top:16px}
   .opt .lab{font-size:12px;color:var(--red);letter-spacing:.2em}
   .opt h3{margin:4px 0 10px;font-size:21px;font-weight:500}
@@ -346,10 +362,13 @@
   .gcard .t{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:18px}
   .gcard .d{color:var(--muted);font-size:14px;margin-top:3px;line-height:1.4}
   .gcard .chev{color:var(--red);font-size:24px}
-  #guides .gcard{background:#f3e5cc;border-color:#f3e5cc;color:#080808;gap:16px}
-  #guides .gcard .d{color:#493f34}
-  #guides .gcard .chev{color:#080808}
-  #guides .gcard:hover{border-color:var(--red)}
+  .gidx{display:grid;gap:10px;margin-top:18px}
+  .gidx .gcard{margin:0;background:var(--panel);border-radius:12px;padding:14px 16px;gap:14px}
+  .gidx .gcard:hover{border-color:var(--line-2)}
+  .gidx .gcard .ic{width:48px;height:48px}
+  .gidx .gcard .t{font:600 16px/1.3 Inter,sans-serif;text-transform:none;letter-spacing:0}
+  .gidx .gcard .chev{color:var(--muted);font-size:22px}
+  @media(min-width:768px){.gidx{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gidx .gcard{padding:18px}}
   .gcard .mi{width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
   .opt h3 .fi{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
   .dw-types img{width:16px;height:16px;display:block;margin:0 auto}
@@ -373,24 +392,6 @@
   .spots .n a{font-size:13px;color:var(--muted);white-space:nowrap}
   .spots p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  .banner{margin:0 -16px;padding:40px 20px 28px;color:var(--text);min-height:172px;border-bottom:1px solid var(--line);
-    background:#080808 var(--art,none) no-repeat right bottom/contain}
-  .banner > *{position:relative;max-width:58%}
-  .banner.art-guides{--art:url('art/banners/banner-guides-wide.webp')}
-  .banner.art-archive{--art:url('art/banners/banner-archive-wide.webp')}
-  .banner.art-vault{--art:url('art/banners/banner-vault-wide.webp')}
-  .banner.art-account{--art:url('art/banners/banner-account-wide.webp')}
-  @media(max-width:619px){
-    .banner.art-guides{--art:url('art/banners/banner-guides-narrow.webp')}
-    .banner.art-archive{--art:url('art/banners/banner-archive-narrow.webp')}
-    .banner.art-vault{--art:url('art/banners/banner-vault-narrow.webp')}
-    .banner.art-account{--art:url('art/banners/banner-account-narrow.webp')}
-    .banner.art-account > *{max-width:49%}
-    .banner > *,.banner p{max-width:60%}
-  }
-  @media(max-width:340px){.banner{--art:none!important;background-image:none}.banner > *{max-width:100%}}
-  .banner h2{font-size:32px;margin:6px 0 6px;line-height:1.1}
-  .banner p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
   .sched{border:1px solid var(--line)}
   .srow{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-top:1px solid var(--line);min-height:46px}
   .srow:first-child{border-top:0}
@@ -624,7 +625,13 @@
 
   /* Sitewide search */
   #search{padding-bottom:40px}
-  #sBody{display:flow-root}   /* first group's margin can't collapse through, so results start at a fixed line */
+  #sBody{display:flow-root}
+  body.searching footer{display:none}   /* the search screen is a tool, not a page: no site footer under results */
+  .acard .pr small,.pcard strong small,.pd-price small{font:500 11px Inter,sans-serif;color:var(--muted);letter-spacing:0;margin-left:4px}
+  .histnote{font-size:12px;color:var(--muted);line-height:1.45;margin:4px 0 0}
+  .pd-status{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--raised);font-size:13px;line-height:1.45;color:var(--muted)}
+  .pd-status b{color:var(--text);font-weight:600}
+  .more-sentinel{height:1px}   /* first group's margin can't collapse through, so results start at a fixed line */
   .sbar{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:9;background:var(--bg);display:flex;gap:10px;align-items:center;padding:16px 0 10px}
   .sbar .iconbtn svg{stroke-width:2.2}
   .sfield.big{height:52px}
@@ -731,20 +738,15 @@
 
   <!-- WATCH (hidden, password) -->
   <section class="screen" id="watch">
-    <div class="banner art-vault">
-      <div class="eyebrow h">Members only</div>
-      <h2 class="h">RatLab Vault</h2>
-    </div>
-    <div id="watchBox"></div>
+    <div class="pagehead"><div class="kick red">Members only</div><h1>RatLab Vault</h1><p>Drop alerts from the watcher, for accounts with Vault access.</p></div>
+    <div class="narrow" id="watchBox"></div>
   </section>
 
   <!-- SIGN IN / ACCOUNT (everyone) -->
   <section class="screen" id="login">
-    <div class="banner art-account">
-      <div class="eyebrow h">RatLab account</div>
-      <h2 class="h" id="loginTitle">Sign In</h2>
-    </div>
-    <div id="watchLogin" style="margin-top:18px">
+    <div class="pagehead"><div class="kick red">RatLab account</div><h1 id="loginTitle">Sign In</h1></div>
+    <div class="narrow">
+    <div id="watchLogin" class="authcard">
       <div class="authtabs"><button id="tabIn" class="on" onclick="authMode('in')">Sign in</button><button id="tabUp" onclick="authMode('up')">Create account</button></div>
       <input class="search" id="watchUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       <input class="search" id="watchEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" style="margin-top:10px;display:none">
@@ -755,16 +757,18 @@
       <p class="note" id="authHint">New here? Create an account. The owner approves new accounts before they can get in.</p>
     </div>
     <div id="acctBox"></div>
+    </div>
   </section>
 
   <!-- LINKS -->
   <section class="screen" id="links">
-    <div style="text-align:center;padding:30px 0 6px">
-      <img src="brand/runtime/logo-golf-lockup.png" alt="Rat Lab Golf" loading="lazy" width="200" height="142" style="width:200px;max-width:70%;height:auto">
-      <h2 class="h" style="font-size:26px;margin:14px 0 6px;font-weight:500;letter-spacing:.14em">Rat Lab <span style="color:var(--red)">Golf</span></h2>
-      <p class="note" id="linksBio" style="max-width:380px;margin:0 auto"></p>
+    <div class="narrow">
+    <div class="linkshead">
+      <img src="brand/runtime/logo-golf-lockup.png" alt="Rat Lab Golf" width="200" height="142">
+      <p class="note" id="linksBio"></p>
     </div>
     <div id="linksList"></div>
+    </div>
   </section>
 
   <!-- H26 DETAIL -->
@@ -772,15 +776,13 @@
 
   <!-- GUIDES INDEX -->
   <section class="screen" id="guides">
-    <div class="banner art-guides">
-      <div class="eyebrow h">Collector's corner</div>
-      <h2 class="h">Guides</h2>
-      <p>Drawings, Circle Ts, models, and where to eat on the trip.</p>
+    <div class="pagehead"><h1>Guides</h1><p>Drawings, Circle Ts, models, and where to eat on the trip.</p></div>
+    <div class="gidx">
+    <button class="gcard" data-guide="howto" onclick="go('howto')"><div class="ic"><img src="icons/objects/runtime/drawing-ticket.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
+    <button class="gcard" data-guide="circlet" onclick="go('circlet')"><div class="ic"><img src="icons/objects/runtime/magnifier.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
+    <button class="gcard" data-guide="models" onclick="go('models')"><div class="ic"><img src="icons/objects/runtime/drafting-compass.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
+    <button class="gcard" data-guide="food" onclick="go('food')"><div class="ic"><img src="icons/objects/runtime/burger-and-soda.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></button>
     </div>
-    <button class="gcard" onclick="go('howto')"><div class="ic"><img src="icons/objects/runtime/drawing-ticket.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
-    <button class="gcard" onclick="go('circlet')"><div class="ic"><img src="icons/objects/runtime/magnifier.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
-    <button class="gcard" onclick="go('models')"><div class="ic"><img src="icons/objects/runtime/drafting-compass.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
-    <button class="gcard" onclick="go('food')"><div class="ic"><img src="icons/objects/runtime/burger-and-soda.webp" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></button>
   </section>
 
   <!-- PUTTER MODELS -->
@@ -940,9 +942,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.1"></script>
+<script src="search.js?v=4.2"></script>
 <script>
-const APP_VERSION = '4.1';
+const APP_VERSION = '4.2';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1491,7 +1493,14 @@ function renderFeatured(){
 let arcLefty = false;
 let archive = null, arcFam = 'All', arcQ = '', arcMonth = '', arcYear = '';
 const FAMS = ['All','Select','Phantom','Studio Style','Tour / Circle T','Tour Rat','GOLO'];
-function fmtDrop(iso){ const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, y === new Date().getFullYear() ? {weekday:'short', month:'short', day:'numeric'} : {weekday:'short', month:'short', day:'numeric', year:'numeric'}); }
+// Date labels are formatted with two cached formatters: creating one per call cost ~0.3 ms each on a phone, per row
+const DF_THIS = new Intl.DateTimeFormat(undefined, {weekday:'short', month:'short', day:'numeric'}), DF_OTHER = new Intl.DateTimeFormat(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+const dropLabels = new Map();
+function fmtDrop(iso){
+  const yNow = new Date().getFullYear(), k = iso + yNow; let s = dropLabels.get(k);
+  if(!s){ const [y,m,d] = iso.split('-').map(Number); s = (y === yNow ? DF_THIS : DF_OTHER).format(new Date(y, m-1, d)); dropLabels.set(k, s); }
+  return s;
+}
 function dateWords(iso){
   const [y,m,d] = iso.split('-').map(Number); const dt = new Date(y, m-1, d);
   const long = dt.toLocaleDateString('en-US',{month:'long'}), short = dt.toLocaleDateString('en-US',{month:'short'});
@@ -1563,20 +1572,40 @@ function renderArchive(){
   if(arcLefty) pills.push(['Left-handed', 'arcLefty=false']);
   $('arcPills').innerHTML = pills.map(([t, js]) => `<span class="apill">${esc(t)}<button aria-label="Remove ${esc(t)}" onclick="${js};renderArchive()">✕</button></span>`).join('')
     + (qm ? qm.labels.map(l => `<span class="apill info">${esc(l)}</span>`).join('') : '');
-  let html = '', cur = null, buf = [];
-  const flush = () => { if(!cur) return; html += `<div class="wk"><h3>${esc(fmtDrop(cur.date))}</h3><small>${buf.length} putter${buf.length === 1 ? '' : 's'}</small></div><div class="agrid">${buf.join('')}</div>`; buf = []; };
+  // group by drop; each group's HTML is only built when it is about to be shown
+  const chunks = []; let cur = null, buf = [];
+  const flush = () => { if(!cur) return; const d = cur, items = buf; chunks.push([items.length, () => `<div class="wk"><h3>${esc(fmtDrop(d.date))}</h3><small>${items.length} putter${items.length === 1 ? '' : 's'}</small></div><div class="agrid">${items.map(x =>
+      `<button class="acard" onclick="openPutter(${x.di},${x.pi})">${x.p.photos[0] ? timg(x.p.photos[0], 'm', 300, 300) : ''}<div class="bd"><div class="nm">${esc(x.p.name)}</div><div class="pr">${atDrop(x.p.price)}</div></div></button>`).join('')}</div>`]); buf = []; };
   for(const x of list){
     if(x.d !== cur){ flush(); cur = x.d; }
-    buf.push(`<button class="acard" onclick="openPutter(${x.di},${x.pi})">${x.p.photos[0] ? `<img src="${esc(x.p.photos[0])}" alt="" loading="lazy" width="300" height="300">` : ''}<div class="bd"><div class="nm">${esc(x.p.name)}</div><div class="pr">${esc(x.p.price || '—')}</div></div></button>`);
+    buf.push(x);
   }
   flush();
-  $('arcList').innerHTML = html || `<div class="empty3"><img src="art/small/archive-empty.webp" alt="" width="120" height="120"><b>No putters match</b>Try fewer words or clear the filters.<br><button class="btn-line" onclick="clearArchive()">Clear search and filters</button></div>`;
+  // long lists render in steps of ~48 cards as you scroll, so typing in the archive box stays quick on a phone
+  arcChunks = chunks; arcShown = 0;
+  $('arcList').innerHTML = chunks.length ? arcTake(48) + '<div class="more-sentinel" id="arcMore"></div>' : `<div class="empty3"><img src="art/small/archive-empty.webp" alt="" width="120" height="120"><b>No putters match</b>Try fewer words or clear the filters.<br><button class="btn-line" onclick="clearArchive()">Clear search and filters</button></div>`;
+  watchMore();
 }
+let arcChunks = [], arcShown = 0;
+function arcTake(cards){ let html = '', n = 0; while(arcShown < arcChunks.length && n < cards){ n += arcChunks[arcShown][0]; html += arcChunks[arcShown++][1](); } return html; }
+function arcMoreNeeded(){ const m = $('arcMore'); if(!m) return; m.insertAdjacentHTML('beforebegin', arcTake(48)); if(arcShown >= arcChunks.length) m.remove(); else rewatch(m); }
+// An observer only calls back when visibility changes; if the sentinel is still near the screen after a batch, look again
+function rewatch(m){ if(moreIO){ moreIO.unobserve(m); moreIO.observe(m); } }
+const moreIO = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => { if(!e.isIntersecting) return; if(e.target.id === 'arcMore') arcMoreNeeded(); else sMoreNeeded(e.target); }), { rootMargin: '1200px 0px' }) : null;
+function watchMore(){ document.querySelectorAll('.more-sentinel').forEach(m => { if(!m.dataset.w){ m.dataset.w = 1; if(moreIO) moreIO.observe(m); else { while(document.contains(m)) m.id === 'arcMore' ? arcMoreNeeded() : sMoreNeeded(m); } } }); }
 function clearArchive(){ arcQ = ''; $('arcSearch').value = ''; resetFilters(); }
 function resetFilters(){ arcFam = 'All'; arcYear = ''; arcMonth = ''; arcLefty = false; $('arcYear').value = ''; $('arcMonth').value = ''; renderArchive(); }
 let fReturn = null;
 function openFilters(){ fReturn = document.activeElement; $('fSheet').hidden = false; renderArchive(); const c = $('fSheet').querySelector('.chip.on') || $('fSheet').querySelector('button'); if(c) c.focus({preventScroll:true}); }
 function closeFilters(silent){ $('fSheet').hidden = true; if(!silent && fReturn) fReturn.focus({preventScroll:true}); }
+/* ---------- Thumbnails and historical prices ---------- */
+// photos/x/y.jpg -> thumbs/s/x/y.webp (160px, lists) or thumbs/m/x/y.webp (480px, grids). Falls back to the original photo
+// if a derivative doesn't exist yet (a photo added before the thumbnail workflow ran).
+const thumb = (src, size) => /^photos\/.+\.jpe?g$/i.test(src || '') ? 'thumbs/' + size + '/' + src.slice(7).replace(/\.jpe?g$/i, '.webp') : src;
+function thumbFail(i){ const f = i.dataset.full; if(f){ delete i.dataset.full; i.src = f; } }
+function timg(src, size, w, h, cls){ const t = thumb(src, size); return `<img${cls ? ` class="${cls}"` : ''} src="${esc(t)}"${t !== src ? ` data-full="${esc(src)}" onerror="thumbFail(this)"` : ''} alt="" loading="lazy" decoding="async" width="${w}" height="${h}">`; }
+// Archive prices are the Gallery retail price on the drawing date. Never present them as something you can buy now.
+const atDrop = price => price ? `${esc(price)}<small>at drop</small>` : '—';
 function openPutter(di, pi){
   const d = archive.drops[di], p = d.putters[pi];
   const lh = /left-?\s?handed/i.test(p.name);
@@ -1584,15 +1613,16 @@ function openPutter(di, pi){
   $('putterBox').innerHTML = `
     <a class="back" href="#" onclick="goBack('archive');return false">‹ Back</a>
     <div class="pd">
-      <div class="pd-head"><div class="kick">Gallery drawing · ${esc(fmtDrop(d.date))}</div>
+      <div class="pd-head"><div class="kick">Archived drawing · ${esc(fmtDrop(d.date))}</div>
         <h1 class="pd-title">${esc(p.name)}</h1>
-        <div class="pd-price">${esc(p.price || 'Price not listed')}</div>
+        <div class="pd-price">${p.price ? `${esc(p.price)}<small>Gallery retail at drop</small>` : 'Price not listed'}</div>
+        <div class="pd-status"><span aria-hidden="true">🗄</span><span><b>Archive record, not a listing.</b> This putter was offered in the Gallery's weekly drawing on ${esc(fmtDrop(d.date))}. It isn't for sale here, and the price is what the Gallery charged then, not a current price.</span></div>
         <div class="pd-pills"><span class="pill">${esc(p.family)}</span>${lh ? '<span class="pill amber">Left-handed</span>' : ''}<span class="pill muted">${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</span></div></div>
       <div class="pd-media"><div class="feat">${sliderHTML('pSlides', {eyebrow: fmtDrop(d.date), name: p.name, images: p.photos})}</div></div>
       <div class="pd-body">
         ${p.desc ? `<p class="pd-desc">${esc(p.desc)}</p>` : ''}
         <a class="gcard" href="${esc(p.post)}" target="_blank" rel="noopener" style="margin-top:20px"><span class="mi" style="--m:url('icons/ui/forum.svg')"></span><div class="tx"><div class="t">See the forum post</div><div class="d">The Cameron Collector · members only</div></div><div class="chev">›</div></a>
-        ${others.length ? `<div class="pd-more"><div class="hhead"><h2>Same drop</h2><span class="pill muted">${others.length} more</span></div><div class="pgrid">${others.map(({q, j}) => `<button class="pcard" onclick="openPutter(${di},${j})">${q.photos[0] ? `<img src="${esc(q.photos[0])}" alt="" loading="lazy" width="300" height="300">` : ''}<span class="bd"><b>${esc(q.name)}</b><strong>${esc(q.price || '—')}</strong></span></button>`).join('')}</div></div>` : ''}
+        ${others.length ? `<div class="pd-more"><div class="hhead"><h2>Same drop</h2><span class="pill muted">${others.length} more</span></div><div class="pgrid">${others.map(({q, j}) => `<button class="pcard" onclick="openPutter(${di},${j})">${q.photos[0] ? timg(q.photos[0], 'm', 300, 300) : ''}<span class="bd"><b>${esc(q.name)}</b><strong>${atDrop(q.price)}</strong></span></button>`).join('')}</div></div>` : ''}
       </div>
     </div>`;
   bindSlider('pSlides', p.photos.length);
@@ -1707,14 +1737,14 @@ function renderAccount(){
   renderAcctBtn(); if(!$('acctSheet').hidden) renderAcctSheet();
   if(!on){ $('acctBox').innerHTML = ''; return; }
   $('acctBox').innerHTML = `
-    <p style="font-size:16px;margin:20px 0 0">Signed in as <b>${esc(vault.user)}</b>${vault.owner ? ' <span class="note">· owner</span>' : ''}</p>
-    ${vault.owner ? '' : `<div class="opt" style="margin-top:14px"><div class="lab h">Email</div>
+    <div class="idrow"><span class="av" aria-hidden="true">${esc((vault.user || '?').slice(0, 1).toUpperCase())}</span><div><b>${esc(vault.user)}${vault.owner ? '<span class="role">Owner</span>' : ''}</b><small>Signed in · ${vault.access ? 'Vault access on' : 'no Vault access'}</small></div></div>
+    ${vault.owner ? '' : `<div class="opt" style="margin-top:12px"><div class="lab h">Email</div>
       <div id="emailView" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
         <span style="word-break:break-all">${vault.email ? esc(vault.email) : '<span style="color:var(--amber)">No email on file yet</span>'}</span>
         <button class="btn" style="margin:0;padding:8px 12px;font-size:12px" onclick="emailEdit(true)">${vault.email ? 'Change' : 'Add'}</button></div>
       <div id="emailForm" style="display:none;margin-top:8px"><input class="search" id="emailNew" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(vault.email)}">
         <div class="dw-row"><button class="btn red" onclick="emailSave()">Save</button><button class="btn" onclick="emailEdit(false)">Cancel</button></div></div></div>`}
-    ${vault.access ? `<button class="gcard" onclick="go('watch')"><div class="tx"><div class="t">Open the Vault</div><div class="d">Drop alerts and the watcher.</div></div><div class="chev">›</div></button>`
+    ${vault.access ? `<button class="gcard vlink" onclick="go('watch')"><div class="tx"><div class="t">Open the Vault</div><div class="d">Drop alerts and the watcher.</div></div><div class="chev">›</div></button>`
       : `<div class="tip" style="margin-top:14px"><b>Vault</b>Your account doesn't have Vault access. The owner can turn it on.</div>`}
     ${dwAcctsPanel()}
     <button class="btn" style="width:100%;margin-top:18px" onclick="vaultSignOut(true)">Sign out</button>
@@ -1838,7 +1868,7 @@ function dwHistPanel(){
 async function renderWatch(){
   if(!vault) return;
   if(!vault.access){
-    $('watchBox').innerHTML = `<img class="state-art" src="art/states/vault-locked.webp" alt=""><div class="tip" style="margin-top:6px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The owner can turn it on.</div>
+    $('watchBox').innerHTML = `<div class="vstat"><img src="art/states/vault-locked.webp" alt="" width="44" height="44"><div><div class="dw-stat">Vault locked</div><small>Signed in as ${esc(vault.user)}</small></div></div><div class="tip" style="margin-top:12px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The owner can turn it on.</div>
       <a class="back" href="#" onclick="go('login');return false">‹ Your account</a>`;
     return;
   }
@@ -1856,9 +1886,8 @@ async function renderWatch(){
     : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
   const down = !!(dwErr || (f && !ok && st.state !== 'starting'));
   $('watchBox').innerHTML = `
-    <img class="state-art" style="width:96px;height:96px;margin-bottom:0" src="art/states/${down ? 'watcher-offline' : 'vault-unlocked'}.webp" alt="">
-    <p class="note" style="margin-top:10px;text-align:center">Signed in as <b style="color:var(--text)">${esc(vault.user)}</b>${vault.owner ? ' · owner' : ''}</p>
-    <div class="dw-stat" style="margin-top:8px"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
+    <div class="vstat">${down ? '<img src="art/states/watcher-offline.webp" alt="" width="44" height="44">' : ''}<div style="min-width:0"><div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
+      <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · owner' : ''}</small></div></div>
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
@@ -1894,7 +1923,7 @@ function renderSpotted(){
   $('nowCount').textContent = seen.length + (seen.length === 1 ? ' item' : ' items');
   $('spottedBox').innerHTML = seen.map((x, i) => `
     <button class="sight" onclick="openSight(${i})" aria-label="${esc(x.name)}, view photo">
-      <img src="${esc(x.photo)}" alt="" width="72" height="72" loading="lazy">
+      ${timg(x.photo, 's', 72, 72)}
       <div><b>${esc(x.name)}</b><span>${x.price ? esc(x.price) + ' · Not for sale' : 'Price unknown'}</span>${x.tag ? `<span class="tg">${esc(x.tag)}</span>` : ''}</div></button>`).join('');
   // Upcoming: the six soonest items (and never fewer than every Coming Soon entry)
   const items = upcomingItems();
@@ -1907,9 +1936,9 @@ function renderLatest(){
   if(!d) return;
   $('latestSub').textContent = fmtDrop(d.date) + ' · ' + d.putters.length + (d.putters.length === 1 ? ' putter' : ' putters');
   $('latestBox').innerHTML = d.putters.slice(0, 4).map((p, i) => `
-    <button class="pcard" onclick="openPutter(0,${i})" aria-label="${esc(p.name)}, ${esc(p.price)}">
-      ${p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="" loading="lazy" width="300" height="300">` : ''}
-      <span class="bd"><b>${esc(p.name)}</b><strong>${esc(p.price)}</strong></span></button>`).join('');
+    <button class="pcard" onclick="openPutter(0,${i})" aria-label="${esc(p.name)}, ${esc(p.price)} Gallery retail at drop">
+      ${p.photos[0] ? timg(p.photos[0], 'm', 300, 300) : ''}
+      <span class="bd"><b>${esc(p.name)}</b><strong>${atDrop(p.price)}</strong></span></button>`).join('');
 }
 let lightReturn = null;
 function openSight(i){
@@ -1972,15 +2001,28 @@ hubMQ.addEventListener('change', layoutHub);
 /* ---------- Sitewide search ---------- */
 let SE = null, seDirty = true, searchFrom = 'now', sExpanded = new Set(), lastRes = null, sRAF = 0;
 const idle = fn => ('requestIdleCallback' in window) ? requestIdleCallback(() => fn(), { timeout: 2500 }) : setTimeout(fn, 600);
+// The index is built in small time slices (about 8 ms each) so the phone never freezes while it builds.
+// While a rebuild runs after release/guide data changes, the previous index keeps answering. If the archive itself
+// changed, putter positions moved, so the old index is retired at once (results would open the wrong putter).
+let seBuilding = null;
 function ensureIndex(){
-  if(SE && !seDirty) return SE;
-  if(!window.RLSearch || !archive) return SE;
-  const t = performance.now();
-  SE = new RLSearch.Engine(RLSearch.buildDocs({ archive, spotted, releases, featured, drops, guides: RLSearch.guideDocs(document) }));
-  SE.totalMs = performance.now() - t; seDirty = false;
-  const n = archive.drops.reduce((a, d) => a + d.putters.length, 0);
-  $('homeSearchTx').textContent = `Search ${n} putters, models, releases and guides`;
-  return SE;
+  if(seDirty && !seBuilding && window.RLSearch && archive){
+    seDirty = false;
+    const t = performance.now(), gen = (ensureIndex.gen = (ensureIndex.gen || 0) + 1);
+    const src = archive;
+    const docs = RLSearch.buildDocs({ archive, spotted, releases, featured, drops, guides: RLSearch.guideDocs(document) });
+    const docsMs = performance.now() - t;
+    seBuilding = RLSearch.Engine.build(docs, { sliceMs: 8 }).then(e => {
+      seBuilding = null;
+      e.docsMs = docsMs; e.totalMs = performance.now() - t; e.gen = gen; e.src = src;
+      SE = e; window.__seStats = { docs: e.N, docsMs, totalMs: e.totalMs, slices: e.slices, longestSliceMs: e.longestSliceMs, gen };
+      const n = archive.drops.reduce((a, d) => a + d.putters.length, 0);
+      $('homeSearchTx').textContent = `Search ${n} putters, models, releases and guides`;
+      if(seDirty) ensureIndex();                       // data changed again while building
+      else { if(curScreen === 'search') renderSearch(); if(arcQ.trim()) renderArchive(); }
+    });
+  }
+  return SE && SE.src === archive ? SE : null;
 }
 function markIndexDirty(){ seDirty = true; if(curScreen === 'search') scheduleSearch(); else idle(ensureIndex); }
 function openSearch(prefill){
@@ -2002,16 +2044,21 @@ const SICON = { clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"
 const GROUPS = { putter: ['Putters', 'putters'], gallery: ['In the Gallery now', 'sightings'], release: ['Releases & news', 'release items'], guide: ['Guides', 'guide entries'] };
 const SLIMIT = { putter: 8, gallery: 4, release: 4, guide: 4 };
 const jsq = v => esc(JSON.stringify(v));
+// Title words repeat a lot ("Tour", "Black", "Newport"), so each word is tokenized once and remembered
+const tokMemo = new Map();
+function tokW(w){ let e = tokMemo.get(w); if(!e){ const t = RLSearch.tokens(w, true); e = { t, all: t.concat(...t.map(RLSearch.aliases)) }; if(tokMemo.size < 20000) tokMemo.set(w, e); } return e; }
 function hl(title, terms){
   const set = new Set(terms); if(!set.size) return esc(title);
-  const parts = title.split(/(\s+)/), on = parts.map(w => /\S/.test(w) && RLSearch.matchesWord(w, set));
-  for(let i = 0; i + 2 < parts.length; i += 2) if(!on[i] || !on[i + 2]) { const one = new Set([...RLSearch.tokens(parts[i], true), ...RLSearch.tokens(parts[i + 2], true)]); if(RLSearch.tokens(parts[i] + ' ' + parts[i + 2], true).some(t => set.has(t) && !one.has(t))) on[i] = on[i + 2] = true; }   // "Newport 2"
+  const parts = title.split(/(\s+)/), on = parts.map(w => /\S/.test(w) && tokW(w).all.some(t => set.has(t)));
+  for(let i = 0; i + 2 < parts.length; i += 2) if(!on[i] || !on[i + 2]) { const one = new Set([...tokW(parts[i]).t, ...tokW(parts[i + 2]).t]); if(tokW(parts[i] + ' ' + parts[i + 2]).t.some(t => set.has(t) && !one.has(t))) on[i] = on[i + 2] = true; }   // "Newport 2"
   return parts.map((w, i) => on[i] ? '<mark>' + esc(w) + '</mark>' : esc(w)).join('');
 }
 function sMeta(d){
-  if(d.type === 'putter') return [fmtDrop(d.dates[0]), d.family, d.priceText].filter(Boolean).map(esc).join(' · ') + (d.lh ? ' · <span class="lh">Left-handed</span>' : '');
+  if(d.type === 'putter') return [fmtDrop(d.dates[0]), d.family, d.priceText ? d.priceText + ' at drop' : ''].filter(Boolean).map(esc).join(' · ') + (d.lh ? ' · <span class="lh">Left-handed</span>' : '');
   if(d.type === 'gallery') return 'In the Gallery now · ' + esc(d.priceText ? d.priceText + ' · Not for sale' : 'Price unknown');
   if(d.type === 'guide') return esc(d.guide + ' · ' + (d.snippet && !d.title.includes(' — ') ? d.snippet : (d.section && d.section !== d.title ? d.section : 'Guide')));
+  if(d.sources && d.sources.length > 1 && d.featured) return esc(d.sources.join(' · ')) + (d.dates[0] ? ' · ' + esc(short(d.dates[0])) : '') + (d.priceText ? ' · ' + esc(d.priceText) + ' retail' : '');
+  if(d.sources && d.sources.length > 1) return esc(d.sources.join(' · '));
   if(d.meta) return esc(d.meta);
   if(d.featured) return 'Featured release · ' + esc((d.dates[0] ? short(d.dates[0]) : '') + (d.priceText ? ' · ' + d.priceText : ''));
   if(d.key.startsWith('rel:')){ const parts = []; if(isDate(d.y2026)) parts.push('2026 ' + short(d.y2026)); if(isDate(d.y2025)) parts.push('2025 ' + short(d.y2025)); return 'Release calendar' + (parts.length ? ' · ' + esc(parts.join(' · ')) : ''); }
@@ -2019,7 +2066,7 @@ function sMeta(d){
   return 'Releases';
 }
 function sThumb(d){
-  if(d.thumb) return `<img class="th ${d.type === 'gallery' ? 'cover' : d.type === 'guide' ? 'icon' : ''}" src="${esc(d.thumb)}" alt="" loading="lazy" width="56" height="56">`;
+  if(d.thumb) return timg(d.thumb, 's', 56, 56, 'th ' + (d.type === 'gallery' ? 'cover' : d.type === 'guide' ? 'icon' : ''));
   let dt = d.key.startsWith('rel:') ? (nextOf(releases.releases[+d.key.slice(4)]) || {}).date : (d.dates && d.dates[0] ? toDate(d.dates[0]) : null);
   return `<span class="cal" aria-hidden="true"><small>${dt ? MON[dt.getMonth()] : 'Any'}</small><b>${dt ? dt.getDate() : '·'}</b></span>`;
 }
@@ -2037,7 +2084,7 @@ function renderSearch(){
     return;
   }
   const E = ensureIndex();
-  if(!E){ body.innerHTML = '<p class="snote">Loading the archive…</p>'; return; }
+  if(!E){ body.innerHTML = '<p class="snote">Getting search ready…</p>'; return; }
   const r = E.search(q); lastRes = r;
   $('sChips').innerHTML = r.labels.map(l => `<span class="apill info">${esc(l)}</span>`).join('');
   $('sSug').innerHTML = E.autocomplete(q, 5).map(t => `<button class="sugchip" onclick="openSearch(${jsq(t)})">${SICON.mag}${esc(t)}</button>`).join('');
@@ -2045,6 +2092,7 @@ function renderSearch(){
   const cor = Object.entries(r.corrections);
   if(cor.length && r.results.length) notes += `<p class="snote">Close matches for ${cor.map(([, b]) => `<b>${esc(b)}</b>`).join(', ')} (you typed ${cor.map(([a]) => esc(a)).join(', ')})</p>`;
   if(r.partial) notes += '<p class="snote">No result has every word. Showing the closest matches.</p>';
+  if(r.filters.price && r.results.length) notes += '<p class="snote">Prices are what the Gallery charged on each drawing date. Archived putters aren’t for sale.</p>';
   if(!r.results.length){
     body.innerHTML = notes + `<div class="empty3"><img src="art/small/archive-empty.webp" alt="" width="120" height="120"><b>No results for “${esc(q.trim())}”</b>`
       + (r.didYouMean ? `<p class="snote" style="margin:0 0 6px">Did you mean <button onclick="openSearch(${jsq(r.didYouMean)})">${esc(r.didYouMean)}</button>?</p>` : '')
@@ -2052,16 +2100,29 @@ function renderSearch(){
     return;
   }
   const groups = {}; r.results.forEach((x, i) => { (groups[x.d.type] = groups[x.d.type] || []).push(i); });
-  // putters lead unless another group is clearly the better answer ("pink dragon", "circle t guide", "fish tacos")
+  // Group order follows what the query is asking for: a question ("how do I…", "what is…") puts guides first,
+  // a schedule word ("when", "next", "upcoming") puts releases first, a model / price / year puts putters first.
+  // With no clear intent, putters lead unless another group is clearly the better answer ("pink dragon", "fish tacos").
   const PRI = { putter: 1.3, gallery: 1.1, release: 1, guide: 0.85 };
-  const order = Object.keys(groups).sort((a, b) => r.results[groups[b][0]].score * PRI[b] - r.results[groups[a][0]].score * PRI[a]);
+  const lead = t => (t === r.intent ? 1e6 : 0) + r.results[groups[t][0]].score * PRI[t];
+  const order = Object.keys(groups).sort((a, b) => lead(b) - lead(a));
+  sGroups = groups;
   body.innerHTML = notes + order.map(t => {
-    const idx = groups[t], lim = sExpanded.has(t) ? idx.length : SLIMIT[t];
-    return `<section class="sgroup"><div class="sghead"><h2>${GROUPS[t][0]}</h2><span>${idx.length}</span></div><div class="slist ${t === 'putter' ? 'two' : ''}">`
-      + idx.slice(0, lim).map(i => { const x = r.results[i], d = x.d;
-        return `<button class="srow" onclick="openResult(${i})">${sThumb(d)}<span class="tx"><span class="tt">${hl(d.title, x.terms)}</span><span class="mt">${sMeta(d)}</span></span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')
-      + `</div>${idx.length > lim ? `<div class="smore"><button class="btn-line" onclick="sExpanded.add('${t}');renderSearch()">Show all ${idx.length} ${GROUPS[t][1]}</button></div>` : ''}</section>`;
+    const idx = groups[t], open = sExpanded.has(t), lim = open ? SBATCH : SLIMIT[t];
+    return `<section class="sgroup" data-t="${t}"><div class="sghead"><h2>${GROUPS[t][0]}</h2><span>${idx.length}</span></div><div class="slist ${t === 'putter' ? 'two' : ''}">`
+      + sRows(idx.slice(0, lim))
+      + `</div>${idx.length > lim ? (open ? `<div class="more-sentinel" data-t="${t}" data-n="${lim}"></div>` : `<div class="smore"><button class="btn-line" onclick="sExpanded.add('${t}');renderSearch()">Show all ${idx.length} ${GROUPS[t][1]}</button></div>`) : ''}</section>`;
   }).join('');
+  watchMore();
+}
+// "Show all" can be 600+ rows: render 48 at a time as the list nears the bottom of the screen
+const SBATCH = 48; let sGroups = {};
+const sRows = list => list.map(i => { const x = lastRes.results[i], d = x.d;
+  return `<button class="srow" onclick="openResult(${i})">${sThumb(d)}<span class="tx"><span class="tt">${hl(d.title, x.terms)}</span><span class="mt">${sMeta(d)}</span></span><span class="chev" aria-hidden="true">›</span></button>`; }).join('');
+function sMoreNeeded(m){
+  const t = m.dataset.t, n = +m.dataset.n, idx = sGroups[t] || [];
+  m.previousElementSibling.insertAdjacentHTML('beforeend', sRows(idx.slice(n, n + SBATCH)));
+  if(n + SBATCH >= idx.length) m.remove(); else { m.dataset.n = n + SBATCH; rewatch(m); }
 }
 function openResult(i){
   const x = lastRes && lastRes.results[i]; if(!x) return;
@@ -2071,6 +2132,29 @@ function openResult(i){
   if(g.sight != null) return openSight(g.sight);
   goTo(g.screen, g.el);
 }
+/* ---------- Guide pages: "On this page" jump chips ---------- */
+function buildTocs(){
+  ['models', 'food', 'circlet'].forEach(id => {
+    const sec = $(id); if(!sec || sec.querySelector('.toc')) return;
+    const opts = [...sec.querySelectorAll(':scope > .opt')];
+    if(opts.length < 3) return;
+    const items = opts.map((o, i) => { if(!o.id) o.id = id + '-s' + i;     // same ids the search index uses
+      const h = o.querySelector('h3'), c = h ? h.cloneNode(true) : null; if(c) c.querySelectorAll('.fast').forEach(x => x.remove());
+      return [o.id, (c ? c.textContent : '').replace(/\s+/g, ' ').trim()]; });
+    const nav = document.createElement('nav'); nav.className = 'toc'; nav.setAttribute('aria-label', 'On this page');
+    nav.innerHTML = '<span>On this page</span>' + items.map(([oid, t]) => `<button type="button" data-to="${oid}">${esc(t)}</button>`).join('');
+    nav.addEventListener('click', e => { const b = e.target.closest('button'); if(b) jumpTo(b.dataset.to); });
+    sec.querySelector('.guide-hero').after(nav);
+  });
+}
+function hdrH(){ const h = document.querySelector('header'); return h && getComputedStyle(h).display !== 'none' ? h.offsetHeight : 0; }
+function setHdrVar(){ document.documentElement.style.setProperty('--hdr', hdrH() + 'px'); }
+function jumpTo(id){
+  const e = $(id); if(!e) return;
+  const scr = e.closest('.screen'), toc = scr && scr.querySelector('.toc');
+  window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.scrollY - hdrH() - (toc ? toc.offsetHeight : 0) - 12));
+  return e;
+}
 function goTo(screen, el){
   if(screen === 'drops' && el && /^tl-/.test(el)) setRelView('timeline', true);
   go(screen);
@@ -2079,7 +2163,7 @@ function goTo(screen, el){
     let e = $(el);
     if(!e && screen === 'drops'){ relAll = true; renderDrops(); e = $(el); }   // a later release lives past the first 8 rows
     if(!e) return;
-    window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.scrollY - (innerWidth < 768 ? 72 : 88)));
+    jumpTo(el);
     e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1700);
   }));
 }
@@ -2155,6 +2239,7 @@ vaultAutoLock();
 try{ $('q').value = sessionStorage.getItem('rlg_q') || ''; }catch(e){}
 layoutHub();
 renderAccount();
+buildTocs(); setHdrVar(); addEventListener('resize', setHdrVar);
 if(store.get('rlg_sess')) watchLoad();
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ vaultAutoLock(); if((curScreen === 'watch' || curScreen === 'login') && vault) vaultTouch(); } });
 setInterval(vaultAutoLock, 30000);
