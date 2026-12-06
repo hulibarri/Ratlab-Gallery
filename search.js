@@ -481,8 +481,8 @@
   // Guide documents from the guide screens in the page (browser only)
   function guideDocs(doc) {
     const out = [];
-    const G = [['howto', 'Wednesday Drawing', 'icons/objects/runtime/drawing-ticket.webp'], ['circlet', 'Circle T Guide', 'icons/objects/runtime/magnifier.webp'],
-      ['models', 'Putter Models', 'icons/objects/runtime/drafting-compass.webp'], ['food', 'Food & Drink', 'icons/objects/runtime/burger-and-soda.webp']];
+    const G = [['howto', 'Wednesday Drawing', 'art/icons/ticket.svg'], ['circlet', 'Circle T Guide', 'art/icons/magnifier-eye.svg'],
+      ['models', 'Putter Models', 'art/icons/books.svg'], ['food', 'Food & Drink', 'art/icons/globe.svg']];
     const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
     for (const [id, name, icon] of G) {
       const sec = doc.getElementById(id); if (!sec) continue;
