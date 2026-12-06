@@ -775,7 +775,7 @@
   .curtain.run{visibility:visible;will-change:transform}
   .curtain .c-body,.curtain .c-drip,.curtain .c-rat{backface-visibility:hidden}
   /* the RatLab rat rides the curtain: rises into place as the cream falls, then drifts on with it */
-  .curtain .c-rat{position:absolute;left:50%;top:50%;width:min(30vw,200px);height:auto;transform:translate(-50%,-46%) scale(.9);opacity:0;transition:transform .8s var(--ease),opacity .5s}
+  .curtain .c-rat{position:absolute;left:50%;top:50%;width:min(30vw,200px);height:auto;transform:translate(-50%,-46%) scale(.9);opacity:0;transition:transform .65s var(--ease),opacity .4s}
   .curtain.run .c-rat{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .foot-rat{display:block;width:96px;height:auto;margin:0 auto 18px;transition:transform .6s var(--ease)}
   .foot-rat:hover{transform:rotate(-4deg) scale(1.04)}
@@ -2663,15 +2663,15 @@ function curtainTo(run){
   const live = [...document.querySelectorAll('.hero-contour svg,.pagehead .pc svg')];
   live.forEach(v => v.pauseAnimations && v.pauseAnimations());   // nothing else repaints while the curtain moves
   // slow, syrupy fall; the page changes while fully covered, then a short hold before the cream flows away
-  const down = c.animate([{ transform: 'translateY(-125%)' }, { transform: 'translateY(0)' }], { duration: 720, easing: 'cubic-bezier(.55,.06,.35,1)', fill: 'forwards' });
+  const down = c.animate([{ transform: 'translateY(-125%)' }, { transform: 'translateY(0)' }], { duration: 560, easing: 'cubic-bezier(.55,.06,.35,1)', fill: 'forwards' });
   down.onfinish = () => {
     run();
     // wait until the new page has painted (it can be heavy) so the exit starts smoothly instead of with a hitch
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
-      const away = c.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(135%)' }], { duration: 950, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+      const away = c.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(135%)' }], { duration: 760, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
       away.onfinish = () => { c.classList.remove('run'); c.getAnimations().forEach(a => a.cancel()); curtainBusy = false;
         live.forEach(v => { const r = v.getBoundingClientRect(); if(v.unpauseAnimations && r.height && r.bottom > 0 && r.top < innerHeight) v.unpauseAnimations(); }); };
-    }, 140)));
+    }, 70)));
   };
 }
 const INSTANT = new Set(['search']);           // the search box must open in the same tap (iPhone keyboard)
