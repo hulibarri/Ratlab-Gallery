@@ -69,7 +69,7 @@
   main{max-width:1200px;margin:0 auto;padding:0 24px 64px}
   .screen{display:none}
   .screen.active{display:block}
-  .screen:not(#now){max-width:960px;margin:0 auto}   /* pages not yet redesigned keep their reading width */
+  .screen:not(#now):not(#archive):not(#putter):not(#h26){max-width:960px;margin:0 auto}   /* reading width; home, archive and detail pages use the full 1200px */
   @media(max-width:767px){
     header{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}   /* a filter here would trap the fixed tab bar inside the header */
     .top{padding:8px 16px;gap:10px;min-height:56px}
@@ -502,6 +502,176 @@
   .acct .n span{font-size:12px;color:var(--muted)}
   .acct .btn{margin:0;padding:8px 12px;font-size:12px}
 
+
+  /* ---------- Gallery 2.0 phase 2: page heads, search, releases, archive, detail ---------- */
+  .pagehead{padding:28px 0 4px}
+  .pagehead h1{font:400 32px/1.1 Caprasimo,Georgia,serif;margin:0}
+  .pagehead p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .psec{margin-top:28px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{min-height:38px;padding:0 14px;border-radius:999px;font:600 13px Inter,sans-serif;color:var(--muted)}
+  .seg button.on{background:var(--raised);color:var(--text)}
+  .homesearch{display:flex;align-items:center;gap:10px;width:100%;margin-top:18px;height:50px;padding:0 14px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;color:var(--muted);font:500 15px Inter,sans-serif;text-align:left}
+  .homesearch:hover{border-color:var(--line-2);color:var(--text)}
+  .homesearch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
+  .homesearch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .homesearch kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line-2);border-radius:6px;padding:2px 7px;color:var(--muted)}
+  .flash{animation:flash 1.7s ease-out}
+  @keyframes flash{0%,35%{box-shadow:0 0 0 2px var(--text);border-radius:10px}100%{box-shadow:0 0 0 2px transparent;border-radius:10px}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media(max-width:767px){.homesearch kbd{display:none}.pagehead{padding-top:20px}.pagehead h1{font-size:27px}.pagehead p{font-size:14px}.psec{margin-top:24px}}
+
+  /* Releases */
+  .tlgroup{font:700 11.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:20px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .tlgroup:first-child{margin-top:4px}
+  div.rel{cursor:default}
+  .rel .src{font-size:12.5px;color:var(--muted)}
+  .drawcard{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;flex-wrap:wrap;text-align:left;margin:0;overflow:visible;min-height:0}
+  .drawcard .dicon{width:44px;height:44px;flex:none}
+  .drawcard .dtx{flex:1;min-width:190px}
+  .drawcard .dk{font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .drawcard .dt1{font:650 18px Inter,sans-serif;margin-top:2px}
+  .drawcard .dt2{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .drawcard .clock{display:flex;gap:6px;margin:0}
+  .drawcard .clock div{min-width:54px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 4px}
+  .drawcard .clock b{font:500 22px Oswald,sans-serif;line-height:1.1;font-variant-numeric:tabular-nums;display:block}
+  .drawcard .clock span{font:600 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .drawcard.live{border-color:rgba(232,36,42,.6);background:#1c0c0d}
+  .drawcard.live .dk{color:var(--red-ink)}
+  .drawcard .live-banner{margin:0;border-radius:10px;font:650 14px Inter,sans-serif;letter-spacing:0;text-transform:none;padding:0 18px;min-height:44px;display:inline-flex;align-items:center}
+  .keyline{display:flex;align-items:center;gap:6px;margin:4px 0 8px}
+  .nextkey{display:inline-block;width:10px;height:10px;background:var(--red-soft);border:1px solid var(--red)}
+  .sched{border-radius:12px;overflow:hidden}
+  @media(max-width:767px){.drawcard{padding:14px}.drawcard .clock{width:100%}.drawcard .clock div{flex:1}.drawcard .live-banner{width:100%;justify-content:center}}
+
+  /* Search fields (archive filter + sitewide search) */
+  .sfield{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;cursor:text}
+  .sfield:focus-within{border-color:var(--line-2);box-shadow:0 0 0 3px rgba(243,229,204,.07)}
+  .sfield svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;flex:none}
+  .sfield input{flex:1;min-width:0;height:100%;background:none;border:0;color:var(--text);font:500 16px Inter,sans-serif;outline:none;-webkit-appearance:none;appearance:none;padding:0;margin:0}
+  .sfield input::placeholder{color:#8a8377}
+  .sfield input::-webkit-search-cancel-button,.sfield input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+
+  /* Archive */
+  .arcbar{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:8;background:var(--bg);display:flex;gap:10px;padding:14px 0 10px}
+  .fbtn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:12px;font:600 14px Inter,sans-serif;flex:none}
+  .fbtn:hover{border-color:var(--line-2)}
+  .fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .badge{min-width:20px;height:20px;border-radius:99px;background:var(--text);color:#15110b;font:700 11.5px Inter,sans-serif;display:inline-grid;place-items:center;padding:0 6px}
+  .badge[hidden]{display:none}
+  .apills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+  .apills:empty{display:none}
+  .apill{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 4px 0 12px;border-radius:999px;border:1px solid var(--line-2);font:600 12.5px Inter,sans-serif;background:var(--panel)}
+  .apill.info{padding-right:12px;color:var(--muted);border-color:var(--line)}
+  .apill button{width:28px;height:28px;border-radius:99px;color:var(--muted)}
+  #archive .wk{position:sticky;top:calc(136px + env(safe-area-inset-top));z-index:6;background:var(--bg);margin:0;padding:14px 0 10px}
+  #archive .wk h3{font:600 15px Inter,sans-serif;text-transform:none;letter-spacing:0}
+  #archive .agrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(min-width:640px){#archive .agrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1024px){#archive .agrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  #archive .acard{border-radius:12px;background:var(--panel);border-color:var(--line)}
+  #archive .acard:hover{border-color:var(--line-2)}
+  #archive .acard img{height:auto}
+  #archive .acard .bd{padding:10px 12px 12px;background:none;gap:6px}
+  #archive .acard .nm{font:600 13px/1.35 Inter,sans-serif;text-transform:none;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+  #archive .acard .pr{font:500 15px Oswald,sans-serif;letter-spacing:.02em;padding-top:0}
+  .empty3{text-align:center;padding:28px 0;color:var(--muted);font-size:14.5px}
+  .empty3 img{width:120px;height:120px;display:block;margin:0 auto 10px}
+  .empty3 b{display:block;color:var(--text);font:600 16px Inter,sans-serif;margin-bottom:4px}
+  .btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line-2);border-radius:10px;font:600 14px Inter,sans-serif;margin-top:12px}
+  .btn-line:hover{border-color:var(--text)}
+  @media(max-width:767px){
+    .arcbar{top:calc(56px + env(safe-area-inset-top));margin:0 -16px;padding:10px 16px}
+    #archive .wk{top:calc(124px + env(safe-area-inset-top));padding:12px 0 8px}
+    #archive .agrid{gap:10px}
+    .fbtn{padding:0 12px}
+  }
+  /* Filter sheet */
+  .fwrap{z-index:42}
+  .fsheet{position:absolute;right:max(24px,calc((100vw - 1200px)/2 + 24px));top:calc(140px + env(safe-area-inset-top));width:380px;max-height:calc(100vh - 170px);overflow:auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .fhead{display:flex;justify-content:space-between;align-items:center}.fhead b{font:650 17px Inter,sans-serif}
+  .fgrp{margin-top:16px}.fgrp.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .flab{font:700 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .chips.wrap{flex-wrap:wrap;overflow:visible;padding:0}
+  .fsheet .chip{min-height:38px;border-radius:999px;font:600 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--text);padding:0 12px;background:var(--bg)}
+  .fsheet .chip small{color:var(--muted);font-weight:500;margin-left:5px}
+  .fsheet .chip.on{background:var(--text);color:#15110b;border-color:var(--text)}
+  .fsheet .chip.on small{color:#4a4236}
+  .sel{width:100%;height:44px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:0 10px;font:500 15px Inter,sans-serif;-webkit-appearance:none;appearance:none}
+  .switchrow{display:flex;justify-content:space-between;align-items:center;min-height:44px;font:500 15px Inter,sans-serif}
+  .btn-cream.wide{width:100%;margin-top:18px;min-height:48px}
+  @media(max-width:767px){
+    .fsheet{left:0;right:0;top:auto;bottom:0;width:auto;max-height:85vh;border-radius:18px 18px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));border-bottom:0}
+    .fsheet::before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:var(--line-2);margin:4px auto 10px}
+  }
+
+  /* Detail pages (putter and featured) */
+  .pd{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"media head" "media body";column-gap:40px;align-items:start;margin-top:14px}
+  .pd-media{grid-area:media;position:sticky;top:calc(84px + env(safe-area-inset-top))}
+  .pd-head{grid-area:head}.pd-body{grid-area:body;min-width:0}
+  .pd-media .feat{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .pd-media .slides img{flex-basis:100%;height:auto;aspect-ratio:1}
+  .pd-title{font:650 26px/1.2 Inter,sans-serif;letter-spacing:-.02em;margin:6px 0 8px}
+  .pd-price{font:500 26px Oswald,sans-serif;letter-spacing:.02em}.pd-price span{font:500 14px Inter,sans-serif;color:var(--muted);letter-spacing:0}
+  .pd-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .pd-desc{font-size:16px;line-height:1.6;margin:18px 0 0}
+  .pd-body .opt{border-radius:12px}
+  .pd-more{margin-top:28px}.pd-more .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:1023px){.pd{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "media" "body"}.pd-media{position:static;margin-top:14px}}
+  @media(max-width:767px){.pd-media .feat{margin:0 -16px;border-radius:0;border-left:0;border-right:0}.pd-title{font-size:22px}.pd-price{font-size:22px}.pd-more .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  /* Sitewide search */
+  #search{padding-bottom:40px}
+  #sBody{display:flow-root}   /* first group's margin can't collapse through, so results start at a fixed line */
+  .sbar{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:9;background:var(--bg);display:flex;gap:10px;align-items:center;padding:16px 0 10px}
+  .sbar .iconbtn svg{stroke-width:2.2}
+  .sfield.big{height:52px}
+  .sclear{width:40px;height:40px;border-radius:10px;color:var(--muted);flex:none}
+  .sclear[hidden]{display:none}
+  .schips{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+  .schips:empty{display:none}
+  .ssug{height:48px;box-sizing:border-box}   /* reserved even when empty, so results don't jump while typing */
+  #search.blank .ssug{display:none}
+  .ssug{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 0 2px}
+  .ssug::-webkit-scrollbar{display:none}
+  .sugchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:500 13.5px Inter,sans-serif;white-space:nowrap}
+  .sugchip:hover{border-color:var(--line-2)}
+  .sugchip svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+  .snote{font-size:13.5px;color:var(--muted);margin:12px 0 0}.snote b{color:var(--text)}
+  .snote button{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:32px}
+  .sgroup{margin-top:20px}
+  .sghead{display:flex;justify-content:space-between;align-items:center;padding:0 8px 6px;border-bottom:1px solid var(--line);margin-bottom:4px;min-height:32px}
+  .sghead h2{font:650 14px Inter,sans-serif;margin:0}
+  .sghead span{color:var(--muted);font-size:12.5px}
+  .slist{display:grid;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:1024px){.slist.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}}
+  .srow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;min-height:72px;min-width:0}
+  .srow:hover,.srow:focus-visible{background:var(--panel)}
+  .srow .th{width:56px;height:56px;border-radius:10px;background:#000;object-fit:contain;flex:none;border:1px solid var(--line)}
+  .srow .th.cover{object-fit:cover}
+  .srow .th.icon{background:var(--panel);padding:6px}
+  .srow .cal{width:56px;height:56px;border-radius:10px;flex:none;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+  .srow .cal small{font:700 10px Inter,sans-serif;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}.srow .cal b{font:500 20px Oswald,sans-serif}
+  .srow .tx{flex:1;min-width:0;display:block}
+  .srow .tt{font:600 14.5px/1.3 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .srow .tt mark{background:none;color:var(--text);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
+  .srow .mt{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow .mt .lh{color:var(--amber)}
+  .srow .chev{color:var(--muted);font-size:20px;flex:none}
+  .smore{display:flex;justify-content:center;margin-top:6px}
+  .recent{margin-top:20px}
+  .rrow{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+  .rrow button.go{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;text-align:left;font:500 15px Inter,sans-serif;padding:0 8px}
+  .rrow svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;flex:none}
+  .rrow .x{width:44px;height:44px;color:var(--muted)}
+  .popular{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  @media(max-width:767px){
+    body.searching header{display:none}
+    .sbar{top:0;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+    .sghead{padding:0 0 6px}.srow{padding:8px 0}.srow:hover{background:none}.rrow button.go{padding:0}
+  }
 </style>
 </head>
 <body>
@@ -527,6 +697,7 @@
   <!-- NOW -->
   <section class="screen active" id="now">
     <div class="hubhead"><h1>At the Gallery</h1><p>Collector intelligence, in one place.</p></div>
+    <button class="homesearch" onclick="openSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="homeSearchTx">Search putters, models, releases and guides</span><kbd>/</kbd></button>
     <div class="dnote" id="drawNote" role="status" hidden></div>
     <div class="hub">
       <section class="hsec hs-feat" id="featSec"><div class="hhead"><h2>Featured release</h2><span class="pill" id="featPill"></span></div><div id="featBox"><div class="fcard sk-card"><span class="sk" style="aspect-ratio:1;display:block"></span><div class="copy"><span class="sk sk-s" style="width:30%"></span><span class="sk sk-h"></span><span class="sk sk-s" style="width:40%"></span></div></div></div></section>
@@ -546,17 +717,12 @@
 
   <!-- ARCHIVE -->
   <section class="screen" id="archive">
-    <div class="banner art-archive">
-      <div class="eyebrow h">Wednesday drawings</div>
-      <h2 class="h">Drop Archive</h2>
-      <p id="arcCount">Every Gallery putter from the 2026 Wednesday drawings.</p>
+    <div class="pagehead"><h1>Drop archive</h1><p id="arcCount">Every Gallery putter from the Wednesday drawings.</p></div>
+    <div class="arcbar">
+      <label class="sfield"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="arcSearch" type="search" placeholder="Filter: model, finish, date, price…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Filter the archive"></label>
+      <button class="fbtn" id="arcFBtn" onclick="openFilters()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span class="badge" id="arcFCount" hidden></span></button>
     </div>
-    <div class="srch">
-      <input class="search" id="arcSearch" type="search" placeholder="Name or date" autocomplete="off">
-      <select class="search" id="arcYear" aria-label="Year"><option value="">All years</option></select>
-      <select class="search" id="arcMonth" aria-label="Month"><option value="">All months</option></select>
-    </div>
-    <div class="chips" id="arcChips"></div>
+    <div class="apills" id="arcPills"></div>
     <div id="arcList"></div>
   </section>
 
@@ -718,16 +884,27 @@
 
   <!-- DROPS -->
   <section class="screen" id="drops">
-    <div class="hero" id="hero"></div>
-    <div class="sec h"><h3>Up Next</h3><small>Your time</small></div>
-    <div id="dropList"></div>
-    <div class="sec h"><h3>Full Schedule</h3><small><span class="tent-key"></span> Tentative</small></div>
-    <div class="sched" id="schedTable"></div>
-    <div class="sec h"><h3>At Titleist Shops</h3></div>
-    <div id="shopList"></div>
-    <div class="sec h"><h3>Any Time</h3></div>
-    <div id="anyList"></div>
-    <p class="note" style="margin-top:18px">"Expected" dates are based on last year and aren't announcements.</p>
+    <div class="pagehead"><h1>Releases</h1><p>Upcoming drops, the release calendar and the weekly drawing.</p></div>
+    <section class="psec">
+      <div class="hhead"><h2>Upcoming</h2><div class="seg" role="group" aria-label="View"><button id="vTimeline" class="on" onclick="setRelView('timeline')" aria-pressed="true">Timeline</button><button id="vTable" onclick="setRelView('table')" aria-pressed="false">Calendar</button></div></div>
+      <div id="dropList"></div>
+      <div id="schedWrap" hidden><p class="note keyline"><span class="tent-key"></span> Tentative date &nbsp;·&nbsp; <span class="nextkey"></span> Next up</p><div class="sched" id="schedTable"></div></div>
+    </section>
+    <section class="psec" id="drawCard"><div class="hhead"><h2>Wednesday drawing</h2><a class="more" href="#howto" onclick="go('howto');return false">How it works ›</a></div><div class="drawcard" id="hero"></div></section>
+    <section class="psec"><div class="hhead"><h2>At Titleist shops</h2></div><div class="rels" id="shopList"></div></section>
+    <section class="psec"><div class="hhead"><h2>Any time</h2></div><div class="rels" id="anyList"></div></section>
+    <p class="note" style="margin-top:20px">"Expected" dates are based on last year and aren't announcements.</p>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="screen" id="search">
+    <div class="sbar">
+      <button class="iconbtn sback" onclick="closeSearch()" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <label class="sfield big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Search putters, models, releases, guides" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Search RatLab Gallery" aria-controls="sBody"><button class="sclear" id="qClear" onclick="clearQ()" aria-label="Clear search" hidden>✕</button></label>
+    </div>
+    <div class="schips" id="sChips"></div>
+    <div class="ssug" id="sSug"></div>
+    <div id="sBody" aria-live="polite"></div>
   </section>
 
 </main>
@@ -747,14 +924,29 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="acct-wrap fwrap" id="fSheet" hidden><div class="scrim" onclick="closeFilters()"></div>
+  <div class="fsheet" role="dialog" aria-modal="true" aria-label="Archive filters">
+    <div class="fhead"><b>Filters</b><button class="more" onclick="resetFilters()">Reset</button></div>
+    <div class="fbody">
+      <div class="fgrp"><div class="flab">Family</div><div class="chips wrap" id="arcChips"></div></div>
+      <div class="fgrp two"><div><div class="flab">Year</div><select class="sel" id="arcYear" aria-label="Year"><option value="">All years</option></select></div>
+        <div><div class="flab">Month</div><select class="sel" id="arcMonth" aria-label="Month"><option value="">All months</option></select></div></div>
+      <div class="fgrp"><div class="switchrow"><span>Left-handed only</span><button class="tog" id="leftyTog" role="switch" aria-checked="false" aria-label="Left-handed only" onclick="arcLefty=!arcLefty;renderArchive()"></button></div></div>
+    </div>
+    <button class="btn-cream wide" id="fApply" onclick="closeFilters()">Show putters</button>
+  </div></div>
 <div class="acct-wrap" id="acctSheet" hidden><div class="scrim" onclick="acctToggle(false)"></div>
   <div class="asheet" role="dialog" aria-modal="true" aria-label="Account"><div id="acctBody"></div></div></div>
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
+<script src="search.js?v=4.1"></script>
 <script>
-const APP_VERSION = '4.0';
+const APP_VERSION = '4.1';
 const WHATS_NEW = {
+  '4.1': [
+    'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
+  ],
   '4.0': [
     'Gallery 2.0 preview: new navigation and Gallery home.'
   ],
@@ -995,6 +1187,7 @@ let curScreen = null;
 const DETAIL = {putter:'archive', h26:'now', howto:'guides', circlet:'guides', models:'guides', food:'guides'};
 function go(id, fromHistory){
   if(!$('acctSheet').hidden) acctToggle(false);
+  if(!$('fSheet').hidden) closeFilters(true);
   if(id === 'watch' && !store.get('rlg_sess')){ afterLogin = 'watch'; id = 'login'; }
   if(curScreen) scrollMem[curScreen] = window.scrollY;
   const back = DETAIL[curScreen] === id;        // leaving a detail page for its list
@@ -1002,12 +1195,14 @@ function go(id, fromHistory){
   const tab = GUIDE_IDS.includes(id) ? 'guides' : id === 'h26' ? 'now' : id === 'putter' ? 'archive' : id;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   store.set('rlg_tab', id);
-  if(!fromHistory && curScreen && curScreen !== id) history.pushState({screen:id}, '');
+  if(!fromHistory && curScreen && curScreen !== id) history.pushState({screen:id, depth:((history.state && history.state.depth) || 0) + 1}, '');
+  document.body.classList.toggle('searching', id === 'search');
   curScreen = id;
-  const y = back ? (scrollMem[id] || 0) : 0;
+  const y = (back || fromHistory) ? (scrollMem[id] || 0) : 0;   // coming back restores where you were
   window.scrollTo(0, y);
   requestAnimationFrame(() => window.scrollTo(0, y));
 }
+function goBack(fallback){ if(history.state && history.state.depth > 0) history.back(); else go(fallback); }
 window.addEventListener('popstate', e => { const s = e.state && e.state.screen; go(s && $(s) ? s : 'now', true); });
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.go));
 
@@ -1055,38 +1250,29 @@ function ago(iso){
 }
 
 /* ---------- Hero countdown ---------- */
+let heroState = '';
 function renderHero(){
   if(!drops) return;
   const n = nextDrawing();
   renderDrawNote(n);
-  const w = drops.weekly;
-  $('hero').classList.toggle('waiting', !!(n && !n.open)); $('hero').classList.toggle('live', !!(n && n.open));
-  if(!n){ $('hero').innerHTML = ''; return; }
-  if(n.open){
-    const left = Math.max(0, Math.ceil((n.end - Date.now()) / 60000));
-    $('hero').innerHTML = `
-      <div class="eyebrow h">Happening now</div>
-      <h2 class="h">Gallery Drawing Is Open</h2>
-      <div class="when">Entry window usually closes in about ${left} min (${fmtTime(n.end)})</div>
-      <a class="live-banner" href="${esc(w.link)}" target="_blank" rel="noopener">Go enter now ›</a>`;
-    return;
+  const h = $('hero'), w = drops.weekly;
+  h.classList.toggle('waiting', !!(n && !n.open)); h.classList.toggle('live', !!(n && n.open));
+  if(!n){ h.innerHTML = '<p class="note" style="margin:0">No drawing scheduled.</p>'; heroState = ''; return; }
+  const st = (n.open ? 'open' : 'wait') + (+n.start);
+  if(st !== heroState){
+    heroState = st;
+    h.innerHTML = n.open
+      ? `<img class="dicon" src="art/small/live-siren.webp" alt="" width="44" height="44"><div class="dtx"><div class="dk">Happening now</div><div class="dt1">Gallery drawing is open</div>
+         <div class="dt2">Entries close at ${fmtTime(n.end)} · <span id="dLeft"></span></div></div><a class="live-banner" href="${esc(w.link)}" target="_blank" rel="noopener">Go enter now ›</a>`
+      : `<img class="dicon" src="art/small/alarm-clock.webp" alt="" width="44" height="44"><div class="dtx"><div class="dk">Next drawing</div><div class="dt1">${fmtDay(n.start)}</div>
+         <div class="dt2">${fmtTime(n.start)} your time · most Wednesdays · 1-hour entry window</div></div>
+         <div class="clock" aria-hidden="true"><div><b id="cD"></b><span>Days</span></div><div><b id="cH"></b><span>Hrs</span></div><div><b id="cM"></b><span>Min</span></div><div><b id="cS"></b><span>Sec</span></div></div>`;
   }
-  const ms = n.start - Date.now();
-  const D = Math.floor(ms/86400000), H = Math.floor(ms/3600000)%24, M = Math.floor(ms/60000)%60, S = Math.floor(ms/1000)%60;
-  const pad = v => String(v).padStart(2,'0');
-  $('hero').innerHTML = `
-    <div class="eyebrow h">Next Gallery drawing</div>
-    <h2 class="h">${fmtDay(n.start)}</h2>
-    <div class="when">${fmtTime(n.start)} your time · most Wednesdays</div>
-    <div class="clock">
-      <div><b>${D}</b><span>Days</span></div>
-      <div><b>${pad(H)}</b><span>Hrs</span></div>
-      <div><b>${pad(M)}</b><span>Min</span></div>
-      <div><b>${pad(S)}</b><span>Sec</span></div>
-    </div>
-    <a class="cta" href="#" onclick="go('howto');return false">How to enter ›</a>`;
+  if(n.open){ $('dLeft').textContent = Math.max(0, Math.ceil((n.end - Date.now()) / 60000)) + ' min left'; return; }
+  const ms = Math.max(0, n.start - Date.now()), pad = v => String(v).padStart(2,'0');
+  $('cD').textContent = Math.floor(ms/86400000); $('cH').textContent = pad(Math.floor(ms/3600000)%24);
+  $('cM').textContent = pad(Math.floor(ms/60000)%60); $('cS').textContent = pad(Math.floor(ms/1000)%60);
 }
-
 function renderDrawNote(n){
   const el = $('drawNote'), key = n && n.open ? String(+n.start) : '';
   const show = !!key && store.get('rlg_dnote') !== key;
@@ -1125,33 +1311,45 @@ function nextOf(r){
   }
   return null;
 }
+let relAll = false;
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+// Every Coming Soon entry (dated or not) plus every upcoming release, soonest first
+function upcomingItems(){
+  const soon = (spotted && spotted.comingSoon) || [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const items = soon.map((c, i) => {
+    const d = isDate(c.date) ? toDate(c.date) : null;
+    const st = /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
+    return { id: 'tl-soon-' + i, d, sort: d ? +d : +today + 10 * 86400000, name: c.name, pill: st[0], cls: st[1], link: c.link || '',
+      note: (d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || '') };
+  });
+  const rel = (releases && releases.releases) || [];
+  rel.map((r, i) => ({ r, i, nx: nextOf(r) })).filter(x => x.nx && !(x.r.featured && featured && featured.show))
+    .forEach(({r, i, nx}) => items.push({ id: 'tl-rel-' + i, d: nx.date, sort: +nx.date, name: r.name, rel: true,
+      pill: nx.kind === 'Scheduled' ? 'Confirmed' : nx.kind, cls: nx.kind === 'Scheduled' ? '' : 'amber',
+      note: daysAway(nx.date, nx.kind !== 'Scheduled') + (nx.basis ? ' · last time ' + nx.basis.replace(/^\d{4} was /, '') : ''), approx: nx.kind !== 'Scheduled' }));
+  return items.sort((a,b) => a.sort - b.sort);
+}
+function relRow(it, onclick, idAttr){
+  const inner = `<span class="dt">${it.d ? `<small>${MON[it.d.getMonth()]}</small><b>${it.approx ? '~' : ''}${it.d.getDate()}</b>` : '<small>Soon</small><b>·</b>'}</span>
+      <span><span class="nm">${esc(it.name)}</span><p>${esc(it.note)}</p></span><span class="pill ${it.cls}">${esc(it.pill)}</span>`;
+  const id = idAttr ? ` id="${it.id}"` : '';
+  return onclick ? `<button class="rel"${id} onclick="${onclick}">${inner}</button>` : `<div class="rel"${id}>${inner}</div>`;
+}
 function renderDrops(){
   if(!drops) return;
-  const n = nextDrawing();
-  const w = drops.weekly;
-  const rows = [];
-  const rel = (releases && releases.releases) || [];
-  rel.map(r => ({ r, nx: nextOf(r) })).filter(x => x.nx).sort((a,b) => a.nx.date - b.nx.date).slice(0, 5).forEach(({r, nx}) => {
-    const feat = r.featured && featured && featured.show;
-    rows.push({ date:nx.date, name:r.name, exp: nx.kind !== 'Scheduled',
-      away: (nx.kind === 'Expected' ? 'Expected · ' : nx.kind === 'Tentative' ? 'Tentative · ' : '') + daysAway(nx.date, nx.kind !== 'Scheduled') + (feat ? ' · ' + featured.price : ''),
-      text: feat ? 'Confirmed drop date.' : nx.basis ? 'Based on last time: ' + nx.basis + '.' : '',
-      link: feat ? 'h26' : '', linkText: feat ? 'See details ›' : '' });
+  const all = upcomingItems(), items = relAll ? all : all.slice(0, 8);
+  let html = '', grp = '';
+  items.forEach(it => {
+    const g = it.d ? MONL[it.d.getMonth()] + ' ' + it.d.getFullYear() : 'Any day now';
+    if(g !== grp){ html += `<div class="tlgroup">${g}</div><div class="rels">`.replace('<div class="rels">', ''); grp = g; }
+    html += relRow(it, it.link ? `go('${esc(it.link)}')` : '', true);
   });
-  rows.sort((a,b) => a.date - b.date);
-  $('dropList').innerHTML = rows.map(r => `
-    <div class="drop">
-      <div class="date ${r.exp ? 'exp' : ''}"><div class="m h">${MON[r.date.getMonth()]}</div><div class="d">${r.exp ? '~' : ''}${r.date.getDate()}</div></div>
-      <div class="body">
-        <div class="t">${esc(r.name)}</div>
-        <div class="away">${esc(r.away)}</div>
-        ${r.text ? `<p>${esc(r.text)}</p>` : ''}
-        ${r.link ? `<a class="src" href="#" onclick="go('${r.link}');return false">${r.linkText || 'How to enter ›'}</a>` : ''}
-      </div>
-    </div>`).join('');
-
-  // Full schedule table
-  const nextName = (rows.find(r => r.name !== w.name) || {}).name;
+  if(all.length > items.length) html += `<div class="smore"><button class="btn-line" onclick="relAll=true;renderDrops()">Show all ${all.length} upcoming</button></div>`;
+  $('dropList').innerHTML = html || '<p class="note">Nothing scheduled right now.</p>';
+  // Calendar table (2025 vs 2026)
+  const rel = (releases && releases.releases) || [];
+  const nextName = (items.find(it => it.rel) || {}).name;
   const today = new Date(); today.setHours(0,0,0,0);
   $('schedTable').innerHTML = `<div class="srow head"><div>Release</div><div class="dt">2025</div><div class="dt cur">2026</div></div>` +
     rel.map(r => {
@@ -1159,15 +1357,19 @@ function renderDrops(){
       return `<div class="srow ${r.name === nextName ? 'soon' : done ? 'past' : ''}">
         <div class="nm">${esc(r.name)}</div>${cell(r.y2025)}${cell(r.y2026, r.y2026End, r.tentative2026)}</div>`;
     }).join('');
-
-  $('shopList').innerHTML = (drops.annual || []).map(a => `
-    <div class="drop"><div class="body"><div class="t">${esc(a.name)}</div>
-      <div class="away">Usually ${esc(a.window)}</div>
-      <p>Last year: ${esc(a.lastYear)}. Where: ${esc(a.where)}.</p>
-      <a class="src" href="${esc(a.source)}" target="_blank" rel="noopener">Source ›</a></div></div>`).join('');
-  const soon = ((spotted && spotted.comingSoon) || []).map(c => ({ name: c.name + ' — ' + c.when, note: c.note }));
-  $('anyList').innerHTML = soon.concat(drops.anytime).map(a => `
-    <div class="drop"><div class="body"><div class="t">${esc(a.name)}</div><p>${esc(a.note)}</p></div></div>`).join('');
+  $('shopList').innerHTML = (drops.annual || []).map((a, i) => `
+    <div class="rel" id="shop-${i}"><span class="dt">${a.month ? `<small>${MON[a.month - 1]}</small><b>${a.day ? '~' + a.day : '·'}</b>` : '<small>Yearly</small><b>·</b>'}</span>
+      <span><span class="nm">${esc(a.name)}</span><p>Usually ${esc(a.window)} · last year ${esc(a.lastYear)} · ${esc(a.where)}</p><a class="src" href="${esc(a.source)}" target="_blank" rel="noopener">Source ›</a></span><span></span></div>`).join('');
+  $('anyList').innerHTML = (drops.anytime || []).map((a, i) => `
+    <div class="rel" id="any-${i}"><span class="dt"><small>Any</small><b>·</b></span><span><span class="nm">${esc(a.name)}</span><p>${esc(a.note)}</p></span><span></span></div>`).join('');
+  setRelView(relView, true);
+}
+let relView = store.get('rlg_relview') === 'table' ? 'table' : 'timeline';
+function setRelView(v, quiet){
+  relView = v; if(!quiet) store.set('rlg_relview', v);
+  $('dropList').hidden = v !== 'timeline'; $('schedWrap').hidden = v !== 'table';
+  $('vTimeline').classList.toggle('on', v === 'timeline'); $('vTable').classList.toggle('on', v === 'table');
+  $('vTimeline').setAttribute('aria-pressed', String(v === 'timeline')); $('vTable').setAttribute('aria-pressed', String(v === 'table'));
 }
 function daysAway(d, approx){
   const a = new Date(d); a.setHours(0,0,0,0); const t = new Date(); t.setHours(0,0,0,0);
@@ -1189,15 +1391,17 @@ async function load(manual){
       fetch('data/releases.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
       fetch('data/featured.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
       fetch('data/links.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null),
-      fetch('data/archive.json?t=' + t, {cache:'no-store'}).then(r => r.json()).catch(() => null)
+      fetch('data/archive.json', {cache:'no-cache'}).then(r => r.json()).catch(() => null)   // revalidates (304) instead of re-downloading 500 KB
     ]);
     links = lk;
     const achanged = JSON.stringify(ar) !== JSON.stringify(archive); archive = ar;
     if(achanged){ renderArchive(); renderLatest(); }
+    const sig = JSON.stringify([d, s, rl]); const ochanged = sig !== load.sig; load.sig = sig;
     drops = d; spotted = s; releases = rl;
     const fchanged = JSON.stringify(ft) !== JSON.stringify(featured); featured = ft;
     if(fchanged) renderFeatured();
     renderAll();
+    if(achanged || fchanged || ochanged) markIndexDirty();
     if(manual) toast('Up to date');
   }catch(e){
     if(manual) toast("Couldn't refresh");
@@ -1265,18 +1469,21 @@ function renderFeatured(){
   const [y,m,d] = f.date.split('-').map(Number);
   const day = new Date(y, m-1, d, 12);
   $('h26Box').innerHTML = `
-    <a class="back" href="#" onclick="go('now');return false">‹ Home</a>
-    <div class="feat" style="margin-top:12px">${sliderHTML('h26Slides', f)}
-      <div class="info"><div class="nm">${esc(f.name)}</div><div class="sub">${esc(f.subtitle || '')}</div></div>
-    </div>
-    <div class="soon"><div class="pulse"></div><div>
-      <div class="w">Drops ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))} · ${esc(daysAway(day))}</div>
-      <div class="t">${esc(f.price)} retail</div></div></div>
-    ${f.intro ? `<p style="font-size:16px;line-height:1.6;margin:22px 0 0">${esc(f.intro)}</p>` : ''}
-    ${f.specs ? `<div class="opt"><h3 class="h">Specs</h3><ul class="terms">${f.specs.map(([k,v]) => `<li><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></li>`).join('')}</ul></div>` : ''}
-    ${f.stores ? `<div class="opt"><h3 class="h">Where to Buy</h3><p style="margin:0 0 6px;color:var(--muted)">${esc(f.storesNote || '')}</p>
-      ${f.stores.map(s => `<a class="gcard" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="mi" style="--m:url('icons/ui/store.svg')"></span><div class="tx"><div class="t">${esc(s.name)}</div></div><div class="chev">›</div></a>`).join('')}</div>` : ''}
-    ${f.fine ? `<div class="warn"><b>Good to know:</b><ul class="bul">${f.fine.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`;
+    <a class="back" href="#" onclick="goBack('now');return false">‹ Back</a>
+    <div class="pd">
+      <div class="pd-head"><div class="kick">${esc(f.eyebrow || 'Featured release')}</div>
+        <h1 class="pd-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h1>
+        <div class="pd-price">${esc(f.price || '')} <span>retail</span></div>
+        <div class="pd-pills"><span class="pill">Drops ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))} · ${esc(daysAway(day))}</span></div></div>
+      <div class="pd-media"><div class="feat">${sliderHTML('h26Slides', f)}</div></div>
+      <div class="pd-body">
+        ${f.intro ? `<p class="pd-desc">${esc(f.intro)}</p>` : ''}
+        ${f.specs ? `<div class="opt"><h3 class="h">Specs</h3><ul class="terms">${f.specs.map(([k,v]) => `<li><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></li>`).join('')}</ul></div>` : ''}
+        ${f.stores ? `<div class="opt"><h3 class="h">Where to Buy</h3><p style="margin:0 0 6px;color:var(--muted)">${esc(f.storesNote || '')}</p>
+          ${f.stores.map(s => `<a class="gcard" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="mi" style="--m:url('icons/ui/store.svg')"></span><div class="tx"><div class="t">${esc(s.name)}</div></div><div class="chev">›</div></a>`).join('')}</div>` : ''}
+        ${f.fine ? `<div class="warn"><b>Good to know:</b><ul class="bul">${f.fine.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      </div>
+    </div>`;
   bindSlider('h26Slides', f.images.length);
 }
 
@@ -1307,45 +1514,87 @@ function fillMonths(){
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
   arcMonth = sel.value;
 }
+// The archive's own filter box uses the same search engine (models, typos, lefty, prices, dates)
+function arcQueryMatch(){
+  const q = arcQ.trim(); if(!q) return null;
+  const E = ensureIndex();
+  if(E){
+    const r = E.search(q, { types: ['putter'] });
+    const top = r.results.length ? r.results[0].score : 0;   // drop weak guesses (typo variants found only in a description)
+    return { keys: new Set(r.results.filter(x => !x.approx || x.score >= 0.3 * top).map(x => x.d.key)), labels: r.labels };
+  }
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), keys = new Set();
+  archive.drops.forEach((d, di) => { const dw = dateWords(d.date); d.putters.forEach((p, pi) => { if(words.every(w => (p.name + ' ' + p.desc + ' ' + dw).toLowerCase().includes(w))) keys.add(di + ':' + pi); }); });
+  return { keys, labels: [] };
+}
+function arcFiltered(skipFam, qm){
+  const out = [];
+  archive.drops.forEach((d, di) => {
+    if(arcYear && !d.date.startsWith(arcYear)) return;
+    if(arcMonth && !d.date.startsWith(arcMonth)) return;
+    d.putters.forEach((p, pi) => {
+      if(!skipFam && arcFam !== 'All' && p.family !== arcFam) return;
+      if(arcLefty && !/left-?\s?handed/i.test(p.name)) return;
+      if(qm && !qm.keys.has(di + ':' + pi)) return;
+      out.push({ d, di, p, pi });
+    });
+  });
+  return out;
+}
 function renderArchive(){
   if(!archive) return;
   fillMonths();
   const all = archive.drops.reduce((n,d) => n + d.putters.length, 0);
   const yrs = [...new Set(archive.drops.map(d => d.date.slice(0,4)))].sort();
-  $('arcCount').textContent = `${all} putters from ${archive.drops.length} Gallery drops, ${yrs[0]}${yrs.length > 1 ? '–' + yrs[yrs.length-1] : ''}.`;
-  $('arcChips').innerHTML = `<button class="chip lefty ${arcLefty ? 'on' : ''}" id="leftyChip">Left-Handed</button>` +
-    FAMS.map(f => `<button class="chip ${f === arcFam ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}</button>`).join('');
-  $('arcChips').querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { arcFam = b.dataset.f; renderArchive(); });
-  $('leftyChip').onclick = () => { arcLefty = !arcLefty; renderArchive(); };
-  const q = arcQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  let html = '', shown = 0;
-  archive.drops.forEach((d, di) => {
-    if(arcYear && !d.date.startsWith(arcYear)) return;
-    if(arcMonth && !d.date.startsWith(arcMonth)) return;
-    const dw = dateWords(d.date);
-    const ps = d.putters.map((p, pi) => ({p, pi})).filter(({p}) =>
-      (arcFam === 'All' || p.family === arcFam) && (!arcLefty || /left-?\s?handed/i.test(p.name)) && q.every(w => (p.name + ' ' + p.desc + ' ' + dw).toLowerCase().includes(w)));
-    if(!ps.length) return;
-    shown += ps.length;
-    html += `<div class="wk"><h3 class="h">${esc(fmtDrop(d.date))}</h3><small>${ps.length} putter${ps.length === 1 ? '' : 's'}</small></div>
-      <div class="agrid">${ps.map(({p, pi}) => `
-        <button class="acard" onclick="openPutter(${di},${pi})">
-          ${p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="" loading="lazy">` : ''}
-          <div class="bd"><div class="nm">${esc(p.name)}</div><div class="pr">${esc(p.price)}</div></div>
-        </button>`).join('')}</div>`;
-  });
-  $('arcList').innerHTML = html || '<div class="empty2"><img class="state-art" src="art/states/archive-empty.webp" alt="" loading="lazy">No putters match that search.</div>';
+  const qm = arcQueryMatch();
+  const list = arcFiltered(false, qm), famBase = arcFiltered(true, qm);
+  const active = (arcFam !== 'All') + !!arcYear + !!arcMonth + arcLefty;
+  $('arcCount').textContent = list.length === all ? `${all} putters · ${archive.drops.length} drops · ${yrs[0]}–${yrs[yrs.length-1]}` : `${list.length} of ${all} putters`;
+  $('arcFCount').hidden = !active; $('arcFCount').textContent = active;
+  $('arcChips').innerHTML = FAMS.map(f => { const n = f === 'All' ? famBase.length : famBase.filter(x => x.p.family === f).length;
+    return `<button class="chip ${f === arcFam ? 'on' : ''}" data-f="${esc(f)}" aria-pressed="${f === arcFam}">${esc(f)}<small>${n}</small></button>`; }).join('');
+  $('arcChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { arcFam = b.dataset.f; renderArchive(); });
+  $('leftyTog').classList.toggle('on', arcLefty); $('leftyTog').setAttribute('aria-checked', String(arcLefty));
+  $('fApply').textContent = `Show ${list.length} putter${list.length === 1 ? '' : 's'}`;
+  const pills = [];
+  if(arcFam !== 'All') pills.push([arcFam, "arcFam='All'"]);
+  if(arcYear) pills.push([arcYear, "arcYear='';$('arcYear').value=''"]);
+  if(arcMonth){ const o = $('arcMonth').selectedOptions[0]; pills.push([(o ? o.textContent : arcMonth).replace(/\s*\(\d+\)$/, ''), "arcMonth='';$('arcMonth').value=''"]); }
+  if(arcLefty) pills.push(['Left-handed', 'arcLefty=false']);
+  $('arcPills').innerHTML = pills.map(([t, js]) => `<span class="apill">${esc(t)}<button aria-label="Remove ${esc(t)}" onclick="${js};renderArchive()">✕</button></span>`).join('')
+    + (qm ? qm.labels.map(l => `<span class="apill info">${esc(l)}</span>`).join('') : '');
+  let html = '', cur = null, buf = [];
+  const flush = () => { if(!cur) return; html += `<div class="wk"><h3>${esc(fmtDrop(cur.date))}</h3><small>${buf.length} putter${buf.length === 1 ? '' : 's'}</small></div><div class="agrid">${buf.join('')}</div>`; buf = []; };
+  for(const x of list){
+    if(x.d !== cur){ flush(); cur = x.d; }
+    buf.push(`<button class="acard" onclick="openPutter(${x.di},${x.pi})">${x.p.photos[0] ? `<img src="${esc(x.p.photos[0])}" alt="" loading="lazy" width="300" height="300">` : ''}<div class="bd"><div class="nm">${esc(x.p.name)}</div><div class="pr">${esc(x.p.price || '—')}</div></div></button>`);
+  }
+  flush();
+  $('arcList').innerHTML = html || `<div class="empty3"><img src="art/small/archive-empty.webp" alt="" width="120" height="120"><b>No putters match</b>Try fewer words or clear the filters.<br><button class="btn-line" onclick="clearArchive()">Clear search and filters</button></div>`;
 }
+function clearArchive(){ arcQ = ''; $('arcSearch').value = ''; resetFilters(); }
+function resetFilters(){ arcFam = 'All'; arcYear = ''; arcMonth = ''; arcLefty = false; $('arcYear').value = ''; $('arcMonth').value = ''; renderArchive(); }
+let fReturn = null;
+function openFilters(){ fReturn = document.activeElement; $('fSheet').hidden = false; renderArchive(); const c = $('fSheet').querySelector('.chip.on') || $('fSheet').querySelector('button'); if(c) c.focus({preventScroll:true}); }
+function closeFilters(silent){ $('fSheet').hidden = true; if(!silent && fReturn) fReturn.focus({preventScroll:true}); }
 function openPutter(di, pi){
   const d = archive.drops[di], p = d.putters[pi];
+  const lh = /left-?\s?handed/i.test(p.name);
+  const others = d.putters.map((q, j) => ({ q, j })).filter(x => x.j !== pi);
   $('putterBox').innerHTML = `
-    <a class="back" href="#" onclick="go('archive');return false">‹ Archive</a>
-    <div class="feat" style="margin-top:12px">${sliderHTML('pSlides', {eyebrow: fmtDrop(d.date), name: p.name, images: p.photos})}</div>
-    <h2 class="h" style="font-size:24px;line-height:1.25;margin:18px 0 6px;font-weight:500">${esc(p.name)}</h2>
-    <div style="font-size:20px;font-weight:700">${esc(p.price)}</div>
-    <div class="note" style="margin-top:4px">Gallery drawing · ${esc(fmtDrop(d.date))} · ${esc(p.family)}</div>
-    ${p.desc ? `<p style="font-size:16px;line-height:1.6;margin:18px 0 0">${esc(p.desc)}</p>` : ''}
-    <a class="gcard" href="${esc(p.post)}" target="_blank" rel="noopener" style="margin-top:20px"><span class="mi" style="--m:url('icons/ui/forum.svg')"></span><div class="tx"><div class="t">See the forum post</div><div class="d">The Cameron Collector · members only</div></div><div class="chev">›</div></a>`;
+    <a class="back" href="#" onclick="goBack('archive');return false">‹ Back</a>
+    <div class="pd">
+      <div class="pd-head"><div class="kick">Gallery drawing · ${esc(fmtDrop(d.date))}</div>
+        <h1 class="pd-title">${esc(p.name)}</h1>
+        <div class="pd-price">${esc(p.price || 'Price not listed')}</div>
+        <div class="pd-pills"><span class="pill">${esc(p.family)}</span>${lh ? '<span class="pill amber">Left-handed</span>' : ''}<span class="pill muted">${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</span></div></div>
+      <div class="pd-media"><div class="feat">${sliderHTML('pSlides', {eyebrow: fmtDrop(d.date), name: p.name, images: p.photos})}</div></div>
+      <div class="pd-body">
+        ${p.desc ? `<p class="pd-desc">${esc(p.desc)}</p>` : ''}
+        <a class="gcard" href="${esc(p.post)}" target="_blank" rel="noopener" style="margin-top:20px"><span class="mi" style="--m:url('icons/ui/forum.svg')"></span><div class="tx"><div class="t">See the forum post</div><div class="d">The Cameron Collector · members only</div></div><div class="chev">›</div></a>
+        ${others.length ? `<div class="pd-more"><div class="hhead"><h2>Same drop</h2><span class="pill muted">${others.length} more</span></div><div class="pgrid">${others.map(({q, j}) => `<button class="pcard" onclick="openPutter(${di},${j})">${q.photos[0] ? `<img src="${esc(q.photos[0])}" alt="" loading="lazy" width="300" height="300">` : ''}<span class="bd"><b>${esc(q.name)}</b><strong>${esc(q.price || '—')}</strong></span></button>`).join('')}</div></div>` : ''}
+      </div>
+    </div>`;
   bindSlider('pSlides', p.photos.length);
   go('putter');
 }
@@ -1647,26 +1896,10 @@ function renderSpotted(){
     <button class="sight" onclick="openSight(${i})" aria-label="${esc(x.name)}, view photo">
       <img src="${esc(x.photo)}" alt="" width="72" height="72" loading="lazy">
       <div><b>${esc(x.name)}</b><span>${x.price ? esc(x.price) + ' · Not for sale' : 'Price unknown'}</span>${x.tag ? `<span class="tg">${esc(x.tag)}</span>` : ''}</div></button>`).join('');
-  // Upcoming: every Coming Soon entry (dated or not) plus the next scheduled releases
-  const today = new Date(); today.setHours(0,0,0,0);
-  const items = soon.map(c => {
-    const d = isDate(c.date) ? toDate(c.date) : null;
-    const st = /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
-    return { d, sort: d ? +d : +today + 10 * 86400000, name: c.name, pill: st[0], cls: st[1],
-      note: (d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || ''), go: c.link || 'drops' };
-  });
-  const rel = (releases && releases.releases) || [];
-  rel.filter(r => !(r.featured && featured && featured.show)).map(r => ({ r, nx: nextOf(r) })).filter(x => x.nx)
-    .sort((a,b) => a.nx.date - b.nx.date).slice(0, 4).forEach(({r, nx}) => items.push({ d: nx.date, sort: +nx.date, name: r.name,
-      pill: nx.kind === 'Scheduled' ? 'Confirmed' : nx.kind, cls: nx.kind === 'Scheduled' ? '' : 'amber',
-      note: daysAway(nx.date, nx.kind !== 'Scheduled') + (nx.basis ? ' · last time ' + nx.basis.replace(/^\d{4} was /, '') : ''), go: 'drops', approx: nx.kind !== 'Scheduled' }));
-  items.sort((a,b) => a.sort - b.sort);
+  // Upcoming: the six soonest items (and never fewer than every Coming Soon entry)
+  const items = upcomingItems();
   const shown = items.slice(0, Math.max(soon.length, 6));
-  $('soonBox').innerHTML = shown.map(it => `
-    <button class="rel" onclick="go('${esc(it.go)}')">
-      <span class="dt">${it.d ? `<small>${MON[it.d.getMonth()]}</small><b>${it.approx ? '~' : ''}${it.d.getDate()}</b>` : '<small>Soon</small><b>·</b>'}</span>
-      <span><span class="nm">${esc(it.name)}</span><p>${esc(it.note)}</p></span>
-      <span class="pill ${it.cls}">${esc(it.pill)}</span></button>`).join('') || '<p class="note" style="padding:12px 0">Nothing scheduled right now.</p>';
+  $('soonBox').innerHTML = shown.map(it => relRow(it, it.link ? `go('${esc(it.link)}')` : `goTo('drops','${it.id}')`)).join('') || '<p class="note" style="padding:12px 0">Nothing scheduled right now.</p>';
 }
 function renderLatest(){
   const d = archive && archive.drops && archive.drops[0];
@@ -1736,9 +1969,134 @@ function layoutHub(){
   } else { HUB_ORDER.forEach(c => hub.appendChild(secs[c])); hub.classList.remove('cols'); }
 }
 hubMQ.addEventListener('change', layoutHub);
-function openSearch(){ go('archive'); setTimeout(() => { const i = $('arcSearch'); i.focus(); i.select(); }, 60); }
+/* ---------- Sitewide search ---------- */
+let SE = null, seDirty = true, searchFrom = 'now', sExpanded = new Set(), lastRes = null, sRAF = 0;
+const idle = fn => ('requestIdleCallback' in window) ? requestIdleCallback(() => fn(), { timeout: 2500 }) : setTimeout(fn, 600);
+function ensureIndex(){
+  if(SE && !seDirty) return SE;
+  if(!window.RLSearch || !archive) return SE;
+  const t = performance.now();
+  SE = new RLSearch.Engine(RLSearch.buildDocs({ archive, spotted, releases, featured, drops, guides: RLSearch.guideDocs(document) }));
+  SE.totalMs = performance.now() - t; seDirty = false;
+  const n = archive.drops.reduce((a, d) => a + d.putters.length, 0);
+  $('homeSearchTx').textContent = `Search ${n} putters, models, releases and guides`;
+  return SE;
+}
+function markIndexDirty(){ seDirty = true; if(curScreen === 'search') scheduleSearch(); else idle(ensureIndex); }
+function openSearch(prefill){
+  if(curScreen !== 'search') searchFrom = curScreen || 'now';
+  go('search');
+  const i = $('q');
+  if(typeof prefill === 'string') i.value = prefill;
+  i.focus({ preventScroll: true });           // same tap: the phone keyboard opens immediately
+  renderSearch();
+}
+function closeSearch(){ $('q').blur(); goBack(searchFrom || 'now'); }
+function clearQ(){ const i = $('q'); i.value = ''; i.focus({ preventScroll: true }); renderSearch(); }
+function scheduleSearch(){ cancelAnimationFrame(sRAF); sRAF = requestAnimationFrame(renderSearch); }
+function getRecent(){ try{ return JSON.parse(localStorage.getItem('rlg_recent') || '[]'); }catch(e){ return []; } }
+function saveRecent(q){ q = (q || '').trim(); if(q.length < 2) return; const r = getRecent().filter(x => x.toLowerCase() !== q.toLowerCase()); r.unshift(q); try{ localStorage.setItem('rlg_recent', JSON.stringify(r.slice(0, 8))); }catch(e){} }
+function dropRecent(q){ try{ localStorage.setItem('rlg_recent', JSON.stringify(getRecent().filter(x => x !== q))); }catch(e){} renderSearch(); }
+const POPULAR = ['Newport 2', '009M', 'Lefty under $3,500', 'Phantom T-11.5', 'Chromatic Bronze', 'Circle T', 'Tour Rat', '2025'];
+const SICON = { clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>', mag: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>' };
+const GROUPS = { putter: ['Putters', 'putters'], gallery: ['In the Gallery now', 'sightings'], release: ['Releases & news', 'release items'], guide: ['Guides', 'guide entries'] };
+const SLIMIT = { putter: 8, gallery: 4, release: 4, guide: 4 };
+const jsq = v => esc(JSON.stringify(v));
+function hl(title, terms){
+  const set = new Set(terms); if(!set.size) return esc(title);
+  const parts = title.split(/(\s+)/), on = parts.map(w => /\S/.test(w) && RLSearch.matchesWord(w, set));
+  for(let i = 0; i + 2 < parts.length; i += 2) if(!on[i] || !on[i + 2]) { const one = new Set([...RLSearch.tokens(parts[i], true), ...RLSearch.tokens(parts[i + 2], true)]); if(RLSearch.tokens(parts[i] + ' ' + parts[i + 2], true).some(t => set.has(t) && !one.has(t))) on[i] = on[i + 2] = true; }   // "Newport 2"
+  return parts.map((w, i) => on[i] ? '<mark>' + esc(w) + '</mark>' : esc(w)).join('');
+}
+function sMeta(d){
+  if(d.type === 'putter') return [fmtDrop(d.dates[0]), d.family, d.priceText].filter(Boolean).map(esc).join(' · ') + (d.lh ? ' · <span class="lh">Left-handed</span>' : '');
+  if(d.type === 'gallery') return 'In the Gallery now · ' + esc(d.priceText ? d.priceText + ' · Not for sale' : 'Price unknown');
+  if(d.type === 'guide') return esc(d.guide + ' · ' + (d.snippet && !d.title.includes(' — ') ? d.snippet : (d.section && d.section !== d.title ? d.section : 'Guide')));
+  if(d.meta) return esc(d.meta);
+  if(d.featured) return 'Featured release · ' + esc((d.dates[0] ? short(d.dates[0]) : '') + (d.priceText ? ' · ' + d.priceText : ''));
+  if(d.key.startsWith('rel:')){ const parts = []; if(isDate(d.y2026)) parts.push('2026 ' + short(d.y2026)); if(isDate(d.y2025)) parts.push('2025 ' + short(d.y2025)); return 'Release calendar' + (parts.length ? ' · ' + esc(parts.join(' · ')) : ''); }
+  if(d.key.startsWith('soon:')) return 'Coming soon · ' + esc(d.when || '');
+  return 'Releases';
+}
+function sThumb(d){
+  if(d.thumb) return `<img class="th ${d.type === 'gallery' ? 'cover' : d.type === 'guide' ? 'icon' : ''}" src="${esc(d.thumb)}" alt="" loading="lazy" width="56" height="56">`;
+  let dt = d.key.startsWith('rel:') ? (nextOf(releases.releases[+d.key.slice(4)]) || {}).date : (d.dates && d.dates[0] ? toDate(d.dates[0]) : null);
+  return `<span class="cal" aria-hidden="true"><small>${dt ? MON[dt.getMonth()] : 'Any'}</small><b>${dt ? dt.getDate() : '·'}</b></span>`;
+}
+function renderSearch(){
+  const q = $('q').value; $('qClear').hidden = !q;
+  try{ sessionStorage.setItem('rlg_q', q); }catch(e){}
+  if(q !== renderSearch.lastQ){ sExpanded = new Set(); renderSearch.lastQ = q; }
+  const body = $('sBody');
+  $('search').classList.toggle('blank', !q.trim());
+  if(!q.trim()){
+    $('sChips').innerHTML = ''; $('sSug').innerHTML = ''; lastRes = null;
+    const rec = getRecent();
+    body.innerHTML = (rec.length ? `<div class="recent"><div class="sghead"><h2>Recent searches</h2><button class="more" onclick="try{localStorage.removeItem('rlg_recent')}catch(e){};renderSearch()">Clear</button></div>${rec.map(r => `<div class="rrow"><button class="go" onclick="openSearch(${jsq(r)})">${SICON.clock}<span>${esc(r)}</span></button><button class="x" aria-label="Remove ${esc(r)}" onclick="dropRecent(${jsq(r)})">✕</button></div>`).join('')}</div>` : '')
+      + `<div class="recent"><div class="sghead"><h2>Try</h2></div><div class="popular">${POPULAR.map(t => `<button class="sugchip" onclick="openSearch(${jsq(t)})">${SICON.mag}${esc(t)}</button>`).join('')}</div></div>`;
+    return;
+  }
+  const E = ensureIndex();
+  if(!E){ body.innerHTML = '<p class="snote">Loading the archive…</p>'; return; }
+  const r = E.search(q); lastRes = r;
+  $('sChips').innerHTML = r.labels.map(l => `<span class="apill info">${esc(l)}</span>`).join('');
+  $('sSug').innerHTML = E.autocomplete(q, 5).map(t => `<button class="sugchip" onclick="openSearch(${jsq(t)})">${SICON.mag}${esc(t)}</button>`).join('');
+  let notes = '';
+  const cor = Object.entries(r.corrections);
+  if(cor.length && r.results.length) notes += `<p class="snote">Close matches for ${cor.map(([, b]) => `<b>${esc(b)}</b>`).join(', ')} (you typed ${cor.map(([a]) => esc(a)).join(', ')})</p>`;
+  if(r.partial) notes += '<p class="snote">No result has every word. Showing the closest matches.</p>';
+  if(!r.results.length){
+    body.innerHTML = notes + `<div class="empty3"><img src="art/small/archive-empty.webp" alt="" width="120" height="120"><b>No results for “${esc(q.trim())}”</b>`
+      + (r.didYouMean ? `<p class="snote" style="margin:0 0 6px">Did you mean <button onclick="openSearch(${jsq(r.didYouMean)})">${esc(r.didYouMean)}</button>?</p>` : '')
+      + 'Try a model like Newport 2, a year like 2025 or a price like under $3,000.</div>';
+    return;
+  }
+  const groups = {}; r.results.forEach((x, i) => { (groups[x.d.type] = groups[x.d.type] || []).push(i); });
+  // putters lead unless another group is clearly the better answer ("pink dragon", "circle t guide", "fish tacos")
+  const PRI = { putter: 1.3, gallery: 1.1, release: 1, guide: 0.85 };
+  const order = Object.keys(groups).sort((a, b) => r.results[groups[b][0]].score * PRI[b] - r.results[groups[a][0]].score * PRI[a]);
+  body.innerHTML = notes + order.map(t => {
+    const idx = groups[t], lim = sExpanded.has(t) ? idx.length : SLIMIT[t];
+    return `<section class="sgroup"><div class="sghead"><h2>${GROUPS[t][0]}</h2><span>${idx.length}</span></div><div class="slist ${t === 'putter' ? 'two' : ''}">`
+      + idx.slice(0, lim).map(i => { const x = r.results[i], d = x.d;
+        return `<button class="srow" onclick="openResult(${i})">${sThumb(d)}<span class="tx"><span class="tt">${hl(d.title, x.terms)}</span><span class="mt">${sMeta(d)}</span></span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')
+      + `</div>${idx.length > lim ? `<div class="smore"><button class="btn-line" onclick="sExpanded.add('${t}');renderSearch()">Show all ${idx.length} ${GROUPS[t][1]}</button></div>` : ''}</section>`;
+  }).join('');
+}
+function openResult(i){
+  const x = lastRes && lastRes.results[i]; if(!x) return;
+  saveRecent($('q').value);
+  const g = x.d.go;
+  if(g.putter) return openPutter(g.putter[0], g.putter[1]);
+  if(g.sight != null) return openSight(g.sight);
+  goTo(g.screen, g.el);
+}
+function goTo(screen, el){
+  if(screen === 'drops' && el && /^tl-/.test(el)) setRelView('timeline', true);
+  go(screen);
+  if(!el) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    let e = $(el);
+    if(!e && screen === 'drops'){ relAll = true; renderDrops(); e = $(el); }   // a later release lives past the first 8 rows
+    if(!e) return;
+    window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.scrollY - (innerWidth < 768 ? 72 : 88)));
+    e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1700);
+  }));
+}
+$('q').addEventListener('input', scheduleSearch);
+$('q').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ saveRecent($('q').value); if(innerWidth < 768) $('q').blur(); }
+  else if(e.key === 'ArrowDown'){ const f = document.querySelector('#sBody .srow, #sBody .rrow .go, #sBody .sugchip'); if(f){ e.preventDefault(); f.focus(); } }
+  else if(e.key === 'Escape'){ e.stopPropagation(); if($('q').value) clearQ(); else closeSearch(); }
+});
+$('sBody').addEventListener('keydown', e => {
+  if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const rows = [...document.querySelectorAll('#sBody .srow, #sBody .rrow .go, #sBody .sugchip, #sBody .btn-line')], k = rows.indexOf(document.activeElement);
+  if(k < 0) return; e.preventDefault();
+  const n = e.key === 'ArrowDown' ? rows[k + 1] : (k === 0 ? $('q') : rows[k - 1]); if(n) n.focus();
+});
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ if(!$('lightbox').hidden) closeLight(); else if(!$('acctSheet').hidden) acctToggle(false); }
+  if(e.key === 'Escape'){ if(!$('lightbox').hidden) closeLight(); else if(!$('fSheet').hidden) closeFilters(); else if(!$('acctSheet').hidden) acctToggle(false); }
   if(e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); openSearch(); }
 });
 
@@ -1794,6 +2152,7 @@ $('watchPw').addEventListener('keydown', e => { if(e.key === 'Enter') authGo(); 
 $('watchUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('watchPw').focus(); });
 store.set('rlg_watch','');   // old shared Vault password, no longer used
 vaultAutoLock();
+try{ $('q').value = sessionStorage.getItem('rlg_q') || ''; }catch(e){}
 layoutHub();
 renderAccount();
 if(store.get('rlg_sess')) watchLoad();
