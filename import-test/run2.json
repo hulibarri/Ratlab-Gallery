@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-05T23:20:48.607620-08:00",
+ "mode": "scheduled",
+ "candidates": 2,
+ "result": {
+  "at": "2026-12-06T07:20:51Z",
+  "status": "no-new",
+  "message": "no new putters on the forum"
+ }
+}

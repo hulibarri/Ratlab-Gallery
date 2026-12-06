@@ -1,0 +1,16 @@
+{
+ "at": "2026-12-05T23:20:33.646528-08:00",
+ "mode": "scheduled",
+ "candidates": 6,
+ "result": {
+  "at": "2026-12-06T07:20:47Z",
+  "status": "imported",
+  "message": "added 4 putter(s)",
+  "putters": [
+   "2026-12-02: Studio Style Fastback Welded Center Shaft Chromatic Bronze Prototype",
+   "2026-12-02: Studio Style Fastback Tour Black Prototype",
+   "2026-12-02: GOLO 6.2R Tour",
+   "2026-12-02: Phantom 7.5 Tour"
+  ]
+ }
+}

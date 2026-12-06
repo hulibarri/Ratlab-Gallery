@@ -1,14 +1,14 @@
 {
- "at": "2026-12-05T23:12:43.270566-08:00",
+ "at": "2026-12-05T23:17:01.785864-08:00",
  "mode": "verify",
  "candidates": 187,
  "compared": 184,
  "agree": {
-  "date": 177,
-  "name": 182,
-  "price": 183,
-  "desc": 173,
-  "photos": 181,
+  "date": 173,
+  "name": 178,
+  "price": 179,
+  "desc": 170,
+  "photos": 177,
   "valid": 173
  },
  "passedButWrong": [
@@ -329,43 +329,164 @@
    "desc": "With its weight-honing sole and carbon steel makeup, this 34-inch Circa 3 Bullet Bottom is a throwback classic. With a welded plumbing neck, single sight line on the topline and hits of lime green and dirty white paintfill, this is a 350-gram gamer with a Tour Only Pistolini grip and an all-black Champs Choice Circle T headcover."
   },
   {
-   "msg": "3529710",
-   "archiveDate": "2026-11-12",
-   "date": "2026-11-12",
-   "archiveName": "Phantom T-7 Tour Black Prototype",
-   "name": "Phantom T-7 Tour Black Prototype",
-   "archivePrice": "$3,150",
-   "price": "$3,150",
+   "msg": "3530557",
+   "archiveDate": null,
+   "date": "2026-12-02",
+   "archiveName": null,
+   "name": "Studio Style Fastback Welded Center Shaft Chromatic Bronze Prototype",
+   "archivePrice": null,
+   "price": "$4,650",
    "photos": 4,
-   "archivePhotos": 4,
+   "archivePhotos": 0,
    "errs": [],
-   "meanConf": 93.0,
+   "meanConf": 94.2,
    "lines": [
-    "Phantom T-7 Tour Black Prototype",
-    "$3,150.00",
-    "| ee",
-    "Set off from the others with translucent Pacific Blue painftfill and a brilliant",
-    "Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the",
-    "Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip",
-    "and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover.",
+    "Studio Style Fastback Welded Center Shaft",
+    "Chromatic Bronze Prototype",
+    "$4,650.00",
+    "\"ENTERTORUY",
+    "i",
+    "This 34-inch Studio Style Fastback Tour putter includes a welded spud",
+    "making it a center shafted prototype. With a hand-applied Chromatic Bronze",
+    "finish, this stunner also includes a yellow Baller Boy Circle T mid-mallet",
+    "headcover, a Tour Only paddle grip and a Tour Black shaft.",
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
-   "posted": "November 13, 2026, 12:24:31 pm",
+   "posted": "December 02, 2026, 02:24:30 pm",
    "shotNames": [
-    "Screenshot 2026-11-12 110903.png"
+    "Screenshot 2026-12-02 103110.png"
    ],
    "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
+    "date": false,
+    "name": false,
+    "price": false,
     "desc": false,
-    "photos": true,
+    "photos": false,
     "valid": true
    },
-   "archiveDesc": "Set off from the others with translucent Pacific Blue paintfill and a brilliant Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover.",
-   "desc": "Set off from the others with translucent Pacific Blue painftfill and a brilliant Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover."
+   "archiveDesc": null,
+   "desc": "This 34-inch Studio Style Fastback Tour putter includes a welded spud making it a center shafted prototype. With a hand-applied Chromatic Bronze finish, this stunner also includes a yellow Baller Boy Circle T mid-mallet headcover, a Tour Only paddle grip and a Tour Black shaft."
+  },
+  {
+   "msg": "3530558",
+   "archiveDate": null,
+   "date": "2026-12-02",
+   "archiveName": null,
+   "name": "Studio Style Fastback Tour Black Prototype",
+   "archivePrice": null,
+   "price": "$3,650",
+   "photos": 4,
+   "archivePhotos": 0,
+   "errs": [],
+   "meanConf": 94.3,
+   "lines": [
+    "Studio Style Fastback Tour Black Prototype",
+    "$3,650.00",
+    "| ee",
+    "With a Scotty Blue-accented Camo Bulldog Circle T mid-mallet headcover, a",
+    "Tour Black shaft and a Tour Only Slim Full Contact grip, this 34-inch Studio",
+    "Style Fastback Tour putter includes a Tour Black finish for a rare offering in",
+    "the Gallery online store.",
+    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
+    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
+    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "December 02, 2026, 02:25:08 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103154.png"
+   ],
+   "ok": {
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
+    "valid": true
+   },
+   "archiveDesc": null,
+   "desc": "With a Scotty Blue-accented Camo Bulldog Circle T mid-mallet headcover, a Tour Black shaft and a Tour Only Slim Full Contact grip, this 34-inch Studio Style Fastback Tour putter includes a Tour Black finish for a rare offering in the Gallery online store."
+  },
+  {
+   "msg": "3530559",
+   "archiveDate": null,
+   "date": "2026-12-02",
+   "archiveName": null,
+   "name": "GOLO 6.2R Tour",
+   "archivePrice": null,
+   "price": "$3,000",
+   "photos": 4,
+   "archivePhotos": 0,
+   "errs": [],
+   "meanConf": 93.9,
+   "lines": [
+    "GOLO 6.2R Tour",
+    "$3,000.00",
+    "> ee",
+    "This 34-inch GOLO 6.2R Tour model features rounded contours in a familiar",
+    "shape with a plumbing neck, a Button Back configuration and a Studio",
+    "Carbon Steel face. Ared USA Circle T mid-mallet headcover and a Tour Only",
+    "Slim Full Contact grip complete the setup.",
+    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
+    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
+    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "December 02, 2026, 02:25:48 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103226.png"
+   ],
+   "ok": {
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
+    "valid": true
+   },
+   "archiveDesc": null,
+   "desc": "This 34-inch GOLO 6.2R Tour model features rounded contours in a familiar shape with a plumbing neck, a Button Back configuration and a Studio Carbon Steel face. Ared USA Circle T mid-mallet headcover and a Tour Only Slim Full Contact grip complete the setup."
+  },
+  {
+   "msg": "3530560",
+   "archiveDate": null,
+   "date": "2026-12-02",
+   "archiveName": null,
+   "name": "Phantom 7.5 Tour",
+   "archivePrice": null,
+   "price": "$3,000",
+   "photos": 4,
+   "archivePhotos": 0,
+   "errs": [],
+   "meanConf": 93.5,
+   "lines": [
+    "Phantom 7.5 Tour",
+    "$3,000.00",
+    "> ee",
+    "Headed for the Titleist Tour Truck but offered here in the Gallery online store,",
+    "this 34-inch Phantom 7.5 Tour putter is Scotty's latest Phantom mallet",
+    "technology currently in play on the worldwide professional tours. With its",
+    "Studio Carbon Steel face and world-class setup, this jet-necked gamer",
+    "includes a textured Tour Only Pistolero Plus grip and a pink Neon Bulldog",
+    "Circle T mid-round headcover.",
+    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
+    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
+    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "December 02, 2026, 02:26:37 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103257.png"
+   ],
+   "ok": {
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
+    "valid": true
+   },
+   "archiveDesc": null,
+   "desc": "Headed for the Titleist Tour Truck but offered here in the Gallery online store, this 34-inch Phantom 7.5 Tour putter is Scotty's latest Phantom mallet technology currently in play on the worldwide professional tours. With its Studio Carbon Steel face and world-class setup, this jet-necked gamer includes a textured Tour Only Pistolero Plus grip and a pink Neon Bulldog Circle T mid-round headcover."
   }
  ],
  "rows": [
@@ -6953,12 +7074,10 @@
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Set off from the others with translucent Pacific Blue paintfill and a brilliant Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover.",
-   "desc": "Set off from the others with translucent Pacific Blue painftfill and a brilliant Tour Black finish, this 34-inch Phantom T-7 Prototype is offered here in the Gallery online store with a custom arrow sight line, a Tour Only Pistolero grip and a Scotty Blue-accented Camo Bulldog Circle T mid-round headcover."
+   }
   },
   {
    "msg": "3529711",
@@ -7189,14 +7308,14 @@
   },
   {
    "msg": "3530557",
-   "archiveDate": "2026-12-02",
+   "archiveDate": null,
    "date": "2026-12-02",
-   "archiveName": "Studio Style Fastback Welded Center Shaft Chromatic Bronze Prototype",
+   "archiveName": null,
    "name": "Studio Style Fastback Welded Center Shaft Chromatic Bronze Prototype",
-   "archivePrice": "$4,650",
+   "archivePrice": null,
    "price": "$4,650",
    "photos": 4,
-   "archivePhotos": 4,
+   "archivePhotos": 0,
    "errs": [],
    "meanConf": 94.2,
    "lines": [
@@ -7218,24 +7337,26 @@
     "Screenshot 2026-12-02 103110.png"
    ],
    "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": true,
-    "photos": true,
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
     "valid": true
-   }
+   },
+   "archiveDesc": null,
+   "desc": "This 34-inch Studio Style Fastback Tour putter includes a welded spud making it a center shafted prototype. With a hand-applied Chromatic Bronze finish, this stunner also includes a yellow Baller Boy Circle T mid-mallet headcover, a Tour Only paddle grip and a Tour Black shaft."
   },
   {
    "msg": "3530558",
-   "archiveDate": "2026-12-02",
+   "archiveDate": null,
    "date": "2026-12-02",
-   "archiveName": "Studio Style Fastback Tour Black Prototype",
+   "archiveName": null,
    "name": "Studio Style Fastback Tour Black Prototype",
-   "archivePrice": "$3,650",
+   "archivePrice": null,
    "price": "$3,650",
    "photos": 4,
-   "archivePhotos": 4,
+   "archivePhotos": 0,
    "errs": [],
    "meanConf": 94.3,
    "lines": [
@@ -7255,24 +7376,26 @@
     "Screenshot 2026-12-02 103154.png"
    ],
    "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": true,
-    "photos": true,
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
     "valid": true
-   }
+   },
+   "archiveDesc": null,
+   "desc": "With a Scotty Blue-accented Camo Bulldog Circle T mid-mallet headcover, a Tour Black shaft and a Tour Only Slim Full Contact grip, this 34-inch Studio Style Fastback Tour putter includes a Tour Black finish for a rare offering in the Gallery online store."
   },
   {
    "msg": "3530559",
-   "archiveDate": "2026-12-02",
+   "archiveDate": null,
    "date": "2026-12-02",
-   "archiveName": "GOLO 6.2R Tour",
+   "archiveName": null,
    "name": "GOLO 6.2R Tour",
-   "archivePrice": "$3,000",
+   "archivePrice": null,
    "price": "$3,000",
    "photos": 4,
-   "archivePhotos": 4,
+   "archivePhotos": 0,
    "errs": [],
    "meanConf": 93.9,
    "lines": [
@@ -7292,24 +7415,26 @@
     "Screenshot 2026-12-02 103226.png"
    ],
    "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": true,
-    "photos": true,
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
     "valid": true
-   }
+   },
+   "archiveDesc": null,
+   "desc": "This 34-inch GOLO 6.2R Tour model features rounded contours in a familiar shape with a plumbing neck, a Button Back configuration and a Studio Carbon Steel face. Ared USA Circle T mid-mallet headcover and a Tour Only Slim Full Contact grip complete the setup."
   },
   {
    "msg": "3530560",
-   "archiveDate": "2026-12-02",
+   "archiveDate": null,
    "date": "2026-12-02",
-   "archiveName": "Phantom 7.5 Tour",
+   "archiveName": null,
    "name": "Phantom 7.5 Tour",
-   "archivePrice": "$3,000",
+   "archivePrice": null,
    "price": "$3,000",
    "photos": 4,
-   "archivePhotos": 4,
+   "archivePhotos": 0,
    "errs": [],
    "meanConf": 93.5,
    "lines": [
@@ -7331,18 +7456,20 @@
     "Screenshot 2026-12-02 103257.png"
    ],
    "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": true,
-    "photos": true,
+    "date": false,
+    "name": false,
+    "price": false,
+    "desc": false,
+    "photos": false,
     "valid": true
-   }
+   },
+   "archiveDesc": null,
+   "desc": "Headed for the Titleist Tour Truck but offered here in the Gallery online store, this 34-inch Phantom 7.5 Tour putter is Scotty's latest Phantom mallet technology currently in play on the worldwide professional tours. With its Studio Carbon Steel face and world-class setup, this jet-necked gamer includes a textured Tour Only Pistolero Plus grip and a pink Neon Bulldog Circle T mid-round headcover."
   }
  ],
  "result": {
-  "at": "2026-12-06T07:14:50Z",
+  "at": "2026-12-06T07:20:33Z",
   "status": "verified",
-  "message": "184 putters: date 177/184, name 182/184, price 183/184, desc 173/184, photos 181/184, valid 173/184; passed-but-wrong 9"
+  "message": "184 putters: date 173/184, name 178/184, price 179/184, desc 170/184, photos 177/184, valid 173/184; passed-but-wrong 12"
  }
 }
