@@ -129,9 +129,11 @@ def read_listing(raws):
     for raw in raws:
         l, c = ocr(raw); lines += l; confs += c
     text = [l.strip() for l in lines if l.strip()]
+    prices = re.findall(r'\$\s?[\d,]+\.\d{2}', ' '.join(text))
     pi = next((i for i, l in enumerate(text) if re.fullmatch(r'\$\s?[\d,]+\.\d{2}', l.replace(' ', ''))), None)
     out = {'name': '', 'price': None, 'desc': '', 'conf': round(min(confs), 1) if confs else 0, 'meanConf': round(sum(confs) / len(confs), 1) if confs else 0, 'lines': text[:14]}
-    if pi is None: return out
+    out['prices'] = len(prices)
+    if pi is None or len(prices) > 1: return out
     out['name'] = fix_name(' '.join(text[:pi]))
     out['price'] = '$' + '{:,.0f}'.format(float(re.sub(r'[^\d.]', '', text[pi])))
     desc, started = [], False
@@ -142,7 +144,7 @@ def read_listing(raws):
         if re.search(r'THIS ITEM IS LIMITED|FINAL SALE|The Gallery may', l, re.I): break
         if re.fullmatch(r'(\d+\s*)?(ENTER TO BUY|ADD TO CART|SOLD OUT|NOTIFY ME|DRAWING ENDED|DRAWING CLOSED)?', l, re.I) or re.fullmatch(r'[\d\W]{1,4}', l): continue
         desc.append(l)
-    out['desc'] = fix(' '.join(desc))
+    out['desc'] = fix_desc(' '.join(desc))
     return out
 
 def fix(s):
@@ -158,11 +160,51 @@ def fix_name(s):
     s = re.sub(r'(?<=\s)(?:Ill|lll|Il1)(?=\s|$)', 'III', s)
     return s
 
-ODD = re.compile(r'[|\\{}\[\]<>«»~_@^=*#]|(?<=[A-Za-z])/(?=\d)|(?<=\d)/(?=[A-Za-z])')
+VOCAB = {}
+def vocab():
+    if not VOCAB:
+        a = load(ARCHIVE, {'drops': []})
+        for d in a['drops']:
+            for x in d['putters']:
+                for w in re.findall(r"[A-Za-z][A-Za-z']+", x['name'] + ' ' + x.get('desc', '')):
+                    VOCAB[w] = VOCAB.get(w, 0) + 1
+    return VOCAB
+
+def near(w):
+    """An unknown word one letter away from a word the archive uses at least 5 times (OCR: 'Scoity's', 'painffill')."""
+    V = vocab()
+    if w in V or len(w) < 5: return w
+    best = [k for k, n in V.items() if n >= 5 and abs(len(k) - len(w)) <= 1 and editdist(k.lower(), w.lower()) == 1]
+    return best[0] if len(best) == 1 else w
+
+def editdist(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1): cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+def fix_desc(s):
+    s = fix(s)
+    s = re.sub(r'(?<=\s)(?:Il|lI|ll)(?=[\s,.]|$)', 'II', s)           # "Tour Rat Il" -> "Tour Rat II"
+    s = re.sub(r'(?<=\s)l(?=\s)', 'I', s)
+    s = re.sub(r'\b[0O]{2}9M\b', '009M', s)
+    s = re.sub(r'(\d)- inch\b', r'\1-inch', s)
+    return re.sub(r"[A-Za-z][A-Za-z']+", lambda m: near(m.group(0)), s)
+
+ODD = re.compile(r'[|\\{}\[\]<>«»~@^=*#$]')
+
+def vocab_names():
+    a = load(ARCHIVE, {'drops': []})
+    return {t for d in a['drops'] for x in d['putters'] for t in x['name'].split()}
 
 def problems(r):
     e = []
     if ODD.search(r['name']): e.append(f"name has unreadable characters ({r['name']})")
+    names = vocab_names()
+    for t in re.findall(r'\S*/\S*', r['name']):          # a slash only where the archive already has it (T5/S)
+        if t not in names: e.append(f"name has an unfamiliar code ({t})")
     if ODD.search(r['desc']): e.append('description has unreadable characters')
     if len(r['name']) < 3: e.append('name unreadable')
     if not r['price'] or not (100 <= float(re.sub(r'[^\d.]', '', r['price'])) <= 500000): e.append('price unreadable')
@@ -176,7 +218,7 @@ def problems(r):
 IMAGE = re.compile(r'\.(png|jpe?g|webp)$', re.I)
 SHOT = re.compile(r'^screen ?shot', re.I)                  # the poster's listing screenshots
 STATED = re.compile(r'(?<![\d/-])(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?![\d/-])')
-RELATIVE = re.compile(r'yesterday|today|tomorrow|last week|this morning', re.I)
+RELATIVE = re.compile(r"yesterday", re.I)   # "yesterday's post 10-30-26": the written date may be the posting day, not the drawing
 
 def putters_from(posts, known):
     """A drop on the forum = an overview reply stating the drawing date ("7-8-26") with the whole-drop screenshot,
@@ -292,6 +334,13 @@ def main():
         state['problem'] = None
         return done(0, {'status': 'no-new', 'message': 'no new putters on the forum'})
 
+    # Owner's manual retry can give the drawing date when the forum post doesn't state one clearly
+    od = os.environ.get('DRAWING_DATE', '').strip()
+    if od and not a.verify:
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', od): return problem('setup', f'drawing date "{od}" is not YYYY-MM-DD')
+        for p in new:
+            if p['dateProblem']: p['date'], p['dateProblem'] = od, None
+
     # read every listing screenshot and check it
     for p in new:
         p['photos_n'] = len(p['photos'])
@@ -299,7 +348,12 @@ def main():
         try: p['read'] = read_listing([f.get(x['url'], binary=True) for x in p['shotList']])
         except Exception as e: p['read'] = {'name': '', 'price': None, 'desc': '', 'conf': 0, 'meanConf': 0}; p['errs'] = [f'screenshot unreadable ({e})']; continue
         p['read']['photos'] = p['photos']
+        if p['read'].get('prices', 0) > 1: p['skip'] = 'whole-drop screenshot'; p['errs'] = []; continue
         p['errs'] = problems(p['read']) + ([p['dateProblem']] if p['dateProblem'] else [])
+    new = [p for p in new if not p.get('skip')]
+    if not new:
+        state['problem'] = None
+        return done(0, {'status': 'no-new', 'message': 'no new putters on the forum'})
 
     if a.verify:   # compare with what is already in the archive, putter by putter (by forum message id)
         by_msg = {re.search(r'msg(\d+)', x['post']).group(1): (d['date'], x) for d in archive['drops'] for x in d['putters']}
