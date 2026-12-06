@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T23:02:28.459143-08:00",
+ "at": "2026-12-05T23:05:21.872443-08:00",
  "mode": "verify",
  "candidates": 167,
  "compared": 167,
@@ -7,191 +7,11 @@
   "date": 158,
   "name": 144,
   "price": 150,
-  "desc": 10,
+  "desc": 27,
   "photos": 148,
   "valid": 149
  },
  "passedButWrong": [
-  {
-   "msg": "3517341",
-   "archiveDate": "2026-01-07",
-   "date": "2026-01-07",
-   "archiveName": "Select Masterful 1.5+ Buttonback Tour Prototype",
-   "name": "Select Masterful 1.5+ Buttonback Tour Prototype",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.7,
-   "lines": [
-    "Select Masterful 1.5+ Buttonback Tour",
-    "Prototype",
-    "$3,000.00",
-    "DRAWING ENDED",
-    "With its classic Newport-style shape in a slightly wider format, this 34-inch",
-    "Select Masterful 1.5+ (Plus) Buttonback Tour Prototype not only has a",
-    "Teryllium inlay, but also Scotty's popular Button Back design and a jet neck",
-    "for a hint of toe flow. This offering includes a Tour Only Slim Full Contact grip",
-    "and a Bright Stick Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful 1.5+ (Plus) Buttonback Tour Prototype not only has a Teryllium inlay, but also Scotty's popular Button Back design and a jet neck for a hint of toe flow. This offering includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful 1.5+ (Plus) Buttonback Tour Prototype not only has a Teryllium inlay, but also Scotty's popular Button Back design and a jet neck for a hint of toe flow. This offering includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3517349",
-   "archiveDate": "2026-01-07",
-   "date": "2026-01-07",
-   "archiveName": "Select F-3 Del Mar Tourtype SSS",
-   "name": "Select F-3 Del Mar Tourtype SSS",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.6,
-   "lines": [
-    "Select F-3 Del Mar Tourtype SSS",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "This 34-inch Select F-3 Del Mar Tourtype SSS was made for Gallery fans",
-    "looking for the same experience as the pros. With its milled Cherry Dots,",
-    "Circle T styling and sculpted mid-mallet design, this guaranteed gamer",
-    "includes a Tour Only Full Contact grip and a purple Baller Boy Circle T",
-    "headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "This 34-inch Select F-3 Del Mar Tourtype SSS was made for Gallery fans looking for the same experience as the pros. With its milled Cherry Dots, Circle T styling and sculpted mid-mallet design, this guaranteed gamer includes a Tour Only Full Contact grip and a purple Baller Boy Circle T headcover.",
-   "desc": "DRAWING ENDED This 34-inch Select F-3 Del Mar Tourtype SSS was made for Gallery fans looking for the same experience as the pros. With its milled Cherry Dots, Circle T styling and sculpted mid-mallet design, this guaranteed gamer includes a Tour Only Full Contact grip and a purple Baller Boy Circle T headcover."
-  },
-  {
-   "msg": "3517748",
-   "archiveDate": "2026-01-14",
-   "date": "2026-01-14",
-   "archiveName": "Phantom T-5.5 Tour Black Welded Neck Prototype",
-   "name": "Phantom T-5.5 Tour Black Welded Neck Prototype",
-   "archivePrice": "$3,500",
-   "price": "$3,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.9,
-   "lines": [
-    "Phantom T-5.5 Tour Black Welded Neck",
-    "Prototype",
-    "$3,500.00",
-    "DRAWING ENDED",
-    "With a Tour Only paddle grip and a Camo Bulldog Circle T headcover, this 34-",
-    "inch Phantom T-5.5 Tour Black Prototype with its welded jet neck, milled",
-    "topline sight line and custom color scheme is what a Scotty Cameron Tour",
-    "putter is all about.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With a Tour Only paddle grip and a Camo Bulldog Circle T headcover, this 34-inch Phantom T-5.5 Tour Black Prototype with its welded jet neck, milled topline sight line and custom color scheme is what a Scotty Cameron Tour putter is all about.",
-   "desc": "DRAWING ENDED With a Tour Only paddle grip and a Camo Bulldog Circle T headcover, this 34- inch Phantom T-5.5 Tour Black Prototype with its welded jet neck, milled topline sight line and custom color scheme is what a Scotty Cameron Tour putter is all about."
-  },
-  {
-   "msg": "3517749",
-   "archiveDate": "2026-01-14",
-   "date": "2026-01-14",
-   "archiveName": "Select Timeless+ Tourtype SSS",
-   "name": "Select Timeless+ Tourtype SSS",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.5,
-   "lines": [
-    "Select Timeless+ Tourtype SSS",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "With a slightly wider flange than a Timeless, this 34-inch Select Timeless+",
-    "(Plus) Tourtype SSS incorporates a 6061 aircraft grade aluminum sole plate",
-    "with a precision milled solid stainless steel face for slightly higher MOI. This",
-    "model includes a Tour Only Pistolini Plus grip and a Bright Stick Figure Circle",
-    "T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With a slightly wider flange than a Timeless, this 34-inch Select Timeless+ (Plus) Tourtype SSS incorporates a 6061 aircraft grade aluminum sole plate with a precision milled solid stainless steel face for slightly higher MOI. This model includes a Tour Only Pistolini Plus grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With a slightly wider flange than a Timeless, this 34-inch Select Timeless+ (Plus) Tourtype SSS incorporates a 6061 aircraft grade aluminum sole plate with a precision milled solid stainless steel face for slightly higher MOI. This model includes a Tour Only Pistolini Plus grip and a Bright Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3517750",
-   "archiveDate": "2026-01-14",
-   "date": "2026-01-14",
-   "archiveName": "Phantom T-9",
-   "name": "Phantom T-9",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.6,
-   "lines": [
-    "Phantom T-9",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "A hit on tour, this 34-inch Phantom T-9 Prototype is a Tour Only offering with a",
-    "custom single sight line and a single mid-bend shaft for near-face balanced",
-    "performance. This putter includes a Tour Only Slim Full Contact grip and a",
-    "Smoky Stick Figure Circle T mid-round headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "A hit on tour, this 34-inch Phantom T-9 Prototype is a Tour Only offering with a custom single sight line and a single mid-bend shaft for near-face balanced performance. This putter includes a Tour Only Slim Full Contact grip and a Smoky Stick Figure Circle T mid-round headcover.",
-   "desc": "DRAWING ENDED A hit on tour, this 34-inch Phantom T-9 Prototype is a Tour Only offering with a custom single sight line and a single mid-bend shaft for near-face balanced performance. This putter includes a Tour Only Slim Full Contact grip and a Smoky Stick Figure Circle T mid-round headcover."
-  },
   {
    "msg": "3517751",
    "archiveDate": "2026-01-14",
@@ -217,6 +37,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "January 14, 2026, 01:01:30 pm",
+   "shotNames": [
+    "Screenshot 2026-01-14 115254.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -226,7 +50,7 @@
     "valid": true
    },
    "archiveDesc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent paintfill.",
-   "desc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight DRAWING ENDED shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent painffill."
+   "desc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent painffill."
   },
   {
    "msg": "3518159",
@@ -252,6 +76,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 21, 2026, 11:46:19 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 103348.jpg"
    ],
    "ok": {
     "date": true,
@@ -286,6 +114,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 21, 2026, 11:47:43 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 103937.jpg"
    ],
    "ok": {
     "date": true,
@@ -323,6 +155,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 21, 2026, 11:49:27 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 103957.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -358,6 +194,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 21, 2026, 11:50:20 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 104114.jpg"
    ],
    "ok": {
     "date": true,
@@ -395,6 +235,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 29, 2026, 11:58:28 am",
+   "shotNames": [
+    "Screenshot 2026-01-28 103640.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -429,6 +273,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 29, 2026, 01:23:59 pm",
+   "shotNames": [
+    "Screenshot 2026-01-28 103716.jpg"
    ],
    "ok": {
     "date": true,
@@ -466,6 +314,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "January 29, 2026, 01:24:58 pm",
+   "shotNames": [
+    "Screenshot 2026-01-28 104003.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -501,6 +353,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "February 13, 2026, 01:26:52 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103455.jpg"
    ],
    "ok": {
     "date": true,
@@ -538,6 +394,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 13, 2026, 01:28:04 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103530.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -574,6 +434,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "February 13, 2026, 01:28:54 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103703.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -609,6 +473,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 18, 2026, 11:38:41 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103358.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -643,6 +511,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "February 18, 2026, 11:39:38 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103451.jpg"
    ],
    "ok": {
     "date": true,
@@ -680,6 +552,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 18, 2026, 11:40:39 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103522.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -715,6 +591,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 18, 2026, 11:42:13 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103553.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -749,6 +629,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "February 25, 2026, 11:41:39 am",
+   "shotNames": [
+    "Screenshot 2026-02-25 103506.jpg"
    ],
    "ok": {
     "date": true,
@@ -786,6 +670,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 25, 2026, 11:42:28 am",
+   "shotNames": [
+    "Screenshot 2026-02-25 103710.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -821,6 +709,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "February 25, 2026, 11:43:55 am",
+   "shotNames": [
+    "Screenshot 2026-02-25 103750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -855,6 +747,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 09, 2026, 10:12:30 am",
+   "shotNames": [
+    "Screenshot 2026-03-04 104927.jpg"
    ],
    "ok": {
     "date": true,
@@ -892,6 +788,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 09, 2026, 11:11:44 am",
+   "shotNames": [
+    "Screenshot 2026-03-04 105007.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -928,6 +828,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 09, 2026, 11:12:40 am",
+   "shotNames": [
+    "Screenshot 2026-03-04 105049.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -962,6 +866,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "March 09, 2026, 02:34:53 pm",
+   "shotNames": [
+    "Screenshot 2026-03-04 105124.jpg"
    ],
    "ok": {
     "date": true,
@@ -999,6 +907,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 11, 2026, 11:57:56 am",
+   "shotNames": [
+    "Screenshot 2026-03-11 104510.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1035,6 +947,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 11, 2026, 12:56:30 pm",
+   "shotNames": [
+    "Screenshot 2026-03-11 104835.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1070,6 +986,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 11, 2026, 12:59:49 pm",
+   "shotNames": [
+    "Screenshot 2026-03-11 105138.jpg"
    ],
    "ok": {
     "date": true,
@@ -1108,6 +1028,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 18, 2026, 02:31:18 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 104807.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1143,6 +1067,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "March 18, 2026, 02:58:29 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105009.jpg"
    ],
    "ok": {
     "date": true,
@@ -1180,6 +1108,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 18, 2026, 02:59:24 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105047.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1215,6 +1147,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "March 18, 2026, 03:00:19 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105124.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1249,6 +1185,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "March 18, 2026, 03:01:09 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105124.jpg"
    ],
    "ok": {
     "date": true,
@@ -1286,6 +1226,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 25, 2026, 12:34:55 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105549.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1321,6 +1265,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 25, 2026, 12:35:48 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105706.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1354,6 +1302,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 25, 2026, 12:36:51 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105745.jpg"
    ],
    "ok": {
     "date": true,
@@ -1390,6 +1342,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 25, 2026, 12:44:30 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105826.jpg"
    ],
    "ok": {
     "date": true,
@@ -1428,6 +1384,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 02, 2026, 10:39:36 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110123.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1464,6 +1424,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "April 02, 2026, 11:44:06 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110203.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1499,6 +1463,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "April 02, 2026, 11:45:50 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110320.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1509,181 +1477,6 @@
    },
    "archiveDesc": "In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2, this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here in our Gallery online store with translucent red accents, a topline sight line, a Tour Only Pisotlini Plus grip and a yellow Baller Boy Circle T headcover.",
    "desc": "sas In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2, this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here in our Gallery online store with translucent red accents, a topline sight line, a Tour Only Pisotlini Plus grip and a yellow Baller Boy Circle T headcover."
-  },
-  {
-   "msg": "3521855",
-   "archiveDate": "2026-04-08",
-   "date": "2026-04-08",
-   "archiveName": "Studio Style Newport 2.5+ Tour",
-   "name": "Studio Style Newport 2.5+ Tour",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 96.0,
-   "lines": [
-    "Studio Style Newport 2.5+ Tour",
-    "$3,000.00",
-    "DRAWING ENDED",
-    "This 34-inch Studio Style Newport 2.5+ Tour model comes with a Studio",
-    "Carbon Steel (SCS) face insert, chain-link face milling and refined contours",
-    "throughout. This offering comes equipped with a Tour Only Full Contact grip",
-    "and a Smoky Stick Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "This 34-inch Studio Style Newport 2.5+ Tour model comes with a Studio Carbon Steel (SCS) face insert, chain-link face milling and refined contours throughout. This offering comes equipped with a Tour Only Full Contact grip and a Smoky Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED This 34-inch Studio Style Newport 2.5+ Tour model comes with a Studio Carbon Steel (SCS) face insert, chain-link face milling and refined contours throughout. This offering comes equipped with a Tour Only Full Contact grip and a Smoky Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3521858",
-   "archiveDate": "2026-04-08",
-   "date": "2026-04-08",
-   "archiveName": "Phantom T-11.5 Tour Black Prototype",
-   "name": "Phantom T-11.5 Tour Black Prototype",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.8,
-   "lines": [
-    "Phantom T-11.5 Tour Black Prototype",
-    "$3,000.00",
-    "DRAWING ENDED",
-    "With its Tour Black finish, jet neck and custom sight line design, this 34-inch",
-    "Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in",
-    "Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid-",
-    "round Smoky Stick Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3521859",
-   "archiveDate": "2026-04-08",
-   "date": "2026-04-08",
-   "archiveName": "Phantom T-11.5 Tour Black Prototype",
-   "name": "Phantom T-11.5 Tour Black Prototype",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.8,
-   "lines": [
-    "Phantom T-11.5 Tour Black Prototype",
-    "$3,000.00",
-    "DRAWING ENDED",
-    "With its Tour Black finish, jet neck and custom sight line design, this 34-inch",
-    "Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in",
-    "Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid-",
-    "round Smoky Stick Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3521860",
-   "archiveDate": "2026-04-08",
-   "date": "2026-04-08",
-   "archiveName": "Studio Style Squareback Tour",
-   "name": "Studio Style Squareback Tour",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.8,
-   "lines": [
-    "Studio Style Squareback Tour",
-    "$3,000.00",
-    "With a Tour Only paddle grip and a Rush Rocket Stick Figure Circle T mid-",
-    "DRAWING ENDED",
-    "mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true",
-    "Circle T gamer with world-class alignment and design features to promote a",
-    "square setup and confident stroke.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With a Tour Only paddle grip and a Rush Rocket Stick Figure Circle T mid- mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke.",
-   "desc": "With a Tour Only paddle grip and a Rush Rocket Stick Figure Circle T mid- DRAWING ENDED mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke."
-  },
-  {
-   "msg": "3521861",
-   "archiveDate": "2026-04-08",
-   "date": "2026-04-08",
-   "archiveName": "Select Masterful 1.5+ Tourtype SSS",
-   "name": "Select Masterful 1.5+ Tourtype SSS",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.8,
-   "lines": [
-    "Select Masterful 1.5+ Tourtype SSS",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "Headed to Tour but offered here in the Gallery online store, this 34-inch",
-    "Select Masterful 1.5+ Tourtype SSS is accented in translucent red and",
-    "includes a black Champs Choice Circle T headcover and Tour Only Pistolini",
-    "Plus grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Headed to Tour but offered here in the Gallery online store, this 34-inch Select Masterful 1.5+ Tourtype SSS is accented in translucent red and includes a black Champs Choice Circle T headcover and Tour Only Pistolini Plus grip.",
-   "desc": "DRAWING ENDED Headed to Tour but offered here in the Gallery online store, this 34-inch Select Masterful 1.5+ Tourtype SSS is accented in translucent red and includes a black Champs Choice Circle T headcover and Tour Only Pistolini Plus grip."
   },
   {
    "msg": "3522084",
@@ -1708,6 +1501,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 15, 2026, 11:35:37 am",
+   "shotNames": [
+    "Screenshot 2026-04-15 103059.jpg"
    ],
    "ok": {
     "date": true,
@@ -1742,6 +1539,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 15, 2026, 11:44:04 am",
+   "shotNames": [
+    "Screenshot 2026-04-15 103138.jpg"
    ],
    "ok": {
     "date": true,
@@ -1779,6 +1580,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 15, 2026, 01:44:37 pm",
+   "shotNames": [
+    "Screenshot 2026-04-15 103215.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -1815,6 +1620,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 22, 2026, 11:38:22 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103158.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1849,6 +1658,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 22, 2026, 11:40:44 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103256.jpg"
    ],
    "ok": {
     "date": true,
@@ -1885,6 +1698,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 22, 2026, 11:53:19 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103335.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -1920,6 +1737,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 22, 2026, 11:55:06 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103418.jpg"
    ],
    "ok": {
     "date": true,
@@ -1959,6 +1780,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 11:48:22 am",
+   "shotNames": [
+    "Screenshot 2026-04-29 103406.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -1994,6 +1819,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 29, 2026, 12:01:07 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103458.jpg"
    ],
    "ok": {
     "date": true,
@@ -2031,6 +1860,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 12:02:45 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103458.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2066,6 +1899,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 29, 2026, 12:37:16 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103714.jpg"
    ],
    "ok": {
     "date": true,
@@ -2103,6 +1940,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 01:05:20 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2139,6 +1980,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 01:06:36 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2173,6 +2018,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "May 06, 2026, 11:57:05 am",
+   "shotNames": [
+    "Screenshot 2026-05-06 104056.jpg"
    ],
    "ok": {
     "date": true,
@@ -2210,6 +2059,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "May 06, 2026, 12:57:26 pm",
+   "shotNames": [
+    "Screenshot 2026-05-06 104159.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -2246,6 +2099,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale.S"
    ],
+   "posted": "May 06, 2026, 01:28:00 pm",
+   "shotNames": [
+    "Screenshot 2026-05-06 104246.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2280,6 +2137,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "May 07, 2026, 07:35:42 am",
+   "shotNames": [
+    "Screenshot 2026-05-06 104338.jpg"
    ],
    "ok": {
     "date": true,
@@ -2317,6 +2178,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "May 14, 2026, 01:12:02 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103740.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2352,6 +2217,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "May 14, 2026, 01:13:23 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103740.jpg"
    ],
    "ok": {
     "date": true,
@@ -2390,6 +2259,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "May 14, 2026, 01:15:20 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103830.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2425,6 +2298,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "May 14, 2026, 01:24:26 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 104010.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2435,252 +2312,6 @@
    },
    "archiveDesc": "This 34-inch Studio Style Newport 2+ Tour model comes complete with a Studio Carbon Steel (SCS) face insert, chain-link face milling and refined contours throughout. This setup includes a Tour Only Full Contact grip anda purple Baller Boy Circle T headcover.",
    "desc": "Ey sco This 34-inch Studio Style Newport 2+ Tour model comes complete with a Studio Carbon Steel (SCS) face insert, chain-link face milling and refined contours throughout. This setup includes a Tour Only Full Contact grip and a purple Baller Boy Circle T headcover."
-  },
-  {
-   "msg": "3524108",
-   "archiveDate": "2026-06-03",
-   "date": "2026-06-03",
-   "archiveName": "Studio Style Squareback Tour",
-   "name": "Studio Style Squareback Tour",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.0,
-   "lines": [
-    "Studio Style Squareback Tour",
-    "$3,000.00",
-    "DRAWING ENDED",
-    "With a Tour Only Full Contact grip and a Rush Rocket Stick Figure Circle T",
-    "mid-mallet headcover, this 34-inch Studio Style Squareback Tour putter is a",
-    "true Circle T gamer with world-class alignment and design features to",
-    "promote a square setup and confident stroke.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "With a Tour Only Full Contact grip and a Rush Rocket Stick Figure Circle T mid-mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke.",
-   "desc": "DRAWING ENDED With a Tour Only Full Contact grip and a Rush Rocket Stick Figure Circle T mid-mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke."
-  },
-  {
-   "msg": "3524130",
-   "archiveDate": "2026-06-03",
-   "date": "2026-06-03",
-   "archiveName": "Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype",
-   "name": "Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype",
-   "archivePrice": "$3,000",
-   "price": "$3,000",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.5,
-   "lines": [
-    "Select Flowback 5.5 (F-5.5) Buttonback Tour",
-    "Prototype",
-    "$3,000.00",
-    "DRAWING ENDED",
-    "This 34-inch Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype has a",
-    "Teryllium inlay and Scotty's Button Back design for a Tour Only model offered",
-    "exclusively here in the Gallery online store with a purple Baller Boy Circle T",
-    "mid-mallet headcover and a Tour Only Full Contact grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "This 34-inch Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype has a Teryllium inlay and Scotty's Button Back design for a Tour Only model offered exclusively here in the Gallery online store with a purple Baller Boy Circle T mid-mallet headcover and a Tour Only Full Contact grip.",
-   "desc": "DRAWING ENDED This 34-inch Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype has a Teryllium inlay and Scotty's Button Back design for a Tour Only model offered exclusively here in the Gallery online store with a purple Baller Boy Circle T mid-mallet headcover and a Tour Only Full Contact grip."
-  },
-  {
-   "msg": "3524131",
-   "archiveDate": "2026-06-03",
-   "date": "2026-06-03",
-   "archiveName": "Select Squareback 2 (SB-2) Tourtype SSS",
-   "name": "Select Squareback 2 (SB-2) Tourtype SSS",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 5,
-   "archivePhotos": 5,
-   "errs": [],
-   "meanConf": 95.4,
-   "lines": [
-    "Select Squareback 2 (SB-2) Tourtype SSS",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2,",
-    "this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here",
-    "in our Gallery online store with translucent red accents, a unique topline sight",
-    "line, a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2, this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here in our Gallery online store with translucent red accents, a unique topline sight line, a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2, this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here in our Gallery online store with translucent red accents, a unique topline sight line, a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3524280",
-   "archiveDate": "2026-06-10",
-   "date": "2026-06-10",
-   "archiveName": "Select Fastback 1.5 (FB-1.5) Tourtype SSS",
-   "name": "Select Fastback 1.5 (FB-1.5) Tourtype SSS",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.5,
-   "lines": [
-    "Select Fastback 1.5 (FB-1.5) Tourtype SSS",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "Scotty's 34-inch Select Fastback 1.5 (FB-1.5) Tourtype SSS with its refined",
-    "small slant neck is a true player's favorite mid-mallet setup. With just the right",
-    "amount of toe hang for a flowing stroke, this one includes a Tour Only Slim",
-    "Full Contact grip and a Bright Stick Figure Circle T headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Scotty's 34-inch Select Fastback 1.5 (FB-1.5) Tourtype SSS with its refined small slant neck is a true player's favorite mid-mallet setup. With just the right amount of toe hang for a flowing stroke, this one includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED Scotty's 34-inch Select Fastback 1.5 (FB-1.5) Tourtype SSS with its refined small slant neck is a true player's favorite mid-mallet setup. With just the right amount of toe hang for a flowing stroke, this one includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover."
-  },
-  {
-   "msg": "3524281",
-   "archiveDate": "2026-06-10",
-   "date": "2026-06-10",
-   "archiveName": "Phantom T-9 Tour Prototype",
-   "name": "Phantom T-9 Tour Prototype",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.9,
-   "lines": [
-    "Phantom T-9 Tour Prototype",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "Currently in play on the worldwide professional golf tours, this 34-inch",
-    "Phantom T-9 Tour Prototype is the perfect combination of solid stainless steel",
-    "and 6061 aircraft grade aluminum. This putter includes a Tour Only Full",
-    "Contact grip and a yellow Baller Boy Circle T mid-round headcover.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Currently in play on the worldwide professional golf tours, this 34-inch Phantom T-9 Tour Prototype is the perfect combination of solid stainless steel and 6061 aircraft grade aluminum. This putter includes a Tour Only Full Contact grip and a yellow Baller Boy Circle T mid-round headcover.",
-   "desc": "DRAWING ENDED Currently in play on the worldwide professional golf tours, this 34-inch Phantom T-9 Tour Prototype is the perfect combination of solid stainless steel and 6061 aircraft grade aluminum. This putter includes a Tour Only Full Contact grip and a yellow Baller Boy Circle T mid-round headcover."
-  },
-  {
-   "msg": "3524304",
-   "archiveDate": "2026-06-10",
-   "date": "2026-06-10",
-   "archiveName": "Select Newport 2.5 Tour Prototype",
-   "name": "Select Newport 2.5 Tour Prototype",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.8,
-   "lines": [
-    "Select Newport 2.5 Tour Prototype",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "Put a Tour gamer in your bag with this 34-inch Select Newport 2.5 Tour",
-    "Prototype, round-ready and clean with a Tour Only Pistolini Plus grip and a",
-    "purple Baller Boy Circle T headcover, too.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "Put a Tour gamer in your bag with this 34-inch Select Newport 2.5 Tour Prototype, round-ready and clean with a Tour Only Pistolini Plus grip and a purple Baller Boy Circle T headcover, too.",
-   "desc": "DRAWING ENDED Put a Tour gamer in your bag with this 34-inch Select Newport 2.5 Tour Prototype, round-ready and clean with a Tour Only Pistolini Plus grip and a purple Baller Boy Circle T headcover, too."
-  },
-  {
-   "msg": "3524410",
-   "archiveDate": "2026-06-10",
-   "date": "2026-06-10",
-   "archiveName": "Select Flowback 5.5 (F-5.5) Tourtype SSS",
-   "name": "Select Flowback 5.5 (F-5.5) Tourtype SSS",
-   "archivePrice": "$2,500",
-   "price": "$2,500",
-   "photos": 4,
-   "archivePhotos": 4,
-   "errs": [],
-   "meanConf": 95.5,
-   "lines": [
-    "Select Flowback 5.5 (F-5.5) Tourtype SSS",
-    "$2,500.00",
-    "DRAWING ENDED",
-    "This 34-inch Select Flowback 5.5 (F-5.5) Tourtype SSS is crafted for players",
-    "who like a small mallet look with a blade-like feel. The best of both worlds,",
-    "and only available on Tour, or here in the Gallery online store, this setup",
-    "includes a Camo Bulldog Circle T headcover and a textured Tour Only",
-    "Pistolero Plus grip.",
-    "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
-    "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
-    "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
-   ],
-   "ok": {
-    "date": true,
-    "name": true,
-    "price": true,
-    "desc": false,
-    "photos": true,
-    "valid": true
-   },
-   "archiveDesc": "This 34-inch Select Flowback 5.5 (F-5.5) Tourtype SSS is crafted for players who like a small mallet look with a blade-like feel. The best of both worlds, and only available on Tour, or here in the Gallery online store, this setup includes a Camo Bulldog Circle T headcover and a textured Tour Only Pistolero Plus grip.",
-   "desc": "DRAWING ENDED This 34-inch Select Flowback 5.5 (F-5.5) Tourtype SSS is crafted for players who like a small mallet look with a blade-like feel. The best of both worlds, and only available on Tour, or here in the Gallery online store, this setup includes a Camo Bulldog Circle T headcover and a textured Tour Only Pistolero Plus grip."
   },
   {
    "msg": "3524710",
@@ -2706,6 +2337,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "June 24, 2026, 11:49:07 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103811.jpg"
    ],
    "ok": {
     "date": true,
@@ -2740,6 +2375,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "June 24, 2026, 11:50:32 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103845.jpg"
    ],
    "ok": {
     "date": true,
@@ -2777,6 +2416,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 24, 2026, 11:51:38 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103950.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2812,6 +2455,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "June 24, 2026, 11:53:35 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103514.jpg"
    ],
    "ok": {
     "date": true,
@@ -2849,6 +2496,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 24, 2026, 11:55:29 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103825.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2883,6 +2534,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "June 24, 2026, 11:57:23 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103906.jpg"
    ],
    "ok": {
     "date": true,
@@ -2919,6 +2574,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 02, 2026, 08:06:13 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 103602.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2954,6 +2613,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 02, 2026, 08:07:40 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 103913.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -2988,6 +2651,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 02, 2026, 08:23:47 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 103948.jpg"
    ],
    "ok": {
     "date": true,
@@ -3025,6 +2692,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 02, 2026, 08:31:55 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 104026.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3061,6 +2732,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "July 09, 2026, 11:14:49 am",
+   "shotNames": [
+    "Screenshot 2026-07-09 100801.jpg"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -3093,6 +2768,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 09, 2026, 01:11:14 pm",
+   "shotNames": [
+    "Screenshot 2026-07-09 100835.jpg"
    ],
    "ok": {
     "date": false,
@@ -3128,6 +2807,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 09, 2026, 01:12:02 pm",
+   "shotNames": [
+    "Screenshot 2026-07-09 100907.jpg"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -3161,6 +2844,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 09, 2026, 01:13:19 pm",
+   "shotNames": [
+    "Screenshot 2026-07-09 100943.jpg"
    ],
    "ok": {
     "date": false,
@@ -3196,6 +2883,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 15, 2026, 02:06:09 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103203.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3230,6 +2921,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 15, 2026, 02:07:18 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103244.jpg"
    ],
    "ok": {
     "date": true,
@@ -3267,6 +2962,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 15, 2026, 02:08:20 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103336.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3302,6 +3001,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "July 15, 2026, 02:16:35 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103408.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3335,6 +3038,10 @@
     "Bright Stick Figure Circle T headcover and a Tour Only Pistolini grip.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 22, 2026, 02:04:56 pm",
+   "shotNames": [
+    "Screenshot 2026-07-22 105220.jpg"
    ],
    "ok": {
     "date": true,
@@ -3371,6 +3078,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 22, 2026, 02:05:47 pm",
+   "shotNames": [
+    "Screenshot 2026-07-22 105258.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3405,6 +3116,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "July 23, 2026, 08:28:39 am",
+   "shotNames": [
+    "Screenshot 2026-07-22 105332.jpg"
    ],
    "ok": {
     "date": true,
@@ -3441,6 +3156,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 23, 2026, 11:16:11 am",
+   "shotNames": [
+    "Screenshot 2026-07-22 105410.jpg"
    ],
    "ok": {
     "date": true,
@@ -3479,6 +3198,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 12, 2026, 11:46:08 am",
+   "shotNames": [
+    "Screenshot 2026-08-12 103542.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3514,6 +3237,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 12, 2026, 01:29:25 pm",
+   "shotNames": [
+    "Screenshot 2026-08-12 103637.jpg"
    ],
    "ok": {
     "date": true,
@@ -3551,6 +3278,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "August 12, 2026, 01:30:11 pm",
+   "shotNames": [
+    "Screenshot 2026-08-12 103717.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3587,6 +3318,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 12, 2026, 01:32:21 pm",
+   "shotNames": [
+    "Screenshot 2026-08-12 103747.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -3621,6 +3356,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "August 19, 2026, 11:36:58 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103110.jpg"
    ],
    "ok": {
     "date": true,
@@ -3657,6 +3396,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "August 19, 2026, 11:37:48 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103201.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3691,6 +3434,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 19, 2026, 11:38:38 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103243.jpg"
    ],
    "ok": {
     "date": true,
@@ -3727,6 +3474,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 19, 2026, 11:42:09 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103314.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3762,6 +3513,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 26, 2026, 01:12:13 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104533.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3796,6 +3551,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 26, 2026, 01:13:08 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104642.png"
    ],
    "ok": {
     "date": true,
@@ -3833,6 +3592,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 26, 2026, 01:53:55 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104723.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3868,6 +3631,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 26, 2026, 01:55:34 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104805.png"
    ],
    "ok": {
     "date": true,
@@ -3905,6 +3672,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 02, 2026, 12:58:15 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103225.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -3939,6 +3710,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 02, 2026, 01:00:10 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103316.png"
    ],
    "ok": {
     "date": true,
@@ -3975,6 +3750,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 02, 2026, 01:14:43 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103359.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4009,6 +3788,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 02, 2026, 01:19:48 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103441.png"
    ],
    "ok": {
     "date": true,
@@ -4047,6 +3830,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 09, 2026, 11:52:20 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104742.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4081,6 +3868,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 09, 2026, 11:53:12 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104833.png"
    ],
    "ok": {
     "date": true,
@@ -4118,6 +3909,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 09, 2026, 11:56:24 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104903.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4153,6 +3948,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 17, 2026, 07:31:09 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103458.png"
    ],
    "ok": {
     "date": true,
@@ -4193,6 +3992,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 17, 2026, 07:38:10 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103542.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4229,6 +4032,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 17, 2026, 08:49:14 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103621.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4263,6 +4070,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 17, 2026, 09:03:54 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103658.png"
    ],
    "ok": {
     "date": true,
@@ -4301,6 +4112,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 23, 2026, 11:40:15 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103458.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4336,6 +4151,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 23, 2026, 11:41:11 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103543.png"
    ],
    "ok": {
     "date": true,
@@ -4373,6 +4192,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 23, 2026, 11:43:22 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103622.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4408,6 +4231,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 01, 2026, 08:43:15 am",
+   "shotNames": [
+    "Screenshot 2026-09-30 103233.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4442,6 +4269,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 01, 2026, 10:01:18 am",
+   "shotNames": [
+    "Screenshot 2026-09-30 103324.png"
    ],
    "ok": {
     "date": true,
@@ -4479,6 +4310,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 01, 2026, 12:53:34 pm",
+   "shotNames": [
+    "Screenshot 2026-09-30 103450.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4514,6 +4349,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 07, 2026, 11:46:34 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103554.png"
    ],
    "ok": {
     "date": true,
@@ -4551,6 +4390,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 07, 2026, 11:47:21 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103714.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4586,6 +4429,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 07, 2026, 11:51:29 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103927.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4620,6 +4467,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 07, 2026, 11:52:23 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 104011.png"
    ],
    "ok": {
     "date": true,
@@ -4657,6 +4508,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 19, 2026, 10:11:14 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 103122.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4691,6 +4546,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 19, 2026, 10:12:56 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 103228.png"
    ],
    "ok": {
     "date": true,
@@ -4727,6 +4586,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 19, 2026, 10:13:58 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 105401.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4761,6 +4624,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 19, 2026, 10:16:13 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 105507.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4794,6 +4661,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 19, 2026, 10:17:09 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 105538.png"
    ],
    "ok": {
     "date": true,
@@ -4832,6 +4703,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 22, 2026, 12:52:35 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 114840.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4867,6 +4742,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 22, 2026, 12:54:08 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 114959.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -4900,6 +4779,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 22, 2026, 12:55:17 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 115039.png"
    ],
    "ok": {
     "date": true,
@@ -4936,6 +4819,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 30, 2026, 12:07:06 pm",
+   "shotNames": [
+    "Screenshot 2026-10-30 110127.png"
    ],
    "ok": {
     "date": false,
@@ -4974,6 +4861,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 30, 2026, 12:11:23 pm",
+   "shotNames": [
+    "Screenshot 2026-10-30 110400.png"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -5008,6 +4899,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "November 18, 2026, 12:39:22 pm",
+   "shotNames": [
+    "Screenshot 2026-11-18 113256.png"
    ],
    "ok": {
     "date": true,
@@ -5046,6 +4941,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "December 02, 2026, 02:24:30 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103110.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5081,6 +4980,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "December 02, 2026, 02:25:08 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103154.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5115,6 +5018,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "December 02, 2026, 02:25:48 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103226.png"
    ],
    "ok": {
     "date": true,
@@ -5153,6 +5060,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "December 02, 2026, 02:26:37 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103257.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5181,6 +5092,8 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "January 07, 2026, 02:15:40 pm",
+   "shotNames": [],
    "ok": {
     "date": false,
     "name": false,
@@ -5216,16 +5129,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "January 07, 2026, 02:16:41 pm",
+   "shotNames": [
+    "Screenshot 2026-01-07 125234.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful 1.5+ (Plus) Buttonback Tour Prototype not only has a Teryllium inlay, but also Scotty's popular Button Back design and a jet neck for a hint of toe flow. This offering includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With its classic Newport-style shape in a slightly wider format, this 34-inch Select Masterful 1.5+ (Plus) Buttonback Tour Prototype not only has a Teryllium inlay, but also Scotty's popular Button Back design and a jet neck for a hint of toe flow. This offering includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3517349",
@@ -5252,16 +5167,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 07, 2026, 03:37:46 pm",
+   "shotNames": [
+    "Screenshot 2026-01-07 125305.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "This 34-inch Select F-3 Del Mar Tourtype SSS was made for Gallery fans looking for the same experience as the pros. With its milled Cherry Dots, Circle T styling and sculpted mid-mallet design, this guaranteed gamer includes a Tour Only Full Contact grip and a purple Baller Boy Circle T headcover.",
-   "desc": "DRAWING ENDED This 34-inch Select F-3 Del Mar Tourtype SSS was made for Gallery fans looking for the same experience as the pros. With its milled Cherry Dots, Circle T styling and sculpted mid-mallet design, this guaranteed gamer includes a Tour Only Full Contact grip and a purple Baller Boy Circle T headcover."
+   }
   },
   {
    "msg": "3517350",
@@ -5278,6 +5195,13 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "January 07, 2026, 03:39:13 pm",
+   "shotNames": [
+    "Screenshot 2026-01-07 125340.jpg",
+    "c0d02399-5550-43cc-99cf-0daa83c2e87e2026-A078094-slctnpct-076946-main1a.jpg",
+    "21bf5c0a-544c-40e5-a1e0-443056d4cd6d2026-A078094-slctnpct-076946-main3a.jpg",
+    "b53d243f-1724-4f00-a136-8370da736f902026-A078094-slctnpct-076946-main2a.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -5314,16 +5238,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 14, 2026, 12:54:55 pm",
+   "shotNames": [
+    "Screenshot 2026-01-14 114912.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With a Tour Only paddle grip and a Camo Bulldog Circle T headcover, this 34-inch Phantom T-5.5 Tour Black Prototype with its welded jet neck, milled topline sight line and custom color scheme is what a Scotty Cameron Tour putter is all about.",
-   "desc": "DRAWING ENDED With a Tour Only paddle grip and a Camo Bulldog Circle T headcover, this 34- inch Phantom T-5.5 Tour Black Prototype with its welded jet neck, milled topline sight line and custom color scheme is what a Scotty Cameron Tour putter is all about."
+   }
   },
   {
    "msg": "3517749",
@@ -5350,16 +5276,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 14, 2026, 12:58:45 pm",
+   "shotNames": [
+    "Screenshot 2026-01-14 115124.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With a slightly wider flange than a Timeless, this 34-inch Select Timeless+ (Plus) Tourtype SSS incorporates a 6061 aircraft grade aluminum sole plate with a precision milled solid stainless steel face for slightly higher MOI. This model includes a Tour Only Pistolini Plus grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With a slightly wider flange than a Timeless, this 34-inch Select Timeless+ (Plus) Tourtype SSS incorporates a 6061 aircraft grade aluminum sole plate with a precision milled solid stainless steel face for slightly higher MOI. This model includes a Tour Only Pistolini Plus grip and a Bright Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3517750",
@@ -5385,16 +5313,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 14, 2026, 01:00:03 pm",
+   "shotNames": [
+    "Screenshot 2026-01-14 115215.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "A hit on tour, this 34-inch Phantom T-9 Prototype is a Tour Only offering with a custom single sight line and a single mid-bend shaft for near-face balanced performance. This putter includes a Tour Only Slim Full Contact grip and a Smoky Stick Figure Circle T mid-round headcover.",
-   "desc": "DRAWING ENDED A hit on tour, this 34-inch Phantom T-9 Prototype is a Tour Only offering with a custom single sight line and a single mid-bend shaft for near-face balanced performance. This putter includes a Tour Only Slim Full Contact grip and a Smoky Stick Figure Circle T mid-round headcover."
+   }
   },
   {
    "msg": "3517751",
@@ -5421,6 +5351,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "January 14, 2026, 01:01:30 pm",
+   "shotNames": [
+    "Screenshot 2026-01-14 115254.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5430,7 +5364,7 @@
     "valid": true
    },
    "archiveDesc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent paintfill.",
-   "desc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight DRAWING ENDED shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent painffill."
+   "desc": "This 34-inch Phantom T5/S is configured nearly-face balanced with a straight shaft to simplify setup and help with a straight-back-straight-through putting stroke. With a classic Tour Rat Circle T headcover and a Tour Only Full Contact grip, this unique putter features Scotty's signature cherry red translucent painffill."
   },
   {
    "msg": "3518159",
@@ -5456,6 +5390,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 21, 2026, 11:46:19 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 103348.jpg"
    ],
    "ok": {
     "date": true,
@@ -5490,6 +5428,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 21, 2026, 11:47:43 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 103937.jpg"
    ],
    "ok": {
     "date": true,
@@ -5527,6 +5469,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 21, 2026, 11:49:27 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 103957.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5562,6 +5508,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 21, 2026, 11:50:20 am",
+   "shotNames": [
+    "Screenshot 2026-01-21 104114.jpg"
    ],
    "ok": {
     "date": true,
@@ -5603,6 +5553,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "January 29, 2026, 08:02:21 am",
+   "shotNames": [
+    "Screenshot 2026-01-28 103548.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -5639,6 +5593,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "January 29, 2026, 11:58:28 am",
+   "shotNames": [
+    "Screenshot 2026-01-28 103640.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5673,6 +5631,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "January 29, 2026, 01:23:59 pm",
+   "shotNames": [
+    "Screenshot 2026-01-28 103716.jpg"
    ],
    "ok": {
     "date": true,
@@ -5710,6 +5672,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "January 29, 2026, 01:24:58 pm",
+   "shotNames": [
+    "Screenshot 2026-01-28 104003.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5736,6 +5702,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "February 13, 2026, 01:26:02 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103409.jpg",
+    "d25931b8-2e60-4960-82b5-8aea3795993d2026grip-pstlpls-bg-stkfgcthc-brt-st077556.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -5771,6 +5742,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "February 13, 2026, 01:26:52 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103455.jpg"
    ],
    "ok": {
     "date": true,
@@ -5808,6 +5783,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 13, 2026, 01:28:04 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103530.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5844,6 +5823,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "February 13, 2026, 01:28:54 pm",
+   "shotNames": [
+    "Screenshot 2026-02-11 103703.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5879,6 +5862,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 18, 2026, 11:38:41 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103358.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5913,6 +5900,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "February 18, 2026, 11:39:38 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103451.jpg"
    ],
    "ok": {
     "date": true,
@@ -5950,6 +5941,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 18, 2026, 11:40:39 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103522.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -5985,6 +5980,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 18, 2026, 11:42:13 am",
+   "shotNames": [
+    "Screenshot 2026-02-18 103553.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6019,6 +6018,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "February 25, 2026, 11:41:39 am",
+   "shotNames": [
+    "Screenshot 2026-02-25 103506.jpg"
    ],
    "ok": {
     "date": true,
@@ -6056,6 +6059,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "February 25, 2026, 11:42:28 am",
+   "shotNames": [
+    "Screenshot 2026-02-25 103710.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6091,6 +6098,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "February 25, 2026, 11:43:55 am",
+   "shotNames": [
+    "Screenshot 2026-02-25 103750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6125,6 +6136,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 09, 2026, 10:12:30 am",
+   "shotNames": [
+    "Screenshot 2026-03-04 104927.jpg"
    ],
    "ok": {
     "date": true,
@@ -6162,6 +6177,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 09, 2026, 11:11:44 am",
+   "shotNames": [
+    "Screenshot 2026-03-04 105007.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6198,6 +6217,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 09, 2026, 11:12:40 am",
+   "shotNames": [
+    "Screenshot 2026-03-04 105049.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6232,6 +6255,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "March 09, 2026, 02:34:53 pm",
+   "shotNames": [
+    "Screenshot 2026-03-04 105124.jpg"
    ],
    "ok": {
     "date": true,
@@ -6269,6 +6296,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 11, 2026, 11:57:56 am",
+   "shotNames": [
+    "Screenshot 2026-03-11 104510.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6295,6 +6326,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "March 11, 2026, 12:32:45 pm",
+   "shotNames": [
+    "Screenshot 2026-03-11 104800.jpg",
+    "3488d502-be1f-413d-9598-fe5f136d1ef72026grip-pstlpls-gb-camobuldgscblucthc-std.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -6331,6 +6367,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 11, 2026, 12:56:30 pm",
+   "shotNames": [
+    "Screenshot 2026-03-11 104835.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6366,6 +6406,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 11, 2026, 12:59:49 pm",
+   "shotNames": [
+    "Screenshot 2026-03-11 105138.jpg"
    ],
    "ok": {
     "date": true,
@@ -6404,6 +6448,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 18, 2026, 02:31:18 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 104807.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6439,6 +6487,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "March 18, 2026, 02:58:29 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105009.jpg"
    ],
    "ok": {
     "date": true,
@@ -6476,6 +6528,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 18, 2026, 02:59:24 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105047.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6511,6 +6567,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "March 18, 2026, 03:00:19 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105124.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6545,6 +6605,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "March 18, 2026, 03:01:09 pm",
+   "shotNames": [
+    "Screenshot 2026-03-18 105124.jpg"
    ],
    "ok": {
     "date": true,
@@ -6582,6 +6646,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 25, 2026, 12:34:55 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105549.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6617,6 +6685,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "March 25, 2026, 12:35:48 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105706.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6650,6 +6722,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 25, 2026, 12:36:51 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105745.jpg"
    ],
    "ok": {
     "date": true,
@@ -6686,6 +6762,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "March 25, 2026, 12:44:30 pm",
+   "shotNames": [
+    "Screenshot 2026-03-25 105826.jpg"
    ],
    "ok": {
     "date": true,
@@ -6724,6 +6804,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 02, 2026, 10:39:36 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110123.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6760,6 +6844,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "April 02, 2026, 11:44:06 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110203.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -6786,6 +6874,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "April 02, 2026, 11:45:00 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110238.jpg",
+    "6792a82f-e2b8-4093-8833-c882a8d367ec2026grip-pdl-lg-bg-stkfgr-rktrshplbluct-mdrnd.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -6820,6 +6913,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 02, 2026, 11:45:50 am",
+   "shotNames": [
+    "Screenshot 2026-04-01 110320.jpg"
    ],
    "ok": {
     "date": true,
@@ -6856,16 +6953,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 08, 2026, 01:22:04 pm",
+   "shotNames": [
+    "Screenshot 2026-04-08 115704.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "This 34-inch Studio Style Newport 2.5+ Tour model comes with a Studio Carbon Steel (SCS) face insert, chain-link face milling and refined contours throughout. This offering comes equipped with a Tour Only Full Contact grip and a Smoky Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED This 34-inch Studio Style Newport 2.5+ Tour model comes with a Studio Carbon Steel (SCS) face insert, chain-link face milling and refined contours throughout. This offering comes equipped with a Tour Only Full Contact grip and a Smoky Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3521858",
@@ -6891,16 +6990,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 08, 2026, 02:21:39 pm",
+   "shotNames": [
+    "Screenshot 2026-04-08 115750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3521859",
@@ -6926,16 +7027,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 08, 2026, 02:21:57 pm",
+   "shotNames": [
+    "Screenshot 2026-04-08 115750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED With its Tour Black finish, jet neck and custom sight line design, this 34-inch Phantom T-11.5 Tour Black Prototype is a Tour Only offering featured here in Scotty's Gallery online store with a Tour Only Pistolero Plus grip and a mid- round Smoky Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3521860",
@@ -6961,16 +7064,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 08, 2026, 02:24:12 pm",
+   "shotNames": [
+    "Screenshot 2026-04-08 115841.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With a Tour Only paddle grip and a Rush Rocket Stick Figure Circle T mid- mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke.",
-   "desc": "With a Tour Only paddle grip and a Rush Rocket Stick Figure Circle T mid- DRAWING ENDED mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke."
+   }
   },
   {
    "msg": "3521861",
@@ -6996,16 +7101,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 08, 2026, 02:25:14 pm",
+   "shotNames": [
+    "Screenshot 2026-04-08 115919.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Headed to Tour but offered here in the Gallery online store, this 34-inch Select Masterful 1.5+ Tourtype SSS is accented in translucent red and includes a black Champs Choice Circle T headcover and Tour Only Pistolini Plus grip.",
-   "desc": "DRAWING ENDED Headed to Tour but offered here in the Gallery online store, this 34-inch Select Masterful 1.5+ Tourtype SSS is accented in translucent red and includes a black Champs Choice Circle T headcover and Tour Only Pistolini Plus grip."
+   }
   },
   {
    "msg": "3522084",
@@ -7030,6 +7137,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 15, 2026, 11:35:37 am",
+   "shotNames": [
+    "Screenshot 2026-04-15 103059.jpg"
    ],
    "ok": {
     "date": true,
@@ -7064,6 +7175,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 15, 2026, 11:44:04 am",
+   "shotNames": [
+    "Screenshot 2026-04-15 103138.jpg"
    ],
    "ok": {
     "date": true,
@@ -7101,6 +7216,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 15, 2026, 01:44:37 pm",
+   "shotNames": [
+    "Screenshot 2026-04-15 103215.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -7135,6 +7254,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "April 15, 2026, 01:45:34 pm",
+   "shotNames": [
+    "Screenshot 2026-04-15 103253.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7168,6 +7291,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 22, 2026, 11:38:22 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103158.jpg"
    ],
    "ok": {
     "date": true,
@@ -7204,6 +7331,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 22, 2026, 11:40:44 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103256.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7238,6 +7369,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 22, 2026, 11:53:19 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103335.jpg"
    ],
    "ok": {
     "date": true,
@@ -7274,6 +7409,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 22, 2026, 11:55:06 am",
+   "shotNames": [
+    "Screenshot 2026-04-22 103418.jpg"
    ],
    "ok": {
     "date": true,
@@ -7313,6 +7452,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 11:48:22 am",
+   "shotNames": [
+    "Screenshot 2026-04-29 103406.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7348,6 +7491,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "April 29, 2026, 12:01:07 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103458.jpg"
    ],
    "ok": {
     "date": true,
@@ -7385,6 +7532,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 12:02:45 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103458.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7420,6 +7571,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "April 29, 2026, 12:37:16 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103714.jpg"
    ],
    "ok": {
     "date": true,
@@ -7457,6 +7612,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 01:05:20 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7493,6 +7652,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "April 29, 2026, 01:06:36 pm",
+   "shotNames": [
+    "Screenshot 2026-04-29 103750.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7527,6 +7690,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "May 06, 2026, 11:57:05 am",
+   "shotNames": [
+    "Screenshot 2026-05-06 104056.jpg"
    ],
    "ok": {
     "date": true,
@@ -7564,6 +7731,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "May 06, 2026, 12:57:26 pm",
+   "shotNames": [
+    "Screenshot 2026-05-06 104159.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -7600,6 +7771,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale.S"
    ],
+   "posted": "May 06, 2026, 01:28:00 pm",
+   "shotNames": [
+    "Screenshot 2026-05-06 104246.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7634,6 +7809,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "May 07, 2026, 07:35:42 am",
+   "shotNames": [
+    "Screenshot 2026-05-06 104338.jpg"
    ],
    "ok": {
     "date": true,
@@ -7671,6 +7850,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "May 14, 2026, 01:12:02 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103740.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7706,6 +7889,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "May 14, 2026, 01:13:23 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103740.jpg"
    ],
    "ok": {
     "date": true,
@@ -7744,6 +7931,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "May 14, 2026, 01:15:20 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103830.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -7770,6 +7961,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "May 14, 2026, 01:20:25 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103923.jpg",
+    "95bbfda6-5048-4164-93cc-4fa7007006b72026-A079704-slctflwbk55bbprt-080271-main.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -7796,6 +7992,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "May 14, 2026, 01:21:31 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 103923.jpg",
+    "95bbfda6-5048-4164-93cc-4fa7007006b72026-A079704-slctflwbk55bbprt-080271-main.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -7830,6 +8031,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "May 14, 2026, 01:24:26 pm",
+   "shotNames": [
+    "Screenshot 2026-05-13 104010.jpg"
    ],
    "ok": {
     "date": true,
@@ -7866,16 +8071,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 03, 2026, 02:25:38 pm",
+   "shotNames": [
+    "Screenshot 2026-06-03 131541.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "With a Tour Only Full Contact grip and a Rush Rocket Stick Figure Circle T mid-mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke.",
-   "desc": "DRAWING ENDED With a Tour Only Full Contact grip and a Rush Rocket Stick Figure Circle T mid-mallet headcover, this 34-inch Studio Style Squareback Tour putter is a true Circle T gamer with world-class alignment and design features to promote a square setup and confident stroke."
+   }
   },
   {
    "msg": "3524112",
@@ -7892,6 +8099,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "June 03, 2026, 03:50:50 pm",
+   "shotNames": [
+    "Screenshot 2026-06-03 131627.jpg",
+    "84e26401-bd76-4ff3-9cb7-1376b3a5da9e2026-A079933-slctmstrplsttssstbp-080660-main3a.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -7928,16 +8140,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 04, 2026, 12:23:48 pm",
+   "shotNames": [
+    "Screenshot 2026-06-03 131700.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "This 34-inch Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype has a Teryllium inlay and Scotty's Button Back design for a Tour Only model offered exclusively here in the Gallery online store with a purple Baller Boy Circle T mid-mallet headcover and a Tour Only Full Contact grip.",
-   "desc": "DRAWING ENDED This 34-inch Select Flowback 5.5 (F-5.5) Buttonback Tour Prototype has a Teryllium inlay and Scotty's Button Back design for a Tour Only model offered exclusively here in the Gallery online store with a purple Baller Boy Circle T mid-mallet headcover and a Tour Only Full Contact grip."
+   }
   },
   {
    "msg": "3524131",
@@ -7963,16 +8177,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "June 04, 2026, 12:34:17 pm",
+   "shotNames": [
+    "Screenshot 2026-06-03 131734.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2, this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here in our Gallery online store with translucent red accents, a unique topline sight line, a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED In a wider-bodied, more forgiving mid-mallet configuration than a Newport 2, this 34-inch Select Squareback 2 (SB-2) Tourtype SSS is proudly offered here in our Gallery online store with translucent red accents, a unique topline sight line, a Tour Only Pistolero grip and a Bright Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3524280",
@@ -7998,16 +8214,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 11, 2026, 08:13:38 am",
+   "shotNames": [
+    "Screenshot 2026-06-10 115522.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Scotty's 34-inch Select Fastback 1.5 (FB-1.5) Tourtype SSS with its refined small slant neck is a true player's favorite mid-mallet setup. With just the right amount of toe hang for a flowing stroke, this one includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover.",
-   "desc": "DRAWING ENDED Scotty's 34-inch Select Fastback 1.5 (FB-1.5) Tourtype SSS with its refined small slant neck is a true player's favorite mid-mallet setup. With just the right amount of toe hang for a flowing stroke, this one includes a Tour Only Slim Full Contact grip and a Bright Stick Figure Circle T headcover."
+   }
   },
   {
    "msg": "3524281",
@@ -8033,16 +8251,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 11, 2026, 09:09:11 am",
+   "shotNames": [
+    "Screenshot 2026-06-10 115609.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Currently in play on the worldwide professional golf tours, this 34-inch Phantom T-9 Tour Prototype is the perfect combination of solid stainless steel and 6061 aircraft grade aluminum. This putter includes a Tour Only Full Contact grip and a yellow Baller Boy Circle T mid-round headcover.",
-   "desc": "DRAWING ENDED Currently in play on the worldwide professional golf tours, this 34-inch Phantom T-9 Tour Prototype is the perfect combination of solid stainless steel and 6061 aircraft grade aluminum. This putter includes a Tour Only Full Contact grip and a yellow Baller Boy Circle T mid-round headcover."
+   }
   },
   {
    "msg": "3524304",
@@ -8067,16 +8287,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 12, 2026, 08:45:38 am",
+   "shotNames": [
+    "Screenshot 2026-06-10 115751.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "Put a Tour gamer in your bag with this 34-inch Select Newport 2.5 Tour Prototype, round-ready and clean with a Tour Only Pistolini Plus grip and a purple Baller Boy Circle T headcover, too.",
-   "desc": "DRAWING ENDED Put a Tour gamer in your bag with this 34-inch Select Newport 2.5 Tour Prototype, round-ready and clean with a Tour Only Pistolini Plus grip and a purple Baller Boy Circle T headcover, too."
+   }
   },
   {
    "msg": "3524410",
@@ -8103,16 +8325,18 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 15, 2026, 12:13:58 pm",
+   "shotNames": [
+    "Screenshot 2026-06-10 115823.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
     "price": true,
-    "desc": false,
+    "desc": true,
     "photos": true,
     "valid": true
-   },
-   "archiveDesc": "This 34-inch Select Flowback 5.5 (F-5.5) Tourtype SSS is crafted for players who like a small mallet look with a blade-like feel. The best of both worlds, and only available on Tour, or here in the Gallery online store, this setup includes a Camo Bulldog Circle T headcover and a textured Tour Only Pistolero Plus grip.",
-   "desc": "DRAWING ENDED This 34-inch Select Flowback 5.5 (F-5.5) Tourtype SSS is crafted for players who like a small mallet look with a blade-like feel. The best of both worlds, and only available on Tour, or here in the Gallery online store, this setup includes a Camo Bulldog Circle T headcover and a textured Tour Only Pistolero Plus grip."
+   }
   },
   {
    "msg": "3524708",
@@ -8129,6 +8353,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "June 24, 2026, 11:46:54 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103705.jpg",
+    "d2464c5d-fd7d-43cd-9126-cefec45c542e2026grip-flcntct-bw-usdogcthc-blu-mdrnd.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -8165,6 +8394,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "June 24, 2026, 11:49:07 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103811.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8198,6 +8431,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "June 24, 2026, 11:50:32 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103845.jpg"
    ],
    "ok": {
     "date": true,
@@ -8235,6 +8472,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 24, 2026, 11:51:38 am",
+   "shotNames": [
+    "Screenshot 2026-06-17 103950.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8270,6 +8511,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "June 24, 2026, 11:53:35 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103514.jpg"
    ],
    "ok": {
     "date": true,
@@ -8307,6 +8552,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "June 24, 2026, 11:54:25 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103716.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8340,6 +8589,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "June 24, 2026, 11:55:29 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103825.jpg"
    ],
    "ok": {
     "date": true,
@@ -8376,6 +8629,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "June 24, 2026, 11:57:23 am",
+   "shotNames": [
+    "Screenshot 2026-06-24 103906.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8410,6 +8667,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 02, 2026, 08:06:13 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 103602.jpg"
    ],
    "ok": {
     "date": true,
@@ -8446,6 +8707,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 02, 2026, 08:07:40 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 103913.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8480,6 +8745,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 02, 2026, 08:23:47 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 103948.jpg"
    ],
    "ok": {
     "date": true,
@@ -8517,6 +8786,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 02, 2026, 08:31:55 am",
+   "shotNames": [
+    "Screenshot 2026-07-01 104026.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8553,6 +8826,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "July 09, 2026, 11:14:49 am",
+   "shotNames": [
+    "Screenshot 2026-07-09 100801.jpg"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -8585,6 +8862,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 09, 2026, 01:11:14 pm",
+   "shotNames": [
+    "Screenshot 2026-07-09 100835.jpg"
    ],
    "ok": {
     "date": false,
@@ -8620,6 +8901,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 09, 2026, 01:12:02 pm",
+   "shotNames": [
+    "Screenshot 2026-07-09 100907.jpg"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -8653,6 +8938,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 09, 2026, 01:13:19 pm",
+   "shotNames": [
+    "Screenshot 2026-07-09 100943.jpg"
    ],
    "ok": {
     "date": false,
@@ -8688,6 +8977,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 15, 2026, 02:06:09 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103203.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8722,6 +9015,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 15, 2026, 02:07:18 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103244.jpg"
    ],
    "ok": {
     "date": true,
@@ -8759,6 +9056,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 15, 2026, 02:08:20 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103336.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8794,6 +9095,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "July 15, 2026, 02:16:35 pm",
+   "shotNames": [
+    "Screenshot 2026-07-15 103408.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8827,6 +9132,10 @@
     "Bright Stick Figure Circle T headcover and a Tour Only Pistolini grip.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "July 22, 2026, 02:04:56 pm",
+   "shotNames": [
+    "Screenshot 2026-07-22 105220.jpg"
    ],
    "ok": {
     "date": true,
@@ -8863,6 +9172,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 22, 2026, 02:05:47 pm",
+   "shotNames": [
+    "Screenshot 2026-07-22 105258.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8897,6 +9210,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "July 23, 2026, 08:28:39 am",
+   "shotNames": [
+    "Screenshot 2026-07-22 105332.jpg"
    ],
    "ok": {
     "date": true,
@@ -8934,6 +9251,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "July 23, 2026, 11:16:11 am",
+   "shotNames": [
+    "Screenshot 2026-07-22 105410.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -8960,6 +9281,8 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "July 23, 2026, 12:38:51 pm",
+   "shotNames": [],
    "ok": {
     "date": true,
     "name": true,
@@ -8994,6 +9317,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 12, 2026, 11:46:08 am",
+   "shotNames": [
+    "Screenshot 2026-08-12 103542.jpg"
    ],
    "ok": {
     "date": true,
@@ -9031,6 +9358,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 12, 2026, 01:29:25 pm",
+   "shotNames": [
+    "Screenshot 2026-08-12 103637.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9066,6 +9397,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "August 12, 2026, 01:30:11 pm",
+   "shotNames": [
+    "Screenshot 2026-08-12 103717.jpg"
    ],
    "ok": {
     "date": true,
@@ -9103,6 +9438,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 12, 2026, 01:32:21 pm",
+   "shotNames": [
+    "Screenshot 2026-08-12 103747.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -9137,6 +9476,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
+   ],
+   "posted": "August 19, 2026, 11:36:58 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103110.jpg"
    ],
    "ok": {
     "date": true,
@@ -9173,6 +9516,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale"
    ],
+   "posted": "August 19, 2026, 11:37:48 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103201.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9207,6 +9554,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 19, 2026, 11:38:38 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103243.jpg"
    ],
    "ok": {
     "date": true,
@@ -9243,6 +9594,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 19, 2026, 11:42:09 am",
+   "shotNames": [
+    "Screenshot 2026-08-19 103314.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9278,6 +9633,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not retumable. Click here for full terms of sale"
    ],
+   "posted": "August 19, 2026, 04:55:56 pm",
+   "shotNames": [
+    "Screenshot 2026-08-19 155334.jpg"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9310,6 +9669,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 26, 2026, 01:12:13 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104533.png"
    ],
    "ok": {
     "date": true,
@@ -9345,6 +9708,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 26, 2026, 01:13:08 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104642.png"
    ],
    "ok": {
     "date": true,
@@ -9382,6 +9749,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "August 26, 2026, 01:53:55 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104723.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9417,6 +9788,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "August 26, 2026, 01:55:34 pm",
+   "shotNames": [
+    "Screenshot 2026-08-26 104805.png"
    ],
    "ok": {
     "date": true,
@@ -9454,6 +9829,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 02, 2026, 12:58:15 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103225.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9488,6 +9867,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 02, 2026, 01:00:10 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103316.png"
    ],
    "ok": {
     "date": true,
@@ -9524,6 +9907,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 02, 2026, 01:14:43 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103359.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9558,6 +9945,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 02, 2026, 01:19:48 pm",
+   "shotNames": [
+    "Screenshot 2026-09-02 103441.png"
    ],
    "ok": {
     "date": true,
@@ -9596,6 +9987,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 09, 2026, 11:52:20 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104742.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9630,6 +10025,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 09, 2026, 11:53:12 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104833.png"
    ],
    "ok": {
     "date": true,
@@ -9667,6 +10066,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 09, 2026, 11:56:24 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104903.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9693,6 +10096,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "September 09, 2026, 11:58:33 am",
+   "shotNames": [
+    "Screenshot 2026-09-09 104936.png",
+    "12979744-1136-4d57-af8f-0c2a33b2e3a62026grip-pstlpls-bwy-txt-stckfgrredwbluCT-std.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -9728,6 +10136,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 17, 2026, 07:31:09 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103458.png"
    ],
    "ok": {
     "date": true,
@@ -9768,6 +10180,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 17, 2026, 07:38:10 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103542.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9804,6 +10220,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 17, 2026, 08:49:14 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103621.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9839,6 +10259,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 17, 2026, 09:03:54 am",
+   "shotNames": [
+    "Screenshot 2026-09-16 103658.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9865,6 +10289,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "September 23, 2026, 11:39:29 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103319.png",
+    "1d511aee-f8ec-4f41-be68-2495334c3a702026grip-pstl-bg-stckfgrredwbluCT-std-0826209.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -9902,6 +10331,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 23, 2026, 11:40:15 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103458.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -9937,6 +10370,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "September 23, 2026, 11:41:11 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103543.png"
    ],
    "ok": {
     "date": true,
@@ -9974,6 +10411,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "September 23, 2026, 11:43:22 am",
+   "shotNames": [
+    "Screenshot 2026-09-23 103622.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10008,6 +10449,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 01, 2026, 08:43:15 am",
+   "shotNames": [
+    "Screenshot 2026-09-30 103233.png"
    ],
    "ok": {
     "date": true,
@@ -10044,6 +10489,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 01, 2026, 10:01:18 am",
+   "shotNames": [
+    "Screenshot 2026-09-30 103324.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10079,6 +10528,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 01, 2026, 12:48:36 pm",
+   "shotNames": [
+    "Screenshot 2026-09-30 103410.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10112,6 +10565,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 01, 2026, 12:53:34 pm",
+   "shotNames": [
+    "Screenshot 2026-09-30 103450.png"
    ],
    "ok": {
     "date": true,
@@ -10149,6 +10606,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 07, 2026, 11:46:34 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103554.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10185,6 +10646,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 07, 2026, 11:47:21 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103714.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10211,6 +10676,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "October 07, 2026, 11:48:20 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103759.png",
+    "0ba11b9d-f9cd-4676-b8db-108d4feeb13f2026-A081708-pht11tbp-082851-main1b.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -10237,6 +10707,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "October 07, 2026, 11:50:26 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103839.png",
+    "8a687e8e-7aef-436f-90d9-a2420277519e2026-A081684-pht115tbp-082769-main1b.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -10272,6 +10747,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 07, 2026, 11:51:29 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 103927.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10306,6 +10785,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 07, 2026, 11:52:23 am",
+   "shotNames": [
+    "Screenshot 2026-10-07 104011.png"
    ],
    "ok": {
     "date": true,
@@ -10343,6 +10826,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 19, 2026, 10:11:14 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 103122.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10377,6 +10864,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 19, 2026, 10:12:56 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 103228.png"
    ],
    "ok": {
     "date": true,
@@ -10413,6 +10904,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 19, 2026, 10:13:58 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 105401.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10447,6 +10942,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 19, 2026, 10:16:13 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 105507.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10480,6 +10979,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 19, 2026, 10:17:09 am",
+   "shotNames": [
+    "Screenshot 2026-10-14 105538.png"
    ],
    "ok": {
     "date": true,
@@ -10518,6 +11021,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 22, 2026, 12:52:35 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 114840.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10544,6 +11051,12 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "October 22, 2026, 12:53:24 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 114921.png",
+    "3ae1b786-0b2c-4267-8c34-997fd204cad12026-A081826-golo62rct-083205-main3b.jpg",
+    "479ea042-d40e-40fe-b150-7c9373f2f6702026grip-pstlopls-txt-bwy-chmpschcpnkcthc-mm.jpg"
+   ],
    "ok": {
     "date": true,
     "name": false,
@@ -10579,6 +11092,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 22, 2026, 12:54:08 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 114959.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10612,6 +11129,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "October 22, 2026, 12:55:17 pm",
+   "shotNames": [
+    "Screenshot 2026-10-22 115039.png"
    ],
    "ok": {
     "date": true,
@@ -10649,6 +11170,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 30, 2026, 12:07:06 pm",
+   "shotNames": [
+    "Screenshot 2026-10-30 110127.png"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -10675,6 +11200,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "October 30, 2026, 12:08:44 pm",
+   "shotNames": [
+    "Screenshot 2026-10-30 110242.png",
+    "b06a6567-13d1-46c4-82c4-f6dd1b4fc1502026-A081879-stdstynp2cbp-083258-main1a.jpg"
+   ],
    "ok": {
     "date": false,
     "name": false,
@@ -10701,6 +11231,11 @@
    ],
    "meanConf": 0,
    "lines": null,
+   "posted": "October 30, 2026, 12:09:39 pm",
+   "shotNames": [
+    "Screenshot 2026-10-30 110320.png",
+    "c8bc31a3-5220-4490-9f8b-e1f9c1f7ebd72026grip-lthr-blu-camobuldgscblucthc-std.jpg"
+   ],
    "ok": {
     "date": false,
     "name": false,
@@ -10738,6 +11273,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "October 30, 2026, 12:11:23 pm",
+   "shotNames": [
+    "Screenshot 2026-10-30 110400.png"
+   ],
    "ok": {
     "date": false,
     "name": true,
@@ -10772,6 +11311,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "November 18, 2026, 12:39:22 pm",
+   "shotNames": [
+    "Screenshot 2026-11-18 113256.png"
    ],
    "ok": {
     "date": true,
@@ -10810,6 +11353,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "December 02, 2026, 02:24:30 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103110.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10845,6 +11392,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "December 02, 2026, 02:25:08 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103154.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10879,6 +11430,10 @@
     "THIS ITEM IS LIMITED, FINAL SALE AND NOT RETURNABLE.",
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
+   ],
+   "posted": "December 02, 2026, 02:25:48 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103226.png"
    ],
    "ok": {
     "date": true,
@@ -10917,6 +11472,10 @@
     "The Gallery may, at its own discretion and without giving reason, limit quantities purchased per person, per household or per",
     "order. All putters and handcrafted items are final sale and not returnable. Click here for full terms of sale."
    ],
+   "posted": "December 02, 2026, 02:26:37 pm",
+   "shotNames": [
+    "Screenshot 2026-12-02 103257.png"
+   ],
    "ok": {
     "date": true,
     "name": true,
@@ -10930,8 +11489,8 @@
   }
  ],
  "result": {
-  "at": "2026-12-06T07:04:11Z",
+  "at": "2026-12-06T07:07:04Z",
   "status": "verified",
-  "message": "167 putters: date 158/167, name 144/167, price 150/167, desc 10/167, photos 148/167, valid 149/167; passed-but-wrong 145"
+  "message": "167 putters: date 158/167, name 144/167, price 150/167, desc 27/167, photos 148/167, valid 149/167; passed-but-wrong 128"
  }
 }
