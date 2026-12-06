@@ -2781,7 +2781,7 @@ document.querySelectorAll('.portal[data-portal]').forEach(async p => {
 });
 
 decorate(); tagReveals(document); navInk(true);
-requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('nav.tabs').classList.add('rail-ready')));
+{ const ready = () => document.querySelector('nav.tabs').classList.add('rail-ready'); requestAnimationFrame(() => requestAnimationFrame(ready)); setTimeout(ready, 800); }
 </script>
 </body>
 </html>
