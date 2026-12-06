@@ -1,25 +1,24 @@
-name: Importer reachability test
+name: Importer end-to-end check (test branch)
 on:
   push:
     branches: [importer-test]
 permissions:
   contents: write
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Can GitHub reach The Cameron Collector? (public pages only, no sign-in)
-        run: |
-          mkdir -p import-test
-          for u in https://www.cameroncollector.com/forum/index.php "https://www.cameroncollector.com/forum/index.php?action=login" https://www.cameroncollector.com/forum/index.php/topic,280685.0.html; do
-            curl -s -o body.html -w "$u -> %{http_code} %{size_download}B\n" -A "RatLabGalleryImporter/1.0 (+https://gallery.ratlabgolf.com)" "$u" >> import-test/cc.txt
-            grep -o '<title>[^<]*' body.html | head -1 >> import-test/cc.txt
-            grep -io 'captcha\|verification\|cloudflare\|access denied' body.html | sort | uniq -c >> import-test/cc.txt
-          done
-          curl -s -o /dev/null -w "probe worker gone? -> %{http_code}\n" https://ratlab-import-probe.hulibarri.workers.dev >> import-test/cc.txt
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get install -y -qq tesseract-ocr >/dev/null && pip install -q requests pillow
+      - name: Re-import all of 2026 from the forum and compare with the archive (writes nothing)
+        env:
+          CC_USERNAME: ${{ secrets.CC_USERNAME }}
+          CC_PASSWORD: ${{ secrets.CC_PASSWORD }}
+        run: python tools/import_drawing.py --verify 2026 --report import-test/verify-2026.json || true
       - name: Save results
         if: always()
         run: |
           git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
-          git add import-test; git commit -m "Importer CC test" && git push || true
+          git add import-test; git commit -m "Importer verify results" && git push || true
