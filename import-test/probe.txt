@@ -1,0 +1,15 @@
+probe at https://ratlab-import-probe.hulibarri.workers.dev
+{
+ "https://www.scottycameron.com/store/gallery-putters/": {
+  "status": 403,
+  "bytes": 407,
+  "itemList": false,
+  "title": "Access Denied"
+ },
+ "https://www.scottycameron.com/": {
+  "status": 403,
+  "bytes": 373,
+  "itemList": false,
+  "title": "Access Denied"
+ }
+}
