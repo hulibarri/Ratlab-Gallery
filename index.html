@@ -724,7 +724,7 @@
   header{background:rgba(11,10,8,.86)}
   .brandlink .wordmark{width:auto;height:34px;object-fit:contain;transition:transform .5s var(--ease)}
   .brandlink:hover .wordmark{transform:rotate(-2deg) scale(1.03)}
-  nav.tabs{position:relative}
+  @media(min-width:768px){nav.tabs{position:relative}}
   nav.tabs button{font:600 14px Inter,sans-serif;letter-spacing:.01em;background:none!important;color:var(--muted);transition:color .3s}
   nav.tabs button.on{color:var(--text)}
   .nav-ink{position:absolute;bottom:2px;left:0;height:3px;width:100px;border-radius:3px;background:var(--red);transform-origin:0 50%;
@@ -737,10 +737,9 @@
   .menubtn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--text);transition:transform .35s var(--ease),opacity .2s}
   .menubtn span:nth-child(2){width:14px;margin-left:6px}
   @media(max-width:767px){
-    nav.tabs{display:none!important}
-    body{padding-bottom:env(safe-area-inset-bottom)!important}
-    .toast{bottom:calc(20px + env(safe-area-inset-bottom))!important}
-    .menubtn{display:flex}
+    /* phones: the bottom tab bar is back (its new look comes from the next design pass); no menu button, no big portal boxes */
+    nav.tabs .nav-ink{display:none}
+    #now .homenav,#now .portals{display:none}
     /* account button stays on phones: it carries the signed-in initial */
     .brandlink .wordmark{height:30px}
   }
