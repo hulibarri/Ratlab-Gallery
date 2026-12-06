@@ -411,6 +411,14 @@
   .crow .tent{color:var(--amber);font-weight:600}
   .crow .done{color:var(--muted)}
   .crow .done::before{content:"✓ ";font-size:12px}
+  /* key under the calendar: one short item per line on phones, a single row on wider screens */
+  .ckey{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px;color:var(--muted)}
+  .ckey li{display:flex;align-items:baseline;gap:8px}
+  .ckey span{min-width:58px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--text)}
+  .ckey .done{color:var(--muted)} .ckey .done::before{content:"✓ ";font-size:11px}
+  .ckey .tent{color:var(--amber);font-weight:600}
+  .ckey .na{color:var(--muted);opacity:.7}
+  @media(min-width:768px){.ckey{display:flex;flex-wrap:wrap;gap:8px 24px}}
   .crow.cnext{background:var(--red-soft);box-shadow:inset 3px 0 0 var(--red)}
   .crow.cnext .nm{font-weight:600}
   .crow.cnext .dt:last-child{font-weight:700}
@@ -897,7 +905,13 @@
     <section class="psec">
       <div class="hhead"><h2>Upcoming</h2><div class="seg" role="group" aria-label="View"><button id="vTimeline" class="on" onclick="setRelView('timeline')" aria-pressed="true">Timeline</button><button id="vTable" onclick="setRelView('table')" aria-pressed="false">Calendar</button></div></div>
       <div id="dropList"></div>
-      <div id="schedWrap" hidden><p class="note" style="margin:0 0 12px">Every Gallery release, last year next to this year. <span style="color:var(--amber)">Yellow</span> = date not confirmed · TBA = not announced · Skipped = not held that year.</p><div class="sched" id="schedTable"></div></div>
+      <div id="schedWrap" hidden><div class="sched" id="schedTable"></div>
+        <ul class="ckey" aria-label="Key">
+          <li><span class="done">Jan 12</span> Happened</li>
+          <li><span class="tent">Oct 27</span> Not confirmed</li>
+          <li><span class="na">TBA</span> Not announced</li>
+          <li><span class="na">Skipped</span> Not held</li>
+        </ul></div>
     </section>
     <section class="psec" id="drawCard"><div class="hhead"><h2>Wednesday drawing</h2><a class="more" href="#howto" onclick="go('howto');return false">How it works ›</a></div><div class="drawcard" id="hero"></div></section>
     <section class="psec"><div class="hhead"><h2>At Titleist shops</h2></div><div class="rels" id="shopList"></div></section>
@@ -948,9 +962,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.10"></script>
+<script src="search.js?v=4.11"></script>
 <script>
-const APP_VERSION = '4.10';
+const APP_VERSION = '4.11';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
