@@ -948,9 +948,9 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
-<script src="search.js?v=4.8"></script>
+<script src="search.js?v=4.9"></script>
 <script>
-const APP_VERSION = '4.8';
+const APP_VERSION = '4.9';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1751,9 +1751,11 @@ function renderAccount(){
     ${vault.access ? `<button class="gcard vlink" onclick="go('watch')"><div class="tx"><div class="t">Open the Vault</div><div class="d">Drop alerts and the watcher.</div></div><div class="chev">›</div></button>`
       : `<div class="tip" style="margin-top:14px"><b>Vault</b>Your account doesn't have Vault access. The owner can turn it on.</div>`}
     ${dwAcctsPanel()}
+    ${vault.owner ? impPanel() : ''}
     <button class="btn" style="width:100%;margin-top:18px" onclick="vaultSignOut(true)">Sign out</button>
     <p class="note" style="margin-top:10px">You're signed out automatically after 15 minutes away.</p>`;
   if(vault.owner && dwAccts === null){ dwAccts = undefined; dwAcctsLoad().then(renderAccount); }
+  if(vault.owner && impLog === null){ impLog = undefined; fetch('data/import-log.json?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : { runs: [] }).catch(() => ({ runs: [] })).then(j => { impLog = j.runs || []; renderAccount(); }); }
 }
 function emailEdit(on){ $('emailView').style.display = on ? 'none' : 'flex'; $('emailForm').style.display = on ? '' : 'none'; if(on) $('emailNew').focus(); }
 async function emailSave(){
@@ -1848,6 +1850,21 @@ function dwAcctsPanel(){
     ${pend.length ? `<div class="lgroup" style="margin:14px 0 4px">Waiting for approval</div>` + pend.map(u => row(u,
       `<button class="btn red" onclick='dwAcct("approve",${q(u.name)},true)'>Approve + Vault</button><button class="btn" onclick='dwAcct("approve",${q(u.name)},false)'>Approve</button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Deny</button>`)).join('') : ''}
     ${a ? `<div class="lgroup" style="margin:14px 0 4px">Approved · ${ok.length}</div>` + (ok.length ? ok.map(u => row(u, `<span class="vlab">Vault</span><button class="tog ${u.vault ? 'on' : ''}" aria-label="Vault access" onclick='dwAcct("vault",${q(u.name)},${!u.vault})'></button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Remove</button>`)).join('') : '<p class="note" style="margin:4px 0 0">No approved accounts yet.</p>') : ''}
+  </details>`;
+}
+/* ---------- Archive importer (owner only): last runs from data/import-log.json and the retry button on GitHub ---------- */
+let impLog = null;
+const IMP_RUN = 'https://github.com/hulibarri/ratlab-gallery/actions/workflows/import-drawing.yml';
+function impPanel(){
+  const runs = Array.isArray(impLog) ? impLog.slice(0, 6) : [];
+  const bad = runs[0] && runs[0].status === 'needs-owner';
+  const when = r => { try { return new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(e){ return r.at; } };
+  return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${bad ? 'open' : ''}>
+    <summary style="cursor:pointer;font-weight:600">Archive importer (owner)${bad ? ' · <span style="color:var(--red)">needs you</span>' : ''}</summary>
+    <p class="note" style="margin-top:10px">Checks The Cameron Collector catalog every 3 hours and adds new drawing putters to the archive. You only hear from it when something needs you.</p>
+    ${impLog === undefined ? '<p class="note">Loading…</p>' : runs.length ? runs.map(r => `<p class="note" style="margin:6px 0 0;color:var(--text)"><b>${esc(when(r))}</b> · ${esc(r.message || r.status)}</p>`).join('') : '<p class="note">No runs logged yet.</p>'}
+    <div class="dw-row" style="margin-top:10px"><a class="btn" href="${IMP_RUN}" target="_blank" rel="noopener">Retry on GitHub ›</a></div>
+    <p class="note" style="margin-top:6px">On GitHub tap “Run workflow”. If a drop was held because the forum post didn't give a clear date, type the drawing date there.</p>
   </details>`;
 }
 function dwHistPanel(){
