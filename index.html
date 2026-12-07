@@ -1022,11 +1022,6 @@
       <button onclick="go('drops')"><img src="art/icons/light/release-calendar.svg" alt="" width="26" height="26">Releases<i>→</i></button>
       <button onclick="acctToggle(true)"><img src="art/icons/light/profile.svg" alt="" width="26" height="26">Account<i>→</i></button>
     </nav>
-    <div class="portals" aria-label="Explore the lab">
-      <button class="portal" onclick="go('archive')" data-portal="archive-portal"><span class="pg"></span><b>Archive</b><small>Every drawing putter since 2023</small></button>
-      <button class="portal" onclick="go('drops')" data-portal="identify-portal"><span class="pg"></span><b>Releases</b><small>What drops next, and when</small></button>
-      <button class="portal" onclick="go('guides')" data-portal="lab-portal"><span class="pg"></span><b>Guides</b><small>Build · Care · Collect</small></button>
-    </div>
     <div class="hub">
       <section class="hsec hs-now" id="nowSec"><div class="hhead"><h2>In the Gallery now</h2><span class="pill muted" id="nowCount"></span></div><div class="sightings" id="spottedBox"><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div></div></section>
       <section class="hsec hs-up"><div class="hhead"><h2>Upcoming releases</h2><a class="more" href="#drops" onclick="go('drops');return false">All releases ›</a></div><div class="rels" id="soonBox"><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div></div></section>
@@ -1271,7 +1266,7 @@
 
 <script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '6.1';
+const APP_VERSION = '6.2';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
