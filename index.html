@@ -1075,7 +1075,7 @@
       <button class="btn red" id="authBtn" style="width:100%;margin-top:10px" onclick="authGo()">Sign in</button>
       <img class="account-pending-art" id="pendingArt" alt="" width="144" height="144" hidden>
       <p class="note" id="watchErr" style="color:var(--red)"></p>
-      <p class="note" id="authHint">New here? Create an account. The owner approves new accounts before they can get in.</p>
+      <p class="note" id="authHint">New here? Create an account. The Head Rat approves new accounts before they can get in.</p>
     </div>
     <div id="acctBox"></div>
     </div>
@@ -1271,7 +1271,7 @@
 
 <script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '6.0';
+const APP_VERSION = '6.1';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1989,8 +1989,8 @@ function authMode(m){
   $('watchEmail').style.display = m === 'in' ? 'none' : '';
   $('watchPw').autocomplete = m === 'in' ? 'current-password' : 'new-password';
   $('watchPw').placeholder = m === 'in' ? 'Password' : 'Password (8+ characters)';
-  $('authHint').textContent = m === 'in' ? 'New here? Create an account. The owner approves new accounts before they can get in.'
-    : 'Pick a username, add your email and a password. You can sign in once the owner approves you.';
+  $('authHint').textContent = m === 'in' ? 'New here? Create an account. The Head Rat approves new accounts before they can get in.'
+    : 'Pick a username, add your email and a password. You can sign in once the Head Rat approves you.';
   $('watchErr').textContent = ''; $('watchErr').style.color = 'var(--red)';
   showPending(false);
 }
@@ -2017,7 +2017,7 @@ async function authGo(){
       if(!email){ err.style.color = 'var(--red)'; err.textContent = 'Enter your email.'; return; }
       await authPost('/auth/signup', { username, email, password });
       $('watchPw').value = ''; $('watchEmail').value = ''; authMode('in');
-      err.style.color = 'var(--green)'; err.textContent = 'Request sent. Your account is awaiting owner approval.';
+      err.style.color = 'var(--green)'; err.textContent = 'Request sent. Your account is awaiting Head Rat approval.';
       showPending(true);
       return;
     }
@@ -2031,7 +2031,7 @@ async function authGo(){
     renderWatch();
   }catch(e){
     if(e.status === 403 && /approval/i.test(e.message)){   // server: this account exists and is still pending
-      err.style.color = 'var(--muted)'; err.textContent = 'Your account is awaiting owner approval.'; showPending(true); return;
+      err.style.color = 'var(--muted)'; err.textContent = 'Your account is awaiting Head Rat approval.'; showPending(true); return;
     }
     err.style.color = 'var(--red)';
     err.textContent = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? "Couldn't reach RatLab Vault. Try again in a minute." : e.message;
@@ -2065,7 +2065,7 @@ function renderAccount(){
   renderAcctBtn(); if(!$('acctSheet').hidden) renderAcctSheet();
   if(!on){ $('acctBox').innerHTML = ''; return; }
   $('acctBox').innerHTML = `
-    <div class="idrow"><span class="av" aria-hidden="true">${esc((vault.user || '?').slice(0, 1).toUpperCase())}</span><div><b>${esc(vault.user)}${vault.owner ? '<span class="role">Owner</span>' : ''}</b><small>Signed in · ${vault.access ? 'Vault access on' : 'no Vault access'}</small></div></div>
+    <div class="idrow"><span class="av" aria-hidden="true">${esc((vault.user || '?').slice(0, 1).toUpperCase())}</span><div><b>${esc(vault.user)}${vault.owner ? '<span class="role">Head Rat</span>' : ''}</b><small>Signed in · ${vault.access ? 'Vault access on' : 'no Vault access'}</small></div></div>
     ${vault.owner ? '' : `<div class="opt" style="margin-top:12px"><div class="lab h">Email</div>
       <div id="emailView" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
         <span style="word-break:break-all">${vault.email ? esc(vault.email) : '<span style="color:var(--amber)">No email on file yet</span>'}</span>
@@ -2073,7 +2073,7 @@ function renderAccount(){
       <div id="emailForm" style="display:none;margin-top:8px"><input class="search" id="emailNew" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(vault.email)}">
         <div class="dw-row"><button class="btn red" onclick="emailSave()">Save</button><button class="btn" onclick="emailEdit(false)">Cancel</button></div></div></div>`}
     ${vault.access ? `<button class="gcard vlink" onclick="go('watch')"><div class="tx"><div class="t">Open the Vault</div><div class="d">Drop alerts and the watcher.</div></div><div class="chev">›</div></button>`
-      : `<div class="tip" style="margin-top:14px"><b>Vault</b>Your account doesn't have Vault access. The owner can turn it on.</div>`}
+      : `<div class="tip" style="margin-top:14px"><b>Vault</b>Your account doesn't have Vault access. The Head Rat can turn it on.</div>`}
     ${dwAcctsPanel()}
     ${vault.owner ? impPanel() : ''}
     <button class="btn" style="width:100%;margin-top:18px" onclick="vaultSignOut(true)">Sign out</button>
@@ -2134,7 +2134,7 @@ async function dwAlertsOff(){
   try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
   catch(e){ toast(e.message); }
 }
-async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(/403/.test(e.message) ? 'Only the owner can send tests' : e.message); } }
+async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(/403/.test(e.message) ? 'Only the Head Rat can send tests' : e.message); } }
 
 let dwHist = null;
 async function dwHistLoad(){ if(!store.get('rlg_owner')) return; try{ dwHist = await dwCall('/history/status'); }catch(e){ dwHist = { error: e.message }; } }
@@ -2170,7 +2170,7 @@ function dwAcctsPanel(){
   const row = (u, btns) => `<div class="acct"><div class="n"><b>${esc(u.name)}</b><span>${u.email ? esc(u.email) + ' · ' : ''}${u.status === 'pending' ? 'Asked ' + esc(dwAgo(u.created)) : u.last ? 'Last in ' + esc(dwAgo(u.last)) : 'Not signed in yet'}</span></div><div class="acts">${btns}</div></div>`;
   const q = n => esc(JSON.stringify(n));
   return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${pend.length ? 'open' : ''}>
-    <summary style="cursor:pointer;font-weight:600">Accounts (owner)${pend.length ? ` · <span style="color:var(--red)">${pend.length} waiting</span>` : ''}</summary>
+    <summary style="cursor:pointer;font-weight:600">Accounts (Head Rat)${pend.length ? ` · <span style="color:var(--red)">${pend.length} waiting</span>` : ''}</summary>
     ${!a ? '<p class="note" style="margin-top:10px">Loading…</p>' : ''}
     ${pend.length ? `<div class="lgroup" style="margin:14px 0 4px">Waiting for approval</div>` + pend.map(u => row(u,
       `<button class="btn red" onclick='dwAcct("approve",${q(u.name)},true)'>Approve + Vault</button><button class="btn" onclick='dwAcct("approve",${q(u.name)},false)'>Approve</button><button class="btn" onclick='dwAcct("remove",${q(u.name)})'>Deny</button>`)).join('') : ''}
@@ -2185,7 +2185,7 @@ function impPanel(){
   const bad = runs[0] && runs[0].status === 'needs-owner';
   const when = r => { try { return new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(e){ return r.at; } };
   return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${bad ? 'open' : ''}>
-    <summary style="cursor:pointer;font-weight:600">Archive importer (owner)${bad ? ' · <span style="color:var(--red)">needs you</span>' : ''}</summary>
+    <summary style="cursor:pointer;font-weight:600">Archive importer (Head Rat)${bad ? ' · <span style="color:var(--red)">needs you</span>' : ''}</summary>
     <p class="note" style="margin-top:10px">Checks The Cameron Collector catalog once a day and adds new drawing putters to the archive. You only hear from it when something needs you.</p>
     ${impLog === undefined ? '<p class="note">Loading…</p>' : runs.length ? runs.map(r => `<p class="note" style="margin:6px 0 0;color:var(--text)"><b>${esc(when(r))}</b> · ${esc(r.message || r.status)}</p>`).join('') : '<p class="note">No runs logged yet.</p>'}
     <div class="dw-row" style="margin-top:10px"><a class="btn" href="${IMP_RUN}" target="_blank" rel="noopener">Retry on GitHub ›</a></div>
@@ -2201,7 +2201,7 @@ function dwHistPanel(){
     : h.done ? `Done: ${(h.count || 0).toLocaleString()} messages back to ${since}`
     : h.count ? `Paused at ${(h.count || 0).toLocaleString()} messages, back to ${since}` : 'Not started';
   return `<details class="dw-hist" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${h.running ? 'open' : ''}>
-    <summary style="cursor:pointer;font-weight:600">Chat history (owner)</summary>
+    <summary style="cursor:pointer;font-weight:600">Chat history (Head Rat)</summary>
     <p class="note" style="margin-top:10px">Reads back through a year of the channel slowly, about 100 messages every 20 seconds with regular breaks, to build smarter alerts. Can take 6–12 hours. Only you can see or download it.</p>
     <p class="note" style="margin-top:6px;color:var(--text)">${line}</p>
     <div class="dw-row">
@@ -2214,7 +2214,7 @@ function dwHistPanel(){
 async function renderWatch(){
   if(!vault) return;
   if(!vault.access){
-    $('watchBox').innerHTML = `<div class="vstat"><img src="art/icons/lock.svg" alt="" width="44" height="44"><div><div class="dw-stat">Vault locked</div><small>Signed in as ${esc(vault.user)}</small></div></div><div class="tip" style="margin-top:12px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The owner can turn it on.</div>
+    $('watchBox').innerHTML = `<div class="vstat"><img src="art/icons/lock.svg" alt="" width="44" height="44"><div><div class="dw-stat">Vault locked</div><small>Signed in as ${esc(vault.user)}</small></div></div><div class="tip" style="margin-top:12px"><b>No Vault access</b>You're signed in as ${esc(vault.user)}, but your account doesn't have Vault access. The Head Rat can turn it on.</div>
       <a class="back" href="#" onclick="go('login');return false">‹ Your account</a>`;
     return;
   }
@@ -2233,7 +2233,7 @@ async function renderWatch(){
   const down = !!(dwErr || (f && !ok && st.state !== 'starting'));
   $('watchBox').innerHTML = `
     <div class="vstat">${down ? '<img src="art/icons/warning.svg" alt="" width="44" height="44">' : ''}<div style="min-width:0"><div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
-      <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · owner' : ''}</small></div></div>
+      <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · Head Rat' : ''}</small></div></div>
     <div class="dw-row">
       ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
@@ -2256,7 +2256,7 @@ async function renderWatch(){
     </details>` : ''}
     ${dwHistPanel()}
     <div class="note dw-types"><span><img src="art/icons/activity.svg" alt=""></span><b>Drop incoming</b><span>60% chance of a drop</span><span><img src="art/icons/spark.svg" alt=""></span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
-    ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Owner: your alerts repeat every 10 seconds until you tap one (up to 5 minutes).</p>` : ''}
+    ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Head Rat: your alerts repeat every 10 seconds until you tap one (up to 5 minutes).</p>` : ''}
 `;
 }
 
@@ -2316,7 +2316,7 @@ function renderAcctSheet(){
   const v = vault, row = (ic, label, fn, extra = '') => `<button class="aitem" onclick="${fn}">${ICON[ic]}<span>${label}</span>${extra}<span class="c">›</span></button>`;
   $('acctBody').innerHTML = `
     <div class="ahead"><span class="iconbtn" style="border:0;background:none">${v ? `<span class="ini">${esc((v.user || '?')[0].toUpperCase())}</span>` : ICON.user}</span>
-      <div class="who"><b>${v ? esc(v.user) : 'Not signed in'}</b><span>${v ? (v.owner ? 'Owner' : v.access ? 'Member · Vault access' : 'Member') : 'Accounts are approved by the owner'}</span></div></div>
+      <div class="who"><b>${v ? esc(v.user) : 'Not signed in'}</b><span>${v ? (v.owner ? 'Head Rat' : v.access ? 'Member · Vault access' : 'Member') : 'Accounts are approved by the Head Rat'}</span></div></div>
     ${v ? row('user', 'Your account', "acctGo('login')") : row('user', 'Sign in or create account', "acctGo('login')")}
     ${v && v.access ? row('vault', 'Vault', "acctGo('watch')") : ''}
     ${row('link', 'Rat Lab Golf links', "acctGo('links')")}
