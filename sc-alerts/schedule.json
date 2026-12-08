@@ -1,0 +1,15 @@
+{
+  "timezone": "America/Los_Angeles",
+  "defaultLeadMinutes": [2, 0],
+  "events": [
+    { "id": "christmas-drop-2026", "name": "Christmas Drop", "at": "2026-12-15T08:30",
+      "note": "Holiday accessories. Past drops went live about 8:32 AM PT.", "url": "https://www.scottycameron.com/store/accessories/" },
+    { "id": "gallery-drawing", "name": "Gallery putter drawing", "weekly": { "day": "Wed", "time": "08:30" },
+      "leadMinutes": [0], "note": "Entry opens for one hour.", "url": "https://www.scottycameron.com/store/gallery-putters/",
+      "skip": [] },
+    { "id": "hawaii-open-2027", "name": "Hawaii Open", "at": "2027-01-12T08:30", "enabled": false,
+      "note": "Date tentative. Turn on once confirmed." },
+    { "id": "club-cameron-1-2027", "name": "Club Cameron 1", "at": "2027-01-15T08:30", "enabled": false,
+      "note": "Date tentative. Turn on once confirmed." }
+  ]
+}

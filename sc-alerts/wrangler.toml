@@ -1,0 +1,17 @@
+# PROTOTYPE. Not deployed. Separate from worker/ on purpose: nothing here touches Drop Watch or its deploy workflow.
+name = "ratlab-sc-alerts"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = false            # no public URL until you choose one
+
+[triggers]
+crons = ["* * * * *"]          # once a minute; only reads schedule.json, never fetches scottycameron.com
+
+[vars]
+DRY_RUN = "1"                  # log only. Set "0" only after you approve live sends.
+REQUIRE_DKIM = "1"
+
+# Optional, after `wrangler kv namespace create SEEN`:
+# [[kv_namespaces]]
+# binding = "SEEN"
+# id = "<your namespace id>"
