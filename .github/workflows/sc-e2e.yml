@@ -8,7 +8,7 @@ on:
     paths: ['sc-orchestrator/E2E.txt']
 permissions:
   contents: read
-concurrency: { group: sc-orchestrator, cancel-in-progress: false }
+concurrency: { group: sc-e2e, cancel-in-progress: false }
 jobs:
   e2e:
     runs-on: ubuntu-latest

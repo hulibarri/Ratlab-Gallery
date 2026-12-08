@@ -7,7 +7,7 @@ name: sc-orchestrator
 on:
   push:
     branches: [sc-monitor-tests]
-    paths: ['sc-orchestrator/**', 'fly-monitor/**', '.github/workflows/sc-orchestrator.yml']
+    paths: ['sc-orchestrator/**', 'fly-monitor/**', '.github/workflows/sc-orchestrator.yml', '!sc-orchestrator/E2E.txt']
 permissions:
   contents: read
 concurrency: { group: sc-orchestrator, cancel-in-progress: false }
