@@ -24,6 +24,10 @@ You don't need to merge anything or tap any button in GitHub.
 Drop Watch > **Test in 30 s**, then lock your phone and put it down. A banner should appear about 30 s later.
 Then follow DEVICE_TEST_PLAN.md, phase 1.
 
+## Phase 2 (automatic)
+Open RatLab STAGING, tap **Run automatic test (7 min)**, lock the phone. After about
+8 minutes tell Claude what you saw. Details: DEVICE_TEST_PLAN.md, "Phase 2, automated".
+
 ## Later (each needs your OK)
 - **Phase 2:** Claude pushes the same commit to `staging-deploy-owner-alerts`. That turns on owner-only alerts from
   detected releases. The health panel's **Run test release** button then sends a scripted release through the real watcher.

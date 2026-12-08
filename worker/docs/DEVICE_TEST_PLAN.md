@@ -45,6 +45,28 @@ be swallowed by deduplication.
 
 **Phase 2 passes when** tests 10, 12 and 13 pass and no alert is ever shown twice.
 
+## Phase 2, automated (V4.3.2 test runner) - your part is one tap and one confirmation
+1. Open **RatLab STAGING** from the Home Screen once (loads the new service worker), sign in as owner.
+2. Tap **Run automatic test (7 min)**, then lock the phone and leave it (Safari and the app closed).
+3. The server runs this by itself (offsets from start, 30 s after the tap):
+   | Time | Step | What you should see |
+   |---|---|---|
+   | 0:00 | Release R1 (simulated, isolated engine state) | R1 alert banner |
+   | 0:35 | Server acknowledges R1 | Reminders for R1 stop |
+   | 1:00 | Duplicate probe, first copy | "Staging duplicate check" once |
+   | 1:04 | Same alert id again | Only "Staging test: duplicate blocked" notice |
+   | 1:20 | Replay old messages | Nothing (0 new alerts expected) |
+   | 1:40 | Kill switch on (by test plan) | Nothing |
+   | 1:45 | Release R2 while killed | **No** R2 banner (detected, held) |
+   | 5:00 | Kill switch off | Nothing |
+   | 5:20 | Expired alert probe | Only "Staging test: expired alert blocked" notice |
+   | 5:50 | Release R3 | R3 alert banner |
+   | 7:00 | End; kill restored only if the plan set it | - |
+4. About 8 minutes later, tell Claude once what you saw (or "all as listed").
+Everything else (provider acceptance, service worker receipt, shown time, Notification
+Center listing, duplicate/expired blocking, kill hold) is recorded automatically and read
+from `GET /admin/results`. The owner kill switch aborts the plan at any time.
+
 ## Phase 3 (optional): real Discord, only after the bot is authorized
 - It needs the authorized bot (DISCORD_SETUP.md) and the secrets STAGING_DISCORD_TOKEN and STAGING_DISCORD_CHANNEL_ID.
   The workflow then switches the source to Discord automatically.
