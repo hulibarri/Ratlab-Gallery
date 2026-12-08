@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm init -y >/dev/null && npm i playwright@1 --no-save && npx playwright install --with-deps chromium
+      - run: node probe/diag.mjs
       - run: node probe/probe.mjs out --cadence-min 5 --interval-s 30
       - if: always()
         uses: actions/upload-artifact@v4
