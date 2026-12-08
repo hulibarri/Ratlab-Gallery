@@ -1,0 +1,28 @@
+name: Regrab cavity photos (one-off, branch only)
+on:
+  push:
+    branches: [cavity-regrab]
+    paths: [tools/regrab_cavity.py, .github/workflows/regrab-cavity.yml]
+permissions:
+  contents: write
+jobs:
+  regrab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q requests pillow
+      - name: Crop the cavity photo out of each listing screenshot
+        env:
+          CC_USERNAME: ${{ secrets.CC_USERNAME }}
+          CC_PASSWORD: ${{ secrets.CC_PASSWORD }}
+        run: python tools/regrab_cavity.py
+      - name: Thumbnails
+        run: python tools/make_thumbs.py
+      - name: Commit to this branch only
+        run: |
+          git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data photos thumbs
+          git commit -q -m "Cavity photos for 2023 - June 2025 putters (from the listing screenshots)" && git push -q origin HEAD:cavity-regrab || echo "nothing to commit"
