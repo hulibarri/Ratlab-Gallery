@@ -2090,8 +2090,12 @@ function vaultExpired(){ return !!store.get('rlg_sess') && Number(store.get('rlg
 function vaultAutoLock(){ if(vaultExpired()) vaultSignOut(true); }
 
 /* ---------- Drop Watch (Discord → Vault alerts) ---------- */
-// The preview site (ratlab-gallery-preview.pages.dev) reaches the same account/Vault server through its own /api proxy
-const DROP_API = /\.pages\.dev$/.test(location.hostname) ? location.origin + '/api' : 'https://api.ratlabgolf.com';
+// Drop Watch V4.3: the isolated STAGING site talks only to the staging watcher (its own storage, keys and push
+// subscriptions); it never falls back to production. The preview site (ratlab-gallery-preview.pages.dev) reaches the
+// live account/Vault server through its own /api proxy.
+const DW_STAGING_HOSTS = ['staging.ratlabgolf.com', 'ratlab-gallery-staging.pages.dev'];
+const DROP_API = DW_STAGING_HOSTS.includes(location.hostname) ? 'https://staging-api.ratlabgolf.com'
+  : /\.pages\.dev$/.test(location.hostname) ? location.origin + '/api' : 'https://api.ratlabgolf.com';
 let dwFeed = null, dwErr = '', dwTimer = null;
 const dwAuth = () => ({ Authorization: 'Bearer ' + (store.get('rlg_sess') || '') });
 async function dwCall(path, body){
@@ -2104,8 +2108,10 @@ async function dwCall(path, body){
 }
 async function dwRefresh(){
   try{ const t0 = Date.now(); dwFeed = await dwCall('/feed'); dwErr = '';
-    // Drop Watch v4.2: tell the service worker how far this phone's clock is from the server's, so it can drop expired alerts correctly
-    if(dwFeed && dwFeed.serverNow && 'caches' in window){ const off = Math.round(dwFeed.serverNow - (t0 + Date.now()) / 2); caches.open('rlg-clock').then(c => c.put('/offset', new Response(String(off)))).catch(() => {}); } }
+    // Drop Watch V4.3: tell the service worker how far this phone's clock is from the server's, how uncertain that is
+    // (the round trip) and when it was measured, so it can drop expired alerts correctly
+    if(dwFeed && dwFeed.serverNow && 'caches' in window){ const t1 = Date.now(), off = Math.round(dwFeed.serverNow - (t0 + t1) / 2);
+      caches.open('rlg-clock').then(c => c.put('/offset', new Response(JSON.stringify({ off, rtt: t1 - t0, at: t1 })))).catch(() => {}); } }
   catch(e){ dwErr = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? 'Can’t reach the drop watcher yet' : e.message; }
   await dwHistLoad(); await dwHealthLoad();
   renderWatch();
@@ -2239,6 +2245,7 @@ function dwHealthPanel(){
     ${h.reasons && h.reasons.length ? `<p class="note" style="margin-top:10px;color:var(--text)">${h.reasons.map(esc).join(' · ')}</p>` : ''}
     <div class="opt" style="margin-top:12px"><h3 class="h">Engine</h3><ul class="terms">
       ${kv('Version', esc('v' + h.version + ' · candidate ' + h.candidate + (h.incomingAlerts ? ' + incoming' : '')))}
+      ${h.config ? kv('Running as', esc((h.config.deployEnv || '?') + ' · delivery ' + ({ off: 'off', owner: 'owner only', members: 'members' }[h.config.deliveryMode] || h.config.deliveryMode) + (h.commit ? ' · ' + String(h.commit).slice(0, 7) : '')) + (h.config.ok ? '' : ' · <b style="color:var(--red)">config invalid</b>')) : ''}
       ${kv('Last good check', secs(L.pollAgeS) + ' ago')}
       ${kv('Newest message read', L.newestMessageAgeS == null ? '—' : secs(L.newestMessageAgeS) + ' ago')}
       ${kv('Messages processed', (L.processed || 0).toLocaleString())}
@@ -2247,13 +2254,15 @@ function dwHealthPanel(){
       ${kv('Discord access', esc(h.auth.mode === 'bot' ? 'Server bot' : 'Personal token') + (h.auth.allowed ? '' : ' · <b style="color:var(--red)">refused</b>'))}
       ${kv('Release now', h.episode ? esc(h.episode.state + ' since ' + when(h.episode.open)) : 'Quiet')}
     </ul></div>
-    <div class="opt"><h3 class="h">Channels</h3><ul class="terms">${ch.map(c => kv('#' + c.name, c.ok ? 'OK' + (c.newest ? ' · last post ' + esc(when(c.newest)) : '') : `<b style="color:var(--red)">${esc(c.error || 'error')}</b>`)).join('') || kv('Channels', '—')}</ul></div>
+    <div class="opt"><h3 class="h">Channels</h3><ul class="terms">${ch.map(c => kv('#' + c.name, c.deferred ? 'Waiting for the next check (time ran out)' : c.ok ? 'OK' + (c.newest ? ' · last post ' + esc(when(c.newest)) : '') : `<b style="color:var(--red)">${esc(c.error || 'error')}</b>`)).join('') || kv('Channels', '—')}</ul></div>
     <div class="opt"><h3 class="h">Notifications</h3><ul class="terms">
       ${kv('Sending', h.kill && h.kill.on ? '<b style="color:var(--red)">Stopped (kill switch)</b>' : 'On')}
       ${kv('Accepted by push services', tried ? `${sent} of ${tried}` : '—')}
       ${kv('Expired · failed · uncertain', `${oc.expired || 0} · ${oc.failed || 0} · ${(oc.uncertain || 0) + (oc['uncertain-final'] || 0)}`)}
       ${kv('Removed devices (gone) · refused', `${oc.gone || 0} · ${oc.refused || 0}`)}
-      ${kv('Shown on your phone (receipts)', h.displayReceipts && h.displayReceipts.count ? `${h.displayReceipts.count} · median ${h.displayReceipts.medianSendToDisplayS} s after sending` : '—')}
+      ${kv('Shown on your phone (receipts)', h.displayReceipts && h.displayReceipts.count ? `${h.displayReceipts.alerts ?? h.displayReceipts.count} alerts` + (h.displayReceipts.medianSendToDisplayS != null ? ` · median ${h.displayReceipts.medianSendToDisplayS} s after sending` : '') + (h.displayReceipts.tests ? ` · ${h.displayReceipts.tests} tests` : '') : '—')}
+      ${h.scheduling ? kv('Check timing', `gap median ${h.scheduling.pollGapMedianS ?? '—'} s, max ${h.scheduling.pollGapMaxS ?? '—'} s · wake-up late by ${h.scheduling.alarmLateMs == null ? '—' : Math.round(h.scheduling.alarmLateMs / 100) / 10 + ' s'}`) : ''}
+      ${h.scheduling ? kv('Queue wait before sending', h.scheduling.queueAgeLastMs == null ? '—' : `last ${Math.round(h.scheduling.queueAgeLastMs / 100) / 10} s · max ${Math.round(h.scheduling.queueAgeMaxMs / 100) / 10} s`) : ''}
       ${kv('Time from message to sent', lat.length ? 'median ' + lat.sort((a, b) => a - b)[lat.length >> 1] + ' s (last ' + lat.length + ')' : '—')}
       ${kv('Waiting to send', String((h.outbox || []).length))}
       ${kv('Devices', `${h.devices.owner} yours · ${h.devices.members} members` + (h.devices.legacyNeedsReenable ? ` · <b>${h.devices.legacyNeedsReenable} need re-enable</b>` : ''))}
