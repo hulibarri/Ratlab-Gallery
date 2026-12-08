@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { Watcher } from '../src/index.js';
 import { loadConfig } from '../src/config.js';
 import { T0, K, sha, test, done, rig, addSub, users, fakePhone } from './rig.mjs';
+import { devId } from '../src/index.js';
 
 const SYN = '1000000000000000001';
 const STAGING = { DEPLOY_ENV: 'staging', DELIVERY_MODE: 'owner', PUBLIC_API_ORIGIN: 'https://staging-api.ratlabgolf.com', SITE_ORIGINS: 'https://ratlab-gallery-staging.pages.dev,https://staging.ratlabgolf.com' };
@@ -124,40 +125,73 @@ await test('phase 2: delayed test release fires on the server clock; results rep
   } finally { r.restore(); }
 });
 
-await test('automated test plan end to end with the REAL service worker: releases, reminders + tap, phone-blocked duplicate, server replay ignored, kill switch + expiry, phone-blocked expired alert', async () => {
+async function planRun(tapR3, staleDevice = false) {
   const r = await synRig({ DISPATCH_ENABLED: '1' });
+  const live = devId(((await r.w.s.get('subs')) || []).find(x => x.owner).endpoint);
+  if (staleDevice) await addSub(r, 'ratlab', true);              // a second owner registration that Apple accepts but no phone answers
   const phone = fakePhone({ onPost: async (u, init) => { const res = await r.w.fetch(new Request(String(u).replace(/^https:\/\/[^/]+/, 'https://api'), { method: 'POST', body: init.body })); return { ok: res.ok }; } });
-  const sent = []; const rp = r.w.repeatPayload.bind(r.w); r.w.repeatPayload = pend => { const x = rp(pend); r.payloads.push(x); return x; };
-  let seen = 0; const deliver = async () => { while (seen < r.payloads.length) await phone.push(r.payloads[seen++]); };
+  const rp = r.w.repeatPayload.bind(r.w); r.w.repeatPayload = (...a) => { const x = rp(...a); r.payloads.push(x); return x; };
+  const devOf = p => ((r.data.get(K('rids')) || []).find(x => x.rid === p.rid) || {}).dev;
+  let seen = 0; const deliver = async () => { while (seen < r.payloads.length) { const p = r.payloads[seen++]; if (!p.rid || devOf(p) === live || devOf(p) === undefined) await phone.push(p); } };
+  let tapped = false;
+  const st = await http(r)('/admin/testplan', { start: true, delayS: 0 }, 'tok-owner'); assert.equal(st.st, 200, JSON.stringify(st.j));
+  assert.equal((await http(r)('/admin/testplan', { start: true }, 'tok-owner')).st, 409, 'one plan at a time');
+  for (let t = T0; t <= T0 + 480000; t += 2500) {
+    r.setNow(t); await r.w.alarm(); await r.w.dispatch(); await r.w.repeatOwner(); await deliver();
+    if (tapR3 && !tapped && t >= T0 + 350000 + 40000) {                 // the owner taps the R3 banner on screen (real notificationclick path -> /ack)
+      const n = phone.shown.filter(x => !x.closed && x.data && x.data.ackId).pop(); assert.ok(n, 'an R3 banner with a tap target is on screen'); await phone.click(n); tapped = true;
+    }
+  }
+  const plan = (await http(r)('/admin/testplan', null, 'tok-owner', 'GET')).j.plan;
+  const res = (await http(r)('/admin/results', null, 'tok-owner', 'GET')).j;
+  return { r, phone, plan, res, live };
+}
+await test('automated test plan end to end with the REAL service worker and a real tap on R3: every outcome check passes (GPT phase 2 items 1-3)', async () => {
+  const { r, phone, plan, res } = await planRun(true);
   try {
-    const st = await http(r)('/admin/testplan', { start: true, delayS: 0 }, 'tok-owner'); assert.equal(st.st, 200, JSON.stringify(st.j));
-    assert.equal((await http(r)('/admin/testplan', { start: true }, 'tok-owner')).st, 409, 'one plan at a time');
-    for (let t = T0; t <= T0 + 430000; t += 2500) { r.setNow(t); await r.w.alarm(); await r.w.dispatch(); await r.w.repeatOwner(); await deliver(); }
-    const plan = (await http(r)('/admin/testplan', null, 'tok-owner', 'GET')).j.plan;
     assert.equal(plan.done, true); assert.equal(plan.outcome, 'completed', JSON.stringify(plan));
-    const res = (await http(r)('/admin/results', null, 'tok-owner', 'GET')).j;
-    const rel = plan.steps.filter(x => x.k === 'release').map(x => x.result);
-    assert.equal(rel.length, 3); assert.ok(rel.every(x => x.detected.length === 1), JSON.stringify(rel));
-    const ev = id => res.events.find(e => e.eid === id);
-    const R1 = ev(rel[0].detected[0]), R2 = ev(rel[1].detected[0]), R3 = ev(rel[2].detected[0]);
-    assert.equal(R1.firstDisplays, 1); assert.ok(R1.reminderDisplays.length >= 1, 'reminders shown: ' + JSON.stringify({ R1, rem: r.payloads.filter(p => p.rep > 1).map(p => ({ rep: p.rep, rid: p.rid, rcpt: !!p.rcpt })) })); assert.ok(R1.detectToShownMs != null && R1.detectToShownMs < 10000);
-    const acks = plan.steps.filter(x => x.k === 'ack').map(x => x.result), ack = acks[0]; assert.equal(ack.acked, true);
-    assert.equal(acks.length, 2); assert.equal(acks[1].acked, true, 'plan taps R3 too: ' + JSON.stringify(acks[1])); assert.equal(acks[1].event, rel[2].detected[0]);
-    assert.ok(Math.max(1, ...R3.reminderDisplays) <= acks[1].remindersBeforeAck + 1, 'R3 reminders stopped after the tap');
-    // reminders share the first alert's tag, so one banner per event stays on screen
+    assert.deepEqual(res.checks.failed, [], JSON.stringify(res.checks, null, 1)); assert.deepEqual(res.checks.unknown, []); assert.equal(res.checks.passed, 12);
+    const rel = plan.steps.filter(x => x.k === 'release').map(x => x.result), ev = id => res.events.find(e => e.eid === id);
+    const R1 = ev(rel[0].detected[0]), R3 = ev(rel[2].detected[0]);
+    assert.equal(R3.ack.by, 'tap'); assert.equal(plan.steps.find(x => x.k === 'ackFallback').result.by, 'tap');
+    assert.ok(R1.reminderSends.requests >= 1 && R3.reminderSends.requests >= 1, 'reminder sends are logged');
+    assert.ok(R3.reminderTimings.length >= 1 && R3.reminderTimings.every(x => x.sendToShownMs != null && x.sendToShownMs >= 0 && x.sendToShownMs < 10000), 'each reminder timed from its own send: ' + JSON.stringify(R3.reminderTimings));
+    const rids = new Set(r.payloads.filter(p => p.rep > 1).map(p => p.rid)); assert.equal(rids.size, r.payloads.filter(p => p.rep > 1).length, 'every reminder send has its own receipt id');
+    assert.equal(R1.maxOpenBanners, 1); assert.equal(R3.maxOpenBanners, 1);
     const openByTag = {}; for (const n of phone.shown.filter(n => !n.closed)) openByTag[n.tag] = (openByTag[n.tag] || 0) + 1;
     assert.ok(Object.values(openByTag).every(c => c === 1), 'each reminder replaces the previous banner (iOS stacks same-tag banners): ' + JSON.stringify(openByTag));
-    assert.ok(phone.shown.filter(n => n.closed).length >= 1, 'an earlier banner was closed by a reminder');
-    const lastRem = Math.max(...R1.reminderDisplays); assert.ok(lastRem <= ack.remindersBeforeAck + 1, 'reminders stopped after the tap');
-    assert.equal(R2.killOnAtDetection, true); assert.equal(R2.providerRequests, 0, 'kill switch: never sent'); assert.equal(R2.firstDisplays, 0);
-    assert.equal(R3.firstDisplays, 1);
-    const dup = res.events.find(e => e.eid.startsWith('probe-dup:')); assert.equal(dup.firstDisplays, 1); assert.deepEqual(dup.swBlocked, ['duplicate']); assert.equal(dup.providerRequests, 2);
-    const exp = res.events.find(e => e.eid.startsWith('probe-exp:')); assert.equal(exp.firstDisplays, 0); assert.deepEqual(exp.swBlocked, ['expired']);
-    assert.equal(plan.steps.find(x => x.k === 'replay').result.newAlerts, 0, 'replayed messages did not alert again');
-    assert.deepEqual(res.duplicates, []);
     assert.ok(phone.shown.some(n => /duplicate blocked/.test(n.title)) && phone.shown.some(n => /expired alert blocked/.test(n.title)), 'blocked probes are visible, never silent');
+    assert.equal(res.devices.length, 1); assert.equal(res.devices[0].likelyStale, false); assert.ok(res.devices[0].receipts > 0);
+    assert.ok(!JSON.stringify(res).includes('fcm.googleapis'), 'no endpoints in results');
     assert.equal((await r.w.killState()).on, false, 'kill switch restored');
     assert.equal(r.egress.filter(e => /discord/.test(e.host)).length, 0);
+  } finally { r.restore(); }
+});
+await test('stale owner registration (accepted, never reports back) is identified and removed by the plan; the active iPhone stays', async () => {
+  const { r, plan, res, live } = await planRun(true, true);
+  try {
+    const pr = plan.steps.find(x => x.k === 'pruneStale').result;
+    assert.equal(pr.removed.length, 1); assert.notEqual(pr.removed[0], live); assert.deepEqual(pr.active, [live]);
+    const owners = ((await r.w.s.get('subs')) || []).filter(x => x.owner); assert.equal(owners.length, 1); assert.equal(devId(owners[0].endpoint), live);
+    const st = res.devices.find(d => d.dev === pr.removed[0]); assert.ok(st && st.accepted >= 3 && st.receipts === 0);
+    assert.deepEqual(res.checks.failed, [], JSON.stringify(res.checks.failed));
+  } finally { r.restore(); }
+});
+await test('owner device admin: keepOnly removes the other owner registrations, never member devices; refuses an unknown device', async () => {
+  const r = await synRig({ DISPATCH_ENABLED: '1' });
+  try {
+    const b = await addSub(r, 'ratlab', true), keep = devId(b.endpoint);
+    assert.equal((await http(r)('/admin/devices', { keepOnly: 'dev-00000000' }, 'tok-owner')).st, 409);
+    const x = await http(r)('/admin/devices', { keepOnly: keep }, 'tok-owner'); assert.equal(x.st, 200); assert.equal(x.j.removed.length, 1); assert.equal(x.j.remaining, 1);
+    const subs = (await r.w.s.get('subs')) || []; assert.equal(subs.filter(s => s.owner).length, 1); assert.equal(subs.filter(s => !s.owner).length, 1, 'member device untouched');
+    const g = await http(r)('/admin/devices', null, 'tok-owner', 'GET'); assert.ok(!JSON.stringify(g.j).includes('googleapis.com/'), 'pseudonyms only');
+  } finally { r.restore(); }
+});
+await test('test plan without a real tap: the plan stops R3 itself and the check "R3 stopped by YOUR real tap" FAILS (completed is not passed)', async () => {
+  const { r, plan, res } = await planRun(false);
+  try {
+    assert.equal(plan.outcome, 'completed'); assert.equal(plan.steps.find(x => x.k === 'ackFallback').result.by, 'plan (no real tap)');
+    assert.deepEqual(res.checks.failed, ['R3 stopped by YOUR real tap']);
   } finally { r.restore(); }
 });
 await test('test plan: refused unless staging synthetic with owner alerts on; stops if the owner turns the kill switch on', async () => {

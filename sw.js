@@ -123,25 +123,30 @@ function callback(url, body) {
     ]).finally(() => { if (typeof clearTimeout === 'function') clearTimeout(t); });
   } catch (_) { return Promise.resolve(null); }
 }
+// iOS keeps every banner even with the same tag, so earlier banners of the event are closed first and one stays on screen.
+// The expiry is checked AGAIN after reading the open notifications (that read is asynchronous and can take time), right
+// before display (GPT phase 2 review, item 1). Returns false when the alert expired meanwhile; nothing is closed then.
 async function display(d) {
-  // iOS keeps every banner even with the same tag, so close the earlier one (e.g. the previous reminder) first:
-  // one alert stays on screen and the newest reminder replaces it.
-  try { for (const n of await self.registration.getNotifications({ tag: d.tag || 'drop' })) n.close(); } catch (_) {}
+  let open = [];
+  try { open = await self.registration.getNotifications({ tag: d.tag || 'drop' }); } catch (_) { open = []; }
+  if (await expired(d)) return false;
+  for (const n of open) { try { n.close(); } catch (_) {} }
   await self.registration.showNotification(d.title || 'RatLab Vault', {
     body: d.body || '', icon: 'apple-touch-icon.png', badge: 'brand/badge.png', tag: d.tag || 'drop', renotify: true,
     requireInteraction: d.level === 'live' || !!d.owner,
-    data: { url: d.url || '/#watch', link: d.link || '', ack: d.ack || '', ackId: d.ackId || '' },
+    data: { url: d.url || '/#watch', link: d.link || '', ack: d.ack || '', ackId: d.ackId || '', eid: d.eid || '', rep: d.rep || 1 },
   });
+  return true;
 }
 // The owner's receipt says what the service worker did with the push: shown (and whether it is then listed in
 // Notification Center), or deliberately blocked as a duplicate or as expired.
-const SW_RECEIPT_VERSION = 'sw-4.3.2b';
+const SW_RECEIPT_VERSION = 'sw-4.3.2c';
 async function receipt(d, outcome) {
   if (!(d.rcpt && d.rid)) return;
   const k = await clock(), shownAt = Date.now();
-  let listed = null;
-  if (outcome === 'shown') { try { listed = (await self.registration.getNotifications({ tag: d.tag || 'drop' })).length > 0; } catch (_) { listed = null; } }
-  await callback(d.rcpt, { eid: d.eid, rid: d.rid, rep: d.rep || 1, shownAt, off: k.off, outcome, listed, sw: SW_RECEIPT_VERSION });
+  let listed = null, open = null;                                              // open: banners of this event on screen now (1 = replaced, not stacked)
+  if (outcome === 'shown' || outcome === 'superseded') { try { open = (await self.registration.getNotifications({ tag: d.tag || 'drop' })).length; listed = open > 0; } catch (_) { listed = null; open = null; } }
+  await callback(d.rcpt, { eid: d.eid, rid: d.rid, rep: d.rep || 1, shownAt, off: k.off, outcome, listed, open, sw: SW_RECEIPT_VERSION });
 }
 // Staging test probes only (payload.probe is set only by the staging test plan): show a visible notice instead of nothing,
 // so a deliberately blocked test push is never a silent push (iOS revokes subscriptions after repeated silent pushes).
@@ -157,19 +162,38 @@ async function displayOnce(d) {
   const cl = await claimer(d.eid);
   if (cl.r === 'duplicate') return 'duplicate';
   if (await expired(d)) { await cl.drop(); return 'expired'; }                 // R4-4: rechecked after the claim, right before display
-  try { await display(d); }
+  let ok;
+  try { ok = await display(d); }
   catch (e) { await cl.drop(); throw e; }                                      // not shown: a resend may display
+  if (!ok) { await cl.drop(); return 'expired'; }                              // expired while reading open notifications
   await cl.shown();
   return 'shown';
 }
 
+// Owner reminders (rep > 1) skip the first-display claim (they are meant to repeat) but run in the SAME per-event queue,
+// so overlapping reminders replace each other one at a time. A reminder that arrives after a newer one is already on
+// screen does not go back to the older number: the newer banner is shown again instead (never a silent push).
+const lastRep = new Map();         // eid -> highest reminder number displayed by this worker
+async function reminder(d) {
+  if (await expired(d)) return 'expired';
+  const rep = d.rep || 1, top = lastRep.get(d.eid) || 0;
+  if (rep < top) {
+    let cur = null;
+    try { cur = (await self.registration.getNotifications({ tag: d.tag || 'drop' })).find(n => ((n.data || {}).rep || 0) >= rep) || null; } catch (_) { cur = null; }
+    if (cur) { if (!(await display({ ...d, title: cur.title, body: cur.body, rep: cur.data.rep }))) return 'expired'; return 'superseded'; }
+  }
+  if (!(await display(d))) return 'expired';
+  lastRep.set(d.eid, Math.max(top, rep)); if (lastRep.size > MAX) lastRep.delete(lastRep.keys().next().value);
+  return 'shown';
+}
 const chains = new Map();          // eid -> tail of the per-event queue in this worker
 function handle(d) {
   let run;
-  if (!d.eid || (d.owner && (d.rep || 1) > 1)) run = (async () => { if (await expired(d)) return 'expired'; await display(d); return 'shown'; })();
+  if (!d.eid) run = (async () => { if (await expired(d)) return 'expired'; return (await display(d)) ? 'shown' : 'expired'; })();
   else {
     const prev = chains.get(d.eid) || Promise.resolve();
-    run = prev.catch(() => {}).then(() => displayOnce(d));
+    const step = d.owner && (d.rep || 1) > 1 ? () => reminder(d) : () => displayOnce(d);
+    run = prev.catch(() => {}).then(step);
     chains.set(d.eid, run);
     run.catch(() => {}).then(() => { if (chains.get(d.eid) === run) chains.delete(d.eid); });
   }

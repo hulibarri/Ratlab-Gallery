@@ -25,13 +25,15 @@ const suites = [
   { name: 'v42', file: 'v42.test.mjs' },
   { name: 'v43', file: 'v43.test.mjs' },
   { name: 'config-policy', file: 'config-policy.test.mjs' },
+  { name: 'sw-reminders', file: 'sw-reminders.test.mjs' },
+  { name: 'gpt-phase2', file: 'gpt-phase2/reminder-regression.mjs', args: ['../sw.js'] },   // GPT's file, unchanged; takes the sw.js path
   ...(hasMiniflare ? [{ name: 'workerd', file: 'workerd.integration.mjs' }] : []),
   ...(args.includes('--with-load') ? [{ name: 'load', file: 'load.v43.mjs' }] : []),
 ];
 if (outDir) fs.mkdirSync(outDir, { recursive: true });
 let bad = 0; const summary = [];
 for (const s of suites) {
-  const r = spawnSync(process.execPath, ['--import', './test/test-env.mjs', 'test/' + s.file], { cwd: root, encoding: 'utf8', timeout: 20 * 60000 });
+  const r = spawnSync(process.execPath, ['--import', './test/test-env.mjs', 'test/' + s.file, ...(s.args || [])], { cwd: root, encoding: 'utf8', timeout: 20 * 60000 });
   const out = (r.stdout || '') + (r.stderr || '');
   if (outDir) fs.writeFileSync(path.join(outDir, s.name + '.txt'), out);
   const fails = [...out.matchAll(/^FAIL (.+)$/gm)].map(m => m[1].trim()), passes = (out.match(/^PASS /gm) || []).length;

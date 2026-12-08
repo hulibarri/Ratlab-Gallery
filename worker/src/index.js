@@ -54,17 +54,20 @@ const PLAN_STEPS = [
   [300000, 'killOff', 'kill switch off after R2 expired: R2 must stay unsent'],
   [320000, 'expiredProbe', 'an already-expired alert: the phone must block it'],
   [350000, 'release', 'R3: final release reaches the phone'],
-  [385000, 'ack', 'simulated tap on R3: reminders must stop'],
-  [420000, 'end', 'done'],
+  [440000, 'ackFallback', 'R3 is for YOUR real tap; if it is still repeating now, the plan taps it (recorded as not tapped)'],
+  [465000, 'pruneStale', 'remove an owner registration that Apple accepted 3+ times in this run but that never reported back, if another device did'],
+  [470000, 'end', 'done'],
 ];
 const QUARANTINE = 'quarantine:', QUARANTINED_ON_RESTORE = new Set(['outbox', 'pending', 'cursors']);
 const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;
-const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 200;
+const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 300, KEEP_SENDS = 400;
 const SHADOW_CHUNK = 200;
 const STALE_POLL_MS = 3 * 60000, DEAD_POLL_MS = 5 * 60000;
 const HIST_MIN_MS = 15000, HIST_JITTER_MS = 10000;
 const HIST_BREAK_EVERY = 40, HIST_BREAK_MS = 5 * 60000, HIST_BREAK_JITTER_MS = 5 * 60000;
 const OWNER_REPEAT_MS = 10000;
+// Device pseudonym for logs and reports: a short non-reversible hash of the push endpoint (never the endpoint itself).
+export function devId(endpoint) { let h = 0x811c9dc5; for (const c of String(endpoint || '')) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return 'dev-' + h.toString(16).padStart(8, '0'); }
 const OWNER_NAME = 'ratlab', OWNER_DISPLAY = 'RatLab';
 const SESSION_MS = 30 * 86400000;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -159,6 +162,7 @@ export class Watcher {
         const acks = ((await t.get(this.k('acks'))) || []).filter(x => x !== pend.event);
         acks.unshift(pend.event);                                   // never re-arm repeats for an acknowledged event
         await t.put(this.k('acks'), acks.slice(0, KEEP_ACKS)); await t.delete(this.k('pending'));
+        await t.put(this.k('ackLog'), [{ event: pend.event, at: Date.now(), by: 'tap', reminders: pend.n }, ...((await t.get(this.k('ackLog'))) || [])].slice(0, KEEP_ACKS));
         return true;
       });
       return json({ ok });
@@ -175,11 +179,12 @@ export class Watcher {
         const receivedAt = Date.now(), dev = Number(b.shownAt) || null, off = Number.isFinite(Number(b.off)) ? Number(b.off) : 0;
         const corrected = dev ? dev + off : null;
         const suspect = !corrected || corrected < known.sentAt - RECEIPT_TOLERANCE_MS || corrected > receivedAt + 5000;
-        const outcome = ['shown', 'duplicate', 'expired'].includes(b.outcome) ? b.outcome : 'shown', repN = Number(b.rep) || 1;
+        const outcome = ['shown', 'duplicate', 'expired', 'superseded'].includes(b.outcome) ? b.outcome : 'shown', repN = Number(b.rep) || 1;
+        const openN = Number.isInteger(b.open) && b.open >= 0 && b.open < 1000 ? b.open : null;
         // One receipt per send and reminder number. "shown" = the phone's service worker displayed it (listed: it was then
         // found in Notification Center); "duplicate"/"expired" = the service worker received it and deliberately blocked it.
         if (!rc.some(x => x.rid === b.rid && (x.rep || 1) === repN && (x.outcome || 'shown') === outcome)) rc.unshift({ eid: b.eid, rid: b.rid, kind: known.kind || null, test: !!known.test, probe: known.probe || null, sentAt: known.sentAt, shownAt: dev,
-          offsetMs: off, shownAtServer: suspect ? null : corrected, clockSuspect: suspect, receivedAt, rep: repN, outcome, listed: typeof b.listed === 'boolean' ? b.listed : null, sw: typeof b.sw === 'string' ? b.sw.slice(0, 20) : null });
+          offsetMs: off, shownAtServer: suspect ? null : corrected, clockSuspect: suspect, receivedAt, rep: repN, outcome, listed: typeof b.listed === 'boolean' ? b.listed : null, open: openN, dev: known.dev || null, sentRep: known.rep || null, sw: typeof b.sw === 'string' ? b.sw.slice(0, 20) : null });
         await t.put(this.k('receipts'), rc.slice(0, KEEP_RECEIPTS));
         return true;
       });
@@ -210,6 +215,19 @@ export class Watcher {
       if (p === '/admin/synthetic') return this.syntheticRun(req);
       if (p === '/admin/results') return json(await this.results());
       if (p === '/admin/testplan') return this.testPlan(req);
+      if (p === '/admin/devices') {                                  // owner devices by pseudonym; remove a stale one (GPT phase 2 item 3)
+        if (req.method !== 'POST') return json({ devices: (await this.results()).devices });
+        const b = await req.json().catch(() => ({})), keep = typeof b.keepOnly === 'string' ? b.keepOnly : null, drop = typeof b.remove === 'string' ? b.remove : null;
+        if (!keep && !drop) return json({ error: 'POST {"keepOnly":"dev-…"} or {"remove":"dev-…"}' }, 400);
+        const r = await this.tx(async t => {
+          const subs = (await t.get('subs')) || [], owners = subs.filter(x => x.owner);
+          if (keep && !owners.some(x => devId(x.endpoint) === keep)) return { error: 'This device is not registered for owner alerts. Turn alerts on here first.', st: 409 };
+          const gone = owners.filter(x => keep ? devId(x.endpoint) !== keep : devId(x.endpoint) === drop);
+          await t.put('subs', subs.filter(x => !gone.includes(x)));
+          return { ok: true, removed: gone.map(x => devId(x.endpoint)), remaining: owners.length - gone.length };
+        });
+        return json(r, r.st || 200);
+      }
       if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
       if (p === '/admin/kill' && req.method === 'POST') {
@@ -963,8 +981,11 @@ export class Watcher {
     for (const w of cfg.warnings) warnings.push(w);
     if (cfg.mode === 'off' && cfg.ok) { if (verdict === 'green') verdict = 'amber'; reasons.push('delivery mode is off: nothing is sent except scoped owner tests'); }
     // Display receipts: tests and alerts reported separately; times use the device clock corrected by its offset.
-    const rc = v.receipts || [], dispOf = list => list.filter(x => x.shownAtServer && x.sentAt).map(x => Math.round((x.shownAtServer - x.sentAt) / 1000)).sort((a, b) => a - b);
-    const disp = dispOf(rc.filter(x => !x.test)), dispTest = dispOf(rc.filter(x => x.test));
+    // GPT phase 2 item 3: first displays and reminders are timed separately, each from ITS OWN send; blocked outcomes excluded.
+    const rc = v.receipts || [], shownRc = rc.filter(x => (x.outcome || 'shown') === 'shown');
+    const dispOf = list => list.filter(x => x.shownAtServer && x.sentAt).map(x => Math.round((x.shownAtServer - x.sentAt) / 100) / 10).sort((a, b) => a - b);
+    const firstRc = shownRc.filter(x => (x.rep || 1) === 1), remRc = shownRc.filter(x => (x.rep || 1) > 1 && x.sentRep === x.rep);   // reminders with their own send time only
+    const disp = dispOf(firstRc.filter(x => !x.test)), dispTest = dispOf(firstRc.filter(x => x.test)), dispRem = dispOf(remRc);
     const l = v.live || {}, gaps = (l.pollGaps || []).slice().sort((a, b) => a - b);
     const scheduling = { alarms: l.alarms || 0, alarmLateMs: l.alarmLateMs ?? null, alarmLateMaxMs: l.alarmLateMaxMs ?? null,
       pollGapMedianS: gaps.length ? Math.round(gaps[gaps.length >> 1] / 1000) : null, pollGapMaxS: gaps.length ? Math.round(gaps[gaps.length - 1] / 1000) : null,
@@ -978,7 +999,8 @@ export class Watcher {
       outbox: (v.outbox || []).map(o => ({ id: o.id, kind: o.kind, audience: o.audience, at: o.at, expires: o.expires, superseded: o.superseded || null, killExempt: o.killExempt || null, del: Object.values(o.del) })),
       journal: v.journal || [], outcomes: v.outcomes || {}, decisions: (v.decisions || []).slice(0, 100),
       displayReceipts: { count: rc.length, alerts: rc.filter(x => !x.test).length, tests: rc.filter(x => x.test).length, clockSuspect: rc.filter(x => x.clockSuspect).length,
-        medianSendToDisplayS: disp.length ? disp[disp.length >> 1] : null, medianSendToDisplayTestS: dispTest.length ? dispTest[dispTest.length >> 1] : null,
+        firstAlertDisplays: disp.length, medianSendToDisplayS: disp.length ? disp[disp.length >> 1] : null, medianSendToDisplayTestS: dispTest.length ? dispTest[dispTest.length >> 1] : null,
+        reminderDisplays: dispRem.length, medianReminderSendToDisplayS: dispRem.length ? dispRem[dispRem.length >> 1] : null, blocked: rc.length - shownRc.length,
         note: 'A receipt means the phone displayed the alert. It is not evidence that a person saw it.', recent: rc.slice(0, 10) },
       episode: v.eng && v.eng.ep ? { cid: v.eng.ep.cid, state: v.eng.ep.state, open: v.eng.ep.open, last: v.eng.ep.last, live: v.eng.ep.live, heads: v.eng.ep.heads, event: v.eng.ep.event } : null,
       ownerRepeat: v.pending ? { event: v.pending.event, n: v.pending.n, expires: v.pending.expires } : null,
@@ -1185,11 +1207,28 @@ export class Watcher {
     const now = Date.now(), find = k => plan.steps.find(x => x.k === k && x.result);
     switch (st.k) {
       case 'release': { const r = await this.syntheticPost(now); return { detected: r.detected.map(d => d.id), killOn: (await this.killState()).on }; }
+      case 'pruneStale': {
+        const sends = ((await this.s.get(this.k('sends'))) || []).filter(x => x.at >= plan.start), rc = ((await this.s.get(this.k('receipts'))) || []).filter(x => x.receivedAt >= plan.start);
+        const stats = {}; for (const x of sends) { const d = stats[x.dev] = stats[x.dev] || { accepted: 0, receipts: 0 }; if (x.result === 'accepted') d.accepted++; }
+        for (const x of rc) if (x.dev && stats[x.dev]) stats[x.dev].receipts++;
+        const active = Object.keys(stats).filter(d => stats[d].receipts > 0), stale = Object.keys(stats).filter(d => stats[d].accepted >= 3 && stats[d].receipts === 0);
+        if (!active.length || !stale.length) return { removed: [], active, stats };
+        const removed = await this.tx(async t => { const subs = (await t.get('subs')) || [], gone = subs.filter(x => x.owner && stale.includes(devId(x.endpoint))); await t.put('subs', subs.filter(x => !gone.includes(x))); return gone.map(x => devId(x.endpoint)); });
+        return { removed, active, stats };
+      }
+      case 'ackFallback': {
+        const rel = plan.steps.filter(x => x.k === 'release' && x.result && x.result.detected).pop(), ev = rel && rel.result.detected[0];
+        const tap = ((await this.s.get(this.k('ackLog'))) || []).find(a => a.event === ev && a.by === 'tap');
+        if (tap) return { acked: true, by: 'tap', event: ev, at: tap.at, remindersBeforeAck: tap.reminders };
+        const r = await this.planStep({ k: 'ack' }, plan);
+        return { ...r, by: r.acked ? 'plan (no real tap)' : null, event: ev };
+      }
       case 'ack': {
         const pend = await this.s.get(this.k('pending')), rel = plan.steps.filter(x => x.k === 'release' && x.result && x.result.detected).pop();
         if (!pend || !rel || !rel.result.detected.includes(pend.event)) return { acked: false, why: 'no reminders running for the last release' };
-        await this.tx(async t => { const acks = ((await t.get(this.k('acks'))) || []).filter(x => x !== pend.event); acks.unshift(pend.event); await t.put(this.k('acks'), acks.slice(0, KEEP_ACKS)); await t.delete(this.k('pending')); });
-        return { acked: true, event: pend.event, remindersBeforeAck: pend.n };
+        await this.tx(async t => { const acks = ((await t.get(this.k('acks'))) || []).filter(x => x !== pend.event); acks.unshift(pend.event); await t.put(this.k('acks'), acks.slice(0, KEEP_ACKS)); await t.delete(this.k('pending'));
+          await t.put(this.k('ackLog'), [{ event: pend.event, at: Date.now(), by: 'plan', reminders: pend.n }, ...((await t.get(this.k('ackLog'))) || [])].slice(0, KEEP_ACKS)); });
+        return { acked: true, by: 'plan', event: pend.event, remindersBeforeAck: pend.n };
       }
       case 'dupFirst': case 'dupSecond': {
         const eid = 'probe-dup:' + plan.start;
@@ -1226,28 +1265,78 @@ export class Watcher {
   // Phase 2 results (owner only): per alert, when the release was posted, detected, first sent, and DISPLAYED on the phone
   // (device receipt, clock-corrected). No endpoints, keys or account data.
   async results() {
-    const [rc, syn, journal, outbox, alerts, plan, rids] = await Promise.all(['receipts', 'syn', 'journal', 'outbox', 'alerts', 'plan', 'rids'].map(n => this.s.get(this.k(n))));
+    const [rc0, syn, journal, outbox, alerts, plan, rids, sends0, ackLog0, subs0] = await Promise.all(['receipts', 'syn', 'journal', 'outbox', 'alerts', 'plan', 'rids', 'sends', 'ackLog'].map(n => this.s.get(this.k(n))).concat([this.s.get('subs')]));
+    const rc = rc0 || [], sendsAll = sends0 || [], ackLog = ackLog0 || [], subs = subs0 || [];
     const items = [...(journal || []), ...(outbox || [])], log = (syn && syn.log) || [];
     const sentBy = {}; for (const r of rids || []) (sentBy[r.eid] = sentBy[r.eid] || []).push(r);
-    const eids = new Set([...Object.keys(sentBy), ...(alerts || []).filter(a => a.channel === 'SYNTHETIC-TEST').map(a => a.id)]);
+    const eids = new Set([...Object.keys(sentBy), ...sendsAll.map(x => x.eid), ...(alerts || []).filter(a => a.channel === 'SYNTHETIC-TEST').map(a => a.id)]);
+    const med = a => { const x = a.filter(v => v != null).sort((p, q) => p - q); return x.length ? x[x.length >> 1] : null; };
     const events = [...eids].map(eid => {
-      const list = (rc || []).filter(x => x.eid === eid), its = items.filter(i => (i.eid || i.id) === eid), run = log.find(l => l.detected.includes(eid)) || null;
-      const shown = list.filter(x => (x.outcome || 'shown') === 'shown'), first = shown.filter(x => (x.rep || 1) === 1).sort((a, b) => (a.shownAtServer || a.receivedAt) - (b.shownAtServer || b.receivedAt))[0] || null;
-      const firstShownAt = first && first.shownAtServer || null, sends = sentBy[eid] || [];
+      const list = rc.filter(x => x.eid === eid), its = items.filter(i => (i.eid || i.id) === eid), run = log.find(l => l.detected.includes(eid)) || null;
+      const shown = list.filter(x => (x.outcome || 'shown') === 'shown'), firsts = shown.filter(x => (x.rep || 1) === 1);
+      const first = firsts.slice().sort((a, b) => (a.shownAtServer || a.receivedAt) - (b.shownAtServer || b.receivedAt))[0] || null;
+      const firstShownAt = first && first.shownAtServer || null, regs = sentBy[eid] || [], sends = sendsAll.filter(x => x.eid === eid);
+      const firstSends = sends.filter(x => x.rep === 1), remSends = sends.filter(x => x.rep > 1);
       const accepted = its.reduce((n, i) => n + (i.counts ? (i.counts.accepted || 0) : Object.values(i.del || {}).filter(d => d.state === 'accepted').length), 0);
-      return { eid, kind: (sends[0] || list[0] || {}).kind || (run ? 'live' : null), test: !!(sends[0] || {}).test, probe: (sends.find(x => x.probe) || {}).probe || null,
+      const ack = ackLog.find(a => a.event === eid) || null;
+      const reminderTimings = shown.filter(x => (x.rep || 1) > 1).map(x => ({ rep: x.rep, dev: x.dev || null, sendToShownMs: x.shownAtServer && x.sentRep === x.rep ? x.shownAtServer - x.sentAt : null })).sort((p, q) => p.rep - q.rep);
+      const byDev = {}; for (const x of sends) { const d = byDev[x.dev] = byDev[x.dev] || { sent: 0, accepted: 0, other: {} }; d.sent++; if (x.result === 'accepted') d.accepted++; else d.other[x.result + ' ' + x.status] = (d.other[x.result + ' ' + x.status] || 0) + 1; }
+      for (const x of list) { const d = byDev[x.dev || 'unknown'] = byDev[x.dev || 'unknown'] || { sent: 0, accepted: 0, other: {} }; d.receipts = (d.receipts || 0) + 1; }
+      return { eid, kind: (regs[0] || list[0] || {}).kind || (run ? 'live' : null), test: !!(regs[0] || {}).test, probe: (regs.find(x => x.probe) || {}).probe || null,
         postedAt: run ? run.postedAt : null, detectedAt: run ? run.detectedAt : (its[0] && its[0].created) || null, killOnAtDetection: run ? run.killOn : null,
-        providerRequests: sends.length, providerAccepted: accepted, expiredUnsent: its.some(i => i.counts ? (i.counts.expired || 0) > 0 && !accepted : false),
+        // Layer 1: provider. Every send (first and each reminder, each device) with its own status.
+        providerRequests: sends.length || regs.length, providerAccepted: sends.length ? sends.filter(x => x.result === 'accepted').length : accepted,
+        firstSends: { requests: firstSends.length, accepted: firstSends.filter(x => x.result === 'accepted').length }, reminderSends: { requests: remSends.length, accepted: remSends.filter(x => x.result === 'accepted').length },
+        notAccepted: sends.filter(x => x.result !== 'accepted').map(x => ({ rep: x.rep, dev: x.dev, status: x.status, result: x.result, at: x.at })),
+        expiredUnsent: its.some(i => i.counts ? (i.counts.expired || 0) > 0 && !accepted : false),
+        // Layer 2: the phone's service worker reported back (shown, or deliberately blocked).
         swReceipts: list.length, swBlocked: list.filter(x => x.outcome && x.outcome !== 'shown').map(x => x.outcome),
-        firstSentAt: sends.length ? Math.min(...sends.map(x => x.sentAt)) : null, firstShownAt, listedInNotificationCenter: first ? first.listed : null, clockSuspect: !!(first && first.clockSuspect), sw: first ? first.sw : null,
+        // Layer 3: displayed (clock-corrected) and then found in Notification Center; open = banners of this event on screen after it.
+        firstSentAt: firstSends.length ? Math.min(...firstSends.map(x => x.at)) : regs.length ? Math.min(...regs.map(x => x.sentAt)) : null, firstShownAt,
+        listedInNotificationCenter: first ? first.listed : null, maxOpenBanners: list.some(x => x.open != null) ? Math.max(...list.filter(x => x.open != null).map(x => x.open)) : null,
+        clockSuspect: !!(first && first.clockSuspect), sw: first ? first.sw : null,
         detectToShownMs: firstShownAt && run ? firstShownAt - run.detectedAt : null, postToShownMs: firstShownAt && run ? firstShownAt - run.postedAt : null,
         sendToShownMs: firstShownAt && first ? firstShownAt - first.sentAt : null,
-        firstDisplays: shown.filter(x => (x.rep || 1) === 1).length, reminderDisplays: shown.filter(x => (x.rep || 1) > 1).map(x => x.rep).sort((a, b) => a - b) };
+        firstDisplays: firsts.length, reminderDisplays: shown.filter(x => (x.rep || 1) > 1).map(x => x.rep).sort((a, b) => a - b), reminderTimings,
+        medianReminderSendToShownMs: med(reminderTimings.map(x => x.sendToShownMs)),
+        ack: ack ? { by: ack.by, at: ack.at, remindersBeforeAck: ack.reminders, reminderSendsStartedAfterAck: remSends.filter(x => x.at > ack.at).length } : null, byDevice: byDev };
     }).sort((a, b) => (a.firstSentAt || a.detectedAt || 0) - (b.firstSentAt || b.detectedAt || 0));
+    // Devices (pseudonyms only): which registrations actually report back. One that is accepted but never reports is likely stale.
+    const devs = {};
+    for (const x of subs.filter(x => x.owner)) devs[devId(x.endpoint)] = { dev: devId(x.endpoint), registered: true, added: x.added || null, name: x.name || null, service: (() => { try { const h = new URL(x.endpoint).hostname; return /apple\.com$/.test(h) ? 'apple' : /googleapis\.com$/.test(h) ? 'google' : /mozilla\.com$/.test(h) ? 'mozilla' : 'other'; } catch (_) { return null; } })() };
+    for (const x of sendsAll) { const d = devs[x.dev] = devs[x.dev] || { dev: x.dev, registered: false }; d.sends = (d.sends || 0) + 1; if (x.result === 'accepted') d.accepted = (d.accepted || 0) + 1; d.lastSendAt = Math.max(d.lastSendAt || 0, x.at); }
+    for (const x of rc) if (x.dev) { const d = devs[x.dev] = devs[x.dev] || { dev: x.dev, registered: false }; d.receipts = (d.receipts || 0) + 1; d.lastReceiptAt = Math.max(d.lastReceiptAt || 0, x.receivedAt || 0); }
+    const devices = Object.values(devs).map(d => ({ ...d, sends: d.sends || 0, accepted: d.accepted || 0, receipts: d.receipts || 0,
+      likelyStale: !!(d.registered && (d.accepted || 0) >= 3 && !(d.receipts || 0)) }));
     return { at: Date.now(), version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: this.cfg().deployEnv, mode: this.cfg().mode, dispatch: this.cfg().dispatch,
-      kill: await this.killState(), plan: plan || null, syntheticRuns: log, events,
+      repeat: { everyS: this.repeatMs() / 1000, max: this.repeatMax() || 'until tapped or expired' },
+      kill: await this.killState(), plan: plan || null, checks: plan ? this.planChecks(plan, events) : null, syntheticRuns: log, events, devices, acks: ackLog.slice(0, 20),
+      timing: { firstDisplayDetectToShownMs: events.filter(e => e.kind === 'live' && e.detectToShownMs != null).map(e => ({ eid: e.eid, ms: e.detectToShownMs })),
+        reminderSendToShownMedianMs: med(events.flatMap(e => e.reminderTimings.map(x => x.sendToShownMs))) },
       duplicates: events.filter(e => e.firstDisplays > 1).map(e => e.eid),
-      definitions: { providerAccepted: 'Apple push service returned 201 (queued for the phone)', swReceipts: 'the phone\'s service worker reported back', firstShownAt: 'the service worker displayed it (clock-corrected)', listedInNotificationCenter: 'after displaying, the service worker found it in Notification Center', visible: 'only the owner can confirm a person saw it' } };
+      definitions: { providerAccepted: 'Apple push service returned 201 (queued for the phone); counted per send, first and reminders separately', swReceipts: 'the phone\'s service worker reported back (shown, or blocked as duplicate/expired, or superseded by a newer reminder)', firstShownAt: 'the service worker displayed it (clock-corrected)', listedInNotificationCenter: 'after displaying, the service worker found it in Notification Center', maxOpenBanners: 'most banners of this event on screen at once, as counted by the service worker after each display (1 = replaced, not stacked)', visible: 'only the owner can confirm a person saw it' } };
+  }
+  // The plan's "completed" only means every step ran. These checks say whether each step produced the expected outcome.
+  planChecks(plan, events) {
+    const rel = plan.steps.filter(x => x.k === 'release').map(x => x.result || {}), ev = i => events.find(e => rel[i] && (rel[i].detected || []).includes(e.eid)) || null;
+    const step = k => (plan.steps.find(x => x.k === k) || {}).result || {}, R1 = ev(0), R2 = ev(1), R3 = ev(2);
+    const dup = events.find(e => e.eid === 'probe-dup:' + plan.start), exp = events.find(e => e.eid === 'probe-exp:' + plan.start);
+    const one = e => e && e.maxOpenBanners != null ? e.maxOpenBanners <= 1 : null;
+    const c = [
+      ['R1 detected and displayed once', !!(R1 && R1.firstDisplays === 1)],
+      ['R1 reminders stopped after the simulated tap (no reminder send started after it)', !!(R1 && R1.ack && R1.ack.reminderSendsStartedAfterAck === 0)],
+      ['R1 one banner on screen at a time', one(R1)],
+      ['duplicate: first copy shown once, second blocked by the phone', !!(dup && dup.firstDisplays === 1 && dup.swBlocked.includes('duplicate'))],
+      ['replay: no new alert', step('replay').newAlerts === 0],
+      ['R2 (kill switch on): detected, never sent, never shown', !!(R2 && R2.killOnAtDetection === true && R2.providerRequests === 0 && R2.firstDisplays === 0)],
+      ['expired probe: blocked by the phone, not shown', !!(exp && exp.firstDisplays === 0 && exp.swBlocked.includes('expired'))],
+      ['R3 detected and displayed once', !!(R3 && R3.firstDisplays === 1)],
+      ['R3 stopped by YOUR real tap', !!(R3 && R3.ack && R3.ack.by === 'tap')],
+      ['R3 no reminder send started after the tap', !!(R3 && R3.ack && R3.ack.reminderSendsStartedAfterAck === 0)],
+      ['R3 one banner on screen at a time', one(R3)],
+      ['plan finished and its own kill switch was restored', !!(plan.done && plan.outcome === 'completed')],
+    ].map(([name, pass]) => ({ name, pass }));
+    return { passed: c.filter(x => x.pass === true).length, failed: c.filter(x => x.pass === false).map(x => x.name), unknown: c.filter(x => x.pass === null).map(x => x.name), list: c };
   }
   async killState(t) {
     const k = (await (t || this.s).get(this.k('kill'))) || { on: false };
@@ -1437,7 +1526,7 @@ export class Watcher {
         if (acks.includes(item.id)) pend = null;                                              // acknowledged: never re-arm
         else if (!(pend && pend.event === item.id) && !(pend && pend.expires > now && pend.kind === 'live' && item.kind !== 'live')) {
           pend = { id: rid(), event: item.id, kind: item.kind, episode: item.episode, payload: { title: item.title, body: item.body, level: item.level, url: '/#watch', link: item.link },
-            start: now, expires: item.expires, next: now + OWNER_REPEAT_MS, n: 1, rid: att };      // rid: reminder receipts count per reminder number
+            start: now, expires: item.expires, next: now + this.repeatMs(), n: 1, rid: att };      // rid: reminder receipts count per reminder number
           puts[this.k('pending')] = pend;
         }
         if (pend && pend.event !== item.id) pend = null;
@@ -1445,7 +1534,7 @@ export class Watcher {
       // V4.3 (R4-6): EVERY owner send registers its receipt id (tests, info and alerts alike), whether or not it repeats.
       if (sub && sub.owner) {
         const rids = (await t.get(this.k('rids'))) || [];
-        rids.unshift({ rid: att, eid: item.eid || item.id, sentAt: now, kind: item.kind, test: item.kind === 'test' || !!item.killExempt, probe: item.probe || null });
+        rids.unshift({ rid: att, eid: item.eid || item.id, sentAt: now, kind: item.kind, test: item.kind === 'test' || !!item.killExempt, probe: item.probe || null, dev: devId(sub.endpoint), rep: 1 });
         puts[this.k('rids')] = rids.slice(0, KEEP_RECEIPTS);
       }
       // Queue age at claim (R4-3 metric): how long the item waited between being queued and this send starting.
@@ -1465,6 +1554,8 @@ export class Watcher {
       if (!d || d.att !== claim.att || d.state !== 'sending') return;                        // fenced: a newer attempt or sweep owns the row
       d.last = res.status; d.at = now; delete d.lease;
       const puts = {};
+      if (claim.sub && claim.sub.owner) puts[this.k('sends')] = [{ at: d.claimAt, done: now, eid: item.eid || item.id, item: item.id, rep: 1, dev: devId(claim.sub.endpoint), rid: claim.att, status: res.status, try: d.tries,
+        result: res.expired ? 'expired' : res.status >= 200 && res.status < 300 ? 'accepted' : res.status === 0 ? 'no answer' : 'refused' }, ...((await t.get(this.k('sends'))) || [])].slice(0, KEEP_SENDS);
       if (res.expired) d.state = 'expired';
       else if (res.status >= 200 && res.status < 300) d.state = 'accepted';
       else if (res.status === 404 || res.status === 410) {
@@ -1498,8 +1589,9 @@ export class Watcher {
     if (tg.sub && tg.sub.owner && pend && cfg.ackUrl) Object.assign(p, { owner: true, ack: cfg.ackUrl, ackId: pend.id, rep: 1, body: (item.body || '') + ' · Tap to stop' });
     return p;
   }
-  repeatPayload(pend) {        // event id + repeat ordinal + the event's own absolute expiry (never extended)
-    return { ...pend.payload, ...(pend.rid && this.cfg().receiptUrl ? { rcpt: this.cfg().receiptUrl, rid: pend.rid } : {}), owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: pend.event, eid: pend.event, exp: pend.expires,
+  repeatPayload(pend, sendRid) {        // event id + repeat ordinal + the event's own absolute expiry (never extended); each reminder send has its own receipt id
+    const r = sendRid || pend.rid;
+    return { ...pend.payload, ...(r && this.cfg().receiptUrl ? { rcpt: this.cfg().receiptUrl, rid: r } : {}), owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: pend.event, eid: pend.event, exp: pend.expires,
       body: `(${pend.n}) ` + (pend.payload.body || '') + ' · Tap to stop' };
   }
   // One provider request with a deadline. status 0 = thrown or timed out (acceptance unknown).
@@ -1533,7 +1625,8 @@ export class Watcher {
       const now = Date.now();
       if (now >= pend.expires || killOn || this.cfg().mode === 'off') { await t.delete(this.k('pending')); return null; }
       if (now < pend.next) return { next: pend.next };
-      pend.n++; pend.next = now + OWNER_REPEAT_MS; await t.put(this.k('pending'), pend);
+      if (this.repeatMax() && pend.n >= this.repeatMax() + 1) { await t.delete(this.k('pending')); return null; }   // optional cap (OWNER_REPEAT_MAX)
+      pend.n++; pend.next = now + this.repeatMs(); await t.put(this.k('pending'), pend);
       return { pend, send: true, next: pend.next };
     });
     if (!r) return null;
@@ -1541,21 +1634,31 @@ export class Watcher {
       const pend = r.pend;
       if (Math.floor((pend.expires - Date.now()) / 1000) >= 1) {
         const v = await this.vapid();
-        const payload = JSON.stringify(this.repeatPayload(pend));
         const owners = ((await this.s.get('subs')) || []).filter(s => s.owner && validEndpoint(s.endpoint));
         const f = (u, i) => this.bounded(u, i, this.deadline());
+        const log = [];                                                                   // GPT phase 2 item 3: every reminder send, per device
         await pool(owners, Number(this.env.SEND_CONCURRENCY) || SEND_CONCURRENCY, async s => {
-          const body = await encryptPayload(payload, s.keys.p256dh, s.keys.auth), auth = await vapidAuth(s.endpoint, v);
+          const sr = rid(), dev = devId(s.endpoint);
+          const body = await encryptPayload(JSON.stringify(this.repeatPayload(pend, sr)), s.keys.p256dh, s.keys.auth), auth = await vapidAuth(s.endpoint, v);
           if (!(await this.stillRepeating(pend))) return;                                 // re-checked after the crypto, right before sending
           const ttl = Math.floor((pend.expires - Date.now()) / 1000);
           if (ttl < 1) return;
-          await f(s.endpoint, pushInit(body, auth, 'high', ttl)).catch(() => null);
+          const at = Date.now(), res = await f(s.endpoint, pushInit(body, auth, 'high', ttl)).catch(() => null), status = res ? res.status : 0;
+          log.push({ at, done: Date.now(), eid: pend.event, item: pend.event, rep: pend.n, dev, rid: sr, status, try: 1,
+            result: status >= 200 && status < 300 ? 'accepted' : status === 0 ? 'no answer' : 'refused' });
+        });
+        if (log.length) await this.tx(async t => {
+          const rids = (await t.get(this.k('rids'))) || [];
+          for (const x of log) rids.unshift({ rid: x.rid, eid: x.eid, sentAt: x.at, kind: pend.kind, test: false, probe: null, dev: x.dev, rep: x.rep });
+          await t.put({ [this.k('rids')]: rids.slice(0, KEEP_RECEIPTS), [this.k('sends')]: [...log, ...((await t.get(this.k('sends'))) || [])].slice(0, KEEP_SENDS) });
         });
       }
     }
     const pend = await this.s.get(this.k('pending'));
     return pend ? Math.min(pend.next, pend.expires) : null;
   }
+  repeatMs() { const v = Number(this.env.OWNER_REPEAT_S); return Number.isInteger(v) && v >= 10 && v <= 120 ? v * 1000 : OWNER_REPEAT_MS; }
+  repeatMax() { const v = Number(this.env.OWNER_REPEAT_MAX); return Number.isInteger(v) && v >= 1 && v <= 50 ? v : 0; }   // 0 = until tapped or expired
   async stillRepeating(pend) {
     const now = Date.now();
     if (now >= pend.expires || this.cfg().mode === 'off' || (await this.killState()).on) return false;

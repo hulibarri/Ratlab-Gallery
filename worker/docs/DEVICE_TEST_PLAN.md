@@ -45,27 +45,30 @@ be swallowed by deduplication.
 
 **Phase 2 passes when** tests 10, 12 and 13 pass and no alert is ever shown twice.
 
-## Phase 2, automated (V4.3.2 test runner) - your part is one tap and one confirmation
+## Phase 2, automated (V4.3.2 test runner) - your part: one tap to start, one tap on R3
 1. Open **RatLab STAGING** from the Home Screen once (loads the new service worker), sign in as owner.
-2. Tap **Run automatic test (7 min)**, then lock the phone and leave it (Safari and the app closed).
-3. The server runs this by itself (offsets from start, 30 s after the tap):
+2. Tap **Run automatic test (8 min)**, then lock the phone and leave it (Safari and the app closed).
+3. About 6 minutes in, the R3 alert arrives: **tap it** (this tests the real tap path). If you miss it, the plan
+   stops R3 itself at 7:20 and the check "R3 stopped by YOUR real tap" is reported as failed.
+4. The server runs this by itself (offsets from start, 30 s after the tap):
    | Time | Step | What you should see |
    |---|---|---|
-   | 0:00 | Release R1 (simulated, isolated engine state) | R1 alert banner |
-   | 0:35 | Server acknowledges R1 | Reminders for R1 stop |
-   | 1:00 | Duplicate probe, first copy | "Staging duplicate check" once |
+   | 0:00 | Release R1 (simulated, isolated engine state) | R1 alert; reminders replace it (one banner) |
+   | 0:35 | Server acknowledges R1 (simulated tap) | R1 reminders stop |
+   | 1:00 | Duplicate probe, first copy | "Staging test: duplicate check" once |
    | 1:04 | Same alert id again | Only "Staging test: duplicate blocked" notice |
    | 1:20 | Replay old messages | Nothing (0 new alerts expected) |
    | 1:40 | Kill switch on (by test plan) | Nothing |
    | 1:45 | Release R2 while killed | **No** R2 banner (detected, held) |
    | 5:00 | Kill switch off | Nothing |
    | 5:20 | Expired alert probe | Only "Staging test: expired alert blocked" notice |
-   | 5:50 | Release R3 | R3 alert banner |
-   | 7:00 | End; kill restored only if the plan set it | - |
-4. About 8 minutes later, tell Claude once what you saw (or "all as listed").
-Everything else (provider acceptance, service worker receipt, shown time, Notification
-Center listing, duplicate/expired blocking, kill hold) is recorded automatically and read
-from `GET /admin/results`. The owner kill switch aborts the plan at any time.
+   | 5:50 | Release R3 | R3 alert, one banner that updates every 10 s: **tap it** |
+   | 7:20 | Fallback: plan stops R3 if not tapped | - |
+   | 7:45 | Remove a stale owner registration (Apple accepted 3+ sends, never reported back, while another device did) | - |
+   | 7:50 | End; kill restored only if the plan set it | - |
+5. Results: `GET /admin/results` has `checks` (12 pass/fail outcome checks; "completed" alone is not a pass),
+   every send per device and reminder number with its provider status, service worker receipts with the number of
+   banners on screen, and timings split into first display and reminders (each from its own send).
 
 ## Phase 3 (optional): real Discord, only after the bot is authorized
 - It needs the authorized bot (DISCORD_SETUP.md) and the secrets STAGING_DISCORD_TOKEN and STAGING_DISCORD_CHANNEL_ID.

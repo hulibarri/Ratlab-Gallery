@@ -2247,8 +2247,17 @@ async function dwSynthetic(delayS){
 }
 // Staging only: start the automatic phase-2 test plan on the server (about 7 minutes, no taps needed).
 async function dwPlan(){
-  try{ await dwCall('/admin/testplan', { start: true, delayS: 30 }); toast('Automatic test starts in 30 s · lock your phone now'); }
+  try{ await dwCall('/admin/testplan', { start: true, delayS: 30 }); toast('Automatic test starts in 30 s · lock your phone · tap the R3 alert about 6 min in'); }
   catch(e){ toast(/already running/.test(e.message) ? 'The automatic test is already running' : e.message); }
+  await dwHealthLoad(); renderWatch();
+}
+function dwDevId(ep){ let h = 0x811c9dc5; for (const c of String(ep || '')) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return 'dev-' + h.toString(16).padStart(8, '0'); }
+async function dwKeepThis(){
+  try{
+    const sub = await dwSub(); if(!sub){ toast('Turn on alerts on this iPhone first'); return; }
+    const r = await dwCall('/admin/devices', { keepOnly: dwDevId(sub.endpoint) });
+    toast(r.removed && r.removed.length ? 'Removed ' + r.removed.length + ' old device' + (r.removed.length > 1 ? 's' : '') : 'Nothing to remove');
+  }catch(e){ toast(e.message); }
   await dwHealthLoad(); renderWatch();
 }
 async function dwPlanAbort(){
@@ -2291,17 +2300,18 @@ function dwHealthPanel(){
       ${kv('Accepted by push services', tried ? `${sent} of ${tried}` : '—')}
       ${kv('Expired · failed · uncertain', `${oc.expired || 0} · ${oc.failed || 0} · ${(oc.uncertain || 0) + (oc['uncertain-final'] || 0)}`)}
       ${kv('Removed devices (gone) · refused', `${oc.gone || 0} · ${oc.refused || 0}`)}
-      ${kv('Shown on your phone (receipts)', h.displayReceipts && h.displayReceipts.count ? `${h.displayReceipts.alerts ?? h.displayReceipts.count} alerts` + (h.displayReceipts.medianSendToDisplayS != null ? ` · median ${h.displayReceipts.medianSendToDisplayS} s after sending` : '') + (h.displayReceipts.tests ? ` · ${h.displayReceipts.tests} tests` : '') : '—')}
+      ${kv('Shown on your phone (receipts)', h.displayReceipts && h.displayReceipts.count ? `${h.displayReceipts.firstAlertDisplays ?? h.displayReceipts.alerts ?? h.displayReceipts.count} alerts` + (h.displayReceipts.medianSendToDisplayS != null ? ` · first alert median ${h.displayReceipts.medianSendToDisplayS} s after sending` : '') + (h.displayReceipts.medianReminderSendToDisplayS != null ? ` · reminders median ${h.displayReceipts.medianReminderSendToDisplayS} s` : '') + (h.displayReceipts.tests ? ` · ${h.displayReceipts.tests} tests` : '') : '—')}
       ${h.scheduling ? kv('Check timing', `gap median ${h.scheduling.pollGapMedianS ?? '—'} s, max ${h.scheduling.pollGapMaxS ?? '—'} s · wake-up late by ${h.scheduling.alarmLateMs == null ? '—' : Math.round(h.scheduling.alarmLateMs / 100) / 10 + ' s'}`) : ''}
       ${h.scheduling ? kv('Queue wait before sending', h.scheduling.queueAgeLastMs == null ? '—' : `last ${Math.round(h.scheduling.queueAgeLastMs / 100) / 10} s · max ${Math.round(h.scheduling.queueAgeMaxMs / 100) / 10} s`) : ''}
       ${kv('Time from message to sent', lat.length ? 'median ' + lat.sort((a, b) => a - b)[lat.length >> 1] + ' s (last ' + lat.length + ')' : '—')}
       ${kv('Waiting to send', String((h.outbox || []).length))}
       ${h.testPlan ? kv('Automatic test', h.testPlan.done ? `finished ${when(h.testPlan.finishedAt)} · ${esc(h.testPlan.outcome || '')}` : Date.now() < h.testPlan.start ? `starts in ${Math.max(0, Math.round((h.testPlan.start - Date.now()) / 1000))} s · lock your phone` : `running · step ${h.testPlan.stepsDone + 1} of ${h.testPlan.steps}: ${esc(h.testPlan.next || '')}`) : ''}
+      ${h.devices.owner > 1 ? kv('Your devices', `${h.devices.owner} registered · <button class="btn" style="padding:4px 10px;font-size:12px" onclick="dwKeepThis()">Keep only this iPhone</button>`) : ''}
       ${kv('Devices', `${h.devices.owner} yours · ${h.devices.members} members` + (h.devices.legacyNeedsReenable ? ` · <b>${h.devices.legacyNeedsReenable} need re-enable</b>` : ''))}
     </ul></div>
     ${jr.length ? `<div class="opt"><h3 class="h">Recent alerts</h3><ul class="terms">${jr.map(j => kv(when(j.observed || j.created) + ' · ' + j.kind, Object.entries(j.counts).map(([k, n]) => esc(n + ' ' + k)).join(', ') + (j.resent ? ' · ' + j.resent + ' resent' : ''))).join('')}</ul></div>` : ''}
     ${(h.warnings || []).length ? `<div class="warn"><b>Needs attention:</b><ul class="bul">${h.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
-    <div class="dw-row wrap" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">${h.kill && h.kill.on ? 'Run test release (detect only, no alert)' : 'Run test release'}</button><button class="btn" onclick="dwSynthetic(30)">Test release in 30 s</button>${h.testPlan && !h.testPlan.done ? `<button class="btn" onclick="dwPlanAbort()">Stop automatic test</button>` : `<button class="btn red" onclick="dwPlan()">Run automatic test (7 min)</button>`}` : ''}</div>
+    <div class="dw-row wrap" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">${h.kill && h.kill.on ? 'Run test release (detect only, no alert)' : 'Run test release'}</button><button class="btn" onclick="dwSynthetic(30)">Test release in 30 s</button>${h.testPlan && !h.testPlan.done ? `<button class="btn" onclick="dwPlanAbort()">Stop automatic test</button>` : `<button class="btn red" onclick="dwPlan()">Run automatic test (8 min)</button>`}` : ''}</div>
     <p class="note" style="margin-top:6px">“Accepted” means Apple or Google took the alert. It can't prove the phone showed it.</p>
   </details>`;
 }

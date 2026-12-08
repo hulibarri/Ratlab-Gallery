@@ -87,11 +87,12 @@ export function fakePhone(o = {}) {
   let failShow = o.failShow || 0;
   const self = { caches, indexedDB: o.indexedDB || undefined, addEventListener: (t, f) => { handlers[t] = f; },
     registration: { showNotification: async (title, opt) => { await asyncTick(); if (failShow > 0) { failShow--; throw new Error('show failed'); } shown.push({ title, ...opt, closed: false }); }, getNotifications: async (f = {}) => shown.filter(n => !n.closed && (!f.tag || n.tag === f.tag)).map(n => ({ tag: n.tag, close() { n.closed = true; } })) },
-    skipWaiting() {}, clients: { claim() {}, matchAll: async () => [] } };
+    skipWaiting() {}, clients: { claim() {}, matchAll: async () => [], openWindow: async () => null } };
   class Response { constructor(b) { this.b = b; } async text() { return String(this.b); } }
   const swPath = ['../../sw.js', '../../site/sw.js'].map(x => new URL(x, import.meta.url)).find(u => fs.existsSync(u));   // repo layout, or the review package layout
   vm.runInNewContext(fs.readFileSync(swPath, 'utf8'), { self, caches, Response, fetch: async (u, init) => { posts.push({ u, body: init && init.body }); if (o.callbackHang) return new Promise((_, rej) => { if (init && init.signal) init.signal.addEventListener('abort', () => rej(new Error('aborted'))); }); if (o.callbackFails) throw new Error('offline'); if (o.onPost) return o.onPost(u, init); return {}; },
     Date, encodeURIComponent, String, Number, JSON, Math, Map, Promise, setTimeout, clearTimeout, AbortController, console });
   return { shown, posts, stores, evict: () => stores.clear(), setOffset: ms => { stores.set('rlg-clock', new Map([['/offset', new Response(String(ms))]])); },
+    async click(n) { let p; await handlers.notificationclick({ notification: { ...n, close() { n.closed = true; } }, waitUntil: x => { p = x; } }); await p; },
     async push(payload) { let p; await handlers.push({ data: { json: () => payload, text: () => JSON.stringify(payload) }, waitUntil: x => { p = x; } }); await p; } };
 }
