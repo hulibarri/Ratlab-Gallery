@@ -41,8 +41,8 @@ jobs:
           OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
           echo "::add-mask::$SK"; echo "::add-mask::$OK"
           echo "SIGNAL_KEY=$SK" >> "$GITHUB_ENV"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"
-          # The token was piped in from Windows: strip CR/LF and stray spaces (value never printed).
-          if [ -n "$FLY_API_TOKEN" ]; then FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"; echo "fly token present (${#FT} chars, prefix ${FT:0:5})"; else echo "fly token not set yet: orchestrator deploys, Fly steps skipped"; fi
+          # The token was piped in from Windows PowerShell: strip the UTF-8 BOM, CR/LF and stray spaces (value never printed).
+          if [ -n "$FLY_API_TOKEN" ]; then FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"; echo "fly token present (${#FT} chars, prefix ${FT:0:5})"; else echo "fly token not set yet: orchestrator deploys, Fly steps skipped"; fi
       - name: Deploy orchestrator Worker
         working-directory: sc-orchestrator
         run: |

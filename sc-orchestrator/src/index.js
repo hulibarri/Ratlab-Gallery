@@ -18,7 +18,7 @@ export async function signedHeaders(key, body, ts = Date.now()) {
 }
 
 function flyClient(env) {
-  const tok = String(env.FLY_API_TOKEN || '').trim();
+  const tok = String(env.FLY_API_TOKEN || '').replace(/^\uFEFF/, '').trim();
   // macaroon tokens from `fly tokens create` start with "FlyV1 " and are sent as-is; older personal tokens use Bearer
   const h = { Authorization: tok.startsWith('FlyV1 ') ? tok : `Bearer ${tok}`, 'content-type': 'application/json' };
   const base = `${FLY_API}/apps/${env.FLY_APP}/machines`;
