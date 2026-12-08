@@ -1,0 +1,156 @@
+{
+ "at": 1796765299862,
+ "version": "4.3.2",
+ "commit": "96ef1b059a45ccf061beefe97ff04da8ff9a16c7",
+ "verdict": "amber",
+ "reasons": [],
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": null
+ },
+ "config": {
+  "deployEnv": "staging",
+  "deliveryMode": "owner",
+  "dispatch": "on",
+  "source": "synthetic",
+  "ok": true
+ },
+ "displayReceipts": {
+  "count": 4,
+  "alerts": 0,
+  "tests": 4,
+  "clockSuspect": 0,
+  "medianSendToDisplayS": null,
+  "medianSendToDisplayTestS": 1,
+  "note": "A receipt means the phone displayed the alert. It is not evidence that a person saw it.",
+  "recent": [
+   {
+    "eid": "test:1796763569896",
+    "rid": "-MQjozvkZLoOb8gM",
+    "kind": "test",
+    "test": true,
+    "sentAt": 1796763569896,
+    "shownAt": 1796763570708,
+    "offsetMs": 57,
+    "shownAtServer": 1796763570765,
+    "clockSuspect": false,
+    "receivedAt": 1796763571035,
+    "rep": 1
+   },
+   {
+    "eid": "test:1796763566708",
+    "rid": "72gEzK3gP4aXd3Y8",
+    "kind": "test",
+    "test": true,
+    "sentAt": 1796763566708,
+    "shownAt": 1796763567525,
+    "offsetMs": 57,
+    "shownAtServer": 1796763567582,
+    "clockSuspect": false,
+    "receivedAt": 1796763567757,
+    "rep": 1
+   },
+   {
+    "eid": "test:1796763559819",
+    "rid": "RlMaC2G-FUAG8zEu",
+    "kind": "test",
+    "test": true,
+    "sentAt": 1796763559819,
+    "shownAt": 1796763560891,
+    "offsetMs": 179,
+    "shownAtServer": 1796763561070,
+    "clockSuspect": false,
+    "receivedAt": 1796763561109,
+    "rep": 1
+   },
+   {
+    "eid": "test:1796763350905",
+    "rid": "YMzY_TOv2FizijDK",
+    "kind": "test",
+    "test": true,
+    "sentAt": 1796763351005,
+    "shownAt": 1796763351754,
+    "offsetMs": 100,
+    "shownAtServer": 1796763351854,
+    "clockSuspect": false,
+    "receivedAt": 1796763351981,
+    "rep": 1
+   }
+  ]
+ },
+ "outcomes": {
+  "accepted": 4,
+  "expired": 1
+ },
+ "devices": {
+  "owner": 2,
+  "members": 0
+ },
+ "scheduling": {
+  "alarms": 120,
+  "alarmLateMs": 0,
+  "alarmLateMaxMs": 1,
+  "pollGapMedianS": 50,
+  "pollGapMaxS": 60,
+  "queueAgeLastMs": 0,
+  "queueAgeMaxMs": 100,
+  "deliverySlices": 42,
+  "sliceMaxMs": 217,
+  "lastSliceSent": 0,
+  "lastSliceHeld": 0,
+  "expiryLosses": 1
+ },
+ "journal": [
+  {
+   "id": "Rmxf6nij8:live",
+   "kind": "live",
+   "created": 1796763598644,
+   "observed": 1796763594644,
+   "counts": {
+    "expired": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763569896",
+   "kind": "test",
+   "created": 1796763569896,
+   "observed": 1796763569896,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763566708",
+   "kind": "test",
+   "created": 1796763566708,
+   "observed": 1796763566708,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763559819",
+   "kind": "test",
+   "created": 1796763559819,
+   "observed": 1796763559819,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763350905",
+   "kind": "test",
+   "created": 1796763350905,
+   "observed": 1796763350905,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  }
+ ]
+}
