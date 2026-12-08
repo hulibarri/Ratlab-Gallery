@@ -1,0 +1,438 @@
+{
+ "at": 1796765893737,
+ "version": "4.3.2",
+ "commit": "96ef1b059a45ccf061beefe97ff04da8ff9a16c7",
+ "deployEnv": "staging",
+ "mode": "owner",
+ "dispatch": "on",
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796765689531
+ },
+ "plan": {
+  "id": "plan-1796765389517",
+  "start": 1796765389517,
+  "steps": [
+   {
+    "at": 1796765389517,
+    "k": "release",
+    "label": "R1: detected release reaches the locked phone; reminders follow",
+    "done": true,
+    "ranAt": 1796765389517,
+    "result": {
+     "detected": [
+      "Rmxf7pwdp:live"
+     ],
+     "killOn": false
+    }
+   },
+   {
+    "at": 1796765424517,
+    "k": "ack",
+    "label": "simulated tap on R1: reminders must stop",
+    "done": true,
+    "ranAt": 1796765424534,
+    "result": {
+     "acked": true,
+     "event": "Rmxf7pwdp:live",
+     "remindersBeforeAck": 1
+    }
+   },
+   {
+    "at": 1796765449517,
+    "k": "dupFirst",
+    "label": "duplicate check, first copy: shown",
+    "done": true,
+    "ranAt": 1796765449540,
+    "result": {
+     "eid": "probe-dup:1796765389517"
+    }
+   },
+   {
+    "at": 1796765453517,
+    "k": "dupSecond",
+    "label": "duplicate check, second copy under the same event id: the phone must block it",
+    "done": true,
+    "ranAt": 1796765453517,
+    "result": {
+     "eid": "probe-dup:1796765389517"
+    }
+   },
+   {
+    "at": 1796765469517,
+    "k": "replay",
+    "label": "the same Discord messages read twice: the server must not alert again",
+    "done": true,
+    "ranAt": 1796765469517,
+    "result": {
+     "replayed": 4,
+     "newAlerts": 0
+    }
+   },
+   {
+    "at": 1796765489517,
+    "k": "killOn",
+    "label": "kill switch on",
+    "done": true,
+    "ranAt": 1796765489517,
+    "result": {
+     "kill": true
+    }
+   },
+   {
+    "at": 1796765494517,
+    "k": "release",
+    "label": "R2 while the kill switch is on: detected, never sent",
+    "done": true,
+    "ranAt": 1796765494517,
+    "result": {
+     "detected": [
+      "Rmxf7s5ed:live"
+     ],
+     "killOn": true
+    }
+   },
+   {
+    "at": 1796765689517,
+    "k": "killOff",
+    "label": "kill switch off after R2 expired: R2 must stay unsent",
+    "done": true,
+    "ranAt": 1796765689531,
+    "result": {
+     "kill": false
+    }
+   },
+   {
+    "at": 1796765709517,
+    "k": "expiredProbe",
+    "label": "an already-expired alert: the phone must block it",
+    "done": true,
+    "ranAt": 1796765709517,
+    "result": {
+     "eid": "probe-exp:1796765389517"
+    }
+   },
+   {
+    "at": 1796765739517,
+    "k": "release",
+    "label": "R3: final release reaches the phone",
+    "done": true,
+    "ranAt": 1796765739561,
+    "result": {
+     "detected": [
+      "Rmxf7xeh5:live"
+     ],
+     "killOn": false
+    }
+   },
+   {
+    "at": 1796765809517,
+    "k": "end",
+    "label": "done",
+    "done": true,
+    "ranAt": 1796765809517,
+    "result": {
+     "ok": true
+    }
+   }
+  ],
+  "done": true,
+  "notes": [],
+  "finishedAt": 1796765809517,
+  "outcome": "completed"
+ },
+ "syntheticRuns": [
+  {
+   "run": 2,
+   "postedAt": 1796765389517,
+   "detectedAt": 1796765389517,
+   "detected": [
+    "Rmxf7pwdp:live"
+   ],
+   "killOn": false
+  },
+  {
+   "run": 3,
+   "postedAt": 1796765494517,
+   "detectedAt": 1796765494517,
+   "detected": [
+    "Rmxf7s5ed:live"
+   ],
+   "killOn": true
+  },
+  {
+   "run": 4,
+   "postedAt": 1796765739561,
+   "detectedAt": 1796765739561,
+   "detected": [
+    "Rmxf7xeh5:live"
+   ],
+   "killOn": false
+  }
+ ],
+ "events": [
+  {
+   "eid": "test:1796763350905",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763350905,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763351005,
+   "firstShownAt": 1796763351854,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 849,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "test:1796763559819",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763559819,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763559819,
+   "firstShownAt": 1796763561070,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1251,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "test:1796763566708",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763566708,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763566708,
+   "firstShownAt": 1796763567582,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 874,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "test:1796763569896",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763569896,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763569896,
+   "firstShownAt": 1796763570765,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 869,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "Rmxf6nij8:live",
+   "kind": null,
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763598644,
+   "killOnAtDetection": null,
+   "providerRequests": 0,
+   "providerAccepted": 0,
+   "expiredUnsent": true,
+   "swReceipts": 0,
+   "swBlocked": [],
+   "firstSentAt": null,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "Rmxf7pwdp:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796765389517,
+   "detectedAt": 1796765389517,
+   "killOnAtDetection": false,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "expiredUnsent": false,
+   "swReceipts": 2,
+   "swBlocked": [],
+   "firstSentAt": 1796765389517,
+   "firstShownAt": 1796765390924,
+   "listedInNotificationCenter": true,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2",
+   "detectToShownMs": 1407,
+   "postToShownMs": 1407,
+   "sendToShownMs": 1407,
+   "firstDisplays": 1,
+   "reminderDisplays": [
+    2
+   ]
+  },
+  {
+   "eid": "probe-dup:1796765389517",
+   "kind": "test",
+   "test": true,
+   "probe": "duplicate",
+   "postedAt": null,
+   "detectedAt": 1796765449540,
+   "killOnAtDetection": null,
+   "providerRequests": 4,
+   "providerAccepted": 2,
+   "expiredUnsent": false,
+   "swReceipts": 2,
+   "swBlocked": [
+    "duplicate"
+   ],
+   "firstSentAt": 1796765449540,
+   "firstShownAt": 1796765450368,
+   "listedInNotificationCenter": true,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 828,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "Rmxf7s5ed:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796765494517,
+   "detectedAt": 1796765494517,
+   "killOnAtDetection": true,
+   "providerRequests": 0,
+   "providerAccepted": 0,
+   "expiredUnsent": true,
+   "swReceipts": 0,
+   "swBlocked": [],
+   "firstSentAt": null,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "probe-exp:1796765389517",
+   "kind": "test",
+   "test": true,
+   "probe": "expired",
+   "postedAt": null,
+   "detectedAt": 1796765709517,
+   "killOnAtDetection": null,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [
+    "expired"
+   ],
+   "firstSentAt": 1796765709517,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "Rmxf7xeh5:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796765739561,
+   "detectedAt": 1796765739561,
+   "killOnAtDetection": false,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "expiredUnsent": false,
+   "swReceipts": 16,
+   "swBlocked": [],
+   "firstSentAt": 1796765739561,
+   "firstShownAt": 1796765740533,
+   "listedInNotificationCenter": true,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2",
+   "detectToShownMs": 972,
+   "postToShownMs": 972,
+   "sendToShownMs": 972,
+   "firstDisplays": 1,
+   "reminderDisplays": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  }
+ ],
+ "duplicates": [],
+ "definitions": {
+  "providerAccepted": "Apple push service returned 201 (queued for the phone)",
+  "swReceipts": "the phone's service worker reported back",
+  "firstShownAt": "the service worker displayed it (clock-corrected)",
+  "listedInNotificationCenter": "after displaying, the service worker found it in Notification Center",
+  "visible": "only the owner can confirm a person saw it"
+ }
+}
