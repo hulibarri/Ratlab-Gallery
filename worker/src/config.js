@@ -13,7 +13,18 @@
 //                         staging: must NOT be a production origin. Never hard-coded in the delivery code.
 //   SITE_ORIGINS          comma-separated site origins allowed by CORS. staging must not list a production site.
 //   ENGINE_CANDIDATE      A (default) | B | C
+//   DISPATCH_ENABLED      "1" = ordinary sending allowed. "0" or unset = stopped (scoped owner tests still work).
+//                         Any other value is a configuration error (V4.3.1, R5-1: only an exact "1" opts in).
+//   MEMBER_DEVICE_CAP     member devices admitted for delivery, 1-100 (default 100). Above it, members mode is held at
+//                         owner-only with a red warning, and new member devices are refused at /subscribe.
+//   ALLOW_RESTORE         "1" is required in EVERY environment for /admin/restore (R5-3).
 export const PROD_API = 'https://api.ratlabgolf.com';
+// V4.3.1 (R5-4): staging may call back ONLY to the approved staging API, and serve ONLY the approved staging sites.
+export const STAGING_API = 'https://staging-api.ratlabgolf.com';
+export const STAGING_SITES = ['https://staging.ratlabgolf.com', 'https://ratlab-gallery-staging.pages.dev'];
+// V4.3.1 capacity gate: member delivery is admitted only up to this many member devices until per-device delivery rows
+// and wider fan-out exist (load test: 1,000 devices on a slow push service lost 654 alerts to expiry).
+export const MEMBER_DEVICE_HARD_CAP = 100;
 export const PROD_SITES = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const PROD_HOSTS = new Set([PROD_API, ...PROD_SITES].map(o => new URL(o).hostname));
 const RANK = { off: 0, owner: 1, members: 2 };
@@ -50,7 +61,7 @@ export function loadConfig(env0 = {}) {
   if (!shadow) {
     if (!apiOrigin) errors.push('PUBLIC_API_ORIGIN must be an https origin with no path');
     else if (deployEnv === 'production' && apiOrigin !== PROD_API) errors.push(`production PUBLIC_API_ORIGIN must be ${PROD_API}`);
-    else if (deployEnv === 'staging' && isProd(apiOrigin)) errors.push('staging PUBLIC_API_ORIGIN points at production');
+    else if (deployEnv === 'staging' && apiOrigin !== STAGING_API) errors.push(`staging PUBLIC_API_ORIGIN must be exactly ${STAGING_API}`);
   }
   const listed = String(env.SITE_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
   let siteOrigins = listed.map(origin).filter(Boolean);
@@ -59,14 +70,26 @@ export function loadConfig(env0 = {}) {
   if (deployEnv === 'staging') {
     if (!siteOrigins.length) errors.push('staging needs SITE_ORIGINS (the staging site)');
     if (siteOrigins.some(isProd)) errors.push('staging SITE_ORIGINS lists a production site');
+    else if (siteOrigins.some(o => !STAGING_SITES.includes(o))) errors.push('staging SITE_ORIGINS may only list ' + STAGING_SITES.join(', '));
   }
 
+  // Dispatch switch (R5-1): exact opt-in
+  const dv = env.DISPATCH_ENABLED;   // exact STRING "1": " 1", "true", 1 (a TOML number) are not consent
+  const dispatch = dv === '1' ? 'on' : dv === '0' ? 'off' : (dv == null || dv === '') ? 'unset' : 'invalid';
+  if (dispatch === 'invalid') errors.push(`DISPATCH_ENABLED must be "0" or "1" (got "${dv}")`);
+  if (dispatch === 'unset' && !shadow) warnings.push('DISPATCH_ENABLED is not set: ordinary sending is off (scoped owner tests still work).');
+  // Capacity gate
+  const cv = env.MEMBER_DEVICE_CAP == null || String(env.MEMBER_DEVICE_CAP).trim() === '' ? MEMBER_DEVICE_HARD_CAP : Number(env.MEMBER_DEVICE_CAP);
+  let memberCap = MEMBER_DEVICE_HARD_CAP;
+  if (!Number.isInteger(cv) || cv < 1) errors.push('MEMBER_DEVICE_CAP must be a whole number from 1 to ' + MEMBER_DEVICE_HARD_CAP);
+  else if (cv > MEMBER_DEVICE_HARD_CAP) { warnings.push(`MEMBER_DEVICE_CAP ${cv} is above the supported ${MEMBER_DEVICE_HARD_CAP}: using ${MEMBER_DEVICE_HARD_CAP} until scalable delivery exists.`); memberCap = MEMBER_DEVICE_HARD_CAP; }
+  else memberCap = cv;
   const cand = String(env.ENGINE_CANDIDATE || 'A').trim().toUpperCase();
   if (!['A', 'B', 'C'].includes(cand)) errors.push(`ENGINE_CANDIDATE must be A, B or C (got "${cand}")`);
   if (cand === 'C' && !String(env.AUTHORIZED_SOURCES || '').trim()) warnings.push('Candidate C without AUTHORIZED_SOURCES behaves like A.');
   if (env.NTFY_ENABLED === '1' && mode !== 'members') warnings.push('ntfy is only used in members mode.');
 
-  return { deployEnv, shadow, mode, requested, apiOrigin, siteOrigins, candidate: ['A', 'B', 'C'].includes(cand) ? cand : 'A', errors, warnings, ok: errors.length === 0,
+  return { deployEnv, shadow, mode, requested, dispatch, memberCap, allowRestore: env.ALLOW_RESTORE === '1', apiOrigin, siteOrigins, candidate: ['A', 'B', 'C'].includes(cand) ? cand : 'A', errors, warnings, ok: errors.length === 0,
     ackUrl: apiOrigin ? apiOrigin + '/ack' : null, receiptUrl: apiOrigin ? apiOrigin + '/receipt' : null };
 }
 

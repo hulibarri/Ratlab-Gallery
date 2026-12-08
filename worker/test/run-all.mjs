@@ -18,6 +18,8 @@ const suites = [
   { name: 'gpt-round2', file: 'gpt-round2.test.mjs', expectFail: ['provider acceptance followed by failed storage write is not blindly resent'] },
   { name: 'gpt-round3', file: 'gpt-round3.test.mjs' },
   { name: 'gpt-round4', file: 'gpt-round4.test.mjs' },
+  { name: 'gpt-round5', file: 'gpt-round5.test.mjs' },
+  { name: 'v431', file: 'v431.test.mjs' },
   { name: 'v41', file: 'v41.test.mjs' },
   { name: 'v42', file: 'v42.test.mjs' },
   { name: 'v43', file: 'v43.test.mjs' },

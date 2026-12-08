@@ -48,7 +48,8 @@ AUTHORIZED_SOURCES = ""
 ENGINE_CANDIDATE = "A"
 # "1" also sends candidate B's "Drop starting?" incoming alert. Off by default.
 INCOMING_ALERTS = "0"
-# Kill switch: "0" stops every send (ingestion and health keep running). Checked-in default is "0".
+# Kill switch: ONLY the exact string "1" allows sending. "0", empty, missing or a typo stops every send (ingestion and
+# health keep running; a scoped owner test still reaches owner devices). Checked-in default is "0".
 DISPATCH_ENABLED = "0"
 # ntfy stays off until the old shared topic is rotated (and is used only in members mode).
 NTFY_ENABLED = "0"
@@ -57,6 +58,9 @@ NTFY_SHARE_WITH_MEMBERS = "0"
 HISTORY_ENABLED = "0"
 # Restore from a backup is refused in production unless this is "1" for one deliberate deploy.
 ALLOW_RESTORE = "0"
+# V4.3.1 capacity gate: members mode is held at owner-only while more member devices than this are registered, and
+# new member devices are refused at the cap. It cannot be set above 100 (one-row outbox limit; see SCALING.md).
+MEMBER_DEVICE_CAP = "100"
 
 # ---------- Shadow: no-send comparison deployment ----------
 # Its own worker name => its own Durable Object namespace and storage. No routes: reachable only on workers.dev.

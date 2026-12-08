@@ -9,4 +9,5 @@ globalThis.DROPWATCH_TEST_ENV = {
   DELIVERY_MODE: 'members',
   MEMBER_DELIVERY_APPROVED: 'test fixture',
   PUBLIC_API_ORIGIN: 'https://api.ratlabgolf.com',
+  DISPATCH_ENABLED: '1',   // V4.3.1: sending needs an exact "1"; the old suites assumed sending was on
 };

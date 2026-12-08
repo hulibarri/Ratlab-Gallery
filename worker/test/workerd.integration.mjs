@@ -26,7 +26,7 @@ async function boot(extraEnv = {}) {
     durableObjects: { WATCHER: 'Watcher' },
     // V4.3: configuration is explicit (it fails closed without it). Same values the offline suites get from test-env.mjs.
     bindings: { DISCORD_TOKEN: 'fixture', DISCORD_CHANNEL_ID: 'main', DISCORD_AUTH_MODE: 'bot', OWNER_PASSWORD: 'fixture-owner-pass', WATCH_CHANNELS: '',
-      DEPLOY_ENV: 'test', DELIVERY_MODE: 'members', MEMBER_DELIVERY_APPROVED: 'test fixture', PUBLIC_API_ORIGIN: 'https://api.ratlabgolf.com', ...extraEnv },
+      DEPLOY_ENV: 'test', DELIVERY_MODE: 'members', MEMBER_DELIVERY_APPROVED: 'test fixture', PUBLIC_API_ORIGIN: 'https://api.ratlabgolf.com', DISPATCH_ENABLED: '1', ...extraEnv },
     outboundService: async req => {
       const u = new URL(req.url);
       net.hosts.push(u.hostname);
@@ -194,12 +194,14 @@ await test('workerd V4.3 R4-7: staging configuration — CORS, config report and
 });
 await test('workerd V4.3: backup -> restore round trip in the real storage', async () => {
   const key = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
-  const w = await boot({ BACKUP_KEY: key }); try {
+  const w = await boot({ BACKUP_KEY: key, ALLOW_RESTORE: '1' }); try {
     await w.call('/subscribe', { sub: await realSub(), name: 'Owner' }, w.owner);
     const b = await w.call('/admin/backup', undefined, w.owner); assert.equal(b.st, 200); assert.ok(b.j.ct && b.j.keys >= 1, JSON.stringify({ ...b.j, ct: undefined }));
     await w.call('/unsubscribe', { endpoint: 'none' }, w.owner);
-    const r = await w.call('/admin/restore', b.j, w.owner); assert.equal(r.st, 200, JSON.stringify(r.j)); assert.equal(r.j.restored, b.j.keys);
+    const r = await w.call('/admin/restore', b.j, w.owner); assert.equal(r.st, 200, JSON.stringify(r.j)); assert.ok(r.j.restored >= b.j.keys);
+    assert.equal(r.j.kill.on, true, 'V4.3.1: a restore leaves sending OFF');
     const h = (await w.call('/admin/health', undefined, w.owner)).j; assert.equal(h.devices.owner, 1);
+    const q = await w.call('/admin/quarantine', undefined, w.owner); assert.equal(q.st, 200); assert.ok(q.j.meta);
   } finally { await w.stop(); }
 });
 

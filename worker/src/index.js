@@ -27,7 +27,7 @@ import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
 export { isDropWindow, loadConfig };
-export const VERSION = '4.3';
+export const VERSION = '4.3.1';
 export const LEVELS = {
   heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   incoming: { level: 'heads', title: '🟠 Drop starting?', note: 'Store lagging and people calling it (not confirmed)' },
@@ -41,7 +41,8 @@ const SEND_DEADLINE_MS = 8000, SEND_CONCURRENCY = 6, LEASE_MARGIN_MS = 4000;
 const DISCORD_DEADLINE_MS = 10000, POLL_BUDGET_MS = 25000, DISCORD_MAX_BYTES = 2 * 1024 * 1024;
 // Delivery is time-sliced so one alarm can never hold polling hostage (R4-3): a slice stops STARTING sends after
 // DELIVERY_SLICE_MS or after SLICE_SENDS requests (Workers Free allows 50 subrequests per invocation; Discord needs some).
-const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000, MEMBER_DEVICE_SOFT_LIMIT = 100;
+const QUARANTINE = 'quarantine:', QUARANTINED_ON_RESTORE = new Set(['outbox', 'pending', 'cursors']);
+const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;
 const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 200;
 const SHADOW_CHUNK = 200;
 const STALE_POLL_MS = 3 * 60000, DEAD_POLL_MS = 5 * 60000;
@@ -56,10 +57,10 @@ const SHADOW_EGRESS = /^https:\/\/discord\.com\/api\//;
 const FINAL = new Set(['accepted', 'gone', 'failed', 'expired', 'refused', 'removed', 'superseded', 'uncertain-final']);
 const REPEATABLE = new Set(['live', 'heads', 'incoming']);
 // Validated configuration, cached by the values it reads (tests may change env between calls).
-const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED'];
+const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE'];
 const cfgCache = new Map();
 const cfgOf = env => {
-  const k = CFG_KEYS.map(n => String(env[n] ?? '\u0000')).join('\u0001') + '\u0002' + (globalThis.DROPWATCH_TEST_ENV ? JSON.stringify(globalThis.DROPWATCH_TEST_ENV) : '');
+  const k = JSON.stringify(CFG_KEYS.map(n => env[n] === undefined ? null : [typeof env[n], env[n]])) + '\u0002' + (globalThis.DROPWATCH_TEST_ENV ? JSON.stringify(globalThis.DROPWATCH_TEST_ENV) : '');
   let c = cfgCache.get(k); if (!c) { if (cfgCache.size > 50) cfgCache.clear(); c = loadConfig(env); cfgCache.set(k, c); } return c;
 };
 
@@ -181,6 +182,7 @@ export class Watcher {
       if (p === '/admin/snapshot' || p === '/admin/diagnostic') return json(await this.snapshot(this.s));
       if (p === '/admin/backup') return this.backup();
       if (p === '/admin/restore' && req.method === 'POST') return this.restore(req);
+      if (p === '/admin/quarantine') return this.quarantine(req);
       if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
       if (p === '/admin/kill' && req.method === 'POST') {
@@ -230,11 +232,17 @@ export class Watcher {
       const r = await this.tx(async t => {
         const all = (await t.get('subs')) || [];
         const prev = all.find(x => x.endpoint === sub.endpoint);
+        // Capacity admission (V4.3.1): a NEW member device is refused once the cap is reached. Existing devices keep working.
+        if (!owner && !(prev && prev.user === sess.u)) {
+          const users = (await t.get('users')) || {}, cap = this.cfg().memberCap;
+          if (this.memberDevices(all.filter(x => x.endpoint !== sub.endpoint), users) >= cap) return { error: `Vault alerts are full right now (${cap} devices). Ask the Head Rat.`, st: 409 };
+        }
         const subs = all.filter(x => x.endpoint !== sub.endpoint);
         subs.push({ id, endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }, name: String(name || 'Phone').slice(0, 40), added: Date.now(), owner, user: sess.u, v: 42 });
         await t.put('subs', subs);
         return { ok: true, devices: subs.filter(x => x.user === sess.u).length, owner, rebound: prev ? (prev.user || 'legacy') !== sess.u : false };
       });
+      if (r.error) return json({ error: r.error }, r.st);
       return json(r);
     }
     if (p === '/unsubscribe' && req.method === 'POST') {
@@ -870,13 +878,16 @@ export class Watcher {
     const v = Object.fromEntries(await Promise.all(names.map(async n => [n, await this.s.get(this.k(n))])));
     const subs = (await this.s.get('subs')) || [], users = (await this.s.get('users')) || {}, now = Date.now();
     const kill = await this.killState(), liveness = livenessOf(v.live, now);
-    const devices = { total: subs.length, owner: subs.filter(x => x.owner).length, members: subs.filter(x => !x.owner && x.user && this.allowed({ ...x }, users, 'members')).length, membersRegistered: subs.filter(x => !x.owner && x.user).length,
+    const devices = { total: subs.length, owner: subs.filter(x => x.owner).length, members: subs.filter(x => !x.owner && x.user && this.allowed({ ...x }, users, 'members', undefined, this.modeNow(subs, users))).length, membersRegistered: subs.filter(x => !x.owner && x.user).length,
+      memberDevicesEligible: this.memberDevices(subs, users), memberCap: this.cfg().memberCap, modeInForce: this.modeNow(subs, users),
       legacyNeedsReenable: subs.filter(x => !x.owner && !x.user).length, invalidEndpoint: subs.filter(x => !validEndpoint(x.endpoint)).length };
     const warnings = [];
     if (!this.authAllowed()) warnings.push('Personal Discord token refused. Add the RatLab bot to the server and set DISCORD_AUTH_MODE=bot.');
     else if (this.authMode() === 'user') warnings.push('Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.');
     if (this.env.NTFY_TOPIC && !this.ntfyEnabled()) warnings.push('ntfy is off. The old topic was shared with members: rotate it before turning NTFY_ENABLED on.');
-    if (devices.total > MEMBER_DEVICE_SOFT_LIMIT) warnings.push(`${devices.total} devices: above ${MEMBER_DEVICE_SOFT_LIMIT}, delivery of one alert can outlast its 3-minute life on a slow push service (load test). Per-device delivery rows are needed first.`);
+    const cap = this.cfg().memberCap, eligible = devices.memberDevicesEligible;
+    if (eligible > cap) warnings.push(`Capacity: ${eligible} member devices are registered but delivery is limited to ${cap}. Members mode is HELD at owner-only for everyone until devices are removed (no member is silently skipped).`);
+    else if (eligible >= Math.ceil(cap * 0.8)) warnings.push(`Capacity: ${eligible} of ${cap} member devices in use. New member devices are refused at ${cap}.`);
     if (devices.legacyNeedsReenable) warnings.push(`${devices.legacyNeedsReenable} device(s) from before the upgrade get nothing until re-enabled in the Vault.`);
     if (v.live && v.live.backlog) warnings.push('Discord backlog: more messages waiting than one poll reads.');
     if (kill.on) warnings.push('Kill switch is ON: alerts are queued and expire without being sent.');
@@ -915,7 +926,7 @@ export class Watcher {
   configReport() {
     const c = this.cfg();
     return { deployEnv: c.deployEnv, deliveryMode: c.mode, requestedMode: c.requested, memberDeliveryApproved: !!String(this.env.MEMBER_DELIVERY_APPROVED || '').trim(),
-      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatchEnabled: this.env.DISPATCH_ENABLED !== '0', ntfy: this.ntfyEnabled(),
+      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatch: c.dispatch, memberCap: c.memberCap, allowRestore: c.allowRestore, ntfy: this.ntfyEnabled(),
       commit: this.env.BUILD_COMMIT || null, ok: c.ok, errors: c.errors, warnings: c.warnings };
   }
   // Redacted DIAGNOSTIC export (preflight before migration, or on demand). It leaves out sessions, login locks, password
@@ -933,8 +944,15 @@ export class Watcher {
   // ---------- Backup and restore (rollback drill) ----------
   // A full backup of the durable state except sessions and login locks, ENCRYPTED with the BACKUP_KEY secret
   // (32 random bytes, base64url, set with `wrangler secret put BACKUP_KEY`; never stored in the repo or a ZIP).
-  // Without the key the file is useless, so it can be downloaded and kept by the owner. Restore is refused in production
-  // unless ALLOW_RESTORE = "1" is set for that one deploy.
+  // V4.3.1 (GPT round 5):
+  //  - R5-3: the ciphertext is bound to its environment (AES-GCM additional data = format|v2|deployEnv|apiOrigin, plus an
+  //    inner header), so a staging backup cannot be restored into production even when the key is the same.
+  //    Restore needs ALLOW_RESTORE = "1" in EVERY environment (checked-in: production "0", staging "1").
+  //  - R5-2: a restore can never re-enable sending. The kill switch is forced ON; the restored outbox, owner repeats and
+  //    Discord cursors are put in quarantine (not live); current cursors are kept; current accounts and devices win over
+  //    restored ones (a revoked device or account is not brought back). Sending resumes only by an explicit
+  //    POST /admin/kill {"on":false}. Quarantine is listed by GET /admin/quarantine and dropped by POST {"discard":true}.
+  backupAad(deployEnv, apiOrigin) { return enc.encode(`ratlab-dropwatch-backup|v2|${deployEnv}|${apiOrigin}`); }
   async backupKey() {
     const raw = String(this.env.BACKUP_KEY || '');
     let k; try { k = unb64u(raw); } catch (_) { k = null; }
@@ -943,35 +961,72 @@ export class Watcher {
   }
   async backup() {
     const key = await this.backupKey(); if (!key) return json({ error: 'Set the BACKUP_KEY secret (32 random bytes, base64url) first.' }, 409);
+    const c = this.cfg();
+    if (!c.ok) return json({ error: 'configuration invalid: ' + c.errors.join('; ') }, 409);
     const all = await this.s.list({ prefix: '' }), data = {};
-    for (const [k, v] of all) if (!k.startsWith('sess:') && !k.startsWith('lock:')) data[k] = v;
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify({ data }))));
-    return json({ format: 'ratlab-dropwatch-backup', v: 1, version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: this.cfg().deployEnv, at: Date.now(), keys: Object.keys(data).length, iv: b64u(iv), ct: b64u(ct) });
+    for (const [k, v] of all) if (!k.startsWith('sess:') && !k.startsWith('lock:') && !k.startsWith(QUARANTINE)) data[k] = v;
+    const iv = crypto.getRandomValues(new Uint8Array(12)), h = { deployEnv: c.deployEnv, apiOrigin: c.apiOrigin };
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: this.backupAad(h.deployEnv, h.apiOrigin) }, key, enc.encode(JSON.stringify({ h, data }))));
+    return json({ format: 'ratlab-dropwatch-backup', v: 2, version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: h.deployEnv, apiOrigin: h.apiOrigin, at: Date.now(), keys: Object.keys(data).length, iv: b64u(iv), ct: b64u(ct) });
   }
   async restore(req) {
-    const env = this.cfg().deployEnv;
-    if (env === 'production' && this.env.ALLOW_RESTORE !== '1') return json({ error: 'Restore is refused in production unless ALLOW_RESTORE=1 is set for this deploy.' }, 403);
+    const c = this.cfg();
+    if (c.allowRestore !== true) return json({ error: 'Restore is refused unless ALLOW_RESTORE=1 is set for this deploy.' }, 403);
+    if (!c.ok) return json({ error: 'configuration invalid: ' + c.errors.join('; ') }, 409);
     const key = await this.backupKey(); if (!key) return json({ error: 'Set the BACKUP_KEY secret first.' }, 409);
     const b = await req.json().catch(() => null);
-    if (!b || b.format !== 'ratlab-dropwatch-backup' || b.v !== 1) return json({ error: 'not a Drop Watch backup' }, 400);
-    let data;
-    try { data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(b.iv) }, key, unb64u(b.ct)))).data; }
-    catch (_) { return json({ error: 'backup could not be decrypted with this BACKUP_KEY' }, 400); }
-    const n = await this.tx(async t => {
-      for (const [k] of await t.list({ prefix: '' })) if (!k.startsWith('sess:') && !k.startsWith('lock:') && !(k in data)) await t.delete(k);
-      const entries = Object.entries(data);
+    if (!b || b.format !== 'ratlab-dropwatch-backup') return json({ error: 'not a Drop Watch backup' }, 400);
+    if (b.v !== 2) return json({ error: 'backup format v' + b.v + ' is not accepted (V4.3.1 needs environment-bound v2 backups)' }, 400);
+    if (b.deployEnv !== c.deployEnv || b.apiOrigin !== c.apiOrigin) return json({ error: `backup is from ${b.deployEnv} (${b.apiOrigin}); this is ${c.deployEnv} (${c.apiOrigin})` }, 409);
+    let body;
+    try { body = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(b.iv), additionalData: this.backupAad(c.deployEnv, c.apiOrigin) }, key, unb64u(b.ct)))); }
+    catch (_) { return json({ error: 'backup could not be decrypted for this environment with this BACKUP_KEY' }, 400); }
+    if (!body || !body.h || body.h.deployEnv !== c.deployEnv || body.h.apiOrigin !== c.apiOrigin || !body.data) return json({ error: 'backup header does not match this environment' }, 409);
+    const data = body.data, at = Date.now();
+    const r = await this.tx(async t => {
+      const quarantined = [], kept = [];
+      const live = {}; for (const [k, v] of await t.list({ prefix: '' })) live[k] = v;
+      const out = {};
+      for (const [k, v] of Object.entries(data)) {
+        if (k.startsWith('sess:') || k.startsWith('lock:') || k.startsWith(QUARANTINE)) continue;
+        const name = k.replace(/^(v41|shadow):/, '');
+        if (k !== name && QUARANTINED_ON_RESTORE.has(name)) { out[QUARANTINE + k] = v; quarantined.push(k); continue; }   // never live again by restore
+        if (k !== name && name === 'kill') continue;                                                               // forced below
+        if ((k === 'users' || k === 'subs') && live[k] !== undefined) { kept.push(k); continue; }                 // current accounts/devices win
+        out[k] = v;
+      }
+      for (const k of Object.keys(live)) {
+        if (k.startsWith('sess:') || k.startsWith('lock:') || k.startsWith(QUARANTINE) || k in out) continue;
+        const name = k.replace(/^(v41|shadow):/, '');
+        if ((k !== name && (QUARANTINED_ON_RESTORE.has(name) || name === 'kill')) || k === 'users' || k === 'subs') continue;   // current values stay
+        await t.delete(k);
+      }
+      for (const pre of ['v41:', 'shadow:']) out[pre + 'kill'] = { on: true, at, by: 'restore' };
+      out[QUARANTINE + 'meta'] = { at, from: { version: b.version, commit: b.commit, at: b.at }, keys: quarantined };
+      const entries = Object.entries(out);
       for (let i = 0; i < entries.length; i += 100) await t.put(Object.fromEntries(entries.slice(i, i + 100)));
-      return entries.length;
+      return { restored: entries.length, quarantined, keptCurrent: kept };
     });
     await this.wake(Date.now() + 1000);
-    return json({ ok: true, restored: n, from: { version: b.version, commit: b.commit, at: b.at, deployEnv: b.deployEnv } });
+    return json({ ok: true, ...r, kill: await this.killState(), resume: 'Sending stays OFF. Check /admin/health, then POST /admin/kill {"on":false}.',
+      from: { version: b.version, commit: b.commit, at: b.at, deployEnv: b.deployEnv } });
+  }
+  async quarantine(req) {
+    if (req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      if (b.discard !== true) return json({ error: 'POST {"discard":true} to drop the quarantined restore data' }, 400);
+      const n = await this.tx(async t => { let n = 0; for (const [k] of await t.list({ prefix: QUARANTINE })) { await t.delete(k); n++; } return n; });
+      return json({ ok: true, discarded: n });
+    }
+    const items = [];
+    for (const [k, v] of await this.s.list({ prefix: QUARANTINE })) items.push({ key: k.slice(QUARANTINE.length), size: JSON.stringify(v ?? null).length, count: Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : null });
+    return json({ items, meta: await this.s.get(QUARANTINE + 'meta') || null });
   }
   async killState(t) {
     const k = (await (t || this.s).get(this.k('kill'))) || { on: false };
     const cfg = this.cfg();
     if (!cfg.ok) return { on: true, source: 'configuration invalid: ' + cfg.errors.join('; ') };      // fail closed
-    if (this.env.DISPATCH_ENABLED === '0') return { on: true, source: 'DISPATCH_ENABLED=0' };
+    if (cfg.dispatch !== 'on') return { on: true, source: cfg.dispatch === 'off' ? 'DISPATCH_ENABLED=0' : 'DISPATCH_ENABLED not set (only an exact "1" allows sending)' };
     return { on: !!k.on, source: k.on ? 'owner' : '', at: k.at || null };
   }
   ntfyEnabled() { return this.env.NTFY_ENABLED === '1' && !!this.env.NTFY_TOPIC && !this.shadow() && this.cfg().mode === 'members'; }
@@ -993,8 +1048,8 @@ export class Watcher {
   }
   // The server-side delivery ceiling (R4-5) comes first: in owner-only mode a member device is refused here, at planning,
   // at claim time (attempt) and at sweep, whatever the device's history or the UI says.
-  allowed(sub, users, audience, killExempt) {
-    if (!modeAllows(this.cfg().mode, sub, audience, killExempt)) return false;
+  allowed(sub, users, audience, killExempt, mode = this.cfg().mode) {
+    if (!modeAllows(mode, sub, audience, killExempt)) return false;
     if (sub.owner) return true;
     if (audience === 'owner') return false;
     if (!sub.user) return false;
@@ -1003,10 +1058,19 @@ export class Watcher {
   }
   subKey(s) { return 'wp:' + (s.id || s.endpoint.slice(-24)); }
   // The devices an item may go to right now: [{ key, sub }] plus ntfy, and the allowed devices whose endpoint is invalid.
+  // V4.3.1 capacity gate: member devices that may receive alerts (approved account with Vault access).
+  memberDevices(subs, users) { return subs.filter(x => !x.owner && x.user && (() => { const u = users[x.user]; return !!(u && u.status === 'approved' && hasVault(u)); })()).length; }
+  // The mode in force right now: members mode is held at owner-only (all members, loudly, never a silent subset) while
+  // more member devices are registered than the capacity allows.
+  modeNow(subs, users) {
+    const c = this.cfg();
+    if (c.mode === 'members' && this.memberDevices(subs, users) > c.memberCap) return 'owner';
+    return c.mode;
+  }
   targetsFor(item, subs, users) {
-    const ok = [], invalid = [];
+    const ok = [], invalid = [], mode = this.modeNow(subs, users);
     for (const s of subs) {
-      if (!this.allowed(s, users, item.audience, item.killExempt)) continue;
+      if (!this.allowed(s, users, item.audience, item.killExempt, mode)) continue;
       if (item.killExempt === 'owner-test' && !s.owner) continue;
       (validEndpoint(s.endpoint) ? ok : invalid).push({ key: this.subKey(s), sub: s });
     }
@@ -1129,7 +1193,7 @@ export class Watcher {
       if (j.key !== 'ntfy') {
         const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
         sub = subs.find(s => this.subKey(s) === j.key);
-        if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt)) return null;   // identity + permission + mode at send time
+        if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt, this.modeNow(subs, users))) return null;   // identity + permission + mode + capacity at send time
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
       } else if (!this.ntfyEnabled()) return null;
       const d = item.del[j.key] = item.del[j.key] || { state: 'pending', tries: 0, next: 0 };

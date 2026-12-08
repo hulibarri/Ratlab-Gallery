@@ -340,7 +340,7 @@ await test('repeat sends re-check the kill switch before each device', async () 
 });
 await test('backup / restore drill: encrypted full backup, wipe, restore gives identical state; diagnostic export stays redacted', async () => {
   const key = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
-  const r = rig({ env: { DEPLOY_ENV: 'staging', ...STAGING, BACKUP_KEY: key } });
+  const r = rig({ env: { DEPLOY_ENV: 'staging', ...STAGING, BACKUP_KEY: key, ALLOW_RESTORE: '1' } });
   try {
     await r.w.s.put('users', { m1: { name: 'm1', status: 'approved', vault: true, salt: 'SALT', hash: 'HASH' } }); await sessions(r);
     await addSub(r, 'ratlab', true); await r.w.vapid(); await r.data.set(K('cursors'), { main: '123' }); await r.w.enqueue(item());
@@ -350,12 +350,18 @@ await test('backup / restore drill: encrypted full backup, wipe, restore gives i
     for (const k of [...r.data.keys()]) if (!k.startsWith('sess:')) r.data.delete(k);                     // disaster
     const res2 = await http(r)('/admin/restore', b.j, 'tok-owner'); assert.equal(res2.st, 200, JSON.stringify(res2.j));
     const after = Object.fromEntries([...r.data].filter(([k]) => !k.startsWith('sess:') && !k.startsWith('lock:')));
-    assert.deepEqual(after, before);
+    // V4.3.1 (GPT R5-2): restore is identical EXCEPT, on purpose: the kill switch is forced on, and the outbox, owner
+    // repeats and Discord cursors go to quarantine instead of back into service.
+    const expected = {};
+    for (const [k, v] of Object.entries(before)) { const n = k.replace(/^(v41|shadow):/, ''); if (k !== n && ['outbox', 'pending', 'cursors'].includes(n)) expected['quarantine:' + k] = v; else expected[k] = v; }
+    expected[K('kill')] = after[K('kill')]; expected['shadow:kill'] = after['shadow:kill']; expected['quarantine:meta'] = after['quarantine:meta'];
+    assert.deepEqual(after, expected);
+    assert.equal(after[K('kill')].on, true); assert.equal((await r.w.killState()).on, true);
     const diag = await http(r)('/admin/diagnostic', null, 'tok-owner', 'GET'); assert.match(diag.j.kind, /not restorable/); assert.ok(!JSON.stringify(diag.j).includes('HASH'));
     r.w.env = { ...r.w.env, BACKUP_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url') };
     assert.equal((await http(r)('/admin/restore', b.j, 'tok-owner')).st, 400, 'wrong key');
   } finally { r.restore(); }
-  const p = rig({ env: { DEPLOY_ENV: 'production', DELIVERY_MODE: 'owner', BACKUP_KEY: key } });
+  const p = rig({ env: { DEPLOY_ENV: 'production', DELIVERY_MODE: 'owner', BACKUP_KEY: key, ALLOW_RESTORE: '0' } });
   try { await sessions(p); assert.equal((await http(p)('/admin/restore', {}, 'tok-owner')).st, 403, 'production refuses restore'); } finally { p.restore(); }
 });
 await test('config report shows the deployed commit and never a secret', async () => {

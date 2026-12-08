@@ -22,6 +22,7 @@ const PROFILE = {
   // Degraded provider: 1-3 s per request, 2% never answer (cut off by the 8 s send deadline), 2% answer 500
   slow: { lat: () => rnd(1000, 3000), hang: 0.02, err500: 0.02 },
 };
+const CAP = 100;   // MEMBER_DEVICE_CAP default (V4.3.1)
 const TTL_MS = 180000, POLL_MS = 10000, DISCORD_MS = () => rnd(100, 300);
 
 async function scenario(n, profileName) {
@@ -118,7 +119,15 @@ for (const x of results) {
   pass(`${tag}: alarm handler bounded (<= poll budget 25 s + send deadline 8 s + 5 s)`, x.alarm.maxHandlerS == null || x.alarm.maxHandlerS <= 38, JSON.stringify(x.alarm));
   pass(`${tag}: owner device served first (within 5 s)`, x.ownerFirstSendS != null && x.ownerFirstSendS <= 5, String(x.ownerFirstSendS));
   pass(`${tag}: never more than 6 provider requests open at once`, x.maxConcurrentProviderRequests <= 6, String(x.maxConcurrentProviderRequests));
-  if (x.profile === 'normal') pass(`${tag}: every device accepted before expiry, none lost`, x.devicesAccepted === x.subscribers && x.expiryLosses === 0, JSON.stringify(x.outcome));
+  // V4.3.1 capacity gate (default MEMBER_DEVICE_CAP 100 member devices = 101 with the owner):
+  //  within the cap: every device, both profiles, before expiry, p95 under half the alert's 3-minute life;
+  //  over the cap: members mode is held at owner-only, so exactly the owner device is served and nobody expires.
+  if (x.subscribers - 1 <= CAP) {
+    pass(`${tag}: within the cap, every device accepted before expiry, none lost`, x.devicesAccepted === x.subscribers && x.expiryLosses === 0, JSON.stringify(x.outcome));
+    pass(`${tag}: within the cap, p95 delivery <= 90 s`, x.deliveredS.p95 != null && x.deliveredS.p95 <= 90, JSON.stringify(x.deliveredS));
+  } else {
+    pass(`${tag}: over the cap, members are held (owner device only, no partial member fan-out)`, x.devicesAccepted === 1 && x.expiryLosses === 0, JSON.stringify({ accepted: x.devicesAccepted, outcome: x.outcome }));
+  }
 }
 if (opt('json', null)) fs.writeFileSync(opt('json'), JSON.stringify({ scale: SCALE, note: 'times are real-equivalent seconds; CPU, retry back-off and owner repeat interval are not scaled', results }, null, 1));
 console.log(`\nload test done`);
