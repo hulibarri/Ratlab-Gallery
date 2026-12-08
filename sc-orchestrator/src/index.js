@@ -83,8 +83,12 @@ export class Orch {
         // Connection checks with Drop Watch staging: a signed heartbeat, and a record-only 'listed' signal (never alerts).
         if (msg.action === 'test-heartbeat') { await this.report(c.s, 'test'); out = { ok: true, sent: !!this.env.HEARTBEAT_URL }; break; }
         if (msg.action === 'test-signal') {
-          const body = JSON.stringify({ v: 1, nonce: crypto.randomUUID(), source: 'direct', level: 'listed', test: true, productIds: ['0'],
-            products: [{ id: '0', name: 'RatLab connection test (record-only)', url: null, price: null, category: 'test' }], path: '/test', observedAt: Date.now(), monitor: { session: 'orchestrator-test' } });
+          // level 'listed' is record-only; level 'discovered' sends the owner a test discovery alert (test: true, a fake id)
+          const lvl = msg.level === 'discovered' ? 'discovered' : 'listed', id = lvl === 'discovered' ? `test-${Date.now()}` : '0';
+          const body = JSON.stringify({ v: 1, nonce: crypto.randomUUID(), source: 'direct', level: lvl, test: true, productIds: [id],
+            products: [{ id, name: lvl === 'discovered' ? 'RatLab TEST discovery (not a real product)' : 'RatLab connection test (record-only)',
+              url: lvl === 'discovered' ? 'https://www.scottycameron.com/store/' : null, price: null, category: 'test', state: 'listed' }],
+            path: '/test', observedAt: Date.now(), monitor: { session: 'orchestrator-test' } });
           const r = await fetch(this.env.SIGNAL_URL, { method: 'POST', headers: await signedHeaders(this.env.SIGNAL_KEY, body), body, signal: AbortSignal.timeout(10000) }).catch(e => ({ status: 0, text: async () => String(e) }));
           out = { ok: r.status === 200, status: r.status, reply: (await r.text()).slice(0, 500) }; break;
         }

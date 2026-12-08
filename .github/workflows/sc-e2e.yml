@@ -34,22 +34,24 @@ jobs:
           chmod +x /tmp/orch.sh
       - name: Status before
         run: /tmp/orch.sh status | head -c 3000
-      - name: Drop Watch staging link (signed heartbeat, record-only listed signal; neither alerts)
+      - name: Drop Watch staging link (signed heartbeat, record-only listed, one owner-only TEST discovery alert)
         run: |
           /tmp/orch.sh control '{"action":"test-heartbeat"}'
           /tmp/orch.sh control '{"action":"test-signal"}'
-          /tmp/orch.sh status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('lastReport',JSON.stringify(s.lastReport),'cfg',JSON.stringify(s.schedule))"
-      - name: Manual start for 5 minutes
-        run: /tmp/orch.sh control "{\"action\":\"start\",\"minutes\":$(tr -d '[:space:]' < sc-orchestrator/E2E.txt | grep -oE '^[0-9]+' || echo 5)}"
-      - name: Watch until the session ends (max 12 min)
+          /tmp/orch.sh control '{"action":"test-signal","level":"discovered"}'
+          /tmp/orch.sh status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('lastReport',JSON.stringify(s.lastReport),'machine',JSON.stringify(s.machine),'cfg',JSON.stringify(s.schedule))"
+      - name: Real discovery sweep (4 pages once), then a 3-minute manual session
         run: |
-          for i in $(seq 1 24); do
+          watch() { for i in $(seq 1 $1); do
             S=$(/tmp/orch.sh status)
-            echo "$S" | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'beat',s.session?.lastBeat?new Date(s.session.lastBeat).toISOString().slice(11,19):null,'checks',s.session?.checks,'p50',s.session?.loadMsP50,'mem',JSON.stringify(s.session?.mem||null),'breaker',JSON.stringify(s.breaker),'errors',JSON.stringify((s.errors||[]).slice(-3).map(e=>e.msg)))"
-            if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi
-            sleep 30
-          done
-          /tmp/orch.sh status | head -c 4000
+            echo "$S" | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'session',s.session?.reason||null,'beat',s.session?.lastBeat?new Date(s.session.lastBeat).toISOString().slice(11,19):null,'checks',s.session?.checks,'p50',s.session?.loadMsP50,'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'errors',JSON.stringify((s.errors||[]).slice(-3).map(e=>e.msg)),'hist',JSON.stringify((s.history||[]).slice(-2)))"
+            if [ $i -gt 3 ] && echo "$S" | grep -q '"session":null'; then break; fi
+            sleep 30; done; }
+          /tmp/orch.sh control '{"action":"sweep-now"}'
+          watch 12
+          /tmp/orch.sh control "{\"action\":\"start\",\"minutes\":3}"
+          watch 16
+          /tmp/orch.sh status | head -c 3000
       - name: Monitor log from Fly (no secrets in it)
         run: |
           curl -fsSL https://fly.io/install.sh | sh; export PATH="$HOME/.fly/bin:$PATH"; export FLY_API_TOKEN="$FLY_TOKEN"
