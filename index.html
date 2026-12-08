@@ -21,6 +21,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest?v=4.8">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
+<script>/* Drop Watch V4.3.1: staging hosts only. Name the home-screen app "RatLab STAGING" and show a ribbon, so a staging
+   install on an iPhone can never be mistaken for the real one. Production hosts are untouched. */
+(function(){ if(['staging.ratlabgolf.com','ratlab-gallery-staging.pages.dev'].indexOf(location.hostname)<0) return;
+  document.title='RatLab STAGING';
+  var m=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(m) m.content='RatLab STAGING';
+  var l=document.querySelector('link[rel="manifest"]'); if(l) l.href='manifest-staging.webmanifest?v=1';
+  document.addEventListener('DOMContentLoaded',function(){ var b=document.createElement('div'); b.id='stagingRibbon';
+    b.textContent='STAGING'; b.setAttribute('style','position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 20px);z-index:99999;pointer-events:none;'+
+    'background:#b3261e;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:999px;white-space:nowrap');
+    document.body.appendChild(b); }); })();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="brand/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1266,7 +1276,7 @@
 
 <script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '6.5';
+const APP_VERSION = '6.6';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1645,9 +1655,10 @@ function upcomingItems(){
   const today = new Date(); today.setHours(0,0,0,0);
   const items = soon.map((c, i) => {
     const d = isDate(c.date) ? toDate(c.date) : null;
-    const st = /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
+    const out = /^released|^out now/i.test(c.when || '');
+    const st = out ? ['Out now',''] : /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
     return { id: 'tl-soon-' + i, d, sort: d ? +d : +today + 10 * 86400000, name: c.name, pill: st[0], cls: st[1], link: c.link || '',
-      note: (d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || '') };
+      note: (out ? c.when + ' · ' : d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || '') };
   });
   const rel = (releases && releases.releases) || [];
   rel.map((r, i) => ({ r, i, nx: nextOf(r) })).filter(x => x.nx && !(x.r.featured && featured && featured.show))
@@ -1784,12 +1795,13 @@ function renderFeatured(){
   if(!f || !f.show){ $('featBox').innerHTML = `<div class="hero-copy"><div class="eyebrow">RatLab Gallery</div><h1 class="hero-title">At the Gallery</h1><p class="hero-sub">Collector intelligence, in one place.</p></div><span class="hero-rat"><img src="brand/rat-cream.webp" alt="" width="480" height="637" decoding="async"></span>`; $('h26Box').innerHTML = ''; $('featSec').classList.add('plain'); return; }
   $('featSec').classList.remove('plain');
   const fd = isDate(f.date) ? toDate(f.date) : null;
-  $('featPill').textContent = fd ? MON[fd.getMonth()] + ' ' + fd.getDate() + ' · ' + daysAway(fd) : '';
+  const when = d => f.released ? 'Released now' : daysAway(d);   // after release day the box says "Released now", not a countdown
+  $('featPill').textContent = fd ? MON[fd.getMonth()] + ' ' + fd.getDate() + ' · ' + when(fd) : '';
   $('featBox').innerHTML = `<button class="fcard" onclick="openFeatured(this)" aria-label="${esc(f.name + ' ' + (f.subtitle || ''))}, view details">
     <span class="hero-photo"><img src="${esc(f.images[0])}" alt="" width="900" height="900" fetchpriority="high"></span>
     <div class="copy hero-copy"><div class="eyebrow">RatLab Gallery · Featured release${fd ? ' · ' + esc(MON[fd.getMonth()] + ' ' + fd.getDate()) : ''}</div>
       <h3 class="hero-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h3>
-      <p class="hero-sub">${esc(f.price || '')}${f.price ? ' retail' : ''}${fd ? ' · ' + esc(daysAway(fd)) : ''}</p><span class="btn-cream">View release <i>→</i></span></div></button>`;
+      <p class="hero-sub">${esc(f.price || '')}${f.price ? ' retail' : ''}${fd ? ' · ' + esc(when(fd)) : ''}</p><span class="btn-cream">View release <i>→</i></span></div></button>`;
 
   // Detail page
   const [y,m,d] = f.date.split('-').map(Number);
@@ -1800,7 +1812,7 @@ function renderFeatured(){
       <div class="pd-head"><div class="kick">${esc(f.eyebrow || 'Featured release')}</div>
         <h1 class="pd-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h1>
         <div class="pd-price">${esc(f.price || '')} <span>retail</span></div>
-        <div class="pd-pills"><span class="pill">Drops ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))} · ${esc(daysAway(day))}</span></div></div>
+        <div class="pd-pills"><span class="pill">${f.released ? 'Released' : 'Drops'} ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))}${f.released ? '' : ' · ' + esc(daysAway(day))}</span></div></div>
       <div class="pd-media"><div class="feat">${sliderHTML('h26Slides', f)}</div></div>
       <div class="pd-body">
         ${f.intro ? `<p class="pd-desc">${esc(f.intro)}</p>` : ''}
@@ -2088,8 +2100,12 @@ function vaultExpired(){ return !!store.get('rlg_sess') && Number(store.get('rlg
 function vaultAutoLock(){ if(vaultExpired()) vaultSignOut(true); }
 
 /* ---------- Drop Watch (Discord → Vault alerts) ---------- */
-// The preview site (ratlab-gallery-preview.pages.dev) reaches the same account/Vault server through its own /api proxy
-const DROP_API = /\.pages\.dev$/.test(location.hostname) ? location.origin + '/api' : 'https://api.ratlabgolf.com';
+// Drop Watch V4.3: the isolated STAGING site talks only to the staging watcher (its own storage, keys and push
+// subscriptions); it never falls back to production. The preview site (ratlab-gallery-preview.pages.dev) reaches the
+// live account/Vault server through its own /api proxy.
+const DW_STAGING_HOSTS = ['staging.ratlabgolf.com', 'ratlab-gallery-staging.pages.dev'];
+const DROP_API = DW_STAGING_HOSTS.includes(location.hostname) ? 'https://staging-api.ratlabgolf.com'
+  : /\.pages\.dev$/.test(location.hostname) ? location.origin + '/api' : 'https://api.ratlabgolf.com';
 let dwFeed = null, dwErr = '', dwTimer = null;
 const dwAuth = () => ({ Authorization: 'Bearer ' + (store.get('rlg_sess') || '') });
 async function dwCall(path, body){
@@ -2101,9 +2117,13 @@ async function dwCall(path, body){
   return r.json();
 }
 async function dwRefresh(){
-  try{ dwFeed = await dwCall('/feed'); dwErr = ''; }
+  try{ const t0 = Date.now(); dwFeed = await dwCall('/feed'); dwErr = '';
+    // Drop Watch V4.3: tell the service worker how far this phone's clock is from the server's, how uncertain that is
+    // (the round trip) and when it was measured, so it can drop expired alerts correctly
+    if(dwFeed && dwFeed.serverNow && 'caches' in window){ const t1 = Date.now(), off = Math.round(dwFeed.serverNow - (t0 + t1) / 2);
+      caches.open('rlg-clock').then(c => c.put('/offset', new Response(JSON.stringify({ off, rtt: t1 - t0, at: t1 })))).catch(() => {}); } }
   catch(e){ dwErr = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? 'Can’t reach the drop watcher yet' : e.message; }
-  await dwHistLoad();
+  await dwHistLoad(); await dwHealthLoad();
   renderWatch();
 }
 const dwAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000));
@@ -2129,7 +2149,12 @@ async function dwAlertsOff(){
   try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
   catch(e){ toast(e.message); }
 }
-async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(/403/.test(e.message) ? 'Only the Head Rat can send tests' : e.message); } }
+async function dwTest(){
+  const scoped = !!(dwHealth && dwHealth.kill && dwHealth.kill.on);
+  if(scoped && !confirm('Alerts are stopped. Send a test to YOUR phones only? Members still get nothing.')) return;
+  try{ const r = await dwCall('/test', scoped ? { scope: 'owner-test' } : {}); toast(r.sent ? (r.scoped ? 'Owner-only test sent' : 'Test sent') : 'No phones signed up yet'); }
+  catch(e){ toast(/403/.test(e.message) ? 'Only the Head Rat can send tests' : e.message); }
+}
 
 let dwHist = null;
 async function dwHistLoad(){ if(!store.get('rlg_owner')) return; try{ dwHist = await dwCall('/history/status'); }catch(e){ dwHist = { error: e.message }; } }
@@ -2206,6 +2231,58 @@ function dwHistPanel(){
   </details>`;
 }
 
+/* ---------- Drop Watch health (Head Rat): engine liveness and notification performance from /admin/health ---------- */
+let dwHealth = null;
+async function dwHealthLoad(){ if(!store.get('rlg_owner')) return; try{ dwHealth = await dwCall('/admin/health'); }catch(e){ dwHealth = { error: e.message }; } }
+async function dwKill(on){
+  if(on && !confirm('Stop all drop alerts now? Watching continues; alerts are held and expire unsent until you turn sending back on.')) return;
+  try{ await dwCall('/admin/kill', { on }); toast(on ? 'Sending stopped' : 'Sending back on'); await dwHealthLoad(); renderWatch(); }catch(e){ toast(e.message); }
+}
+function dwHealthPanel(){
+  if(!store.get('rlg_owner')) return '';
+  const h = dwHealth;
+  if(!h) return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px"><summary style="cursor:pointer;font-weight:600">Drop Watch health (Head Rat)</summary><p class="note" style="margin-top:10px">Loading…</p></details>`;
+  if(h.error) return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" open><summary style="cursor:pointer;font-weight:600">Drop Watch health (Head Rat) · <span style="color:var(--red)">unavailable</span></summary><p class="note" style="margin-top:10px">${esc(h.error)}</p></details>`;
+  const col = { green: '#3fae6a', amber: '#e0a030', red: 'var(--red)' }[h.verdict] || 'var(--muted)';
+  const L = h.liveness || {}, secs = v => v == null ? '—' : v < 90 ? v + ' s' : v < 5400 ? Math.round(v / 60) + ' min' : Math.round(v / 3600) + ' h';
+  const kv = (k, v) => `<li><span class="k">${esc(k)}</span><span class="v">${v}</span></li>`;
+  const oc = h.outcomes || {}, sent = (oc.accepted || 0), tried = Object.values(oc).reduce((a, b) => a + b, 0);
+  const jr = (h.journal || []).slice(0, 8), lat = jr.filter(j => j.observed && j.finished && j.kind !== 'test').map(j => Math.round((j.finished - j.observed) / 1000));
+  const ch = Object.values(h.channels || {});
+  const when = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+  return `<details class="dw-accts dw-health" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${h.verdict !== 'green' ? 'open' : ''}>
+    <summary style="cursor:pointer;font-weight:600">Drop Watch health (Head Rat) · <span style="color:${col}">${esc(String(h.verdict || '').toUpperCase())}</span></summary>
+    ${h.reasons && h.reasons.length ? `<p class="note" style="margin-top:10px;color:var(--text)">${h.reasons.map(esc).join(' · ')}</p>` : ''}
+    <div class="opt" style="margin-top:12px"><h3 class="h">Engine</h3><ul class="terms">
+      ${kv('Version', esc('v' + h.version + ' · candidate ' + h.candidate + (h.incomingAlerts ? ' + incoming' : '')))}
+      ${h.config ? kv('Running as', esc((h.config.deployEnv || '?') + ' · delivery ' + ({ off: 'off', owner: 'owner only', members: 'members' }[h.config.deliveryMode] || h.config.deliveryMode) + (h.commit ? ' · ' + String(h.commit).slice(0, 7) : '')) + (h.config.ok ? '' : ' · <b style="color:var(--red)">config invalid</b>')) : ''}
+      ${kv('Last good check', secs(L.pollAgeS) + ' ago')}
+      ${kv('Newest message read', L.newestMessageAgeS == null ? '—' : secs(L.newestMessageAgeS) + ' ago')}
+      ${kv('Messages processed', (L.processed || 0).toLocaleString())}
+      ${kv('Backlog', L.backlog ? '<b style="color:var(--red)">Yes</b>' : 'No')}
+      ${kv('Loop stalls', String(L.stalls || 0) + (L.lastStall ? ' · last ' + esc(when(L.lastStall)) : ''))}
+      ${kv('Discord access', esc(h.auth.mode === 'bot' ? 'Server bot' : 'Personal token') + (h.auth.allowed ? '' : ' · <b style="color:var(--red)">refused</b>'))}
+      ${kv('Release now', h.episode ? esc(h.episode.state + ' since ' + when(h.episode.open)) : 'Quiet')}
+    </ul></div>
+    <div class="opt"><h3 class="h">Channels</h3><ul class="terms">${ch.map(c => kv('#' + c.name, c.deferred ? 'Waiting for the next check (time ran out)' : c.ok ? 'OK' + (c.newest ? ' · last post ' + esc(when(c.newest)) : '') : `<b style="color:var(--red)">${esc(c.error || 'error')}</b>`)).join('') || kv('Channels', '—')}</ul></div>
+    <div class="opt"><h3 class="h">Notifications</h3><ul class="terms">
+      ${kv('Sending', h.kill && h.kill.on ? '<b style="color:var(--red)">Stopped (kill switch)</b>' : 'On')}
+      ${kv('Accepted by push services', tried ? `${sent} of ${tried}` : '—')}
+      ${kv('Expired · failed · uncertain', `${oc.expired || 0} · ${oc.failed || 0} · ${(oc.uncertain || 0) + (oc['uncertain-final'] || 0)}`)}
+      ${kv('Removed devices (gone) · refused', `${oc.gone || 0} · ${oc.refused || 0}`)}
+      ${kv('Shown on your phone (receipts)', h.displayReceipts && h.displayReceipts.count ? `${h.displayReceipts.alerts ?? h.displayReceipts.count} alerts` + (h.displayReceipts.medianSendToDisplayS != null ? ` · median ${h.displayReceipts.medianSendToDisplayS} s after sending` : '') + (h.displayReceipts.tests ? ` · ${h.displayReceipts.tests} tests` : '') : '—')}
+      ${h.scheduling ? kv('Check timing', `gap median ${h.scheduling.pollGapMedianS ?? '—'} s, max ${h.scheduling.pollGapMaxS ?? '—'} s · wake-up late by ${h.scheduling.alarmLateMs == null ? '—' : Math.round(h.scheduling.alarmLateMs / 100) / 10 + ' s'}`) : ''}
+      ${h.scheduling ? kv('Queue wait before sending', h.scheduling.queueAgeLastMs == null ? '—' : `last ${Math.round(h.scheduling.queueAgeLastMs / 100) / 10} s · max ${Math.round(h.scheduling.queueAgeMaxMs / 100) / 10} s`) : ''}
+      ${kv('Time from message to sent', lat.length ? 'median ' + lat.sort((a, b) => a - b)[lat.length >> 1] + ' s (last ' + lat.length + ')' : '—')}
+      ${kv('Waiting to send', String((h.outbox || []).length))}
+      ${kv('Devices', `${h.devices.owner} yours · ${h.devices.members} members` + (h.devices.legacyNeedsReenable ? ` · <b>${h.devices.legacyNeedsReenable} need re-enable</b>` : ''))}
+    </ul></div>
+    ${jr.length ? `<div class="opt"><h3 class="h">Recent alerts</h3><ul class="terms">${jr.map(j => kv(when(j.observed || j.created) + ' · ' + j.kind, Object.entries(j.counts).map(([k, n]) => esc(n + ' ' + k)).join(', ') + (j.resent ? ' · ' + j.resent + ' resent' : ''))).join('')}</ul></div>` : ''}
+    ${(h.warnings || []).length ? `<div class="warn"><b>Needs attention:</b><ul class="bul">${h.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+    <div class="dw-row" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button></div>
+    <p class="note" style="margin-top:6px">“Accepted” means Apple or Google took the alert. It can't prove the phone showed it.</p>
+  </details>`;
+}
 async function renderWatch(){
   if(!vault) return;
   if(!vault.access){
@@ -2217,25 +2294,24 @@ async function renderWatch(){
   if(!document.hidden && curScreen === 'watch') vaultTouch();
   const f = dwFeed, st = f && f.status || {};
   const sub = await dwSub().catch(() => null);
-  // Link this phone's alerts to the signed-in account once (Drop Watch v4 only sends to devices tied to an account with Vault access).
-  const who = (store.get('rlg_owner') ? 'owner:' : 'user:') + ((typeof vault === 'object' && vault && vault.user) || '');
-  if(sub && store.get('rlg_sub_bound') !== who + sub.endpoint){
-    dwCall('/subscribe', { sub: sub.toJSON(), name: store.get('rlg_owner') ? 'Owner' : (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Device') })
-      .then(r => { if(r && r.ok) store.set('rlg_sub_bound', who + sub.endpoint); if(r && r.owner) store.set('rlg_owner_sub', sub.endpoint); }).catch(() => {});
-  }
+  // Drop Watch v4.1: a phone counts as "on" only if the watcher has it bound to THIS account. After the upgrade, an
+  // account switch, or a removal and re-approval, the phone asks to be re-enabled explicitly (no silent re-binding).
+  const bound = !!(sub && f && Array.isArray(f.endpoints) && f.endpoints.includes(sub.endpoint.slice(-24)));
+  const reenable = !!(sub && f && f.endpoints && !bound);
   const ok = f && st.state === 'ok';
   const statusLine = dwErr ? dwErr
     : !f ? 'Connecting…'
-    : ok || st.state === 'degraded' ? `Watching${st.state === 'degraded' ? ' (some channels unavailable)' : ''} · checked ${dwAgo(st.checked)}`
+    : ok ? `Watching · checked ${dwAgo(st.checked)}`
     : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
-  const down = !!(dwErr || (f && !ok && st.state !== 'starting' && st.state !== 'degraded'));
+  const down = !!(dwErr || (f && !ok && st.state !== 'starting'));
   $('watchBox').innerHTML = `
     <div class="vstat">${down ? '<img src="art/icons/warning.svg" alt="" width="44" height="44">' : ''}<div style="min-width:0"><div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
       <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · Head Rat' : ''}</small></div></div>
     <div class="dw-row">
-      ${sub ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">Turn on alerts</button>`}
+      ${sub && !reenable ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">${reenable ? 'Re-enable alerts' : 'Turn on alerts'}</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
     </div>
+    ${reenable ? `<div class="tip" style="margin-top:12px"><b>Re-enable alerts on this phone</b>Drop alerts were upgraded, or this phone was set up under a different account. Until you tap Re-enable alerts, this phone won't get alerts for ${esc(vault.user)}.</div>` : ''}
     ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:18px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}
     ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:10px;background:var(--panel);padding:12px 14px">
       <summary style="cursor:pointer;font-weight:600">Get alerts with ntfy</summary>
@@ -2252,9 +2328,10 @@ async function renderWatch(){
       </div>
       <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
     </details>` : ''}
+    ${dwHealthPanel()}
     ${dwHistPanel()}
     <div class="note dw-types"><span><img src="art/icons/activity.svg" alt=""></span><b>Drop incoming</b><span>60% chance of a drop</span><span><img src="art/icons/spark.svg" alt=""></span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
-    ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Head Rat: your alerts repeat every 10 seconds until you tap one (up to 5 minutes).</p>` : ''}
+    ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Head Rat: your alerts repeat every 10 seconds until you tap one, and stop when the alert expires (3 minutes for LIVE).</p>` : ''}
 `;
 }
 
