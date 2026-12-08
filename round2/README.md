@@ -1,0 +1,44 @@
+# RatLab: direct Scotty Cameron inventory monitoring, round 2
+## Proxy infrastructure and externally hosted monitoring
+
+Prepared Dec 8, 2026 for independent review. Nothing was purchased, signed up for or deployed. No proxy was used.
+No request in this round went to scottycameron.com.
+
+## Recommendation in brief
+1. **Do not buy proxy services** (static residential, ISP or datacenter) **or browser-service "unblocker" features.**
+   Round 1 measured an explicit Akamai denial for cloud networks (Azure and Cloudflare: 403 "Access Denied" on every
+   store page, robots.txt allowed). Static residential and ISP proxies are sold to present a residential ISP's network
+   to a site that screens by network. Here, their only role would be to get past that denial, which the project's
+   rules forbid. That holds even with one static address and no rotation. Datacenter proxies are the class that was
+   already denied.
+2. **Cloud-only operation is not available** without Scotty Cameron's edge admitting a cloud source. Managed browsers,
+   cloud VMs and remote cloud desktops all egress from datacenter networks. That is constraint 6's "if technically
+   feasible" case: on the evidence, it is not.
+3. **Best path that stays within the rules: one dedicated low-power device on an ordinary home connection** (category
+   7, ideally on its own line, category 3). It identifies itself honestly, uses one stable address, polls politely and
+   stops at the first denial. It does not need the owner's personal computer. It sends inventory events to the existing
+   Cloudflare worker, which runs shared delivery and duplicate prevention with Discord.
+4. **Before buying anything, run one free test:** a single probe run (5 requests or fewer) from an ordinary home
+   connection, for example a few minutes through a Remote Control session on the owner's computer, which is then
+   stopped. If that is denied too, direct monitoring is closed for now and Discord remains the signal.
+
+## Authorization: what it covers on the record
+The owner reports explicit permission from Scotty Cameron for inventory monitoring. This review accepts that as a
+fixed constraint. Scotty Cameron also declined the two ways its edge could admit the monitor (IP whitelisting and an
+Akamai request-header rule). So the documented authorization covers monitoring the public catalog. It does not cover
+getting past the edge denial by changing networks to ones the edge doesn't screen. Methods are classified on that basis.
+
+## Contents
+- `01-CONSTRAINTS.md`: the owner's fixed constraints.
+- `02-PROVIDER-COMPARISON.md`: the seven categories against all nine criteria, with sources.
+- `03-ROUTING-VS-CIRCUMVENTION.md`: the line between legitimate routing and getting around a denial, applied to each category.
+- `04-ARCHITECTURE-AND-COSTS.md`: the proposed device + Cloudflare design, shared delivery, duplicate prevention and monthly cost.
+- `poc/`: isolated proof of concept (detector, breaker, merger), with 11 offline tests on **synthetic** fixtures.
+  It runs against no live site, because no authorized method can currently reach the catalog.
+- `../README.md`, `../02-test-results/`: round 1 (the measured Azure and Cloudflare denials, logs, harness).
+
+## Still unknown
+- Whether an ordinary home connection is served (untested; recommendation 4).
+- Real page size, which drives bandwidth estimates. The figures here are estimates.
+- Whether new products appear on the catalog pages at release time or earlier (hidden) and later (visible). This
+  needs one real drop observed from an allowed connection before anyone claims "inventory detection".
