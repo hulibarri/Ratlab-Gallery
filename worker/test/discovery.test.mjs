@@ -119,4 +119,16 @@ await test('product links outside scottycameron.com are dropped; ids are validat
     assert.ok(!r.mails[0].html.includes('evil.example'));
   } finally { r.restore(); }
 });
+await test('test:true signals alert (marked TEST) but never enter the permanent history; earlier wiring tests (id "0", "test-…") are purged once', async () => {
+  const r = await drig();
+  try {
+    await r.w.s.put(K('prod:0'), { id: '0', name: 'x' }); await r.w.s.put(K('prod:24001'), { id: '24001', name: 'H25' }); await r.w.s.put(K('prodIndex'), ['0', '24001']);
+    const a = await signal(r, { test: true, level: 'discovered', productIds: ['test-1'], products: [{ id: 'test-1', name: 'RatLab TEST discovery (not a real product)', state: 'listed' }] });
+    assert.deepEqual(a.j.events, [{ type: 'new-product', id: 'test-1' }]); assert.match(outbox(r)[0].title, /^🧪 TEST/); assert.match(r.mails[0].subject, /^TEST /);
+    assert.deepEqual(r.data.get(K('prodIndex')), ['24001'], 'permanent history: test and id "0" gone, real kept'); assert.equal(r.data.get(K('prod:0')), undefined);
+    assert.deepEqual(r.data.get(K('tprodIndex')), ['test-1']); assert.equal(r.data.get(K('prod:test-1')), undefined);
+    const again = await signal(r, { test: true, level: 'discovered', productIds: ['test-1'], products: [{ id: 'test-1', name: 'T', state: 'listed' }] });
+    assert.deepEqual(again.j.events, [], 'tests dedupe too');
+  } finally { r.restore(); }
+});
 done();

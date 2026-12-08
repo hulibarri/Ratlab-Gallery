@@ -13,14 +13,30 @@ const RANK = { restock: 3, 'newly-available': 2, 'new-product': 1 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Inside a storage transaction. products: [{id, name, url, price, state, category}] (already cleaned). Returns the alert events.
-export async function recordProducts(w, t, products, at, path) {
-  const events = [], index = (await t.get(w.k('prodIndex'))) || [], puts = {};
+// One-time: drop the SC thread's Dec 8 wiring tests (id "0", ids "test-…", "not a real product") from the permanent history.
+export async function purgeTestHistory(w, t) {
+  if (await t.get(w.k('prodPurge1'))) return 0;
+  const index = (await t.get(w.k('prodIndex'))) || [], keep = [];
+  let n = 0;
+  for (const id of index) {
+    const r = await t.get(w.k('prod:' + id));
+    if (id === '0' || /^test-/.test(id) || /not a real product/i.test((r && r.name) || '')) { await t.delete(w.k('prod:' + id)); n++; } else keep.push(id);
+  }
+  await t.put({ [w.k('prodIndex')]: keep, [w.k('prodPurge1')]: { at: Date.now(), removed: n } });
+  return n;
+}
+// test: true signals classify against a separate, small, disposable history (tprod:*, newest 50), never the permanent one.
+export async function recordProducts(w, t, products, at, path, opts = {}) {
+  await purgeTestHistory(w, t);
+  const ns = opts.test ? 'tprod' : 'prod', cap = opts.test ? 50 : MAX_PRODUCTS;
+  const events = [], index = (await t.get(w.k(ns + 'Index'))) || [], puts = {};
   for (const p of products) {
     if (!p.id) continue;
-    const state = STATES.has(p.state) ? p.state : 'unknown', key = w.k('prod:' + p.id);
+    const state = STATES.has(p.state) ? p.state : 'unknown', key = w.k(ns + ':' + p.id);
     let r = await t.get(key), type = null;
     if (!r) {
-      if (index.length >= MAX_PRODUCTS) continue;                          // bounded: never silently overwrite history
+      if (opts.test && index.length >= cap) await t.delete(w.k(ns + ':' + index.shift()));
+      if (index.length >= cap) continue;                                   // bounded: never silently overwrite history
       r = { id: p.id, name: p.name, url: p.url, price: p.price, category: p.category, path: path || null, firstSeenAt: at, firstAvailableAt: null, state: null, stateAt: null, changes: [] };
       index.push(p.id); type = 'new-product';
     }
@@ -34,9 +50,9 @@ export async function recordProducts(w, t, products, at, path) {
     for (const f of ['name', 'url', 'price', 'category']) if (p[f]) r[f] = p[f];
     r.lastSeenAt = at;
     puts[key] = r;
-    if (type) events.push({ type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state });
+    if (type) events.push({ test: !!opts.test || undefined, type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state });
   }
-  puts[w.k('prodIndex')] = index;
+  puts[w.k(ns + 'Index')] = index;
   await t.put(puts);
   return events;
 }

@@ -26,7 +26,7 @@ import { classify } from './classify.js';
 import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
-import { emailAdmin, productsAdmin, processEmailQueue } from './products.js';
+import { emailAdmin, productsAdmin, processEmailQueue, purgeTestHistory } from './products.js';
 import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn } from './combined.js';
 export { isDropWindow, loadConfig };
 export const VERSION = '4.3.2';
@@ -153,7 +153,7 @@ export class Watcher {
   async fetch(req) {
     const url = new URL(req.url), p = url.pathname;
     await this.ensureAlarm();
-    if (p === '/kick') { await this.stallCheck(); if (combinedOn(this.env)) await processEmailQueue(this).catch(() => null); return json({ ok: true }); }
+    if (p === '/kick') { await this.stallCheck(); if (combinedOn(this.env)) { await this.tx(t => purgeTestHistory(this, t)).catch(() => null); await processEmailQueue(this).catch(() => null); } return json({ ok: true }); }
     if (this.shadow()) return this.shadowHttp(req, p, url);
     if (p === '/vapid') return json({ key: (await this.vapid()).pub });
     if (p === '/ack' && req.method === 'POST') {

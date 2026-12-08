@@ -67,13 +67,14 @@ export async function signalHttp(w, req, p) {
   const at = Number.isFinite(observedAt) && observedAt <= now + 5000 && observedAt >= now - 10 * 60000 ? observedAt : now;   // clamp: never trust a far clock
   const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
   const sig = { source: 'direct', level: b.level, at, productIds: ids, atStart: b.atStart === true, sweep: b.sweep === true };
-  const prefix = sig.sweep ? '🔎 Found in a 2-hourly sweep · ' : sig.atStart ? '🟡 Found at monitor start · ' : '';
+  const isTest = b.test === true;
+  const prefix = (isTest ? '🧪 TEST · ' : '') + (sig.sweep ? '🔎 Found in a 2-hourly sweep · ' : sig.atStart ? '🟡 Found at monitor start · ' : '');
   const r = await w.tx(async t => {
     const { state, result } = mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
     // Product discovery: permanent history + classification (new product / newly available / restock), one alert per change.
-    const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80));
+    const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
     const head = events.length ? headline(events) : null;
-    if (events.length) await queueEmail(w, t, emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null));
+    if (events.length) { const m = emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null); if (isTest) m.subject = ('TEST ' + m.subject).slice(0, 140); await queueEmail(w, t, m); }
     const puts = { [w.k('merge')]: state };
     const log = (await t.get(w.k('signals'))) || [];
     puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path: String(b.path || '').slice(0, 80), pageStatus: Number(b.pageStatus) || null, loadMs: Number(b.loadMs) || null,
