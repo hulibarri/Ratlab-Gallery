@@ -1,0 +1,18 @@
+# Owner-approved (Dec 8, 2026): calibration + bounded 30-minute soak, unmodified headed Chromium. No secrets.
+name: soak-probe
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['probe/soak.mjs', '.github/workflows/soak-probe.yml']
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm init -y >/dev/null && npm i playwright@1 --no-save && npx playwright install --with-deps chromium
+      - run: xvfb-run -a node probe/soak.mjs
