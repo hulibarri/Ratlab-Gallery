@@ -512,7 +512,7 @@ export class Watcher {
     const now = Date.now(), gone = new Set(); let next = null;
     const v = await this.vapid();
     for (const item of outbox) {
-      const targets = subs.filter(s => this.allowed(s, users, item.audience)).map(s => ({ key: 'wp:' + s.id, sub: s }));
+      const targets = subs.filter(s => this.allowed(s, users, item.audience)).map(s => ({ key: 'wp:' + (s.id || s.endpoint.slice(-24)), sub: s }));
       if (this.env.NTFY_TOPIC && item.audience === 'members' && item.kind !== 'test') targets.push({ key: 'ntfy', ntfy: true });
       for (const tg of targets) {
         const d = item.del[tg.key] = item.del[tg.key] || { state: 'pending', tries: 0, next: 0 };
@@ -530,7 +530,7 @@ export class Watcher {
         } catch (e) { st = 0; }
         d.tries++; d.last = st; d.at = now;
         if (st >= 200 && st < 300) d.state = 'accepted';            // accepted by the push service, not proof it was shown
-        else if (st === 404 || st === 410) { d.state = 'gone'; if (tg.sub) gone.add(tg.sub.id); }
+        else if (st === 404 || st === 410) { d.state = 'gone'; if (tg.sub) gone.add(tg.sub.endpoint); }
         else if (st === 0 || st === 429 || st >= 500) {
           if (d.tries >= RETRY_MS.length + 1) d.state = 'failed';
           else { d.next = now + RETRY_MS[d.tries - 1]; next = next == null ? d.next : Math.min(next, d.next); }
@@ -544,7 +544,7 @@ export class Watcher {
       journal.unshift({ id: o.id, kind: o.kind, audience: o.audience, created: o.created, finished: now, counts: c });
     }
     const puts = { outbox: remaining, journal: journal.slice(0, KEEP_JOURNAL) };
-    if (gone.size) puts.subs = subs.filter(s => !gone.has(s.id));
+    if (gone.size) puts.subs = subs.filter(s => !gone.has(s.endpoint));
     await this.s.put(puts);
     // Owner alerts repeat until tapped (live/heads only)
     for (const o of outbox.filter(o => o.done && (o.kind === 'live' || o.kind === 'heads') && !o.repeatArmed)) {

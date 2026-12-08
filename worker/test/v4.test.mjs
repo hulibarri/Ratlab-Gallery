@@ -225,4 +225,11 @@ await test('HTTP: members no longer see the ntfy topic or chat text in the feed;
   assert.equal(m.ntfy, ''); assert.equal(o.ntfy, 'private-topic'); assert.ok(!JSON.stringify(m).includes('raw chat') && !JSON.stringify(m).includes('Someone')); r.restore();
 });
 
+await test('legacy owner devices (saved by v3, no id) are each delivered once', async () => {
+  const r = rig(); const a = await realSub(), b = await realSub();
+  await r.w.s.put('subs', [{ ...a, owner: true }, { ...b, owner: true }]);
+  await r.w.enqueue({ id: 'E1:live', kind: 'live', level: 'live', title: 'x', body: 'y', audience: 'members', expires: T0 + 180000 });
+  await r.w.dispatch(); assert.equal(r.pushes.length, 2); r.restore();
+});
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
