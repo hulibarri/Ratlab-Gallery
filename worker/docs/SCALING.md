@@ -19,6 +19,15 @@
   outgoing requests waiting for headers at once. Each slice gets 5 s. On a slow push provider, 6 open requests at
   about 2 s each is roughly 3 sends a second, so 1,000 devices take about 5–6 minutes, longer than an alert's 3-minute life.
 
+## How to read the cap (GPT round 6)
+- The cap is a **safety restriction, not a throughput improvement**. "Accepted" means Apple or Google took the alert,
+  not that a phone displayed it.
+- The 100-device load runs had 1 owner device and 99 members. Before members are approved, rerun with 100 member
+  devices **plus** every owner device, with realistic provider rate limits (429 with Retry-After). Then keep the cap at
+  or below what that run and the real iPhone receipts demonstrate.
+- A held-members state is shown in red on the health panel (members mode held at owner-only). It is never silent.
+- One-device staging does not depend on any of this.
+
 ## Target design for 100 to 5,000 devices
 1. **Per-device delivery rows (in the same DO, SQLite API).** Replace the `outbox[i].del` map with a table
    `delivery(event_id, device_id, state, tries, next_at, lease, att)`, indexed by (state, next_at). Claiming a batch

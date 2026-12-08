@@ -2234,6 +2234,14 @@ function dwHistPanel(){
 /* ---------- Drop Watch health (Head Rat): engine liveness and notification performance from /admin/health ---------- */
 let dwHealth = null;
 async function dwHealthLoad(){ if(!store.get('rlg_owner')) return; try{ dwHealth = await dwCall('/admin/health'); }catch(e){ dwHealth = { error: e.message }; } }
+// Staging only (V4.3.2): post one scripted test release through the real watcher pipeline. The button exists only when the
+// staging watcher reports its synthetic test source; production never has it.
+async function dwSynthetic(){
+  try{ const r = await dwCall('/admin/synthetic', { run: true });
+    toast(r.detected && r.detected.length ? (r.kill && r.kill.on ? 'Test release detected · sending is off, so no alert' : 'Test release detected · alert on its way') : 'Test release posted · not detected');
+    await dwHealthLoad(); renderWatch(); }
+  catch(e){ toast(/409/.test(e.message) || /quiet minutes/.test(e.message) ? 'Wait about 21 minutes between test releases' : e.message); }
+}
 async function dwKill(on){
   if(on && !confirm('Stop all drop alerts now? Watching continues; alerts are held and expire unsent until you turn sending back on.')) return;
   try{ await dwCall('/admin/kill', { on }); toast(on ? 'Sending stopped' : 'Sending back on'); await dwHealthLoad(); renderWatch(); }catch(e){ toast(e.message); }
@@ -2279,7 +2287,7 @@ function dwHealthPanel(){
     </ul></div>
     ${jr.length ? `<div class="opt"><h3 class="h">Recent alerts</h3><ul class="terms">${jr.map(j => kv(when(j.observed || j.created) + ' · ' + j.kind, Object.entries(j.counts).map(([k, n]) => esc(n + ' ' + k)).join(', ') + (j.resent ? ' · ' + j.resent + ' resent' : ''))).join('')}</ul></div>` : ''}
     ${(h.warnings || []).length ? `<div class="warn"><b>Needs attention:</b><ul class="bul">${h.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
-    <div class="dw-row" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button></div>
+    <div class="dw-row" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">Run test release</button>` : ''}</div>
     <p class="note" style="margin-top:6px">“Accepted” means Apple or Google took the alert. It can't prove the phone showed it.</p>
   </details>`;
 }

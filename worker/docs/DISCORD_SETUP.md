@@ -1,5 +1,8 @@
 # Authorized Discord connectivity (bot, not a personal token)
 
+**Not needed for the iPhone staging tests.** Staging uses the synthetic test source until the two STAGING_DISCORD_* secrets
+exist. Do this when you are ready for phase 3, or for the shadow period.
+
 The watcher reads Discord only as a **bot** that a server admin invited. It never uses a personal account token.
 That would break Discord's terms, and `ALLOW_PERSONAL_TOKEN` stays "0". The bot only reads. It never posts, reacts or joins voice.
 
@@ -23,14 +26,16 @@ That would break Discord's terms, and `ALLOW_PERSONAL_TOKEN` stays "0". The bot 
 5. The admin opens it, picks the server and approves. If a watched channel is private, the admin also gives the bot's
    role (or the bot) View Channel + Read Message History on that channel.
 6. Get the channel IDs: Discord > Settings > Advanced > **Developer Mode** on. Right-click each channel > Copy Channel ID.
-7. Run the check on any computer with Node 18+ (read-only; the token is not saved):
+7. Optional: run the check on any computer with Node 18+ (read-only; the token is not saved). Without a computer, skip
+   this: after step 8 the staging health panel runs the same checks from the watcher itself.
    ```
    cd worker
    DISCORD_BOT_TOKEN='paste-token' node tools/discord-check.mjs <mainChannelId> [<otherChannelId> ...]
    ```
    On Windows PowerShell: `$env:DISCORD_BOT_TOKEN='paste-token'; node tools/discord-check.mjs <id>`, then
    `Remove-Item Env:DISCORD_BOT_TOKEN`. Every line must say OK.
-8. Put the token into Cloudflare/GitHub as a secret only (STAGING_DISCORD_TOKEN for staging; see STAGING_RUNBOOK.md).
+8. In GitHub (works in Safari): Settings > Secrets and variables > Actions > New secret: `STAGING_DISCORD_TOKEN` (the bot
+   token) and `STAGING_DISCORD_CHANNEL_ID`. Run the staging workflow again; it switches to Discord by itself.
 9. After the staging deploy: health panel > Discord check (`/admin/discord-check`). It repeats the same checks from the
    watcher itself, every 6 hours, and shows a warning if access is lost.
 

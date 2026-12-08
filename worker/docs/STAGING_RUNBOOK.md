@@ -1,81 +1,53 @@
-# Drop Watch V4.3.1 staging runbook (iPhone notification test)
+# Drop Watch V4.3.2 staging runbook
 
-Staging is a separate copy of everything. It shares nothing with production except read-only access to the same
-Discord channels.
+The simplest path is IPHONE_START_HERE.md (everything from an iPhone). This page is the reference.
 
+## What staging is
 | | Production (unchanged, still v3) | Staging |
 |---|---|---|
-| Site | gallery.ratlabgolf.com | staging.ratlabgolf.com (Pages project `ratlab-gallery-staging`) |
-| Watcher | api.ratlabgolf.com, worker `ratlab-drop-watch` | staging-api.ratlabgolf.com, worker `ratlab-drop-watch-staging` |
-| Storage, accounts, VAPID keys, devices | its own | its own (empty at first) |
-| Who gets alerts | (v3 today) | owner devices only: `DELIVERY_MODE="owner"`, enforced by config |
-| Home-screen app name | RatLab Gallery | **RatLab STAGING**, with a red STAGING pill in the header |
+| Site | gallery.ratlabgolf.com | **https://ratlab-gallery-staging.pages.dev** (custom domain staging.ratlabgolf.com optional) |
+| Watcher | api.ratlabgolf.com, worker `ratlab-drop-watch` | staging-api.ratlabgolf.com, worker `ratlab-drop-watch-staging` (custom domain and TLS are created by the deploy) |
+| Storage, accounts, push keys, devices | its own | its own (starts empty) |
+| Who can be alerted | v3 today | owner devices only, enforced by config |
+| Release source | Discord | **synthetic test releases** until the authorized bot's secrets exist, then Discord |
+| Home-screen app | RatLab Gallery | **RatLab STAGING**, with a red STAGING pill |
 
-What keeps staging from touching production (all tested):
-- The config refuses to start sending unless `PUBLIC_API_ORIGIN` is exactly `https://staging-api.ratlabgolf.com` and
-  `SITE_ORIGINS` contains only the staging sites (R5-4).
-- Staging is always owner-only, even if someone sets members.
-- Backups are locked to their environment, so a staging backup cannot be restored into production (R5-3).
-- The staging site picks the staging API by hostname. It never falls back to production.
-- The `ratlab-gallery-preview.pages.dev` site is NOT staging: its /api proxy goes to production. Do not use it for this test.
+Never use ratlab-gallery-preview.pages.dev for this: its /api goes to production.
 
-Nothing in this runbook changes production. **Every step that deploys needs Vincent's go-ahead first.**
+## One workflow does everything
+`.github/workflows/staging.yml` is manual only and runs in the `staging` environment. It:
+1. runs the full test suite (dependencies, the real workerd runtime and the load test) on the exact commit;
+2. deploys the staging watcher. The **sending** choice sets DISPATCH_ENABLED: test-only = "0" (only the scoped owner
+   test sends), owner-alerts = "1". The release source is set automatically: Discord when STAGING_DISCORD_TOKEN and
+   STAGING_DISCORD_CHANNEL_ID exist, synthetic otherwise;
+3. stores the secrets through Cloudflare. The owner password is STAGING_OWNER_PASSWORD if set, else the existing
+   OWNER_PASSWORD. The production/personal DISCORD_TOKEN is never used;
+4. assembles the site, including `manifest-staging.webmanifest`, and fails the build if it is missing or wrong;
+5. publishes the site to the Pages project `ratlab-gallery-staging`;
+6. verifies over HTTPS:
+   - the manifest returns 200 and its name and id parse;
+   - the site serves the staging pages;
+   - the staging API answers on its custom domain with TLS;
+   - CORS allows the staging site;
+   - the staging push key differs from production's.
 
-## Once: what Vincent sets up (about 20 minutes)
+   It also reports whether the optional custom domain answers;
+7. writes a summary with the link to open on the iPhone.
 
-1. **Discord bot**: follow `DISCORD_SETUP.md` and run `tools/discord-check.mjs` until everything says OK. You can
-   use the same bot for staging and production, or a second bot for staging (safer: revoking one doesn't stop the other).
-2. **Secrets.** In GitHub, go to Settings > Environments > New environment `staging`. Add yourself as a required reviewer
-   (the repository is public, so this is available on the free plan). Then add these environment secrets. Values go
-   only into GitHub; never into a file, a ZIP or a chat.
-   - `STAGING_DISCORD_TOKEN`: the bot token.
-   - `STAGING_DISCORD_CHANNEL_ID`: the main channel ID.
-   - `STAGING_OWNER_PASSWORD`: a NEW password used only for staging.
-   - `STAGING_BACKUP_KEY`: 32 random bytes, base64url. Generate it with
-     `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
-   - `CLOUDFLARE_API_TOKEN`: create it from the "Edit Cloudflare Workers" template, then add Pages:Edit. Its scope is your account.
-   - `CLOUDFLARE_ACCOUNT_ID`.
-3. **The workflows must be on `main` before GitHub can run them.** GitHub only offers "Run workflow" for workflow files
-   on the default branch. Two ways:
-   - **A (recommended):** approve merging ONLY the four workflow files to main. They are manual-only (`workflow_dispatch`)
-     and need your approval in the environment. They do not deploy anything when they land.
-   - **B:** deploy staging once from a computer with `npx wrangler deploy --env staging` (steps below). After that the
-     watcher runs in Cloudflare around the clock. Your computer can be off.
+## Optional: custom domain staging.ratlabgolf.com
+Cloudflare dashboard (works in Safari) > Workers & Pages > ratlab-gallery-staging > Custom domains > Set up a domain >
+`staging.ratlabgolf.com`. Cloudflare adds the DNS record and certificate. Both origins are already allowed. Install the
+app from just one of the two, because each origin is a separate app on the phone.
 
-## Deploy staging (after Vincent says go)
+## Stop or remove
+- Stop sending: health panel > **Stop all alerts**.
+- Back to owner-test-only: run the workflow with sending = test-only.
+- Remove staging completely: Cloudflare dashboard > Workers & Pages > delete `ratlab-drop-watch-staging` and
+  `ratlab-gallery-staging`. Production is unaffected.
 
-Option A: GitHub > Actions > "Deploy Drop Watch (staging)" > Run workflow. Enter the exact commit of `dropwatch-v4.3.1`.
-Approve the run. Then do the same with "Deploy site (staging)", using the commit of `dropwatch-v4.3.1-site`.
-
-Option B, from a computer (one time):
-```
-cd worker && npm ci && node test/run-all.mjs        # must say all suites OK
-npx wrangler login
-npx wrangler secret put DISCORD_TOKEN --env staging      # paste when asked; never on the command line
-npx wrangler secret put DISCORD_CHANNEL_ID --env staging
-npx wrangler secret put OWNER_PASSWORD --env staging
-npx wrangler secret put BACKUP_KEY --env staging
-npx wrangler deploy --env staging --var BUILD_COMMIT:$(git rev-parse HEAD)
-```
-
-## Check it is staging and healthy (before touching a phone)
-
-Sign in as owner at https://staging.ratlabgolf.com. Then open the owner Drop Watch health panel. It must show:
-- Running as **staging · delivery owner only · <commit>**.
-- Config OK, with no red errors. `/admin/config` shows `dispatch: "on"`, `memberCap: 100` and the staging API origin.
-- Discord check: the bot name, each channel readable, message text visible.
-- Checks running about every 10 s. The poll gap median should be near 10 s.
-
-## Then run DEVICE_TEST_PLAN.md on the iPhone.
-
-## Stop or roll back staging
-- Stop sending at once: in the health panel, use the kill switch (`POST /admin/kill {"on":true}`). Polling and health keep running.
-- Stop everything: `npx wrangler delete --env staging`, or set `DISPATCH_ENABLED = "0"` and redeploy.
-- Staging can never affect production devices. Its devices are registered only in staging storage.
-
-## Restore drill (staging only)
-1. `GET /admin/backup` (owner) downloads an encrypted file bound to staging.
-2. `POST /admin/restore` with that file. The kill switch comes back ON. Old alerts, owner repeats and Discord cursors
-   go to quarantine, and current accounts and devices win.
+## Restore drill (staging only; needs STAGING_BACKUP_KEY)
+1. `GET /admin/backup` returns an encrypted file bound to staging.
+2. `POST /admin/restore`. The kill switch comes back ON. The outbox, owner repeats and cursors go to quarantine, and
+   current accounts and devices win.
 3. Check `GET /admin/quarantine`, then `POST /admin/quarantine {"discard":true}`.
-4. Resume only with `POST /admin/kill {"on":false}`.
+4. Resume with `POST /admin/kill {"on":false}`.
