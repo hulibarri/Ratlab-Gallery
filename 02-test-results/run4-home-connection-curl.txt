@@ -1,0 +1,10 @@
+Home-connection test, Dec 8, 2026 ~20:51 UTC. Owner's Windows 11 Home 10.0.26300 PC, Git Bash (MINGW64 3.5.7), curl.
+Ordinary residential ISP connection, no proxy/VPN. UA: RatLabInventoryMonitor/0.1 (+https://gallery.ratlabgolf.com; authorized read-only catalog check)
+Run through a Remote Control session the owner approved; output as reported by that session (Git Bash rewrote the
+printed path labels to "C:/Program Files/Git/..."; the URLs requested were the ones below). Server header taken from
+the same responses (no extra request).
+
+/robots.txt          200  0.44s  609B  products=0 showing= addtocart=0 denied=0  Server: Acushnet Holdings Corp. Web Server
+/store/accessories/  403  0.17s  399B  products=0 showing= addtocart=0 denied=2  Server: Acushnet Holdings Corp. Web Server
+-> stopped (403 + "Access Denied" page). /store/gallery-putters/, /store/apparel/, product page not requested.
+Total requests: 2. Nothing saved or installed.
