@@ -64,8 +64,8 @@ jobs:
           flyctl deploy --app $APP --build-only --push --image-label $TAG --remote-only
           IMG=registry.fly.io/$APP:$TAG
           ID=$(flyctl machine list --app $APP --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const m=l.find(x=>x.config?.metadata?.role==='sc-monitor');process.stdout.write(m?m.id:'')")
-          COMMON="--app $APP --region lax --vm-cpu-kind shared --vm-cpus 2 --vm-memory ${MONITOR_MEM:-2048} --restart no --env MODE=monitor --env ORCH_URL=https://sc-orch-staging.ratlabgolf.com --metadata role=sc-monitor"
-          if [ -z "$ID" ]; then flyctl machine create $IMG $COMMON; else flyctl machine update $ID --image $IMG $COMMON --skip-start --yes; fi
+          COMMON="--app $APP --vm-cpu-kind shared --vm-cpus 2 --vm-memory ${MONITOR_MEM:-2048} --restart no --env MODE=monitor --env ORCH_URL=https://sc-orch-staging.ratlabgolf.com --metadata role=sc-monitor"
+          if [ -z "$ID" ]; then flyctl machine create $IMG $COMMON --region lax; else flyctl machine update $ID --image $IMG $COMMON --skip-start --yes; fi
           flyctl machine list --app $APP
       - name: Orchestrator status (no secrets in output)
         run: |
