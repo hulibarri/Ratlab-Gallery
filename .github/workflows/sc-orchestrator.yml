@@ -1,3 +1,4 @@
+# Fly token (app-scoped, ratlab-sc-monitor only) added as FLY_API_TOKEN on Dec 8, 2026.
 # Staging orchestrator for the direct monitor (owner-approved plan, Dec 8, 2026: Fly.io monitor, automatic start/stop,
 # health, spend cap, recovery; owner-only testing; no customer notifications). Deploys the Worker, sets its secrets
 # (derived keys and the Fly token; values are masked and never printed), and, when a Fly token is present, points the
