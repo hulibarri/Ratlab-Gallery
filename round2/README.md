@@ -4,7 +4,13 @@
 Prepared Dec 8, 2026 for independent review. Nothing was purchased, signed up for or deployed. No proxy was used.
 No request in this round went to scottycameron.com.
 
-## Recommendation in brief
+## Update after the home-connection test (see 05-HOME-CONNECTION-TEST.md)
+An ordinary home connection was also denied (robots.txt 200, /store/accessories/ 403 "Access Denied"). The edge refuses
+automated, honestly identified clients on every network tested, so recommendation 3 below no longer holds.
+**Direct automated monitoring is not available within the project's rules.** Discord stays the live signal, and
+the proof of concept is ready if Scotty Cameron's edge ever admits the monitor.
+
+## Recommendation in brief (as written before the home test)
 1. **Do not buy proxy services** (static residential, ISP or datacenter) **or browser-service "unblocker" features.**
    Round 1 measured an explicit Akamai denial for cloud networks (Azure and Cloudflare: 403 "Access Denied" on every
    store page, robots.txt allowed). Static residential and ISP proxies are sold to present a residential ISP's network
@@ -33,6 +39,7 @@ getting past the edge denial by changing networks to ones the edge doesn't scree
 - `02-PROVIDER-COMPARISON.md`: the seven categories against all nine criteria, with sources.
 - `03-ROUTING-VS-CIRCUMVENTION.md`: the line between legitimate routing and getting around a denial, applied to each category.
 - `04-ARCHITECTURE-AND-COSTS.md`: the proposed device + Cloudflare design, shared delivery, duplicate prevention and monthly cost.
+- `05-HOME-CONNECTION-TEST.md`: the home-connection result and what it changes.
 - `poc/`: isolated proof of concept (detector, breaker, merger), with 11 offline tests on **synthetic** fixtures.
   It runs against no live site, because no authorized method can currently reach the catalog.
 - `../README.md`, `../02-test-results/`: round 1 (the measured Azure and Cloudflare denials, logs, harness).
