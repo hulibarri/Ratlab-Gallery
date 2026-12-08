@@ -5,7 +5,7 @@ workers_dev = true
 routes = [{ pattern = "api.ratlabgolf.com", custom_domain = true }]
 
 [triggers]
-crons = ["*/5 * * * *"] # backup nudge; the real checks run every 40–60 s
+crons = ["*/5 * * * *"] # stalled-alarm check; the real checks run every 8–60 s
 
 [[durable_objects.bindings]]
 name = "WATCHER"
@@ -16,11 +16,44 @@ tag = "v1"
 new_sqlite_classes = ["Watcher"]
 
 [vars]
-# Extra Discord channels to watch, in the same server as DISCORD_CHANNEL_ID. ":announce" = announcement channel: only an explicit "drop is live" post counts.
+# Extra Discord channels to watch in the same server. ":announce" = only an explicit present-tense "live" counts there.
 WATCH_CHANNELS = "general, new-release-alert:announce"
-# "user" = legacy personal token (current setup). Switch to "bot" once a server admin adds the RatLab bot.
-DISCORD_AUTH_MODE = "user"
-# Discord user IDs whose explicit "drop live" alerts on its own (e.g. the Head Rat). Empty = nobody.
-TRUSTED_AUTHOR_IDS = ""
-# "1" shows the ntfy topic to every Vault member (v3 behaviour). Default: owner only.
+# "bot" = the RatLab bot added by the server's admins (default). "user" (a personal token) is refused unless ALLOW_PERSONAL_TOKEN = "1".
+DISCORD_AUTH_MODE = "bot"
+ALLOW_PERSONAL_TOKEN = "0"
+# Authorized sources (candidate C fast path): "channel:<id>" and/or "author:<id>", comma-separated. Empty = nobody.
+AUTHORIZED_SOURCES = ""
+# Which frozen v4.1 candidate runs: A (conservative), B (A + optional incoming alert), C (A + authorized fast path).
+ENGINE_CANDIDATE = "C"
+# "1" also sends candidate B's "Drop starting?" incoming alert. Off by default.
+INCOMING_ALERTS = "0"
+# Kill switch: "0" stops every send (ingestion and health keep running). The owner can also flip it at /admin/kill.
+DISPATCH_ENABLED = "1"
+# ntfy stays off until the old shared topic is rotated; then set NTFY_ENABLED = "1" and the new NTFY_TOPIC secret.
+NTFY_ENABLED = "0"
 NTFY_SHARE_WITH_MEMBERS = "0"
+# Owner history collection needs the server's permission first.
+HISTORY_ENABLED = "0"
+
+# ---------- Shadow: no-send comparison deployment ----------
+# Deploy with:  wrangler deploy --env shadow   (never from the production workflow)
+# Its own worker name => its own Durable Object namespace and storage. No routes: reachable only on workers.dev.
+# Secrets for this env: DISCORD_TOKEN (a read-only shadow bot, NOT the production token), DISCORD_CHANNEL_ID, SHADOW_READ_TOKEN.
+# It has no OWNER_PASSWORD, NTFY_TOPIC or VAPID keys, and its code refuses every non-discord.com request.
+[env.shadow]
+name = "ratlab-drop-watch-shadow"
+workers_dev = true
+routes = []
+[env.shadow.triggers]
+crons = ["*/5 * * * *"]
+[[env.shadow.durable_objects.bindings]]
+name = "WATCHER"
+class_name = "Watcher"
+[env.shadow.vars]
+SHADOW = "1"
+WATCH_CHANNELS = "general, new-release-alert:announce"
+DISCORD_AUTH_MODE = "bot"
+AUTHORIZED_SOURCES = ""
+DISPATCH_ENABLED = "0"
+NTFY_ENABLED = "0"
+HISTORY_ENABLED = "0"
