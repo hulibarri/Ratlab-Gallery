@@ -1,0 +1,18 @@
+# Owner-approved one-time test (Dec 8, 2026): unmodified visible Chromium on a GitHub-hosted runner. No secrets.
+name: headed-probe
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['probe/headed.mjs', '.github/workflows/headed-probe.yml']
+permissions:
+  contents: read
+jobs:
+  headed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm init -y >/dev/null && npm i playwright@1 --no-save && npx playwright install --with-deps chromium
+      - run: xvfb-run -a node probe/headed.mjs
