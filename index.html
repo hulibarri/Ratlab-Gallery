@@ -2271,7 +2271,7 @@ function dwHealthPanel(){
       ${kv('Messages processed', (L.processed || 0).toLocaleString())}
       ${kv('Backlog', L.backlog ? '<b style="color:var(--red)">Yes</b>' : 'No')}
       ${kv('Loop stalls', String(L.stalls || 0) + (L.lastStall ? ' · last ' + esc(when(L.lastStall)) : ''))}
-      ${kv('Discord access', esc(h.auth.mode === 'bot' ? 'Server bot' : 'Personal token') + (h.auth.allowed ? '' : ' · <b style="color:var(--red)">refused</b>'))}
+      ${kv('Discord access', esc(h.config && h.config.source === 'synthetic' ? 'None (synthetic test source)' : h.auth.mode === 'bot' ? 'Server bot' : 'Personal token') + (h.auth.allowed ? '' : ' · <b style="color:var(--red)">refused</b>'))}
       ${kv('Release now', h.episode ? esc(h.episode.state + ' since ' + when(h.episode.open)) : 'Quiet')}
     </ul></div>
     <div class="opt"><h3 class="h">Channels</h3><ul class="terms">${ch.map(c => kv('#' + c.name, c.deferred ? 'Waiting for the next check (time ran out)' : c.ok ? 'OK' + (c.newest ? ' · last post ' + esc(when(c.newest)) : '') : `<b style="color:var(--red)">${esc(c.error || 'error')}</b>`)).join('') || kv('Channels', '—')}</ul></div>

@@ -96,6 +96,17 @@ await test('delayed owner test (round 7): fires on the server clock while the ph
   } finally { k.restore(); }
 });
 
+await test('health: deliberate test-only mode is amber with its reason; an owner kill or invalid config stays red', async () => {
+  const r = await synRig({ DISPATCH_ENABLED: '0' });
+  try {
+    r.data.set(K('live'), { pollOkAt: T0 }); let h = await r.w.healthReport();
+    assert.equal(h.verdict, 'amber', JSON.stringify(h.reasons)); assert.ok(h.reasons.some(x => /test-only mode/.test(x)));
+    await http(r)('/admin/kill', { on: true }, 'tok-owner'); h = await r.w.healthReport(); assert.equal(h.verdict, 'red');
+  } finally { r.restore(); }
+  const u = await synRig({ DISPATCH_ENABLED: undefined });
+  try { u.data.set(K('live'), { pollOkAt: T0 }); const h = await u.w.healthReport(); assert.equal(h.verdict, 'red', 'unset switch is not a deliberate test-only deploy'); } finally { u.restore(); }
+});
+
 // ================= Packaging (GPT round 6, item 1, 2, 4) =================
 const root = new URL('../../', import.meta.url);
 const read = p => { try { return fs.readFileSync(new URL(p, root), 'utf8'); } catch (_) { return null; } };

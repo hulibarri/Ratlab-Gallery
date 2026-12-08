@@ -933,7 +933,9 @@ export class Watcher {
     if (liveness.pollAgeS == null || liveness.pollAgeS * 1000 > DEAD_POLL_MS) { verdict = 'red'; reasons.push(liveness.pollAgeS == null ? 'no successful poll yet' : `last successful poll ${liveness.pollAgeS} s ago`); }
     else if (liveness.pollAgeS * 1000 > STALE_POLL_MS) { verdict = 'amber'; reasons.push(`last successful poll ${liveness.pollAgeS} s ago (stale)`); }
     if (v.status && v.status.state === 'error') { verdict = 'red'; reasons.push(v.status.error); }
-    if (kill.on) { verdict = 'red'; reasons.push('kill switch on'); }
+    // A deliberate test-only deploy (DISPATCH_ENABLED="0" with valid config) is amber, not red: only scoped owner tests send.
+    if (kill.on && this.cfg().ok && this.cfg().dispatch === 'off' && !(((await this.s.get(this.k('kill'))) || {}).on)) { if (verdict === 'green') verdict = 'amber'; reasons.push('test-only mode (DISPATCH_ENABLED=0): only owner tests send'); }
+    else if (kill.on) { verdict = 'red'; reasons.push('kill switch on' + (kill.source && kill.source !== 'owner' ? ' (' + kill.source + ')' : '')); }
     if (verdict === 'green' && (v.status && v.status.state === 'degraded' || warnings.length)) { verdict = 'amber'; if (v.status && v.status.state === 'degraded') reasons.push(v.status.error); }
     const cfg = this.cfg();
     for (const w of cfg.warnings) warnings.push(w);
