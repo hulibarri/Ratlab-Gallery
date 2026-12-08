@@ -21,6 +21,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest?v=4.8">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
+<script>/* Drop Watch V4.3.1: staging hosts only. Name the home-screen app "RatLab STAGING" and show a ribbon, so a staging
+   install on an iPhone can never be mistaken for the real one. Production hosts are untouched. */
+(function(){ if(['staging.ratlabgolf.com','ratlab-gallery-staging.pages.dev'].indexOf(location.hostname)<0) return;
+  document.title='RatLab STAGING';
+  var m=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(m) m.content='RatLab STAGING';
+  var l=document.querySelector('link[rel="manifest"]'); if(l) l.href='manifest-staging.webmanifest?v=1';
+  document.addEventListener('DOMContentLoaded',function(){ var b=document.createElement('div'); b.id='stagingRibbon';
+    b.textContent='STAGING'; b.setAttribute('style','position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 20px);z-index:99999;pointer-events:none;'+
+    'background:#b3261e;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:999px;white-space:nowrap');
+    document.body.appendChild(b); }); })();</script>
 <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="brand/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
