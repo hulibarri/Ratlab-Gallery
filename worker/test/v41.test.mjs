@@ -85,7 +85,7 @@ await test('a channel 403 is reported, not overwritten with OK', async () => {
   await r.w.poll(); assert.equal(r.data.get(K('status')).state, 'degraded'); assert.match(r.data.get(K('status')).error, /#general: no access/); assert.equal(r.data.get(K('health')).general.ok, false); r.restore();
 });
 await test('announcement channel: ordinary posts never fire; an explicit "live" fires only when the channel is an AUTHORIZED source', async () => {
-  for (const [env, want] of [[{}, 0], [{ AUTHORIZED_SOURCES: 'channel:ann' }, 1]]) {
+  for (const [env, want] of [[{ ENGINE_CANDIDATE: 'C' }, 0], [{ ENGINE_CANDIDATE: 'C', AUTHORIZED_SOURCES: 'channel:ann' }, 1]]) {   // v4.2: worker default is A; C named explicitly
     const r = rig({ env, chans: [{ id: 'main', name: 'chat', mode: 'chat' }, { id: 'ann', name: 'new-release-alert', mode: 'announce' }] });
     await r.data.set(K('cursors'), { main: '100', ann: '100' }); await r.data.set(K('schema'), { v: 41 }); await users(r, [['m1', true]]); await addSub(r, 'm1');
     r.discord.main = []; r.discord.ann = [msg(101, T0, 'Please use the other channel for questions.', 'mod')];
@@ -424,7 +424,7 @@ await test('shadow: runs v3, v4 and v4.1 A/B/C on one stream and contacts no pus
   const r = await shadowRig({ NTFY_TOPIC: 'x', NTFY_ENABLED: '1' });
   r.discord.main = [msg(101, T0 - 20000, 'slow', 'x'), msg(102, T0 - 15000, 'so slow', 'y'), msg(103, T0 - 9000, 'GO', 'q'), msg(104, T0 - 5000, 'drop live', 'z'), msg(105, T0 - 3000, 'got it 8444', 'w')];
   await r.w.alarm(); await r.w.alarm();
-  const log = r.data.get('shadow:log'); const engines = new Set(log.map(e => e.engine));
+  const log = [...r.data.keys()].filter(k => k.startsWith('shadow:log:')).flatMap(k => r.data.get(k));   /* v4.2: chunked archive */ const engines = new Set(log.map(e => e.engine));
   for (const e of ['v3', 'v4', 'A', 'B', 'C']) assert.ok(engines.has(e), 'engine ran: ' + e);
   assert.ok(r.egress.length > 0 && r.egress.every(e => e.host === 'discord.com'), 'only discord.com: ' + [...new Set(r.egress.map(e => e.host))]);
   assert.equal(r.pushes.length, 0); assert.ok(![...r.data.keys()].some(k => k.startsWith('v41:outbox') || k === 'vapid')); r.restore();

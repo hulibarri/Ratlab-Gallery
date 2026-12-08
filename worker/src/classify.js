@@ -35,13 +35,21 @@ const RELEVANT = /\b(drop|live|release|covers?|store|site|gallery|cart|checkout|
 export const clauses = c => c.split(/(?<=[,.;!?])\s*|\s+(?=(?:but|though|although|except)\b)/i).map(x => x.trim()).filter(x => /\w/.test(x));
 // A negation counts for a phrase only if it comes before it in the same clause ("got it no problem" is not negated).
 const DENY = /\b(fake|false alarm|not real|troll(ing)?|jk|kidding|psych)\b/i;   // denies the whole clause wherever it appears
+// v4.2 (GPT R3-2): a retraction or correction ANYWHERE in the message withdraws every confirmation and purchase in it
+// ("It's live! Just kidding", "drop is live... nvm wrong tab"). It never broadens trust; it only removes evidence.
+const RETRACT = /\b(just kidding|kidding|jk|j\/k|psych|nvm|never ?mind|scratch that|false alarm|not real|fake|troll(ing|ed)?|my bad|disregard|ignore (that|me|this)|correction|wrong (tab|site|chat|one)|i was wrong|actually not|not actually|nope)\b/i;
+// Present-time markers that keep a purchase current even when the message also mentions the past ("got it just now, missed it yesterday")
+const NOWISH = /\b(just now|right now|rn|now|just (got|bought|grabbed|ordered|checked out))\b/i;
+// Quoted text is someone else's words: Discord quote lines ("> ...") and double-quoted spans are removed before reading.
+const unquote = c => c.split('\n').filter(l => !/^\s*>/.test(l)).join('\n').replace(/[“"][^“”"]*[”"]/g, ' ').replace(/\s+/g, ' ').trim();
 const negBefore = (cl, rx) => { if (DENY.test(cl)) return true; const n = cl.search(NEG), p = cl.search(rx); return n >= 0 && p >= 0 && n <= p; };
 
 export function features(text) {
-  const c = String(text || '').trim();
+  const raw = String(text || '').trim();
+  const c = unquote(raw);
   const f = { words: c.split(/\s+/).filter(Boolean).length, relevance: false, temporal: 'present', question: false, negated: false,
     confirm: false, explicit: false, purchase: 'none', strongPurchase: false, lag: false, hype: false, offtopic: '' };
-  if (!c) { f.offtopic = 'empty'; return f; }
+  if (!c) { f.offtopic = raw ? 'quote' : 'empty'; return f; }
   if (GIF.test(c)) { f.offtopic = 'gif'; return f; }
   if (LINK.test(c)) f.offtopic = 'link';
   else if (LOTTERY.test(c)) f.offtopic = 'lottery';
@@ -57,15 +65,22 @@ export function features(text) {
       else { pos = true; if (EXPLICIT.test(cl)) posExplicit = true; }
     }
     if (fail || (buy && negBefore(cl, PURCHASE))) buyFail = true;
-    else if (buy && !isQ && !isF) buyOk = true;
+    else if (buy && !isQ && !isF && !isP) buyOk = true;                 // v4.2 (GPT R3-1): a past-tense purchase is not current
   }
+  // A purchase in a message that also talks about the past counts only with a present-time marker.
+  if (buyOk && past && !NOWISH.test(c)) buyOk = false;
+  const retracted = RETRACT.test(c);
+  if (retracted) { pos = false; posExplicit = false; buyOk = false; negConf = true; }
+  f.retracted = retracted;
   f.confirm = pos; f.explicit = posExplicit;
   f.purchase = buyOk ? 'success' : buyFail ? 'failed' : 'none';
   f.negated = negConf || (buyFail && !buyOk);
   f.question = q && !pos && !buyOk;
   f.temporal = pos || buyOk ? 'present' : fut ? 'future' : past ? 'past' : 'present';
   f.strongPurchase = f.purchase === 'success' && (ORDER.test(c) || !/^\W*(done|got it)\W*$/i.test(c));
-  f.lag = LAG.test(c) && f.words <= 10 && !QWORD.test(c);
+  // v4.2: lag about something other than the store (Discord, the app, wifi, a phone) is not store lag — an outage elsewhere
+  // must not corroborate a release (GPT round 3: correlated unrelated outages).
+  f.lag = LAG.test(c) && f.words <= 10 && !QWORD.test(c) && !/\b(discord|app|wifi|wi-fi|internet|connection|phone|laptop|computer|server|game|stream|ebay|amazon|traffic)\b/i.test(c);
   f.hype = HYPE.test(c);
   // Real-time reports are short; long sentences are conversation about drops.
   if (f.confirm && f.words > 6 && !f.explicit) f.confirm = false;
@@ -77,7 +92,7 @@ export function features(text) {
 export function classify(text) {
   const f = features(text);
   let cls = 'chatter', why = 'no release evidence';
-  if (f.offtopic === 'empty' || f.offtopic === 'gif') { cls = f.offtopic; why = f.offtopic; }
+  if (f.offtopic === 'empty' || f.offtopic === 'gif' || f.offtopic === 'quote') { cls = f.offtopic; why = f.offtopic === 'quote' ? 'only quoted text' : f.offtopic; }
   else if (f.offtopic) { cls = f.offtopic; why = 'off-topic: ' + f.offtopic; }
   else if (f.temporal === 'future' && f.relevance) { cls = 'future'; why = 'about a future release'; }
   else if (f.temporal === 'past' && f.relevance) { cls = 'past'; why = 'about an earlier release'; }

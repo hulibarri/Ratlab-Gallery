@@ -68,13 +68,26 @@ export const PUSH_HOST = h => /googleapis|mozilla|apple|windows|ntfy/.test(h);
 
 // Fake browser for sw.js: runs the real service-worker file and counts notifications shown.
 import fs from 'node:fs'; import vm from 'node:vm';
-export function fakePhone() {
-  const handlers = {}, shown = [], store = new Map();
-  const cache = { match: async k => store.get(k), put: async (k, v) => { store.set(k, v); }, keys: async () => [...store.keys()], delete: async k => store.delete(k) };
-  const caches = { open: async () => cache };
-  const self = { caches, addEventListener: (t, f) => { handlers[t] = f; }, registration: { showNotification: async (title, o) => { shown.push({ title, ...o }); }, getNotifications: async () => [] },
+// Fake phone: runs the REAL sw.js in a VM. The Cache API store can be shared between "restarts" (a new worker instance
+// on the same phone), made to fail, or evicted; showNotification can be made to reject; every network call is recorded.
+export function fakePhone(o = {}) {
+  const handlers = {}, shown = [], posts = [], stores = o.stores || new Map();
+  const asyncTick = () => new Promise(r => setTimeout(r, o.ioDelayMs || 0));      // real async gaps between storage calls
+  const cacheOf = name => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const m = stores.get(name), fail = () => { if (o.storageFails) throw new Error('storage unavailable'); };
+    return { match: async k => { await asyncTick(); fail(); return m.get(k); }, put: async (k, v) => { await asyncTick(); fail(); m.set(k, v); },
+      keys: async () => { fail(); return [...m.keys()]; }, delete: async k => { await asyncTick(); fail(); return m.delete(k); } };
+  };
+  const caches = { open: async name => cacheOf(name) };
+  let failShow = o.failShow || 0;
+  const self = { caches, addEventListener: (t, f) => { handlers[t] = f; },
+    registration: { showNotification: async (title, opt) => { await asyncTick(); if (failShow > 0) { failShow--; throw new Error('show failed'); } shown.push({ title, ...opt }); }, getNotifications: async () => [] },
     skipWaiting() {}, clients: { claim() {}, matchAll: async () => [] } };
+  class Response { constructor(b) { this.b = b; } async text() { return String(this.b); } }
   const swPath = ['../../sw.js', '../../site/sw.js'].map(x => new URL(x, import.meta.url)).find(u => fs.existsSync(u));   // repo layout, or the review package layout
-  vm.runInNewContext(fs.readFileSync(swPath, 'utf8'), { self, caches, Response: class { constructor(b) { this.b = b; } }, fetch: async () => ({}), Date, encodeURIComponent, String, console });
-  return { shown, async push(payload) { let p; await handlers.push({ data: { json: () => payload, text: () => JSON.stringify(payload) }, waitUntil: x => { p = x; } }); await p; } };
+  vm.runInNewContext(fs.readFileSync(swPath, 'utf8'), { self, caches, Response, fetch: async (u, init) => { posts.push({ u, body: init && init.body }); return {}; },
+    Date, encodeURIComponent, String, Number, JSON, Math, Map, Promise, setTimeout, console });
+  return { shown, posts, stores, evict: () => stores.clear(), setOffset: ms => { stores.set('rlg-clock', new Map([['/offset', new Response(String(ms))]])); },
+    async push(payload) { let p; await handlers.push({ data: { json: () => payload, text: () => JSON.stringify(payload) }, waitUntil: x => { p = x; } }); await p; } };
 }
