@@ -1,0 +1,46 @@
+# One-time Cloudflare egress test, approved by the owner on Dec 8, 2026.
+# Deploys a separate throwaway worker (ratlab-sc-probe, not Drop Watch), calls it once, prints the result, deletes it.
+name: cf-probe
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['cf-probe/**', '.github/workflows/cf-probe.yml']
+permissions:
+  contents: read
+concurrency: { group: cf-probe, cancel-in-progress: false }
+jobs:
+  cf-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Check credentials are present (values never printed)
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && echo "token present" || { echo "CLOUDFLARE_API_TOKEN missing"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && echo "account id present" || { echo "CLOUDFLARE_ACCOUNT_ID missing"; exit 1; }
+      - name: Deploy throwaway worker
+        working-directory: cf-probe
+        run: |
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://ratlab-sc-probe\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          echo "URL=$URL" >> "$GITHUB_ENV"
+          KEY=$(openssl rand -hex 16); echo "::add-mask::$KEY"; echo "KEY=$KEY" >> "$GITHUB_ENV"
+          printf '%s' "$KEY" | npx --yes wrangler@4 secret put PROBE_KEY --name ratlab-sc-probe
+      - name: Call it once
+        run: |
+          test -n "$URL" || { echo "no workers.dev URL found"; exit 1; }
+          for i in 1 2 3 4 5 6; do
+            CODE=$(curl -s -o result.json -w '%{http_code}' -H "x-probe-key: $KEY" "$URL/")
+            if [ "$CODE" = "200" ]; then break; fi
+            echo "worker not ready ($CODE), waiting"; sleep 10
+          done
+          echo "CFPROBE $(cat result.json)"
+      - name: Delete throwaway worker
+        if: always()
+        working-directory: cf-probe
+        run: npx --yes wrangler@4 delete --name ratlab-sc-probe --force || echo "delete failed: remove ratlab-sc-probe in the Cloudflare dashboard"
