@@ -2284,7 +2284,7 @@ function dwNextWindows(n){                 // fallback when the orchestrator has
 function dwMonitorsCard(h, kv, when, secs){
   const c = h.combined; if (!c) return '';
   const hb = c.heartbeat || null, L = h.liveness || {};
-  const stCol = { running: '#3fae6a', starting: '#e0a030', stopping: '#e0a030', stopped: 'var(--muted)', blocked: 'var(--red)', error: 'var(--red)' };
+  const stCol = { running: '#3fae6a', starting: '#e0a030', stopping: '#e0a030', idle: '#3fae6a', stopped: 'var(--muted)', disabled: 'var(--muted)', blocked: 'var(--red)', error: 'var(--red)', killed: 'var(--red)' };
   const state = !c.connected ? 'not connected yet' : !hb ? 'no report yet' : c.stale ? 'no heartbeat (' + secs(c.heartbeatAgeS) + ')' : hb.state;
   const col = !c.connected || !hb ? 'var(--muted)' : c.stale ? 'var(--red)' : (stCol[hb.state] || 'var(--muted)');
   const wins = (hb && hb.nextWindows && hb.nextWindows.length ? hb.nextWindows : dwNextWindows(3)).slice(0, 3);
@@ -2302,12 +2302,19 @@ function dwMonitorsCard(h, kv, when, secs){
       ${kv('Recent releases', rels.length ? rels.map(r => esc(when(r.directAt ?? r.discordAt) + ' · ' + gap(r) + (r.deliveredBy ? ' · alerted by ' + r.deliveredBy : ''))).join('<br>') : 'None yet')}
       ${kv('Errors', errs.length ? errs.map(e => esc((e.at ? when(e.at) + ' · ' : '') + e.msg)).join('<br>') : 'None')}
     </ul>
-    <div class="dw-row wrap" style="margin-top:8px">${btn('start', 'Start browser now')}${btn('stop', 'Stop browser')}${hb && (hb.state === 'blocked' || (hb.breaker && hb.breaker.open)) ? btn('reset-breaker', 'Reset breaker') : ''}${btn('kill', 'Kill browser monitor', true)}</div>
+    ${hb && hb.proposals && hb.proposals.length ? `<p class="note" style="margin-top:8px;color:var(--text)">Window change suggested: ${hb.proposals.map(p => esc(p.text || '') + ` <button class="btn" style="padding:4px 10px;font-size:12px" onclick="dwMonitor('approve-widen',{proposal:${Number(p.at) || 0}})">Approve</button>`).join('<br>')}</p>` : ''}
+    <div class="dw-row wrap" style="margin-top:8px">${btn('start', 'Start browser now')}${btn('stop', 'Stop browser')}${hb && (hb.state === 'blocked' || (hb.breaker && hb.breaker.open)) ? btn('reset-breaker', 'Reset breaker') : ''}${hb && hb.state === 'disabled' ? btn('enable', 'Turn schedule on') : btn('disable', 'Turn schedule off')}${hb && hb.state === 'killed' ? btn('unkill', 'Undo kill') : btn('kill', 'Kill browser monitor', true)}</div>
+    <div class="dw-row" style="margin-top:8px"><input id="dwSkip" placeholder="Skip dates, e.g. 2026-12-24, 2026-12-31" style="flex:1;min-width:0;padding:8px 10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:14px"><button class="btn" style="flex:none" onclick="dwSkipDates()">Save</button></div>
     <p class="note" style="margin-top:6px">Discord keeps watching around the clock whatever the browser does. "Stop all alerts" below stops alerts from both.</p></div>`;
 }
-async function dwMonitor(action){
-  if(action === 'kill' && !confirm('Kill the browser monitor? It stops the machine and turns its schedule off until you reset it. Discord keeps watching.')) return;
-  try{ const r = await dwCall('/admin/monitor', { action }); toast(r.ok ? 'Browser monitor: ' + action + ' sent' : 'Not done: ' + (r.why || r.status)); }
+async function dwSkipDates(){
+  const v = (document.getElementById('dwSkip') || {}).value || '', skip = v.split(/[\s,]+/).filter(Boolean);
+  if(!skip.every(d => /^\d{4}-\d{2}-\d{2}$/.test(d))){ toast('Use dates like 2026-12-24'); return; }
+  await dwMonitor('set-schedule', { skip, extra: {} });
+}
+async function dwMonitor(action, extra){
+  if(action === 'kill' && !confirm('Kill the browser monitor? It stops the machine and turns its schedule off until you undo it. Discord keeps watching.')) return;
+  try{ const r = await dwCall('/admin/monitor', Object.assign({ action }, extra || {})); toast(r.ok ? 'Browser monitor: ' + action + ' sent' : 'Not done: ' + (r.why || r.status)); }
   catch(e){ toast(e.message); }
   await dwHealthLoad(); renderWatch();
 }

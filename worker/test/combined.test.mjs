@@ -120,8 +120,16 @@ await test('owner dashboard: heartbeat stored and shown; stale or blocked monito
     const hb2 = JSON.stringify({ nonce: 'hbnonce0002', state: 'blocked', breaker: { open: true, reason: 'Akamai 403' } });
     await r.w.fetch(new Request('https://api/signal/heartbeat', { method: 'POST', headers: await signedHeaders(KEY, hb2), body: hb2 }));
     h = (await http(r)('/admin/health', null, 'tok-owner', 'GET')).j; assert.ok(h.warnings.some(x => /BLOCKED: Akamai 403/.test(x)));
-    for (const action of ['start', 'stop', 'reset-breaker', 'kill']) { const x = await http(r)('/admin/monitor', { action }, 'tok-owner'); assert.equal(x.st, 200, JSON.stringify(x.j)); }
-    assert.deepEqual(r.orch.filter(x => x.url === ORCH + '/control').map(x => JSON.parse(x.init.body).action), ['start', 'stop', 'reset-breaker', 'kill']);
+    const acts = ['start', 'stop', 'reset-breaker', 'kill', 'unkill', 'enable', 'disable'];
+    for (const action of acts) { const x = await http(r)('/admin/monitor', { action }, 'tok-owner'); assert.equal(x.st, 200, JSON.stringify(x.j)); }
+    assert.equal((await http(r)('/admin/monitor', { action: 'start', minutes: 30 }, 'tok-owner')).st, 200);
+    assert.equal((await http(r)('/admin/monitor', { action: 'start', minutes: 500 }, 'tok-owner')).st, 400);
+    assert.equal((await http(r)('/admin/monitor', { action: 'set-schedule', skip: ['2026-12-24'], extra: { '2026-12-26': ['09:00', '10:30'] } }, 'tok-owner')).st, 200);
+    assert.equal((await http(r)('/admin/monitor', { action: 'set-schedule', skip: ['Dec 24'] }, 'tok-owner')).st, 400);
+    assert.equal((await http(r)('/admin/monitor', { action: 'approve-widen', proposal: T0 }, 'tok-owner')).st, 200);
+    const sent = r.orch.filter(x => x.url === ORCH + '/control').map(x => JSON.parse(x.init.body));
+    assert.deepEqual(sent.map(x => x.action), [...acts, 'start', 'set-schedule', 'approve-widen']);
+    assert.equal(sent[7].minutes, 30); assert.deepEqual(sent[8].skip, ['2026-12-24']); assert.equal(sent[9].proposal, T0);
     assert.equal((await http(r)('/admin/monitor', { action: 'reboot' }, 'tok-owner')).st, 400);
     assert.equal((await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j.orchestrator.state, 'running', 'status proxied');
   } finally { r.restore(); }

@@ -50,10 +50,13 @@ export async function signalHttp(w, req, p) {
   const v = await verify(w, req); if (!v.ok) return w.json({ error: v.why }, v.st);
   const b = v.body, now = v.now;
   if (p === '/signal/heartbeat') {
-    const keep = ['state', 'session', 'since', 'lastCheckAt', 'checks', 'costMonthUsd', 'runtimeMonthMin', 'capUsd', 'wakesToday', 'nextWindows', 'machine', 'breaker', 'errors'];
+    const keep = ['state', 'session', 'since', 'lastCheckAt', 'checks', 'costMonthUsd', 'runtimeMonthMin', 'capUsd', 'wakesToday', 'nextWindows', 'machine', 'breaker', 'errors', 'history', 'proposals', 'enabled', 'killed', 'schedule'];
     const hb = Object.fromEntries(keep.filter(k => b[k] !== undefined).map(k => [k, b[k]]));
     hb.errors = (Array.isArray(hb.errors) ? hb.errors : []).slice(0, 10).map(e => ({ at: Number(e && e.at) || null, msg: String(e && e.msg || '').slice(0, 200) }));
-    hb.nextWindows = (Array.isArray(hb.nextWindows) ? hb.nextWindows : []).slice(0, 10).map(x => ({ start: Number(x.start) || null, end: Number(x.end) || null, reason: String(x.reason || '').slice(0, 60) }));
+    hb.nextWindows = (Array.isArray(hb.nextWindows) ? hb.nextWindows : []).slice(0, 10).map(x => ({ start: Number(x.start) || null, end: Number(x.end) || null, date: String(x.date || '').slice(0, 10), reason: String(x.reason || '').slice(0, 60) }));
+    const flat = x => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)).slice(0, 10).map(([k, v]) => [k.slice(0, 24), typeof v === 'string' ? v.slice(0, 120) : v]));
+    hb.history = (Array.isArray(hb.history) ? hb.history : []).slice(0, 20).map(flat);
+    hb.proposals = (Array.isArray(hb.proposals) ? hb.proposals : []).slice(0, 5).map(x => ({ at: Number(x && x.at) || null, text: String(x && (x.text || x.reason) || '').slice(0, 160), window: x && x.window ? String(JSON.stringify(x.window)).slice(0, 80) : null }));
     await w.s.put(w.k('monitor'), { ...hb, receivedAt: now });
     return w.json({ ok: true });
   }
@@ -61,13 +64,13 @@ export async function signalHttp(w, req, p) {
   if (b.v !== 1 || b.source !== 'direct' || !LEVELS.has(b.level)) return w.json({ error: 'v:1, source "direct", level available|listed|unavailable' }, 400);
   const ids = cleanIds(b.productIds), observedAt = Number(b.observedAt);
   const at = Number.isFinite(observedAt) && observedAt <= now + 5000 && observedAt >= now - 10 * 60000 ? observedAt : now;   // clamp: never trust a far clock
-  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), category: String(x && x.category || '').slice(0, 40) }));
+  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40) }));
   const sig = { source: 'direct', level: b.level, at, productIds: ids, atStart: b.atStart === true };
   const r = await w.tx(async t => {
     const { state, result } = mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
     const puts = { [w.k('merge')]: state };
     const log = (await t.get(w.k('signals'))) || [];
-    puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, pageStatus: Number(b.pageStatus) || null, loadMs: Number(b.loadMs) || null,
+    puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path: String(b.path || '').slice(0, 80), pageStatus: Number(b.pageStatus) || null, loadMs: Number(b.loadMs) || null,
       session: String((b.monitor && b.monitor.session) || '').slice(0, 40), result }, ...log].slice(0, KEEP_SIGNALS);
     if (result.notify) {
       const outbox = (await t.get(w.k('outbox'))) || [], id = 'direct:' + result.releaseId + ':live';
@@ -133,8 +136,19 @@ export async function wakeMonitor(w, intents) {
 export async function monitorAdmin(w, req) {
   if (req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
-    if (!['start', 'stop', 'reset-breaker', 'kill'].includes(b.action)) return w.json({ error: 'action: start | stop | reset-breaker | kill' }, 400);
-    const r = await orch(w, '/control', { action: b.action, by: 'owner' });
+    const ACTIONS = ['start', 'stop', 'reset-breaker', 'kill', 'unkill', 'enable', 'disable', 'set-schedule', 'approve-widen'];
+    if (!ACTIONS.includes(b.action)) return w.json({ error: 'action: ' + ACTIONS.join(' | ') }, 400);
+    const extra = {};
+    if (b.action === 'start' && b.minutes != null) { const m = Number(b.minutes); if (!Number.isInteger(m) || m < 5 || m > 180) return w.json({ error: 'minutes 5 to 180' }, 400); extra.minutes = m; }
+    if (b.action === 'set-schedule') {
+      const skip = (Array.isArray(b.skip) ? b.skip : []).map(String);
+      if (skip.length > 60 || !skip.every(d => /^\d{4}-\d{2}-\d{2}$/.test(d))) return w.json({ error: 'skip: up to 60 dates YYYY-MM-DD' }, 400);
+      const ex = b.extra && typeof b.extra === 'object' ? b.extra : {};
+      if (Object.keys(ex).length > 20 || !Object.entries(ex).every(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(v) && v.length === 2 && v.every(x => /^\d{2}:\d{2}$/.test(x)))) return w.json({ error: 'extra: {"YYYY-MM-DD": ["HH:MM","HH:MM"]}' }, 400);
+      extra.skip = skip; extra.extra = ex;
+    }
+    if (b.action === 'approve-widen') { const at = Number(b.proposal); if (!Number.isFinite(at)) return w.json({ error: 'proposal: the "at" of a proposal' }, 400); extra.proposal = at; }
+    const r = await orch(w, '/control', { action: b.action, by: 'owner', ...extra });
     const log = (await w.s.get(w.k('controls'))) || [];
     await w.s.put(w.k('controls'), [{ at: Date.now(), action: b.action, ok: !!r.ok, status: r.status || null, why: r.why || null }, ...log].slice(0, 30));
     return w.json({ ok: !!r.ok, status: r.status || null, why: r.why || null, orchestrator: r.data || null }, r.ok ? 200 : 502);
