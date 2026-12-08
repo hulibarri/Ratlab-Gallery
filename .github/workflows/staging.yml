@@ -98,9 +98,14 @@ jobs:
           CHAN: ${{ secrets.STAGING_DISCORD_CHANNEL_ID }}
           BKEY: ${{ secrets.STAGING_BACKUP_KEY }}
           SOURCE: ${{ steps.cfg.outputs.source }}
+          SKEY: ${{ secrets.STAGING_SIGNAL_KEY }}
+          OKEY: ${{ secrets.STAGING_ORCH_KEY }}
         run: |
           f="$RUNNER_TEMP/staging-secrets.json"; umask 077
-          node -e 'const e=process.env,o={OWNER_PASSWORD:e.PW}; if(e.SOURCE==="discord"){o.DISCORD_TOKEN=e.BOT;o.DISCORD_CHANNEL_ID=e.CHAN;} if(e.BKEY)o.BACKUP_KEY=e.BKEY; require("fs").writeFileSync(process.argv[1],JSON.stringify(o))' "$f"
+          # Combined detection keys: STAGING_SIGNAL_KEY / STAGING_ORCH_KEY if set, else derived (HMAC-SHA256) from the Cloudflare
+          # token with fixed labels, so the inventory orchestrator's deploy derives the same keys and Vincent sets nothing.
+          # Never printed, never written to the repo.
+          node -e 'const c=require("crypto"),e=process.env,d=l=>c.createHmac("sha256",e.CLOUDFLARE_API_TOKEN).update(l).digest("hex"),o={OWNER_PASSWORD:e.PW,SIGNAL_KEY:e.SKEY||d("ratlab/staging/signal-key/v1"),ORCH_KEY:e.OKEY||d("ratlab/staging/orch-key/v1")}; if(e.SOURCE==="discord"){o.DISCORD_TOKEN=e.BOT;o.DISCORD_CHANNEL_ID=e.CHAN;} if(e.BKEY)o.BACKUP_KEY=e.BKEY; require("fs").writeFileSync(process.argv[1],JSON.stringify(o))' "$f"
           npx --yes wrangler@4 secret bulk "$f" --env staging
           rm -f "$f"
 

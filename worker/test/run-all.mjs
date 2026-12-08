@@ -25,6 +25,9 @@ const suites = [
   { name: 'v42', file: 'v42.test.mjs' },
   { name: 'v43', file: 'v43.test.mjs' },
   { name: 'config-policy', file: 'config-policy.test.mjs' },
+  { name: 'combined', file: 'combined.test.mjs' },
+  { name: 'sc-merger', file: 'sc-merger/merger.test.mjs' },   // the inventory thread's merger tests, verbatim, against src/merge.js
+  { name: 'sc-merger-gpt', file: 'sc-merger/gpt-regression.mjs' },
   { name: 'sw-reminders', file: 'sw-reminders.test.mjs' },
   { name: 'gpt-phase2', file: 'gpt-phase2/reminder-regression.mjs', args: ['../sw.js'] },   // GPT's file, unchanged; takes the sw.js path
   ...(hasMiniflare ? [{ name: 'workerd', file: 'workerd.integration.mjs' }] : []),

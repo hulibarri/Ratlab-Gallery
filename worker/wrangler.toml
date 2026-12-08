@@ -124,4 +124,8 @@ DISPATCH_ENABLED = "0"
 NTFY_ENABLED = "0"
 NTFY_SHARE_WITH_MEMBERS = "0"
 HISTORY_ENABLED = "0"
+# Combined detection (Discord + direct inventory monitor, one notifier). Staging only; production leaves it off.
+# SIGNAL_KEY / ORCH_KEY are secrets set by the staging workflow.
+COMBINED_ALERTS = "1"
+ORCH_URL = "https://sc-orch-staging.ratlabgolf.com"
 ALLOW_RESTORE = "1"

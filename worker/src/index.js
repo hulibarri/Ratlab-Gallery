@@ -26,6 +26,7 @@ import { classify } from './classify.js';
 import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
+import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn } from './combined.js';
 export { isDropWindow, loadConfig };
 export const VERSION = '4.3.2';
 export const LEVELS = {
@@ -167,6 +168,7 @@ export class Watcher {
       });
       return json({ ok });
     }
+    if (p === '/signal' || p === '/signal/heartbeat') return signalHttp(this, req, p);     // combined detection: signed, no session
     if (p === '/receipt' && req.method === 'POST') {             // owner pilot: the phone reports that it DISPLAYED an alert
       const b = await req.json().catch(() => ({}));
       if (!b || typeof b.rid !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(b.rid) || typeof b.eid !== 'string') return json({ ok: false }, 400);
@@ -215,6 +217,7 @@ export class Watcher {
       if (p === '/admin/synthetic') return this.syntheticRun(req);
       if (p === '/admin/results') return json(await this.results());
       if (p === '/admin/testplan') return this.testPlan(req);
+      if (p === '/admin/monitor') return monitorAdmin(this, req);
       if (p === '/admin/devices') {                                  // owner devices by pseudonym; remove a stale one (GPT phase 2 item 3)
         if (req.method !== 'POST') return json({ devices: (await this.results()).devices });
         const b = await req.json().catch(() => ({})), keep = typeof b.keepOnly === 'string' ? b.keepOnly : null, drop = typeof b.remove === 'string' ? b.remove : null;
@@ -817,13 +820,14 @@ export class Watcher {
     const { now, batch, health } = ing, cfg = this.candidate();
     // The engine runs on the committed engine state; the commit below is rejected if another poll committed first.
     const st = (await this.s.get(this.k('eng'))) || newState();
-    const newItems = [], newAlerts = [], notes = [];
+    const newItems = [], newAlerts = [], notes = [], wakeIntents = [];
     for (const { m, chan } of batch) {
       const t = Date.parse(m.timestamp) || now;
       const r = step(st, { id: m.id, t, a: (m.author && m.author.id) || '?', c: msgText(m), ch: chan.id, mode: chan.mode,
         trusted: this.authorized(m, chan), fresh: now - t <= FRESH_MS && t <= now + 60000, now }, cfg);
       const d = r.decisions.slice();
       for (const a of r.alerts) {
+        if (a.kind === 'incoming' || a.kind === 'live') wakeIntents.push({ kind: a.kind, id: a.id, t: a.t });   // combined: Discord can wake the browser monitor
         if (a.kind === 'incoming' && this.env.INCOMING_ALERTS !== '1') { d.push('incoming alert off (INCOMING_ALERTS)'); continue; }
         const L = LEVELS[a.kind], expires = a.t + TTL_MS[a.kind];
         if (expires <= now) { d.push(`not queued: ${a.kind} expired ${Math.round((now - expires) / 1000)} s before it was read`); continue; }
@@ -840,7 +844,12 @@ export class Watcher {
       const alerts = (await tx.get(this.k('alerts'))) || [];
       const log = (await tx.get(this.k('decisions'))) || [];
       let queued = 0;
-      for (const item of newItems) {
+      // Combined detection: a Discord LIVE for a release the direct monitor already alerted is recorded, not queued again.
+      const fresh = newItems.filter(item => !(outbox.some(o => o.id === item.id) || alerts.some(x => x.id === item.id)));
+      const mg = await mergeDiscord(this, tx, fresh);
+      await recordDiscordIncoming(this, tx, wakeIntents.filter(x => x.kind === 'incoming'));
+      for (const n of mg.notes) notes.push(n);
+      for (const item of mg.keep) {
         if (outbox.some(o => o.id === item.id) || alerts.some(x => x.id === item.id)) continue;   // idempotent
         if (item.kind === 'live') for (const o of outbox) if (o.episode === item.episode && o.kind !== 'live') o.superseded = item.id;
         outbox.push(item); queued++;
@@ -856,7 +865,11 @@ export class Watcher {
       for (const [id, cur] of Object.entries(ing.newCursors)) puts[id === this.env.DISCORD_CHANNEL_ID ? 'last' : 'last:' + id] = cur;
       await tx.put(puts);
       return { wait: ing.wait, queued };
-    }).then(async r => { if (r && r.queued) await this.wake(Date.now() + 100); return r; });
+    }).then(async r => {
+      if (r && r.queued) await this.wake(Date.now() + 100);
+      if (r && !r.fenced && wakeIntents.length) await wakeMonitor(this, wakeIntents).catch(() => null);
+      return r;
+    });
   }
 
   // ---------- Shadow: same stream, every engine, nothing sent. Incremental archive with sequence + coverage. ----------
@@ -959,6 +972,15 @@ export class Watcher {
     else if (this.authMode() === 'user') warnings.push('Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.');
     if (this.env.NTFY_TOPIC && !this.ntfyEnabled()) warnings.push('ntfy is off. The old topic was shared with members: rotate it before turning NTFY_ENABLED on.');
     if (this.synthetic()) warnings.push('Synthetic test source (staging): alerts come from scripted test releases, not Discord.');
+    const combined = combinedOn(this.env) ? await monitorReport(this, false) : null;
+    if (combined) {
+      const hb = combined.heartbeat;
+      if (!combined.signalsConfigured) warnings.push('Combined alerts: SIGNAL_KEY is not set, so the browser monitor cannot report.');
+      if (combined.stale) warnings.push(`Browser monitor: no heartbeat for ${Math.round(combined.heartbeatAgeS / 60)} min while it should be running. Discord is still covering.`);
+      if (hb && (hb.state === 'blocked' || (hb.breaker && hb.breaker.open))) warnings.push('Browser monitor is BLOCKED' + (hb.breaker && hb.breaker.reason ? ': ' + String(hb.breaker.reason).slice(0, 120) : '') + '. Discord is still covering. Reset the breaker only after checking why.');
+      if (hb && hb.state === 'error') warnings.push('Browser monitor reported an error. Discord is still covering.');
+      const wf = (combined.wakes || []).find(x => !x.ok); if (wf && Date.now() - wf.at < 24 * 3600000) warnings.push('A Discord wake of the browser monitor failed: ' + (wf.why || 'status ' + wf.status) + '.');
+    }
     const cap = this.cfg().memberCap, eligible = devices.memberDevicesEligible;
     if (eligible > cap) warnings.push(`Capacity: ${eligible} member devices are registered but delivery is limited to ${cap}. Members mode is HELD at owner-only for everyone until devices are removed (no member is silently skipped).`);
     else if (eligible >= Math.ceil(cap * 0.8)) warnings.push(`Capacity: ${eligible} of ${cap} member devices in use. New member devices are refused at ${cap}.`);
@@ -994,7 +1016,7 @@ export class Watcher {
     const pl = this.synthetic() ? await this.s.get(this.k('plan')) : null;
     const planStatus = pl ? { id: pl.id, start: pl.start, done: !!pl.done, outcome: pl.outcome || null, finishedAt: pl.finishedAt || null,
       stepsDone: pl.steps.filter(x => x.done).length, steps: pl.steps.length, next: (pl.steps.find(x => !x.done) || {}).label || null } : null;
-    return { version: VERSION, commit: this.env.BUILD_COMMIT || null, config: this.configReport(), scheduling, testPlan: planStatus, candidate: this.candidate().name, incomingAlerts: this.env.INCOMING_ALERTS === '1', shadow: false, verdict, reasons, kill, liveness,
+    return { version: VERSION, commit: this.env.BUILD_COMMIT || null, config: this.configReport(), scheduling, testPlan: planStatus, combined, candidate: this.candidate().name, incomingAlerts: this.env.INCOMING_ALERTS === '1', shadow: false, verdict, reasons, kill, liveness,
       auth: { mode: this.authMode(), allowed: this.authAllowed() }, authcheck: v.authcheck || null, migration: v.schema || null, status: v.status || null, channels: v.health || {},
       outbox: (v.outbox || []).map(o => ({ id: o.id, kind: o.kind, audience: o.audience, at: o.at, expires: o.expires, superseded: o.superseded || null, killExempt: o.killExempt || null, del: Object.values(o.del) })),
       journal: v.journal || [], outcomes: v.outcomes || {}, decisions: (v.decisions || []).slice(0, 100),
@@ -1657,6 +1679,8 @@ export class Watcher {
     const pend = await this.s.get(this.k('pending'));
     return pend ? Math.min(pend.next, pend.expires) : null;
   }
+  json(d, st) { return json(d, st); }
+  ttlLive() { return TTL_MS.live; }
   repeatMs() { const v = Number(this.env.OWNER_REPEAT_S); return Number.isInteger(v) && v >= 10 && v <= 120 ? v * 1000 : OWNER_REPEAT_MS; }
   repeatMax() { const v = Number(this.env.OWNER_REPEAT_MAX); return Number.isInteger(v) && v >= 1 && v <= 50 ? v : 0; }   // 0 = until tapped or expired
   async stillRepeating(pend) {
