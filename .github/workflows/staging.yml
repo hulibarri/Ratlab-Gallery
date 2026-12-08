@@ -17,7 +17,7 @@ name: Staging - deploy Drop Watch (owner only)
 # The production/personal DISCORD_TOKEN is never used here.
 on:
   push:
-    branches: [staging-deploy, staging-deploy-owner-alerts]
+    branches: [staging-deploy, staging-deploy-owner-alerts, staging-deploy-discord-observe]   # discord-observe = live Discord bot, NO alerts (needs Vincent's approval to push)
   workflow_dispatch:
     inputs:
       sending:
@@ -65,7 +65,7 @@ jobs:
         id: cfg
         env:
           SENDING: ${{ github.event_name == 'push' && (github.ref_name == 'staging-deploy-owner-alerts' && 'owner-alerts' || 'test-only') || inputs.sending }}
-          WANT_SOURCE: ${{ github.event_name == 'push' && 'synthetic' || inputs.source }}
+          WANT_SOURCE: ${{ github.event_name == 'push' && (github.ref_name == 'staging-deploy-discord-observe' && 'discord' || 'synthetic') || inputs.source }}
           HAS_BOT: ${{ secrets.STAGING_DISCORD_TOKEN != '' && secrets.STAGING_DISCORD_CHANNEL_ID != '' }}
           HAS_PW: ${{ secrets.STAGING_OWNER_PASSWORD != '' || secrets.OWNER_PASSWORD != '' }}
         run: |
