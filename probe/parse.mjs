@@ -71,3 +71,37 @@ export function parseTiles(html) {
   }
   return [...tiles.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
+
+// v2, calibrated on the live catalog markup recorded in run 48162426906 (Dec 8, 2026).
+// Each product is <article class="product-item"> with id="productTile-N"; the buy control sits in div.tocart:
+//   ADD TO CART  -> a[href*="addtocartplp/?productId=N"]                         available (simple product)
+//   SELECT SIZE / SELECT WEIGHT -> configurable product, choose an option first   available (option needed)
+//   SOLD OUT     -> a.disAddtoCardBtn href="javascript:void(0)"                  sold-out (ID only from the tile)
+// The class disAddtoCardBtn is also on SELECT SIZE, so the class alone does not mean disabled.
+export function parseTilesV2(html) {
+  const out = [];
+  const parts = html.split(/<article\b[^>]*class=["'][^"']*\bproduct-item\b[^"']*["'][^>]*>/i).slice(1);
+  for (const raw of parts) {
+    const p = raw.split(/<\/article>/i)[0];
+    const id = (p.match(/id=["']productTile-(\d+)["']/i) || [])[1];
+    if (!id) continue;
+    const slug = (p.match(/href=["'][^"']*\/store\/([a-z0-9-]+)["']/i) || [])[1] || null;
+    const name = ((p.match(/hdgProductName[\s\S]*?title=["']([^"']+)["']/i) || [])[1] || '').trim() || null;
+    const price = (p.match(/price-span[^>]*>\s*([^<]+?)\s*</i) || [])[1] || null;
+    const type = (p.match(/data-type=["'](SimpleProduct|ConfigurableProduct|[A-Za-z]+Product)["']/i) || [])[1] || null;
+    const strip = s => (s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const membersOnly = strip((p.match(/members-only-tag["'][^>]*>([\s\S]*?)<\/span>/i) || [])[1]) || null;
+    const stockMsg = strip((p.match(/dynamic-outofstockmsg-\d+["'][^>]*>([\s\S]*?)<\/div>/i) || [])[1]) || null;
+    const toCart = p.slice(p.search(/class=["'][^"']*\btocart\b|sizeWraper-plp/i) >= 0 ? p.search(/class=["'][^"']*\btocart\b|sizeWraper-plp/i) : 0);
+    const buttons = [...toCart.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi)].map(m => ({ attrs: m[2], text: strip(m[3]) })).filter(b => b.text);
+    const texts = buttons.map(b => b.text.toUpperCase());
+    let state = 'unknown';
+    if (texts.some(t => /SOLD\s*OUT|OUT OF STOCK/.test(t)) || /sold\s*out|out of stock/i.test(stockMsg || '')) state = 'sold-out';
+    else if (texts.some(t => /ENTER|DRAWING/.test(t))) state = 'drawing';
+    else if (texts.some(t => /COMING SOON|NOTIFY/.test(t))) state = 'coming-soon';
+    else if (texts.some(t => /^ADD TO CART$/.test(t)) && buttons.some(b => /addtocartplp\/?\??productId=\d+/i.test(b.attrs) && !/\bdisabled\b/i.test(b.attrs))) state = 'available';
+    else if (texts.some(t => /^SELECT\b/.test(t))) state = 'available';
+    out.push({ id, slug, name, price, type, state, button: texts[0] || null, membersOnly, stockMsg });
+  }
+  return out;
+}
