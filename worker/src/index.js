@@ -190,6 +190,7 @@ export class Watcher {
       if (p === '/admin/restore' && req.method === 'POST') return this.restore(req);
       if (p === '/admin/quarantine') return this.quarantine(req);
       if (p === '/admin/synthetic') return this.syntheticRun(req);
+      if (p === '/admin/results') return json(await this.results());
       if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
       if (p === '/admin/kill' && req.method === 'POST') {
@@ -452,6 +453,7 @@ export class Watcher {
     const tasks = [pollTask];
     if (!this.shadow()) {
       tasks.push(this.scheduledTest().catch(() => null));
+      tasks.push(this.scheduledSynthetic().catch(() => null));
       tasks.push(this.dispatch().catch(async e => { await this.touch({ dispatchErrAt: Date.now(), dispatchErr: String(e && e.message || e).slice(0, 120) }); return Date.now() + 3000; }));
       tasks.push(this.repeatOwner().catch(() => null));
       if (this.historyEnabled()) tasks.push((async () => {
@@ -1079,21 +1081,61 @@ export class Watcher {
   async syntheticRun(req) {
     if (!this.synthetic()) return json({ error: 'The synthetic source is off (staging only: DISCORD_SOURCE="synthetic").' }, 409);
     const now = Date.now(), syn = (await this.s.get(this.k('syn'))) || { msgs: [], runs: 0, lastAt: 0 };
-    const nextAt = syn.lastAt ? syn.lastAt + SYN_GAP_MS : 0;
-    if (req.method !== 'POST') return json({ runs: syn.runs, lastAt: syn.lastAt || null, nextAllowedAt: nextAt || now, kill: await this.killState() });
+    const nextAt = syn.lastAt ? syn.lastAt + SYN_GAP_MS : 0, sched = await this.s.get(this.k('schedSyn'));
+    if (req.method !== 'POST') return json({ runs: syn.runs, lastAt: syn.lastAt || null, nextAllowedAt: Math.max(nextAt, now), scheduledAt: sched ? sched.at : null, kill: await this.killState() });
     const b = await req.json().catch(() => ({}));
     if (b.run !== true) return json({ error: 'POST {"run":true}' }, 400);
-    if (now < nextAt) return json({ error: `A new release episode needs ${Math.round(SYN_GAP_MS / 60000)} quiet minutes after the last run.`, nextAllowedAt: nextAt }, 409);
+    if (sched) return json({ error: 'A test release is already scheduled.', scheduledAt: sched.at }, 409);
+    // V4.3.2 phase 2: a DELAYED test release, so the phone can be locked with Safari and the app closed when it fires.
+    const at = b.delayS == null ? now : now + Number(b.delayS) * 1000;
+    if (b.delayS != null && (!Number.isInteger(Number(b.delayS)) || Number(b.delayS) < 10 || Number(b.delayS) > 600)) return json({ error: 'delayS must be a whole number of seconds from 10 to 600' }, 400);
+    if (at < nextAt) return json({ error: `A new release episode needs ${Math.round(SYN_GAP_MS / 60000)} quiet minutes after the last run.`, nextAllowedAt: nextAt }, 409);
+    if (b.delayS != null) { await this.s.put(this.k('schedSyn'), { at, created: now }); await this.wake(at); return json({ ok: true, scheduledAt: at, kill: await this.killState() }); }
+    return json({ ok: true, ...(await this.syntheticPost(now)), kill: await this.killState() });
+  }
+  // Post one scripted release now and run the real poll on it. Returns what the engine detected from THIS run only.
+  async syntheticPost(now) {
+    const syn = (await this.s.get(this.k('syn'))) || { msgs: [], runs: 0, lastAt: 0 };
     if (!((await this.s.get(this.k('cursors'))) || {})[SYN_CHAN]) { await this.migrate(); await this.poll(); }   // set the read position first
     const run = syn.runs + 1, base = BigInt(now) << 22n;
     const script = [['drop live', 'a', -8000], ['got it 8444', 'b', -6000], ['drop is live', 'c', -4000], ['got the cover', 'd', -2000]];
     const msgs = script.map(([c, a, dt], i) => ({ id: String(base + BigInt(i + 1)), timestamp: new Date(now + dt).toISOString(), content: c,
       author: { id: `synthetic-${run}-${a}`, username: `synthetic ${a}` } }));
-    await this.s.put(this.k('syn'), { msgs: [...syn.msgs, ...msgs].slice(-40), runs: run, lastAt: now });
+    await this.s.put(this.k('syn'), { ...syn, msgs: [...syn.msgs, ...msgs].slice(-40), runs: run, lastAt: now });
     const r = await this.poll().catch(e => String(e && e.message || e));
     await this.wake(Date.now() + 100);
-    const alerts = ((await this.s.get(this.k('alerts'))) || []).filter(a => a.channel === 'SYNTHETIC-TEST').slice(0, 1);
-    return json({ ok: true, run, detected: alerts.map(a => ({ id: a.id, rule: a.rule, at: a.at })), kill: await this.killState(), poll: typeof r === 'string' ? r : 'ok' });
+    const detected = ((await this.s.get(this.k('alerts'))) || []).filter(a => a.channel === 'SYNTHETIC-TEST' && a.at >= now - 10000).map(a => ({ id: a.id, rule: a.rule, at: a.at }));
+    const kill = await this.killState(), s2 = (await this.s.get(this.k('syn'))) || {};
+    await this.s.put(this.k('syn'), { ...s2, log: [...(s2.log || []), { run, postedAt: now, detectedAt: Date.now(), detected: detected.map(d => d.id), killOn: kill.on }].slice(-50) });
+    return { run, detected, poll: typeof r === 'string' ? r : 'ok' };
+  }
+  async scheduledSynthetic() {
+    const st = await this.s.get(this.k('schedSyn')); if (!st) return null;
+    const now = Date.now(); if (now < st.at) return st.at;
+    await this.s.delete(this.k('schedSyn'));
+    if (this.synthetic()) await this.syntheticPost(now);
+    return now + 50;
+  }
+  // Phase 2 results (owner only): per alert, when the release was posted, detected, first sent, and DISPLAYED on the phone
+  // (device receipt, clock-corrected). No endpoints, keys or account data.
+  async results() {
+    const [rc, syn, journal, outbox, alerts] = await Promise.all(['receipts', 'syn', 'journal', 'outbox', 'alerts'].map(n => this.s.get(this.k(n))));
+    const items = [...(journal || []), ...(outbox || [])], log = (syn && syn.log) || [];
+    const byEid = {};
+    for (const x of rc || []) (byEid[x.eid] = byEid[x.eid] || []).push(x);
+    const events = Object.entries(byEid).map(([eid, list]) => {
+      const it = items.find(i => i.id === eid) || {}, run = log.find(l => l.detected.includes(eid)) || null;
+      const first = list.filter(x => (x.rep || 1) === 1).sort((a, b) => (a.shownAtServer || a.receivedAt) - (b.shownAtServer || b.receivedAt))[0] || null;
+      const shown = first && first.shownAtServer;
+      return { eid, kind: list[0].kind, test: list[0].test, postedAt: run ? run.postedAt : null, detectedAt: run ? run.detectedAt : it.created || null,
+        firstSentAt: first ? first.sentAt : null, firstShownAt: shown || null, clockSuspect: !!(first && first.clockSuspect),
+        detectToShownMs: shown && run ? shown - run.detectedAt : null, postToShownMs: shown && run ? shown - run.postedAt : null, sendToShownMs: shown && first ? shown - first.sentAt : null,
+        firstDisplays: list.filter(x => (x.rep || 1) === 1).length, reminderDisplays: list.filter(x => (x.rep || 1) > 1).map(x => x.rep).sort((a, b) => a - b) };
+    }).sort((a, b) => (a.firstSentAt || 0) - (b.firstSentAt || 0));
+    return { at: Date.now(), version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: this.cfg().deployEnv, mode: this.cfg().mode, dispatch: this.cfg().dispatch,
+      kill: await this.killState(), syntheticRuns: log, events,
+      undelivered: (alerts || []).filter(a => a.channel === 'SYNTHETIC-TEST' && !byEid[a.id]).map(a => ({ id: a.id, at: a.at, rule: a.rule })),
+      duplicates: events.filter(e => e.firstDisplays > 1).map(e => e.eid) };
   }
   async killState(t) {
     const k = (await (t || this.s).get(this.k('kill'))) || { on: false };

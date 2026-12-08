@@ -107,6 +107,23 @@ await test('health: deliberate test-only mode is amber with its reason; an owner
   try { u.data.set(K('live'), { pollOkAt: T0 }); const h = await u.w.healthReport(); assert.equal(h.verdict, 'red', 'unset switch is not a deliberate test-only deploy'); } finally { u.restore(); }
 });
 
+await test('phase 2: delayed test release fires on the server clock; results report detect -> displayed time from the phone receipt', async () => {
+  const r = await synRig({ DISPATCH_ENABLED: '1' });
+  try {
+    const s1 = await http(r)('/admin/synthetic', { run: true, delayS: 30 }, 'tok-owner'); assert.equal(s1.st, 200); assert.equal(s1.j.scheduledAt, T0 + 30000);
+    assert.equal((await http(r)('/admin/synthetic', { run: true }, 'tok-owner')).st, 409, 'one scheduled at a time');
+    await r.w.alarm(); assert.equal(r.pushes.length, 0);
+    r.setNow(T0 + 30000); await r.w.alarm(); await r.w.dispatch(); assert.equal(r.pushes.length, 1, 'released to the owner device');
+    const rid = (r.data.get(K('rids')) || [])[0]; assert.ok(rid);
+    r.setNow(T0 + 31500);
+    await r.w.fetch(new Request('https://api/receipt', { method: 'POST', body: JSON.stringify({ rid: rid.rid, eid: rid.eid, shownAt: T0 + 31200, off: 0, rep: 1 }) }));
+    const res = (await http(r)('/admin/results', null, 'tok-owner', 'GET')).j;
+    const e = res.events.find(x => x.eid === rid.eid); assert.ok(e, JSON.stringify(res));
+    assert.equal(e.postedAt, T0 + 30000); assert.equal(e.firstShownAt, T0 + 31200); assert.equal(e.postToShownMs, 1200); assert.equal(e.firstDisplays, 1);
+    assert.deepEqual(res.duplicates, []); assert.equal(res.syntheticRuns.length, 1); assert.ok(!JSON.stringify(res).includes('fcm.googleapis'), 'no endpoints');
+  } finally { r.restore(); }
+});
+
 // ================= Packaging (GPT round 6, item 1, 2, 4) =================
 const root = new URL('../../', import.meta.url);
 const read = p => { try { return fs.readFileSync(new URL(p, root), 'utf8'); } catch (_) { return null; } };

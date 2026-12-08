@@ -1,0 +1,51 @@
+name: Staging - collect phone test results (read-only)
+# Reads the staging watcher's phase-2 results (when each test release was posted, detected, sent, and DISPLAYED on the
+# owner's phone, from the phone's own receipts) and saves them to the branch "staging-results".
+# It reads staging only (never production), changes nothing on the watcher except one sign-in session, and signs out.
+# Started by pushing any commit to branch "staging-collect". The saved files hold timings only: no endpoints, keys,
+# passwords or account data.
+on:
+  push:
+    branches: [staging-collect]
+permissions:
+  contents: write
+concurrency:
+  group: staging-results
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    steps:
+      - name: Read staging results
+        env:
+          PW: ${{ secrets.STAGING_OWNER_PASSWORD || secrets.OWNER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          API=https://staging-api.ratlabgolf.com
+          node -e 'process.stdout.write(JSON.stringify({username:"RatLab",password:process.env.PW}))' > login.json
+          curl -fsS -X POST -H 'Content-Type: application/json' --data @login.json "$API/auth/login" -o session.json; rm -f login.json
+          TOKEN=$(node -pe 'JSON.parse(require("fs").readFileSync("session.json","utf8")).token'); rm -f session.json
+          echo "::add-mask::$TOKEN"
+          curl -fsS -H "Authorization: Bearer $TOKEN" "$API/admin/results" -o results.json
+          curl -fsS -H "Authorization: Bearer $TOKEN" "$API/admin/health" -o health-full.json
+          curl -fsS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}' "$API/auth/logout" -o /dev/null || true
+          node -e '
+            const fs=require("fs"), h=JSON.parse(fs.readFileSync("health-full.json","utf8")), r=JSON.parse(fs.readFileSync("results.json","utf8"));
+            if (r.deployEnv !== "staging") { console.error("not staging"); process.exit(1); }
+            const keep={at:Date.now(),version:h.version,commit:h.commit,verdict:h.verdict,reasons:h.reasons,kill:h.kill,config:h.config&&{deployEnv:h.config.deployEnv,deliveryMode:h.config.deliveryMode,dispatch:h.config.dispatch,source:h.config.source,ok:h.config.ok},
+              displayReceipts:h.displayReceipts,outcomes:h.outcomes,devices:h.devices&&{owner:h.devices.owner,members:h.devices.members},scheduling:h.scheduling,journal:(h.journal||[]).map(j=>({id:j.id,kind:j.kind,created:j.created,observed:j.observed,counts:j.counts,resent:j.resent}))};
+            fs.writeFileSync("health.json",JSON.stringify(keep,null,1)); fs.unlinkSync("health-full.json");
+            fs.writeFileSync("results.json",JSON.stringify(r,null,1));'
+      - name: Save to branch staging-results
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          git init -q out && cd out
+          git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin staging-results 2>/dev/null; then git checkout -q -b staging-results FETCH_HEAD; else git checkout -q --orphan staging-results; fi
+          mkdir -p "results/$stamp"; mv ../results.json ../health.json "results/$stamp/"
+          git add results && git commit -q -m "Staging phone test results $stamp [skip ci]" && git push -q origin staging-results
+          echo "Saved results/$stamp" >> "$GITHUB_STEP_SUMMARY"
