@@ -4,7 +4,12 @@
 Prepared Dec 8, 2026 for independent review. Nothing was purchased, signed up for or deployed. No proxy was used.
 No request in this round went to scottycameron.com.
 
-## Latest: a visible browser on a cloud machine is served (see 10-HEADED-CLOUD-TEST.md)
+## GPT updated round-2 fixes (see 11-GPT-ROUND2-FIXES-AND-AUTHORIZATION.md)
+Merger v3: explicit release identity (shared product IDs), serialized signals, validated levels, strict send success.
+25 tests plus GPT's 3 regression checks pass. A limited, unmodified headed diagnostic on hosted machines is within the
+stated authorization under the limits listed there. One 200 is not sustained monitoring; calibration and a bounded soak test come next.
+
+## Earlier: a visible browser on a cloud machine is served (see 10-HEADED-CLOUD-TEST.md)
 An unmodified, visible (headed) Chromium on a GitHub/Azure runner, the same network that denied every other client,
 got all three catalog pages (200, no challenge, webdriver left true). **A fully hosted monitor without any proxy is
 technically possible:** a small cloud VM, about EUR 6 to $10 a month. Still to prove: stability under polling and at
@@ -69,6 +74,7 @@ getting past the edge denial by changing networks to ones the edge doesn't scree
 - `08-HOME-BROWSER-COMPARISON.md`: ordinary browser, plain HTTP and automation compared on the same home IP.
 - `09-DETECTOR-V2.md`: fixes for GPT's three detector defects.
 - `10-HEADED-CLOUD-TEST.md`: the cloud headed-browser result and the hosted design it supports.
+- `11-GPT-ROUND2-FIXES-AND-AUTHORIZATION.md`: merger v3 fixes, authorization evaluation, next steps.
 - `poc/`: isolated proof of concept (detector, breaker, merger), with 11 offline tests on **synthetic** fixtures.
   It runs against no live site, because no authorized method can currently reach the catalog.
 - `../README.md`, `../02-test-results/`: round 1 (the measured Azure and Cloudflare denials, logs, harness).
