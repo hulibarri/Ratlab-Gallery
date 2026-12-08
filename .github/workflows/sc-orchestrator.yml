@@ -41,7 +41,8 @@ jobs:
           OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
           echo "::add-mask::$SK"; echo "::add-mask::$OK"
           echo "SIGNAL_KEY=$SK" >> "$GITHUB_ENV"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"
-          test -n "$FLY_API_TOKEN" && echo "fly token present" || echo "fly token not set yet: orchestrator deploys, Fly steps skipped"
+          # The token was piped in from Windows: strip CR/LF and stray spaces (value never printed).
+          if [ -n "$FLY_API_TOKEN" ]; then FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_API_TOKEN=$FT" >> "$GITHUB_ENV"; echo "fly token present (${#FT} chars, prefix ${FT:0:5})"; else echo "fly token not set yet: orchestrator deploys, Fly steps skipped"; fi
       - name: Deploy orchestrator Worker
         working-directory: sc-orchestrator
         run: |
@@ -56,7 +57,7 @@ jobs:
           curl -fsSL https://fly.io/install.sh | sh
           export PATH="$HOME/.fly/bin:$PATH"
           APP=ratlab-sc-monitor
-          flyctl apps list | grep -q "^$APP\b\| $APP " || flyctl apps create $APP --org personal || true
+          flyctl status --app $APP >/dev/null 2>&1 || echo "note: app status not readable with this token (app-scoped tokens can't list orgs); continuing"
           printf 'SIGNAL_KEY=%s\n' "$SIGNAL_KEY" | flyctl secrets import --app $APP --stage
           TAG=g$(git rev-parse --short HEAD)
           flyctl deploy --app $APP --build-only --push --image-label $TAG --remote-only
