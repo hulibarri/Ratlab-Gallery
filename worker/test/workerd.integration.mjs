@@ -205,4 +205,23 @@ await test('workerd V4.3: backup -> restore round trip in the real storage', asy
   } finally { await w.stop(); }
 });
 
+await test('workerd V4.3.2: staging synthetic source, no Discord token: a scripted release reaches the owner device only, zero Discord requests', async () => {
+  const w = await boot({ DEPLOY_ENV: 'staging', DELIVERY_MODE: 'owner', PUBLIC_API_ORIGIN: 'https://staging-api.ratlabgolf.com', SITE_ORIGINS: 'https://ratlab-gallery-staging.pages.dev',
+    DISCORD_SOURCE: 'synthetic', DISCORD_TOKEN: '', DISCORD_CHANNEL_ID: '', WATCH_CHANNELS: 'general' }); try {
+    await w.call('/auth/signup', { username: 'member1', password: 'fixture-member', email: 'm1@example.test' });
+    await w.call('/admin/approve', { name: 'member1', vault: true }, w.owner);
+    const m = (await w.call('/auth/login', { username: 'member1', password: 'fixture-member' })).j.token;
+    const owner = await realSub(), member = await realSub();
+    await w.call('/subscribe', { sub: owner, name: 'Owner' }, w.owner); await w.call('/subscribe', { sub: member, name: 'Member' }, m);
+    w.net.push.length = 0;
+    const r = await w.call('/admin/synthetic', { run: true }, w.owner); assert.equal(r.st, 200, JSON.stringify(r.j)); assert.equal(r.j.detected.length, 1);
+    for (let i = 0; i < 100 && !w.net.push.some(p => p.url === owner.endpoint); i++) await tick(20);
+    await tick(300);
+    assert.ok(w.net.push.some(p => p.url === owner.endpoint), 'owner device got the synthetic LIVE'); assert.ok(!w.net.push.some(p => p.url === member.endpoint), 'member device got nothing');
+    assert.equal(w.net.discordCalls, 0, 'never contacted discord.com');
+    const again = await w.call('/admin/synthetic', { run: true }, w.owner); assert.equal(again.st, 409, 'second run waits for a new episode');
+    const c = (await w.call('/admin/config', undefined, w.owner)).j; assert.equal(c.source, 'synthetic'); assert.equal(c.ok, true, JSON.stringify(c.errors));
+  } finally { await w.stop(); }
+});
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
