@@ -1,17 +1,20 @@
 // Orchestrator tests with a fake Fly API and a fake clock. Run: node sc-orchestrator/test/core.test.mjs
 import assert from 'node:assert/strict';
-import { Core, initState } from '../src/core.js';
+import { Core, initState, DEFAULT_CFG } from '../src/core.js';
 import { verify, signedHeaders } from '../src/index.js';
 
+// Most tests pin the original Mon-Thu 8:15-10:15 PT window and a $2 cap to exercise the logic; the last test checks the live defaults.
+const T = ['08:15', '10:15'];
+const TEST_CFG = { ...structuredClone(DEFAULT_CFG), weekly: { 1: T, 2: T, 3: T, 4: T } };
 const at = s => Date.parse(s);
-function rig({ start = '2026-12-15T16:00:00Z', enabled = true, env = {} } = {}) {
+function rig({ start = '2026-12-15T16:00:00Z', enabled = true, env = {}, cfg = TEST_CFG } = {}) {
   let t = at(start);
   const fly = { state: 'stopped', calls: [], fail: false,
     async get() { if (this.fail) throw new Error('down'); return { id: 'm1', region: 'lax', state: this.state }; },
     async start() { this.calls.push(['start', t]); this.state = 'started'; },
     async stop() { this.calls.push(['stop', t]); this.state = 'stopped'; } };
   const reports = [];
-  const s = initState({ enabled });
+  const s = initState({ enabled, cfg: structuredClone(cfg) });
   const core = new Core({ state: s, fly, now: () => t, env: { CAP_USD: '2', RATE_USD_HOUR: '0.01834', IDLE_USD_MONTH: '0.30', SIGNAL_URL: 'https://x/signal', ...env }, report: async st => reports.push(st) });
   return { core, fly, s, reports, set: x => { t = at(x); }, adv: ms => { t += ms; }, get t() { return t; },
     // run cron minute by minute; optional per-minute hook (e.g. the monitor beating)
@@ -156,5 +159,14 @@ await ok('HMAC: valid signature accepted; tampered body, wrong key, stale timest
   assert.equal(await verify('k1', h['X-RL-Ts'], h['X-RL-Sig'], body + ' ', ts), false);
   assert.equal(await verify('k2', h['X-RL-Ts'], h['X-RL-Sig'], body, ts), false);
   assert.equal(await verify('k1', h['X-RL-Ts'], h['X-RL-Sig'], body, ts + 121000), false);
+});
+await ok('live defaults (Vincent, $4.50): Mon-Fri 6:00-15:00 PT, Friday runs, a long month stays under the cap at the 2 GB rate', async () => {
+  const r = rig({ start: '2027-01-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });
+  await r.run('2027-01-02T08:00:00Z', beating(r));      // Fri Jan 1, PST
+  assert.deepEqual(r.fly.calls.map(c => [c[0], new Date(c[1]).toISOString().slice(11, 16)]), [['start', '13:55'], ['stop', '23:05']]);
+  const m = rig({ start: '2027-03-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });   // 23 weekdays, DST change
+  await m.run('2027-04-01T07:00:00Z', beating(m));
+  console.log(`   Mar 2027 defaults: ${(m.s.month.runtimeMin / 60).toFixed(1)} h, $${m.core.cost()}`);
+  assert.ok(m.core.cost() <= 4.50);
 });
 console.log(`\n${n} orchestrator tests passed`);

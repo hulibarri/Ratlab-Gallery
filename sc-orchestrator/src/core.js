@@ -2,10 +2,11 @@
 // state is a plain object persisted by the Durable Object after every call. fly = { get(), start(), stop() }.
 import { decide, discordWake, proposeWiden, shouldRun, nextWindows, windowEndAt, pt } from './schedule.mjs';
 
-const MT = ['08:15', '10:15'];
+const MT = ['06:00', '15:00'];
 export const DEFAULT_CFG = {
-  // Vincent, Dec 8, 2026: Mon-Thu 8:15-10:15 AM Pacific (11:15 AM-1:15 PM Eastern), start 5 min early, stop 5 min after.
-  weekly: { 1: MT, 2: MT, 3: MT, 4: MT },
+  // Vincent, Dec 8, 2026: first Mon-Thu 8:15-10:15 PT; then "max it out" within $4.50/month. Fly test showed 2 GB is enough,
+  // so: Mon-Fri 6:00 AM-3:00 PM Pacific (9 AM-6 PM Eastern), 5 min lead and grace, Discord wake outside. ~211 h, ~$4.20.
+  weekly: { 1: MT, 2: MT, 3: MT, 4: MT, 5: MT },
   skip: [],                 // PT dates with no monitoring (holidays), owner-editable
   extra: {},                // PT date -> [start, end] for special releases (e.g. a weekend drop), owner-editable
   leadMin: 5, graceMin: 5,
