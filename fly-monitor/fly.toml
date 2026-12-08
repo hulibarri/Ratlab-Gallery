@@ -1,0 +1,7 @@
+# Fly app for the direct monitor. No public services: the Machine only makes outbound requests.
+# Machines are created and started by the orchestrator (sc-orchestrator/) and the workflows, not by fly deploy.
+app = "ratlab-sc-monitor"
+primary_region = "lax"
+
+[build]
+  dockerfile = "Dockerfile"

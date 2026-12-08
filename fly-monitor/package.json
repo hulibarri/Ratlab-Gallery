@@ -1,0 +1,7 @@
+{
+  "name": "ratlab-sc-monitor",
+  "private": true,
+  "type": "module",
+  "dependencies": { "playwright": "1.65.2" },
+  "scripts": { "test": "node test/run.mjs" }
+}
