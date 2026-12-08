@@ -27,7 +27,7 @@ import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
 export { isDropWindow, loadConfig };
-export const VERSION = '4.3.1';
+export const VERSION = '4.3.2';
 export const LEVELS = {
   heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   incoming: { level: 'heads', title: '🟠 Drop starting?', note: 'Store lagging and people calling it (not confirmed)' },
@@ -41,6 +41,7 @@ const SEND_DEADLINE_MS = 8000, SEND_CONCURRENCY = 6, LEASE_MARGIN_MS = 4000;
 const DISCORD_DEADLINE_MS = 10000, POLL_BUDGET_MS = 25000, DISCORD_MAX_BYTES = 2 * 1024 * 1024;
 // Delivery is time-sliced so one alarm can never hold polling hostage (R4-3): a slice stops STARTING sends after
 // DELIVERY_SLICE_MS or after SLICE_SENDS requests (Workers Free allows 50 subrequests per invocation; Discord needs some).
+const SYN_CHAN = '1000000000000000001', SYN_GAP_MS = 21 * 60000;   // engine QUIET_MS (20 min) + 1 min
 const QUARANTINE = 'quarantine:', QUARANTINED_ON_RESTORE = new Set(['outbox', 'pending', 'cursors']);
 const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;
 const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 200;
@@ -57,7 +58,7 @@ const SHADOW_EGRESS = /^https:\/\/discord\.com\/api\//;
 const FINAL = new Set(['accepted', 'gone', 'failed', 'expired', 'refused', 'removed', 'superseded', 'uncertain-final']);
 const REPEATABLE = new Set(['live', 'heads', 'incoming']);
 // Validated configuration, cached by the values it reads (tests may change env between calls).
-const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE'];
+const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE', 'DISCORD_SOURCE'];
 const cfgCache = new Map();
 const cfgOf = env => {
   const k = JSON.stringify(CFG_KEYS.map(n => env[n] === undefined ? null : [typeof env[n], env[n]])) + '\u0002' + (globalThis.DROPWATCH_TEST_ENV ? JSON.stringify(globalThis.DROPWATCH_TEST_ENV) : '');
@@ -97,7 +98,12 @@ function deadline(ms, ctl) { let timer; const p = new Promise((_, rej) => { time
 
 // ---------- Durable Object ----------
 export class Watcher {
-  constructor(state, env) { this.state = state; this.s = state.storage; this.env = env; }
+  constructor(state, env) {
+    this.state = state; this.s = state.storage;
+    // Staging synthetic source: a fixed fake channel id, so no real channel id or token is needed (or used).
+    this.env = env && env.DISCORD_SOURCE === 'synthetic' ? { ...env, DISCORD_CHANNEL_ID: SYN_CHAN } : env;
+  }
+  synthetic() { return this.cfg().source === 'synthetic' && this.cfg().ok; }
 
   // Storage namespace: "v41:" is kept (v4.1 was never deployed; the schema record says 42). Shadow uses "shadow:".
   shadow() { return this.env.SHADOW === '1'; }
@@ -183,6 +189,7 @@ export class Watcher {
       if (p === '/admin/backup') return this.backup();
       if (p === '/admin/restore' && req.method === 'POST') return this.restore(req);
       if (p === '/admin/quarantine') return this.quarantine(req);
+      if (p === '/admin/synthetic') return this.syntheticRun(req);
       if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
       if (p === '/admin/kill' && req.method === 'POST') {
@@ -544,6 +551,7 @@ export class Watcher {
   // Every Discord request: bounded end to end, never past the caller's absolute budget, and refused while Discord's global
   // or route rate limit is in force (R4-2). The returned response is fully read.
   async discord(path, budgetEnd) {
+    if (this.synthetic()) return this.synDiscord(path);
     const now = Date.now(), rl = this._rl || (this._rl = { global: 0, routes: {} });
     const route = routeOf(path);
     if (now < rl.global) throw Object.assign(new Error('rate limited (global)'), { rateLimited: rl.global - now });
@@ -598,6 +606,7 @@ export class Watcher {
     const main = await this.channelInfo(this.env.DISCORD_CHANNEL_ID, budgetEnd);
     if (!main || main.wait !== undefined) return main;
     const list = [{ ...main, mode: 'chat' }];
+    if (this.synthetic()) return list;                                        // staging synthetic source: one scripted channel
     const want = String(this.env.WATCH_CHANNELS || '').split(',').map(x => x.trim()).filter(Boolean);
     if (!want.length) return list;
     let gch = await this.s.get(this.k('guildChans'));
@@ -659,7 +668,7 @@ export class Watcher {
   // others. A channel the budget did not reach is DEFERRED: its cursor and last health are kept, it is not "removed", and
   // the coverage log records it. Discord rate limits (global and per route) are respected by discord().
   async ingest() {
-    if (!this.env.DISCORD_TOKEN || !this.env.DISCORD_CHANNEL_ID) { await this.setStatus({ state: 'error', error: 'Discord token or channel ID not set' }); return null; }
+    if ((!this.env.DISCORD_TOKEN && !this.synthetic()) || !this.env.DISCORD_CHANNEL_ID) { await this.setStatus({ state: 'error', error: 'Discord token or channel ID not set' }); return null; }
     if (!this.authAllowed()) { await this.setStatus({ state: 'error', error: 'Personal Discord token refused: set up the RatLab bot (DISCORD_AUTH_MODE=bot)' }); return null; }
     const now = Date.now(), budgetEnd = now + this.pollBudget();
     this._reqLeft = Number(this.env.POLL_MAX_REQUESTS) || 15;                // subrequests this poll may use (Workers Free: 50 per invocation)
@@ -754,7 +763,7 @@ export class Watcher {
         if (a.kind === 'incoming' && this.env.INCOMING_ALERTS !== '1') { d.push('incoming alert off (INCOMING_ALERTS)'); continue; }
         const L = LEVELS[a.kind], expires = a.t + TTL_MS[a.kind];
         if (expires <= now) { d.push(`not queued: ${a.kind} expired ${Math.round((now - expires) / 1000)} s before it was read`); continue; }
-        newItems.push({ id: a.id, kind: a.kind, level: L.level, title: L.title, body: `${a.reason} · #${chan.name}`, at: a.t, episode: a.episode,
+        newItems.push({ id: a.id, kind: a.kind, level: L.level, title: (this.synthetic() ? 'SYNTHETIC TEST · ' : '') + L.title, body: `${a.reason} · #${chan.name}`, at: a.t, episode: a.episode,
           link: `https://discord.com/channels/${chan.guild}/${chan.id}/${m.id}`, created: now, expires, audience: 'members', del: {} });
         newAlerts.push({ id: a.id, rule: a.kind, level: L.level, title: L.title, reason: a.reason, channel: chan.name, at: a.t, link: `https://discord.com/channels/${chan.guild}/${chan.id}/${m.id}` });
       }
@@ -885,6 +894,7 @@ export class Watcher {
     if (!this.authAllowed()) warnings.push('Personal Discord token refused. Add the RatLab bot to the server and set DISCORD_AUTH_MODE=bot.');
     else if (this.authMode() === 'user') warnings.push('Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.');
     if (this.env.NTFY_TOPIC && !this.ntfyEnabled()) warnings.push('ntfy is off. The old topic was shared with members: rotate it before turning NTFY_ENABLED on.');
+    if (this.synthetic()) warnings.push('Synthetic test source (staging): alerts come from scripted test releases, not Discord.');
     const cap = this.cfg().memberCap, eligible = devices.memberDevicesEligible;
     if (eligible > cap) warnings.push(`Capacity: ${eligible} member devices are registered but delivery is limited to ${cap}. Members mode is HELD at owner-only for everyone until devices are removed (no member is silently skipped).`);
     else if (eligible >= Math.ceil(cap * 0.8)) warnings.push(`Capacity: ${eligible} of ${cap} member devices in use. New member devices are refused at ${cap}.`);
@@ -926,7 +936,7 @@ export class Watcher {
   configReport() {
     const c = this.cfg();
     return { deployEnv: c.deployEnv, deliveryMode: c.mode, requestedMode: c.requested, memberDeliveryApproved: !!String(this.env.MEMBER_DELIVERY_APPROVED || '').trim(),
-      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatch: c.dispatch, memberCap: c.memberCap, allowRestore: c.allowRestore, ntfy: this.ntfyEnabled(),
+      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatch: c.dispatch, memberCap: c.memberCap, allowRestore: c.allowRestore, source: c.source, ntfy: this.ntfyEnabled(),
       commit: this.env.BUILD_COMMIT || null, ok: c.ok, errors: c.errors, warnings: c.warnings };
   }
   // Redacted DIAGNOSTIC export (preflight before migration, or on demand). It leaves out sessions, login locks, password
@@ -1021,6 +1031,43 @@ export class Watcher {
     const items = [];
     for (const [k, v] of await this.s.list({ prefix: QUARANTINE })) items.push({ key: k.slice(QUARANTINE.length), size: JSON.stringify(v ?? null).length, count: Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : null });
     return json({ items, meta: await this.s.get(QUARANTINE + 'meta') || null });
+  }
+  // ---------- Staging synthetic Discord (V4.3.2; DISCORD_SOURCE="synthetic", staging only) ----------
+  // Answers the few Discord API paths the watcher uses from storage, so a scripted release goes through the REAL ingest,
+  // engine (candidate A, unchanged), outbox and delivery. It never contacts discord.com and needs no token.
+  async synDiscord(path) {
+    const ok = body => ({ ok: true, status: 200, headers: new Headers(), data: body, json: async () => body });
+    if (path === '/users/@me') return ok({ id: 'synthetic', username: 'Synthetic test source (staging)' });
+    if (path.startsWith('/guilds/')) return ok([]);
+    const m = path.match(/^\/channels\/([^/?]+)(\/messages)?/);
+    if (!m || m[1] !== SYN_CHAN) return { ok: false, status: 404, headers: new Headers(), json: async () => ({}) };
+    if (!m[2]) return ok({ id: SYN_CHAN, name: 'SYNTHETIC-TEST', guild_id: 'synthetic' });
+    const all = (((await this.s.get(this.k('syn'))) || {}).msgs || []).slice().sort((a, b) => cmpId(a.id, b.id));
+    const after = (path.match(/after=(\d+)/) || [])[1], limit = Number((path.match(/limit=(\d+)/) || [])[1] || 50);
+    const got = after ? all.filter(x => cmpId(x.id, after) > 0).slice(0, limit) : all.slice(-limit);
+    return ok(got.slice().reverse());
+  }
+  // POST /admin/synthetic {"run":true}: post one scripted release (four different synthetic people confirming within a few
+  // seconds, the corroboration candidate A requires). Each run is a NEW episode: it is refused until the engine's
+  // quiet period has passed since the previous run, so a run can never be swallowed by deduplication.
+  async syntheticRun(req) {
+    if (!this.synthetic()) return json({ error: 'The synthetic source is off (staging only: DISCORD_SOURCE="synthetic").' }, 409);
+    const now = Date.now(), syn = (await this.s.get(this.k('syn'))) || { msgs: [], runs: 0, lastAt: 0 };
+    const nextAt = syn.lastAt ? syn.lastAt + SYN_GAP_MS : 0;
+    if (req.method !== 'POST') return json({ runs: syn.runs, lastAt: syn.lastAt || null, nextAllowedAt: nextAt || now, kill: await this.killState() });
+    const b = await req.json().catch(() => ({}));
+    if (b.run !== true) return json({ error: 'POST {"run":true}' }, 400);
+    if (now < nextAt) return json({ error: `A new release episode needs ${Math.round(SYN_GAP_MS / 60000)} quiet minutes after the last run.`, nextAllowedAt: nextAt }, 409);
+    if (!((await this.s.get(this.k('cursors'))) || {})[SYN_CHAN]) { await this.migrate(); await this.poll(); }   // set the read position first
+    const run = syn.runs + 1, base = BigInt(now) << 22n;
+    const script = [['drop live', 'a', -8000], ['got it 8444', 'b', -6000], ['drop is live', 'c', -4000], ['got the cover', 'd', -2000]];
+    const msgs = script.map(([c, a, dt], i) => ({ id: String(base + BigInt(i + 1)), timestamp: new Date(now + dt).toISOString(), content: c,
+      author: { id: `synthetic-${run}-${a}`, username: `synthetic ${a}` } }));
+    await this.s.put(this.k('syn'), { msgs: [...syn.msgs, ...msgs].slice(-40), runs: run, lastAt: now });
+    const r = await this.poll().catch(e => String(e && e.message || e));
+    await this.wake(Date.now() + 100);
+    const alerts = ((await this.s.get(this.k('alerts'))) || []).filter(a => a.channel === 'SYNTHETIC-TEST').slice(0, 1);
+    return json({ ok: true, run, detected: alerts.map(a => ({ id: a.id, rule: a.rule, at: a.at })), kill: await this.killState(), poll: typeof r === 'string' ? r : 'ok' });
   }
   async killState(t) {
     const k = (await (t || this.s).get(this.k('kill'))) || { on: false };

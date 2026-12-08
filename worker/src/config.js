@@ -89,7 +89,13 @@ export function loadConfig(env0 = {}) {
   if (cand === 'C' && !String(env.AUTHORIZED_SOURCES || '').trim()) warnings.push('Candidate C without AUTHORIZED_SOURCES behaves like A.');
   if (env.NTFY_ENABLED === '1' && mode !== 'members') warnings.push('ntfy is only used in members mode.');
 
-  return { deployEnv, shadow, mode, requested, dispatch, memberCap, allowRestore: env.ALLOW_RESTORE === '1', apiOrigin, siteOrigins, candidate: ['A', 'B', 'C'].includes(cand) ? cand : 'A', errors, warnings, ok: errors.length === 0,
+  // Discord source (V4.3.2): "discord" (default, the authorized bot) or "synthetic", a staging-only test fixture that
+  // feeds scripted release messages through the real ingest -> engine -> delivery path without any Discord access.
+  const sv = env.DISCORD_SOURCE == null || env.DISCORD_SOURCE === '' ? 'discord' : String(env.DISCORD_SOURCE);
+  const source = sv === 'synthetic' ? 'synthetic' : 'discord';
+  if (sv !== 'discord' && sv !== 'synthetic') errors.push(`DISCORD_SOURCE must be "discord" or "synthetic" (got "${sv}")`);
+  if (source === 'synthetic' && !['staging', 'test'].includes(deployEnv)) errors.push('DISCORD_SOURCE "synthetic" is allowed only in staging');
+  return { deployEnv, shadow, mode, requested, dispatch, memberCap, source, allowRestore: env.ALLOW_RESTORE === '1', apiOrigin, siteOrigins, candidate: ['A', 'B', 'C'].includes(cand) ? cand : 'A', errors, warnings, ok: errors.length === 0,
     ackUrl: apiOrigin ? apiOrigin + '/ack' : null, receiptUrl: apiOrigin ? apiOrigin + '/receipt' : null };
 }
 

@@ -76,6 +76,7 @@ crons = ["*/5 * * * *"]
 name = "WATCHER"
 class_name = "Watcher"
 [env.shadow.vars]
+MEMBER_DEVICE_CAP = "100"
 SHADOW = "1"
 DELIVERY_MODE = "off"
 WATCH_CHANNELS = "general, new-release-alert:announce"
@@ -101,18 +102,25 @@ crons = ["*/5 * * * *"]
 name = "WATCHER"
 class_name = "Watcher"
 [env.staging.vars]
+MEMBER_DEVICE_CAP = "100"
 DEPLOY_ENV = "staging"
 PUBLIC_API_ORIGIN = "https://staging-api.ratlabgolf.com"
-SITE_ORIGINS = "https://staging.ratlabgolf.com"
+# The Pages address works with no DNS setup; the custom domain is optional (attach it in Cloudflare Pages > Custom domains).
+SITE_ORIGINS = "https://ratlab-gallery-staging.pages.dev, https://staging.ratlabgolf.com"
 DELIVERY_MODE = "owner"
 MEMBER_DELIVERY_APPROVED = ""
 WATCH_CHANNELS = "general, new-release-alert:announce"
+# "synthetic" = scripted test releases, no Discord access needed (staging only). The staging workflow switches to
+# "discord" once the authorized bot token is stored as STAGING_DISCORD_TOKEN.
+DISCORD_SOURCE = "synthetic"
 DISCORD_AUTH_MODE = "bot"
 ALLOW_PERSONAL_TOKEN = "0"
 AUTHORIZED_SOURCES = ""
 ENGINE_CANDIDATE = "A"
 INCOMING_ALERTS = "0"
-DISPATCH_ENABLED = "1"
+# Starts at "0": only the scoped owner test can send. The staging workflow's "sending" choice sets "1" for normal
+# owner-only alerts once the owner test has passed.
+DISPATCH_ENABLED = "0"
 NTFY_ENABLED = "0"
 NTFY_SHARE_WITH_MEMBERS = "0"
 HISTORY_ENABLED = "0"

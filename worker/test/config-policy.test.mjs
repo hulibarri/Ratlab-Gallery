@@ -48,7 +48,7 @@ await test('shadow cannot send: no routes, dispatch off, mode off', async () => 
 });
 await test('every [vars] table names only known settings (no secrets in the file)', async () => {
   const known = new Set(['DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
-    'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'NTFY_ENABLED', 'NTFY_SHARE_WITH_MEMBERS', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'SHADOW']);
+    'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'NTFY_ENABLED', 'NTFY_SHARE_WITH_MEMBERS', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'DISCORD_SOURCE', 'SHADOW']);
   for (const [n, v] of Object.entries(vars)) for (const k of Object.keys(v)) assert.ok(known.has(k), `${n}: unexpected var ${k}`);
   assert.ok(!/^\s*(DISCORD_TOKEN|DISCORD_BOT_TOKEN|OWNER_PASSWORD|BACKUP_KEY|NTFY_TOPIC|SHADOW_READ_TOKEN|DISCORD_CHANNEL_ID)\s*=/m.test(toml), 'no secret assignments');
 });
@@ -62,13 +62,23 @@ await test('R4-8 production workflow: manual only, exact commit from main, appro
   assert.ok(!/secrets\.DISCORD_TOKEN\b/.test(w), 'never the old repo-level DISCORD_TOKEN (the personal token)'); assert.ok(!/--env (staging|shadow)/.test(w));
 });
 await test('staging and shadow workflows: manual only, own approval environment, own secret names, never production', async () => {
-  for (const [file, env] of [['deploy-worker-staging.yml', 'staging'], ['deploy-worker-shadow.yml', 'shadow']]) {
+  for (const [file, env] of [['deploy-worker-shadow.yml', 'shadow']]) {
     const w = read('.github/workflows/' + file), on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:'));
     assert.ok(!/\bpush:|pull_request|schedule:|workflow_run/.test(on), file); assert.match(w, new RegExp('environment: ' + env));
     assert.match(w, new RegExp('command: deploy --env ' + env)); assert.match(w, /"\$WANT" = "\$GITHUB_SHA"/);
     const secrets = [...w.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]).filter(n => !n.startsWith('CLOUDFLARE_'));
     assert.ok(secrets.every(n => n.startsWith(env.toUpperCase() + '_')), file + ': ' + secrets.join(','));
   }
+});
+await test('V4.3.2 staging workflow: manual only, staging environment, full tests first, staging targets only, no production Discord token', async () => {
+  const w = read('.github/workflows/staging.yml'), on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:'));
+  assert.ok(!/\bpush:|pull_request|schedule:|workflow_run/.test(on)); assert.match(w, /environment: staging/);
+  assert.match(w, /deploy --env staging/); assert.ok(!/deploy --env (production|shadow)|wrangler@4 deploy\s*$/m.test(w));
+  assert.ok(w.indexOf('run-all.mjs --with-load') > 0 && w.indexOf('run-all.mjs --with-load') < w.indexOf('wrangler@4 deploy'), 'full suite before deploying');
+  assert.match(w, /--project-name=ratlab-gallery-staging /);
+  const secrets = [...w.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]).filter(n => !n.startsWith('CLOUDFLARE_'));
+  assert.ok(secrets.every(n => n.startsWith('STAGING_') || n === 'OWNER_PASSWORD'), secrets.join(','));   // owner sign-in may reuse the owner password
+  assert.ok(!/secrets\.DISCORD_TOKEN\b/.test(w));
 });
 await test('no workflow deploys the worker automatically', async () => {
   for (const f of fs.readdirSync(new URL(WF, root))) {
