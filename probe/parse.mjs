@@ -51,3 +51,23 @@ export function diffCatalog(prev, next) {
   if (!added.length && !removed.length) return null;
   return { added, removed, countBefore: prev.productIds.length, countAfter: next.productIds.length };
 }
+
+// Per-product purchase state, read from each add-to-cart control as displayed.
+// "available" = an enabled control whose text is Add To Cart. Anything else is listed but not buyable as shown.
+// This is what the page displays; real stock can only be confirmed by a cart action, which this project never does.
+export function parseTiles(html) {
+  const tiles = new Map();
+  const re = /<(a|button)\b([^>]*?(?:addtocartplp\/\?productId=|data-product-?id=["']?)(\d+)[^>]*)>([\s\S]*?)<\/\1>/gi;
+  for (const m of html.matchAll(re)) {
+    const attrs = m[2], id = m[3], text = m[4].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const disabled = /\bdisabled\b|aria-disabled=["']?true|class=["'][^"']*\b(disabled|sold-?out|inactive)\b/i.test(attrs);
+    let state = 'unknown';
+    if (/sold\s*out|out\s+of\s+stock/i.test(text)) state = 'sold-out';
+    else if (/coming\s+soon|notify/i.test(text)) state = 'coming-soon';
+    else if (/enter\s+to\s+buy/i.test(text)) state = 'drawing';
+    else if (/add\s+to\s+cart/i.test(text)) state = disabled ? 'disabled' : 'available';
+    const prev = tiles.get(id);
+    if (!prev || (prev.state !== 'available' && state === 'available')) tiles.set(id, { id, state, text: text.slice(0, 40) });
+  }
+  return [...tiles.values()].sort((a, b) => a.id.localeCompare(b.id));
+}

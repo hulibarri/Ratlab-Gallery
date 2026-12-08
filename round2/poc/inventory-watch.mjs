@@ -1,7 +1,10 @@
-// Direct inventory signal (proof of concept). Transport-agnostic: give it a fetchPage(path) that returns
-// { status, html }. It never changes identity, address or client to get past a denial: any block opens the
-// breaker, emits one health event and stops all polling until the owner resets it.
-import { parseCatalog, blockSignal, diffCatalog } from '../../probe/parse.mjs';
+// Direct inventory signal (proof of concept, v2 after GPT review).
+// - "available" means a product shows an enabled Add To Cart control on the catalog page (parseTiles). A new product
+//   that is only listed (coming soon, drawing entry, disabled, unknown) raises a 'listed' event, never a LIVE.
+// - A product moving from listed to available raises 'available'. That is the drop signal.
+// - Any block opens the breaker: one health event, no further requests until the owner resets it. No identity,
+//   address or client changes to get past a denial.
+import { parseCatalog, parseTiles, blockSignal } from '../../probe/parse.mjs';
 
 export class InventoryWatch {
   constructor({ pages, fetchPage, now = () => Date.now(), onEvent }) {
@@ -16,27 +19,28 @@ export class InventoryWatch {
       let r;
       try { r = await this.fetchPage(path); } catch (e) { r = { status: 0, html: '', error: String(e) }; }
       const block = blockSignal(r.status, r.html);
-      if (block.length) {                       // stop at access denial: no retry, no workaround
-        this.breaker = { at: t, path, block };
-        events.push({ type: 'health', level: 'stopped', path, block, at: t });
-        break;
-      }
+      if (block.length) { this.breaker = { at: t, path, block }; events.push({ type: 'health', level: 'stopped', path, block, at: t }); break; }
       if (r.status !== 200) { events.push({ type: 'health', level: 'warn', path, status: r.status, at: t }); continue; }
-      const cat = parseCatalog(r.html);
+      const tiles = parseTiles(r.html);
+      if (!tiles.length) { events.push({ type: 'health', level: 'warn', path, note: 'page parsed to 0 products; layout change?', at: t }); continue; }
+      const now = Object.fromEntries(tiles.map(x => [x.id, x.state]));
       const prev = this.snap[path];
-      if (!cat.productIds.length) { events.push({ type: 'health', level: 'warn', path, note: 'page parsed to 0 products; layout change?', at: t }); continue; }
-      this.snap[path] = cat;
-      if (!prev) continue;                         // first read is the baseline: never an alert
-      const d = diffCatalog(prev, cat);
-      if (!d) continue;
-      // Sanity: if most of the page turned over at once it's a layout/ID change, not a drop.
-      if (d.removed.length > 0.5 * prev.productIds.length && d.added.length > 0.5 * cat.productIds.length) {
-        events.push({ type: 'health', level: 'warn', path, note: 'page turned over; held for review', diff: d, at: t }); continue;
+      this.snap[path] = now;
+      if (!prev) continue;                                   // first read is the baseline
+      const prevIds = Object.keys(prev), ids = Object.keys(now);
+      const added = ids.filter(id => !(id in prev)), removed = prevIds.filter(id => !(id in now));
+      if (removed.length > 0.5 * prevIds.length && added.length > 0.5 * ids.length) {
+        events.push({ type: 'health', level: 'warn', path, note: 'page turned over; held for review', at: t }); continue;
       }
-      if (d.added.length) events.push({ type: 'inventory', source: 'direct', path, added: d.added, removed: d.removed, at: t });
+      const becameAvailable = ids.filter(id => now[id] === 'available' && prev[id] !== 'available');
+      const newlyListed = added.filter(id => now[id] !== 'available');
+      if (becameAvailable.length) events.push({ type: 'inventory', level: 'available', source: 'direct', path, productIds: becameAvailable, at: t });
+      if (newlyListed.length) events.push({ type: 'inventory', level: 'listed', source: 'direct', path, productIds: newlyListed,
+        states: Object.fromEntries(newlyListed.map(id => [id, now[id]])), at: t });
     }
     for (const e of events) await this.onEvent?.(e);
     return { events };
   }
-  reset() { this.breaker = null; }               // owner action only
+  reset() { this.breaker = null; }                          // owner action only
 }
+export { parseCatalog };
