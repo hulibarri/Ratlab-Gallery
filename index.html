@@ -223,6 +223,7 @@
   .dw-types{display:grid;grid-template-columns:auto auto 1fr;column-gap:10px;row-gap:6px;align-items:center;margin-top:16px;padding-left:17px}
   .dw-types span:first-child,.dw-types span:nth-child(4){width:1.3em;text-align:center}
   .dw-row .btn{flex:1;margin:0}
+  .dw-row.wrap{flex-wrap:wrap}.dw-row.wrap .btn{flex:1 1 calc(50% - 5px);min-width:0;white-space:normal}
   .dw-alert{display:block;text-decoration:none;color:var(--text);background:var(--panel);border-left:3px solid var(--amber);padding:12px 14px;margin-top:10px}
   .dw-alert.live{border-left-color:var(--red);background:var(--red-soft)}
   .dw-alert .t{font-weight:600;font-size:15px}
@@ -2246,9 +2247,13 @@ async function dwSynthetic(delayS){
 }
 // Staging only: start the automatic phase-2 test plan on the server (about 7 minutes, no taps needed).
 async function dwPlan(){
-  if(!confirm('Start the automatic test? It begins in 30 seconds and takes about 7 minutes. Lock your phone and leave it alone until it finishes.')) return;
   try{ await dwCall('/admin/testplan', { start: true, delayS: 30 }); toast('Automatic test starts in 30 s · lock your phone now'); }
   catch(e){ toast(/already running/.test(e.message) ? 'The automatic test is already running' : e.message); }
+  await dwHealthLoad(); renderWatch();
+}
+async function dwPlanAbort(){
+  try{ await dwCall('/admin/testplan', { abort: true }); toast('Automatic test stopped'); }catch(e){ toast(e.message); }
+  await dwHealthLoad(); renderWatch();
 }
 async function dwKill(on){
   if(on && !confirm('Stop all drop alerts now? Watching continues; alerts are held and expire unsent until you turn sending back on.')) return;
@@ -2291,11 +2296,12 @@ function dwHealthPanel(){
       ${h.scheduling ? kv('Queue wait before sending', h.scheduling.queueAgeLastMs == null ? '—' : `last ${Math.round(h.scheduling.queueAgeLastMs / 100) / 10} s · max ${Math.round(h.scheduling.queueAgeMaxMs / 100) / 10} s`) : ''}
       ${kv('Time from message to sent', lat.length ? 'median ' + lat.sort((a, b) => a - b)[lat.length >> 1] + ' s (last ' + lat.length + ')' : '—')}
       ${kv('Waiting to send', String((h.outbox || []).length))}
+      ${h.testPlan ? kv('Automatic test', h.testPlan.done ? `finished ${when(h.testPlan.finishedAt)} · ${esc(h.testPlan.outcome || '')}` : Date.now() < h.testPlan.start ? `starts in ${Math.max(0, Math.round((h.testPlan.start - Date.now()) / 1000))} s · lock your phone` : `running · step ${h.testPlan.stepsDone + 1} of ${h.testPlan.steps}: ${esc(h.testPlan.next || '')}`) : ''}
       ${kv('Devices', `${h.devices.owner} yours · ${h.devices.members} members` + (h.devices.legacyNeedsReenable ? ` · <b>${h.devices.legacyNeedsReenable} need re-enable</b>` : ''))}
     </ul></div>
     ${jr.length ? `<div class="opt"><h3 class="h">Recent alerts</h3><ul class="terms">${jr.map(j => kv(when(j.observed || j.created) + ' · ' + j.kind, Object.entries(j.counts).map(([k, n]) => esc(n + ' ' + k)).join(', ') + (j.resent ? ' · ' + j.resent + ' resent' : ''))).join('')}</ul></div>` : ''}
     ${(h.warnings || []).length ? `<div class="warn"><b>Needs attention:</b><ul class="bul">${h.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
-    <div class="dw-row" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">${h.kill && h.kill.on ? 'Run test release (detect only, no alert)' : 'Run test release'}</button><button class="btn" onclick="dwSynthetic(30)">Test release in 30 s</button><button class="btn red" onclick="dwPlan()">Run automatic test (7 min)</button>` : ''}</div>
+    <div class="dw-row wrap" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">${h.kill && h.kill.on ? 'Run test release (detect only, no alert)' : 'Run test release'}</button><button class="btn" onclick="dwSynthetic(30)">Test release in 30 s</button>${h.testPlan && !h.testPlan.done ? `<button class="btn" onclick="dwPlanAbort()">Stop automatic test</button>` : `<button class="btn red" onclick="dwPlan()">Run automatic test (7 min)</button>`}` : ''}</div>
     <p class="note" style="margin-top:6px">“Accepted” means Apple or Google took the alert. It can't prove the phone showed it.</p>
   </details>`;
 }

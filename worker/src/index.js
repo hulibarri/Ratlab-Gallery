@@ -969,7 +969,10 @@ export class Watcher {
       pollGapMedianS: gaps.length ? Math.round(gaps[gaps.length >> 1] / 1000) : null, pollGapMaxS: gaps.length ? Math.round(gaps[gaps.length - 1] / 1000) : null,
       queueAgeLastMs: l.queueAgeLastMs ?? null, queueAgeMaxMs: l.queueAgeMaxMs ?? null, deliverySlices: l.slices || 0, sliceMaxMs: l.sliceMaxMs ?? null,
       lastSliceSent: l.dispatchSent ?? null, lastSliceHeld: l.dispatchHeld ?? null, expiryLosses: (v.outcomes || {}).expired || 0 };
-    return { version: VERSION, commit: this.env.BUILD_COMMIT || null, config: this.configReport(), scheduling, candidate: this.candidate().name, incomingAlerts: this.env.INCOMING_ALERTS === '1', shadow: false, verdict, reasons, kill, liveness,
+    const pl = this.synthetic() ? await this.s.get(this.k('plan')) : null;
+    const planStatus = pl ? { id: pl.id, start: pl.start, done: !!pl.done, outcome: pl.outcome || null, finishedAt: pl.finishedAt || null,
+      stepsDone: pl.steps.filter(x => x.done).length, steps: pl.steps.length, next: (pl.steps.find(x => !x.done) || {}).label || null } : null;
+    return { version: VERSION, commit: this.env.BUILD_COMMIT || null, config: this.configReport(), scheduling, testPlan: planStatus, candidate: this.candidate().name, incomingAlerts: this.env.INCOMING_ALERTS === '1', shadow: false, verdict, reasons, kill, liveness,
       auth: { mode: this.authMode(), allowed: this.authAllowed() }, authcheck: v.authcheck || null, migration: v.schema || null, status: v.status || null, channels: v.health || {},
       outbox: (v.outbox || []).map(o => ({ id: o.id, kind: o.kind, audience: o.audience, at: o.at, expires: o.expires, superseded: o.superseded || null, killExempt: o.killExempt || null, del: Object.values(o.del) })),
       journal: v.journal || [], outcomes: v.outcomes || {}, decisions: (v.decisions || []).slice(0, 100),
