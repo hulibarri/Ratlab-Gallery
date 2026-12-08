@@ -55,9 +55,9 @@ const PLAN_STEPS = [
   [300000, 'killOff', 'kill switch off after R2 expired: R2 must stay unsent'],
   [320000, 'expiredProbe', 'an already-expired alert: the phone must block it'],
   [350000, 'release', 'R3: final release reaches the phone'],
-  [440000, 'ackFallback', 'R3 is for YOUR real tap; if it is still repeating now, the plan taps it (recorded as not tapped)'],
-  [465000, 'pruneStale', 'remove an owner registration that Apple accepted 3+ times in this run but that never reported back, if another device did'],
-  [470000, 'end', 'done'],
+  [515000, 'ackFallback', 'R3 is for YOUR real tap; if it is still repeating now, the plan taps it (recorded as not tapped)'],
+  [520000, 'pruneStale', 'remove an owner registration that Apple accepted 3+ times in this run but that never reported back, if another device did'],
+  [525000, 'end', 'done'],
 ];
 const QUARANTINE = 'quarantine:', QUARANTINED_ON_RESTORE = new Set(['outbox', 'pending', 'cursors']);
 const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;

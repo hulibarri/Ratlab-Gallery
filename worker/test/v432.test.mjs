@@ -136,7 +136,7 @@ async function planRun(tapR3, staleDevice = false) {
   let tapped = false;
   const st = await http(r)('/admin/testplan', { start: true, delayS: 0 }, 'tok-owner'); assert.equal(st.st, 200, JSON.stringify(st.j));
   assert.equal((await http(r)('/admin/testplan', { start: true }, 'tok-owner')).st, 409, 'one plan at a time');
-  for (let t = T0; t <= T0 + 480000; t += 2500) {
+  for (let t = T0; t <= T0 + 540000; t += 2500) {
     r.setNow(t); await r.w.alarm(); await r.w.dispatch(); await r.w.repeatOwner(); await deliver();
     if (tapR3 && !tapped && t >= T0 + 350000 + 40000) {                 // the owner taps the R3 banner on screen (real notificationclick path -> /ack)
       const n = phone.shown.filter(x => !x.closed && x.data && x.data.ackId).pop(); assert.ok(n, 'an R3 banner with a tap target is on screen'); await phone.click(n); tapped = true;

@@ -47,9 +47,9 @@ be swallowed by deduplication.
 
 ## Phase 2, automated (V4.3.2 test runner) - your part: one tap to start, one tap on R3
 1. Open **RatLab STAGING** from the Home Screen once (loads the new service worker), sign in as owner.
-2. Tap **Run automatic test (8 min)**, then lock the phone and leave it (Safari and the app closed).
+2. Tap **Run automatic test (9 min)**, then lock the phone and leave it (Safari and the app closed).
 3. About 6 minutes in, the R3 alert arrives: **tap it** (this tests the real tap path). If you miss it, the plan
-   stops R3 itself at 7:20 and the check "R3 stopped by YOUR real tap" is reported as failed.
+   stops R3 itself at 8:35, just before it would expire and the check "R3 stopped by YOUR real tap" is reported as failed.
 4. The server runs this by itself (offsets from start, 30 s after the tap):
    | Time | Step | What you should see |
    |---|---|---|
@@ -63,9 +63,9 @@ be swallowed by deduplication.
    | 5:00 | Kill switch off | Nothing |
    | 5:20 | Expired alert probe | Only "Staging test: expired alert blocked" notice |
    | 5:50 | Release R3 | R3 alert, one banner that updates every 10 s: **tap it** |
-   | 7:20 | Fallback: plan stops R3 if not tapped | - |
-   | 7:45 | Remove a stale owner registration (Apple accepted 3+ sends, never reported back, while another device did) | - |
-   | 7:50 | End; kill restored only if the plan set it | - |
+   | 8:35 | Fallback: plan stops R3 if not tapped | - |
+   | 8:40 | Remove a stale owner registration (Apple accepted 3+ sends, never reported back, while another device did) | - |
+   | 8:45 | End; kill restored only if the plan set it | - |
 5. Results: `GET /admin/results` has `checks` (12 pass/fail outcome checks; "completed" alone is not a pass),
    every send per device and reminder number with its provider status, service worker receipts with the number of
    banners on screen, and timings split into first display and reminders (each from its own send).
