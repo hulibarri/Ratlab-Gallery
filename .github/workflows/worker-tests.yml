@@ -1,0 +1,22 @@
+name: Drop watcher tests
+# Runs every offline test (no secrets, no network beyond npm) on Drop Watch branches and pull requests. Never deploys.
+on:
+  push:
+    branches: ['dropwatch-*']
+    paths: ['worker/**', 'sw.js', '.github/workflows/**']
+  pull_request:
+    paths: ['worker/**', 'sw.js', '.github/workflows/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: All suites, real Durable Object runtime, load test and configuration policy
+        working-directory: worker
+        run: |
+          npm ci
+          node test/run-all.mjs --with-load

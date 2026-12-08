@@ -17,19 +17,24 @@ const tick = ms => new Promise(r => setTimeout(r, ms));
 
 // A fresh workerd instance with fake Discord + push providers.
 async function boot(extraEnv = {}) {
-  const net = { discord: { channel: { id: 'main', name: 'chat', guild_id: 'g' }, messages: [], hang: false }, push: [], gate: null, discordCalls: 0 };
+  const net = { discord: { channel: { id: 'main', name: 'chat', guild_id: 'g' }, messages: [], hang: false, stallBody: false, huge: false }, push: [], gate: null, discordCalls: 0, hosts: [] };
   const mf = new Miniflare({
     modules: true, scriptPath: process.env.WORKER_ENTRY || fileURLToPath(new URL('../src/main.js', import.meta.url)),   // WORKER_ENTRY: run against another version
     modulesRoot: process.env.WORKER_ENTRY ? process.env.WORKER_ENTRY.replace(/\/[^/]+$/, '') : fileURLToPath(new URL('../src/', import.meta.url)),
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
     compatibilityDate: '2025-11-01',
     durableObjects: { WATCHER: 'Watcher' },
-    bindings: { DISCORD_TOKEN: 'fixture', DISCORD_CHANNEL_ID: 'main', DISCORD_AUTH_MODE: 'bot', OWNER_PASSWORD: 'fixture-owner-pass', WATCH_CHANNELS: '', ...extraEnv },
+    // V4.3: configuration is explicit (it fails closed without it). Same values the offline suites get from test-env.mjs.
+    bindings: { DISCORD_TOKEN: 'fixture', DISCORD_CHANNEL_ID: 'main', DISCORD_AUTH_MODE: 'bot', OWNER_PASSWORD: 'fixture-owner-pass', WATCH_CHANNELS: '',
+      DEPLOY_ENV: 'test', DELIVERY_MODE: 'members', MEMBER_DELIVERY_APPROVED: 'test fixture', PUBLIC_API_ORIGIN: 'https://api.ratlabgolf.com', ...extraEnv },
     outboundService: async req => {
       const u = new URL(req.url);
+      net.hosts.push(u.hostname);
       if (u.hostname === 'discord.com') {
         net.discordCalls++;
         if (net.discord.hang) await new Promise(() => {});
+        if (net.discord.stallBody && /messages/.test(u.pathname)) return new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('[{"id":')); } }), { headers: { 'Content-Type': 'application/json' } });
+        if (net.discord.huge && /messages/.test(u.pathname)) return new Response('[]', { headers: { 'Content-Type': 'application/json', 'Content-Length': String(64 * 1024 * 1024) } });
         if (/\/channels\/main$/.test(u.pathname)) return Response.json(net.discord.channel);
         if (/\/channels\/main\/messages/.test(u.pathname)) {
           const after = u.searchParams.get('after'), limit = Number(u.searchParams.get('limit') || 50);
@@ -124,6 +129,77 @@ await test('workerd: shadow mode — the real alarm runs ingestion, all send pat
     assert.ok(w.net.discordCalls >= 2, 'alarm-driven ingestion ran: ' + w.net.discordCalls);
     const rep = await w.mf.dispatchFetch('https://x/shadow/report', { headers: { Authorization: 'Bearer fixture-read' } }).then(r => r.json());
     assert.equal(rep.shadow, true); assert.equal(w.net.push.length, 0, 'no push provider contacted');
+  } finally { await w.stop(); }
+});
+
+// ================= V4.3 (GPT round 4) in the real runtime =================
+await test('workerd V4.3 R4-1: a Discord body that stalls after the headers is cut off by the deadline', async () => {
+  const w = await boot({ DISCORD_DEADLINE_MS: '300' }); try {
+    w.net.discord.messages = [{ id: '100', timestamp: new Date().toISOString(), content: 'hi', author: { id: 'q' } }];
+    await w.call('/check', {}, w.owner);
+    w.net.discord.stallBody = true;
+    const t = Date.now(); const r = await Promise.race([w.call('/check', {}, w.owner), tick(5000).then(() => null)]);
+    assert.ok(r && r.st === 200, 'poll returned'); assert.ok(Date.now() - t < 4000, 'bounded: ' + (Date.now() - t) + ' ms');
+    assert.match((await w.call('/admin/health', undefined, w.owner)).j.channels.main.error, /did not answer in time/);
+  } finally { await w.stop(); }
+});
+await test('workerd V4.3 R4-1: an oversized Discord body is refused and reported', async () => {
+  const w = await boot(); try {
+    w.net.discord.messages = [{ id: '100', timestamp: new Date().toISOString(), content: 'hi', author: { id: 'q' } }];
+    await w.call('/check', {}, w.owner); w.net.discord.huge = true; await w.call('/check', {}, w.owner);
+    assert.match((await w.call('/admin/health', undefined, w.owner)).j.channels.main.error, /oversized/);
+  } finally { await w.stop(); }
+});
+await test('workerd V4.3 R4-3: polling keeps its cadence while a push provider holds every delivery', async () => {
+  const w = await boot({ POLL_INTERVAL_MS: '300', SEND_DEADLINE_MS: '400' }); try {
+    w.net.discord.messages = [{ id: '100', timestamp: new Date().toISOString(), content: 'hi', author: { id: 'q' } }];
+    await w.call('/subscribe', { sub: await realSub(), name: 'Owner' }, w.owner);
+    const release = w.gate();
+    w.call('/admin/notify', { title: 'held' }, w.owner).catch(() => null);            // delivery held by the provider
+    for (let i = 0; i < 100 && !w.net.push.length; i++) await tick(10);
+    const c0 = w.net.discordCalls; await tick(3000); const polls = w.net.discordCalls - c0;
+    release();
+    assert.ok(polls >= 3, 'polls while delivery was held: ' + polls);
+    const h = (await w.call('/admin/health', undefined, w.owner)).j; assert.ok(h.scheduling.alarms >= 3, JSON.stringify(h.scheduling));
+  } finally { await w.stop(); }
+});
+await test('workerd V4.3 R4-5: owner-only mode — a LIVE from Discord reaches the owner device and not an approved member\'s', async () => {
+  const w = await boot({ DELIVERY_MODE: 'owner' }); try {
+    await w.call('/auth/signup', { username: 'member1', password: 'fixture-member', email: 'm1@example.test' });
+    await w.call('/admin/approve', { name: 'member1', vault: true }, w.owner);
+    const m = (await w.call('/auth/login', { username: 'member1', password: 'fixture-member' })).j.token; assert.ok(m, 'member signed in');
+    const owner = await realSub(), member = await realSub();
+    await w.call('/subscribe', { sub: owner, name: 'Owner' }, w.owner); await w.call('/subscribe', { sub: member, name: 'Member' }, m);
+    w.net.discord.messages = [{ id: '100', timestamp: new Date(Date.now() - 600000).toISOString(), content: 'hi', author: { id: 'q' } }];
+    await w.call('/check', {}, w.owner); w.net.push.length = 0;
+    const now = Date.now();
+    w.net.discord.messages.push({ id: '101', timestamp: new Date(now - 20000).toISOString(), content: 'slow', author: { id: 'x' } },
+      { id: '102', timestamp: new Date(now - 15000).toISOString(), content: 'so slow', author: { id: 'y' } },
+      { id: '103', timestamp: new Date(now - 5000).toISOString(), content: 'drop is live', author: { id: 'z' } });
+    await w.call('/check', {}, w.owner);
+    for (let i = 0; i < 100 && !w.net.push.some(p => p.url === owner.endpoint); i++) await tick(20);
+    await tick(300);
+    assert.ok(w.net.push.some(p => p.url === owner.endpoint), 'owner device got the LIVE'); assert.ok(!w.net.push.some(p => p.url === member.endpoint), 'member device got nothing');
+  } finally { await w.stop(); }
+});
+await test('workerd V4.3 R4-7: staging configuration — CORS, config report and zero requests to production hosts', async () => {
+  const w = await boot({ DEPLOY_ENV: 'staging', DELIVERY_MODE: 'owner', PUBLIC_API_ORIGIN: 'https://staging-api.ratlabgolf.com', SITE_ORIGINS: 'https://staging.ratlabgolf.com' }); try {
+    await w.call('/subscribe', { sub: await realSub(), name: 'Owner' }, w.owner);
+    assert.equal((await w.call('/test', {}, w.owner)).j.sent, 1);
+    const cfg = (await w.call('/admin/config', undefined, w.owner)).j; assert.equal(cfg.deployEnv, 'staging'); assert.equal(cfg.ok, true); assert.equal(cfg.apiOrigin, 'https://staging-api.ratlabgolf.com');
+    const r = await w.mf.dispatchFetch('https://staging-api.ratlabgolf.com/vapid', { headers: { Origin: 'https://gallery.ratlabgolf.com' } });
+    assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://staging.ratlabgolf.com'); await r.text();
+    assert.ok(!w.net.hosts.some(h => /ratlabgolf\.com$/.test(h)), 'outbound hosts: ' + [...new Set(w.net.hosts)].join(','));
+  } finally { await w.stop(); }
+});
+await test('workerd V4.3: backup -> restore round trip in the real storage', async () => {
+  const key = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+  const w = await boot({ BACKUP_KEY: key }); try {
+    await w.call('/subscribe', { sub: await realSub(), name: 'Owner' }, w.owner);
+    const b = await w.call('/admin/backup', undefined, w.owner); assert.equal(b.st, 200); assert.ok(b.j.ct && b.j.keys >= 1, JSON.stringify({ ...b.j, ct: undefined }));
+    await w.call('/unsubscribe', { endpoint: 'none' }, w.owner);
+    const r = await w.call('/admin/restore', b.j, w.owner); assert.equal(r.st, 200, JSON.stringify(r.j)); assert.equal(r.j.restored, b.j.keys);
+    const h = (await w.call('/admin/health', undefined, w.owner)).j; assert.equal(h.devices.owner, 1);
   } finally { await w.stop(); }
 });
 

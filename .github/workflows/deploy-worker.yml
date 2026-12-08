@@ -1,40 +1,67 @@
-name: Deploy drop watcher
-
+name: Deploy drop watcher (production)
+# V4.3: production deploys are MANUAL ONLY. Nothing deploys on a push to main.
+# A run must name the exact commit it deploys, must be started from main, re-runs every test and the configuration policy,
+# and waits for approval in the "production" GitHub environment (Settings > Environments > production > Required reviewers).
 on:
-  push:
-    branches: [main]
-    paths: ['worker/**', '.github/workflows/deploy-worker.yml']
   workflow_dispatch:
-
+    inputs:
+      commit:
+        description: 'Full 40-character commit SHA to deploy (must be the tip of the selected branch)'
+        required: true
+      confirm:
+        description: 'Type: deploy production'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-worker-production
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
-      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
-      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-      OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+    environment: production
     steps:
+      - name: Check the request
+        env:
+          WANT: ${{ inputs.commit }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Production deploys run from main only (got $GITHUB_REF)"; exit 1; }
+          [ "$CONFIRM" = "deploy production" ] || { echo "Confirmation text does not match"; exit 1; }
+          [ "$WANT" = "$GITHUB_SHA" ] || { echo "Requested commit $WANT is not the commit being deployed ($GITHUB_SHA)"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Tests and configuration policy
+        working-directory: worker
+        run: |
+          npm ci
+          node test/run-all.mjs
       - name: Check secrets
-        id: ready
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
         run: |
           missing=""
-          for s in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DISCORD_TOKEN DISCORD_CHANNEL_ID OWNER_PASSWORD; do
-            [ -z "${!s}" ] && missing="$missing $s"
-          done
-          if [ -n "$missing" ]; then echo "Skipping deploy — add these repo secrets:$missing"; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
-        if: steps.ready.outputs.go == 'yes'
+          for s in DISCORD_BOT_TOKEN DISCORD_CHANNEL_ID OWNER_PASSWORD BACKUP_KEY; do [ -z "${!s}" ] && missing="$missing $s"; done
+          [ -z "$missing" ] || { echo "Add these secrets to the production environment:$missing"; exit 1; }
       - uses: cloudflare/wrangler-action@v3
-        if: steps.ready.outputs.go == 'yes'
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
+          command: deploy --var BUILD_COMMIT:${{ inputs.commit }}
           secrets: |
             DISCORD_TOKEN
             DISCORD_CHANNEL_ID
-            NTFY_TOPIC
             OWNER_PASSWORD
+            BACKUP_KEY

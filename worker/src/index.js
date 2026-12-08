@@ -1,4 +1,9 @@
-// RatLab Drop Watch v4.2 — reads authorized Discord channels and sends drop alerts to the RatLab Vault.
+// RatLab Drop Watch v4.3 — reads authorized Discord channels and sends drop alerts to the RatLab Vault.
+//
+// V4.3 (GPT round 4): deployment configuration is validated in config.js and fails closed (R4-5, R4-7, R4-8); every
+// Discord request is bounded INCLUDING its body (R4-1); one absolute poll budget with channel rotation (R4-2); the alarm
+// schedules the next poll before any delivery I/O and delivery is time-sliced (R4-3); every owner send registers a
+// receipt id (R4-6); callbacks use the configured origin, never a hard-coded production URL (R4-7).
 // Runs on Cloudflare Workers. All state lives in one Durable Object ("Watcher").
 //
 // v4.2 storage rule (GPT round 3, R3-6): every change to shared state is a SHORT transaction — this.tx() — that re-reads
@@ -20,8 +25,9 @@ import { step, newState, isDropWindow, CANDIDATES } from './engine.js';
 import { classify } from './classify.js';
 import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
-export { isDropWindow };
-export const VERSION = '4.2';
+import { loadConfig, modeAllows } from './config.js';
+export { isDropWindow, loadConfig };
+export const VERSION = '4.3';
 export const LEVELS = {
   heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   incoming: { level: 'heads', title: '🟠 Drop starting?', note: 'Store lagging and people calling it (not confirmed)' },
@@ -32,15 +38,16 @@ const MAX_PAGES = 5;
 const TTL_MS = { live: 180000, heads: 120000, incoming: 120000 };   // validity measured from the triggering message's time
 const RETRY_MS = [3000, 10000, 30000];
 const SEND_DEADLINE_MS = 8000, SEND_CONCURRENCY = 6, LEASE_MARGIN_MS = 4000;
-const DISCORD_DEADLINE_MS = 10000, POLL_BUDGET_MS = 25000;
+const DISCORD_DEADLINE_MS = 10000, POLL_BUDGET_MS = 25000, DISCORD_MAX_BYTES = 2 * 1024 * 1024;
+// Delivery is time-sliced so one alarm can never hold polling hostage (R4-3): a slice stops STARTING sends after
+// DELIVERY_SLICE_MS or after SLICE_SENDS requests (Workers Free allows 50 subrequests per invocation; Discord needs some).
+const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;
 const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 200;
 const SHADOW_CHUNK = 200;
-const ORIGINS = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const STALE_POLL_MS = 3 * 60000, DEAD_POLL_MS = 5 * 60000;
 const HIST_MIN_MS = 15000, HIST_JITTER_MS = 10000;
 const HIST_BREAK_EVERY = 40, HIST_BREAK_MS = 5 * 60000, HIST_BREAK_JITTER_MS = 5 * 60000;
 const OWNER_REPEAT_MS = 10000;
-const API = 'https://api.ratlabgolf.com', OWNER_ACK_URL = API + '/ack', RECEIPT_URL = API + '/receipt';
 const OWNER_NAME = 'ratlab', OWNER_DISPLAY = 'RatLab';
 const SESSION_MS = 30 * 86400000;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -48,6 +55,13 @@ const SHADOW_EGRESS = /^https:\/\/discord\.com\/api\//;
 // Terminal per-device states. 'removed' = the device disappeared while it had a record; 'refused' = not allowed/invalid.
 const FINAL = new Set(['accepted', 'gone', 'failed', 'expired', 'refused', 'removed', 'superseded', 'uncertain-final']);
 const REPEATABLE = new Set(['live', 'heads', 'incoming']);
+// Validated configuration, cached by the values it reads (tests may change env between calls).
+const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED'];
+const cfgCache = new Map();
+const cfgOf = env => {
+  const k = CFG_KEYS.map(n => String(env[n] ?? '\u0000')).join('\u0001') + '\u0002' + (globalThis.DROPWATCH_TEST_ENV ? JSON.stringify(globalThis.DROPWATCH_TEST_ENV) : '');
+  let c = cfgCache.get(k); if (!c) { if (cfgCache.size > 50) cfgCache.clear(); c = loadConfig(env); cfgCache.set(k, c); } return c;
+};
 
 // Shared polling schedule (production AND shadow): fast while release evidence is recent, whatever the engine.
 export function pollSchedule(now, heat, r = Math.random()) {
@@ -60,7 +74,7 @@ export function pollSchedule(now, heat, r = Math.random()) {
 // ---------- Entry ----------
 export default {
   async fetch(req, env) {
-    const cors = corsHeaders(req);
+    const cors = corsHeaders(req, cfgOf(env).siteOrigins);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const res = await stub(env).fetch(req);
     const out = new Response(res.body, res);
@@ -70,9 +84,9 @@ export default {
   async scheduled(_ev, env) { await stub(env).fetch('https://do/kick'); },
 };
 const stub = env => env.WATCHER.get(env.WATCHER.idFromName(env.SHADOW === '1' ? 'shadow' : 'main'));
-function corsHeaders(req) {
+function corsHeaders(req, origins) {
   const o = req.headers.get('Origin') || '';
-  return { 'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  return { 'Access-Control-Allow-Origin': origins.includes(o) ? o : (origins[0] || 'null'), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Vary': 'Origin' };
 }
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -87,7 +101,13 @@ export class Watcher {
   // Storage namespace: "v41:" is kept (v4.1 was never deployed; the schema record says 42). Shadow uses "shadow:".
   shadow() { return this.env.SHADOW === '1'; }
   k(n) { return (this.shadow() ? 'shadow:' : 'v41:') + n; }
-  candidate() { return CANDIDATES[String(this.env.ENGINE_CANDIDATE || 'A').toUpperCase()] || CANDIDATES.A; }
+  cfg() { return cfgOf(this.env); }
+  candidate() { return CANDIDATES[this.cfg().candidate] || CANDIDATES.A; }
+  // Lower-only alarm (R4-3): never move an already-scheduled earlier wake-up later.
+  async wake(t) {
+    const cur = await this.s.getAlarm(), now = Date.now();
+    if (cur == null || cur <= now || t < cur) { const at = Math.max(t, now + 50); await this.s.setAlarm(at); this._alarmFor = at; }
+  }
 
   // Short transaction. In a Durable Object this is storage.transaction() (atomic, isolated); everywhere it is also
   // serialized in memory so concurrent callers in this isolate never interleave. The callback must not do network I/O.
@@ -128,7 +148,13 @@ export class Watcher {
         const known = ((await t.get(this.k('rids'))) || []).find(x => x.rid === b.rid && x.eid === b.eid);
         if (!known) return false;
         const rc = (await t.get(this.k('receipts'))) || [];
-        if (!rc.some(x => x.rid === b.rid)) rc.unshift({ eid: b.eid, rid: b.rid, sentAt: known.sentAt, shownAt: Number(b.shownAt) || null, receivedAt: Date.now(), rep: Number(b.rep) || 1 });
+        // V4.3 (R4-6): the device's display time is corrected by the clock offset it applied, and checked against server
+        // arrival. A receipt means the phone DISPLAYED the alert; it is not evidence that a person saw it.
+        const receivedAt = Date.now(), dev = Number(b.shownAt) || null, off = Number.isFinite(Number(b.off)) ? Number(b.off) : 0;
+        const corrected = dev ? dev + off : null;
+        const suspect = !corrected || corrected < known.sentAt - RECEIPT_TOLERANCE_MS || corrected > receivedAt + 5000;
+        if (!rc.some(x => x.rid === b.rid)) rc.unshift({ eid: b.eid, rid: b.rid, kind: known.kind || null, test: !!known.test, sentAt: known.sentAt, shownAt: dev,
+          offsetMs: off, shownAtServer: suspect ? null : corrected, clockSuspect: suspect, receivedAt, rep: Number(b.rep) || 1 });
         await t.put(this.k('receipts'), rc.slice(0, KEEP_RECEIPTS));
         return true;
       });
@@ -151,7 +177,11 @@ export class Watcher {
         return json({ ok: true, sent: await this.acceptedCount(id) });
       }
       if (p === '/admin/health') return json(await this.healthReport());
-      if (p === '/admin/snapshot') return json(await this.snapshot(this.s));
+      // Redacted diagnostic export: NOT a backup (no password hashes, no VAPID private key). See /admin/backup.
+      if (p === '/admin/snapshot' || p === '/admin/diagnostic') return json(await this.snapshot(this.s));
+      if (p === '/admin/backup') return this.backup();
+      if (p === '/admin/restore' && req.method === 'POST') return this.restore(req);
+      if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
       if (p === '/admin/kill' && req.method === 'POST') {
         const b = await req.json().catch(() => ({}));
@@ -221,13 +251,15 @@ export class Watcher {
       const kill = await this.killState();
       // While the kill switch is on, only an explicitly scoped owner test may go out, and only to owner devices.
       if (kill.on && b.scope !== 'owner-test') return json({ ok: false, error: 'Kill switch is on. Send a scoped owner test to bypass it for your own devices only.' }, 409);
+      // With delivery mode off, a test is always scoped to the owner's devices.
+      const scoped = kill.on || this.cfg().mode === 'off';
       const id = 'test:' + Date.now();
       await this.enqueue({ id, kind: 'test', level: 'test', title: '🧪 Test alert', body: 'RatLab Vault alerts are working.', url: '/#watch', audience: 'owner', expires: Date.now() + 60000,
-        killExempt: kill.on ? 'owner-test' : undefined });
+        killExempt: scoped ? 'owner-test' : undefined });
       await this.dispatch();
-      return json({ ok: true, sent: await this.acceptedCount(id), scoped: kill.on });
+      return json({ ok: true, sent: await this.acceptedCount(id), scoped });
     }
-    if (p === '/check' && req.method === 'POST') { await this.poll(); await this.s.setAlarm(Date.now() + 500); return json({ ok: true }); }
+    if (p === '/check' && req.method === 'POST') { await this.poll(); await this.wake(Date.now() + 500); return json({ ok: true }); }
 
     if (p.startsWith('/history/')) {
       if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
@@ -237,7 +269,7 @@ export class Watcher {
       if (p === '/history/start' && req.method === 'POST') {
         const nh = { ...h, running: true, error: '', until: h.until || Date.now() - 365 * 86400000 };
         if (h.done) nh.done = null;
-        await this.s.put('hist', nh); await this.s.setAlarm(Date.now() + 1000);
+        await this.s.put('hist', nh); await this.wake(Date.now() + 1000);
         return json({ ok: true });
       }
       if (p === '/history/pause' && req.method === 'POST') { await this.s.put('hist', { ...h, running: false }); return json({ ok: true }); }
@@ -350,6 +382,7 @@ export class Watcher {
     const a = await this.s.getAlarm();
     if (!a || a < Date.now() - 120000) await this.s.setAlarm(Date.now() + 2000);
   }
+  // Every alarm write goes through wake(); the in-memory copy lets the next alarm measure how late it fired.
   touch(patch) { return this.tx(async t => { const l = (await t.get(this.k('live'))) || {}; await t.put(this.k('live'), { ...l, ...patch }); }); }
   async stallCheck() {
     const now = Date.now();
@@ -359,19 +392,36 @@ export class Watcher {
       await t.put(this.k('live'), { ...l, stalls: (l.stalls || 0) + 1, lastStall: now, lastStallGapS: Math.round((now - l.alarmAt) / 1000) });
       return true;
     });
-    if (stalled) await this.s.setAlarm(now + 500);
+    if (stalled) await this.wake(now + 500);
   }
+  pollBudget() { return Number(this.env.POLL_BUDGET_MS) || POLL_BUDGET_MS; }
 
-  // Ingestion, dispatch and owner repeats run concurrently; each is bounded, so none can starve the others (R3-7).
+  // V4.3 alarm (R4-3). Order of work:
+  //   1. Before ANY poll or delivery I/O, the next poll's wake-up is stored with the platform (lower-only, never overwritten
+  //      by a later time). If this invocation dies or runs long, polling still resumes on time.
+  //   2. Ingestion, one delivery SLICE and owner repeats run concurrently. A delivery slice stops starting sends after
+  //      DELIVERY_SLICE_MS / SLICE_SENDS and asks for a quick follow-up wake-up instead, so the whole alarm is bounded by
+  //      max(poll budget, slice + one send deadline) whatever the number of subscribers.
+  //   3. The final wake-up is the earliest of everything that is due, and can only lower the one set in step 1.
+  // Measured for the health report: how late each alarm fired, gaps between poll starts, queue age and expiry losses.
   async alarm() {
     const now = Date.now();
-    await this.touch({ alarmAt: now });
-    const nextPoll = (await this.s.get(this.k('nextPoll'))) || 0;
-    const pollTask = now >= nextPoll ? (async () => {
+    const nextPoll = (await this.s.get(this.k('nextPoll'))) || 0, due = now >= nextPoll;
+    const late = this._alarmFor ? Math.max(0, now - this._alarmFor) : null;
+    await this.wake(due ? now + this.pollBudget() + 1000 : nextPoll);                        // step 1: before any other I/O
+    await this.tx(async t => {
+      const l = (await t.get(this.k('live'))) || {};
+      const m = { ...l, alarmAt: now, alarms: (l.alarms || 0) + 1 };
+      if (late != null) { m.alarmLateMs = late; m.alarmLateMaxMs = Math.max(l.alarmLateMaxMs || 0, late); }
+      if (due) { if (l.pollStartAt) m.pollGaps = [...(l.pollGaps || []), now - l.pollStartAt].slice(-100); m.pollStartAt = now; }
+      await t.put(this.k('live'), m);
+    });
+    const pollTask = due ? (async () => {
       let wait = await this.pollWait(), queued = false;
       try { const r = await this.pollJob(); if (r && r.wait) wait = Math.max(wait, r.wait); queued = !!(r && r.queued); }
       catch (e) { await this.setStatus({ state: 'error', error: 'poll failed: ' + String(e && e.message || e).slice(0, 200) }); await this.touch({ pollErrAt: Date.now(), pollErr: String(e && e.message || e).slice(0, 120) }); }
       const np = Date.now() + wait; await this.s.put(this.k('nextPoll'), np);
+      await this.wake(np);                                                                    // the poll's successor, as soon as it is known
       return queued ? Math.min(np, Date.now() + 100) : np;
     })() : Promise.resolve(nextPoll);
     const tasks = [pollTask];
@@ -387,9 +437,12 @@ export class Watcher {
       })());
     }
     const times = (await Promise.all(tasks)).filter(x => typeof x === 'number' && x > 0);
-    await this.s.setAlarm(Math.max(Math.min(...times, Date.now() + 60000), Date.now() + 1000));
+    await this.wake(Math.max(Math.min(...times, Date.now() + 60000), Date.now() + 100));      // step 3: lower-only
   }
-  async pollWait() { return pollSchedule(Date.now(), await this.s.get(this.k('heat'))); }
+  async pollWait() {
+    if (Number(this.env.POLL_INTERVAL_MS) > 0) return Number(this.env.POLL_INTERVAL_MS);      // test harnesses only; never in wrangler.toml
+    return pollSchedule(Date.now(), await this.s.get(this.k('heat')));
+  }
 
   // ---------- History collection (owner only, and only when HISTORY_ENABLED=1) ----------
   historyEnabled() { return this.env.HISTORY_ENABLED === '1' && !this.shadow(); }
@@ -425,10 +478,45 @@ export class Watcher {
     return this.fetchImpl(url, init);
   }
   fetchImpl(url, init) { return fetch(url, init); }
-  // Any outbound request with a hard deadline (rejects with 'deadline'; the request is aborted).
+  // Any outbound request with a hard deadline on the response HEADERS (rejects with 'deadline'; the request is aborted).
+  // Used for push providers, whose response body is never read (it is cancelled so the connection is released).
   async bounded(url, init, ms) {
     const ctl = new AbortController(), d = deadline(ms, ctl);
-    try { return await Promise.race([d.p, Promise.resolve().then(() => this.egress(url, { ...init, signal: ctl.signal }))]); }
+    try {
+      const r = await Promise.race([d.p, Promise.resolve().then(() => this.egress(url, { ...init, signal: ctl.signal }))]);
+      try { if (r && r.body && typeof r.body.cancel === 'function') r.body.cancel().catch(() => {}); } catch (_) {}
+      return r;
+    }
+    finally { d.clear(); }
+  }
+  // V4.3 (R4-1): one deadline covers the request, the WHOLE body and JSON parsing. On timeout the request is aborted and the
+  // body cancelled; a body over maxBytes is refused. Returns a settled response whose json() can no longer block:
+  // { ok, status, headers, data, json() }. The HTTP status is preserved whatever the body holds.
+  async boundedRead(url, init, ms, maxBytes = DISCORD_MAX_BYTES) {
+    if (!(ms > 0)) throw new Error('deadline');
+    const ctl = new AbortController(), d = deadline(ms, ctl);
+    let res = null;
+    const read = async () => {
+      res = await this.egress(url, { ...init, signal: ctl.signal });
+      const len = Number(res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-length') : NaN);
+      if (Number.isFinite(len) && len > maxBytes) throw new Error('oversized');
+      let data, bad = false;
+      if (res.body && typeof res.body.getReader === 'function') {
+        const rd = res.body.getReader(), parts = []; let n = 0;
+        for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; if (n > maxBytes) { ctl.abort(); throw new Error('oversized'); } parts.push(value); }
+        const buf = new Uint8Array(n); let o = 0; for (const x of parts) { buf.set(x, o); o += x.byteLength; }
+        const text = new TextDecoder().decode(buf);
+        try { data = text ? JSON.parse(text) : null; } catch (_) { bad = true; }
+      } else if (typeof res.text === 'function') {
+        const text = await res.text(); if (text.length > maxBytes) throw new Error('oversized');
+        try { data = text ? JSON.parse(text) : null; } catch (_) { bad = true; }
+      } else if (typeof res.json === 'function') {
+        try { data = await res.json(); } catch (_) { bad = true; }
+      }
+      return settled(res.status, res.headers, data, bad);
+    };
+    try { return await Promise.race([d.p, read()]); }
+    catch (e) { try { if (res && res.body && typeof res.body.cancel === 'function') res.body.cancel().catch(() => {}); } catch (_) {} ctl.abort(); throw e; }
     finally { d.clear(); }
   }
 
@@ -436,10 +524,26 @@ export class Watcher {
   authMode() { return this.env.DISCORD_AUTH_MODE === 'user' ? 'user' : 'bot'; }
   authAllowed() { return this.authMode() === 'bot' || (this.env.ALLOW_PERSONAL_TOKEN === '1' && !this.shadow()); }
   discordDeadline() { return Number(this.env.DISCORD_DEADLINE_MS) || DISCORD_DEADLINE_MS; }
-  async discord(path) {
+  // Every Discord request: bounded end to end, never past the caller's absolute budget, and refused while Discord's global
+  // or route rate limit is in force (R4-2). The returned response is fully read.
+  async discord(path, budgetEnd) {
+    const now = Date.now(), rl = this._rl || (this._rl = { global: 0, routes: {} });
+    const route = routeOf(path);
+    if (now < rl.global) throw Object.assign(new Error('rate limited (global)'), { rateLimited: rl.global - now });
+    if (now < (rl.routes[route] || 0)) throw Object.assign(new Error('rate limited (route)'), { rateLimited: rl.routes[route] - now });
+    const ms = Math.min(this.discordDeadline(), budgetEnd ? budgetEnd - now : Infinity);
+    if (!(ms > 0)) throw new Error('budget');
+    if (this._reqLeft != null) { if (this._reqLeft <= 0) throw new Error('request budget'); this._reqLeft--; }
     const tok = this.env.DISCORD_TOKEN || '', bot = this.authMode() === 'bot';
-    return this.bounded('https://discord.com/api/v10' + path, {
-      headers: { Authorization: bot ? 'Bot ' + tok : tok, 'User-Agent': bot ? 'DiscordBot (https://gallery.ratlabgolf.com, 4.2)' : UA, Accept: 'application/json' } }, this.discordDeadline());
+    const r = await this.boundedRead('https://discord.com/api/v10' + path, {
+      headers: { Authorization: bot ? 'Bot ' + tok : tok, 'User-Agent': bot ? 'DiscordBot (https://gallery.ratlabgolf.com, 4.3)' : UA, Accept: 'application/json' } }, ms);
+    const h = n => (r.headers && typeof r.headers.get === 'function' ? r.headers.get(n) : null);
+    if (r.status === 429) {
+      const after = Math.ceil(((r.data && r.data.retry_after) || Number(h('retry-after')) || 5) * 1000);
+      if ((r.data && r.data.global) || h('x-ratelimit-global') || h('x-ratelimit-scope') === 'global') rl.global = Date.now() + after;
+      else rl.routes[route] = Date.now() + after;
+    } else if (h('x-ratelimit-remaining') === '0') rl.routes[route] = Date.now() + Math.ceil(Number(h('x-ratelimit-reset-after') || 1) * 1000);
+    return r;
   }
   // Authorized sources come only from configuration. Channel-level trust is honoured ONLY for announcement-mode channels
   // (writable chat channels are never trusted wholesale); author-level trust applies anywhere.
@@ -473,16 +577,16 @@ export class Watcher {
     return out;
   }
 
-  async channels() {
-    const main = await this.channelInfo(this.env.DISCORD_CHANNEL_ID);
+  async channels(budgetEnd) {
+    const main = await this.channelInfo(this.env.DISCORD_CHANNEL_ID, budgetEnd);
     if (!main || main.wait !== undefined) return main;
     const list = [{ ...main, mode: 'chat' }];
     const want = String(this.env.WATCH_CHANNELS || '').split(',').map(x => x.trim()).filter(Boolean);
     if (!want.length) return list;
     let gch = await this.s.get(this.k('guildChans'));
     if (!gch || gch.guild !== main.guild || Date.now() - gch.at > 6 * 3600000) {
-      const r = await this.discord(`/guilds/${main.guild}/channels`);
-      gch = { guild: main.guild, at: Date.now(), list: r.ok ? (await r.json()).filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name })) : (gch ? gch.list : []) };
+      let r = null; try { r = await this.discord(`/guilds/${main.guild}/channels`, budgetEnd); } catch (e) { r = null; }   // cached list survives a slow refresh
+      gch = { guild: main.guild, at: r && r.ok ? Date.now() : (gch ? gch.at : 0), list: r && r.ok ? (r.data || []).filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name })) : (gch ? gch.list : []) };
       await this.s.put(this.k('guildChans'), gch);
     }
     const missing = [];
@@ -496,10 +600,10 @@ export class Watcher {
     list.missing = missing;
     return list;
   }
-  async channelInfo(cid) {
+  async channelInfo(cid, budgetEnd) {
     let chan = await this.s.get(this.k('chan'));
     if (chan && chan.id === cid) return chan;
-    const r = await this.discord('/channels/' + cid);
+    const r = await this.discord('/channels/' + cid, budgetEnd);
     if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected' }); return null; }
     if (!r.ok) { await this.setStatus({ state: 'error', error: 'Discord said ' + r.status + ' for the channel' }); return r.status === 429 ? { wait: await retryAfter(r) } : null; }
     const c = await r.json();
@@ -507,17 +611,22 @@ export class Watcher {
     await this.s.put(this.k('chan'), chan);
     return chan;
   }
+  // Reads new messages for one channel, page by page. The absolute budget is checked before EVERY page, the first included,
+  // and each request gets only the time left (R4-2). Pages already read are kept with their cursor (partial progress).
   async fetchNew(chan, after, budgetEnd) {
+    if (budgetEnd && Date.now() >= budgetEnd) return { status: 200, msgs: [], cursor: after || null, deferred: true };
     if (!after) {
-      const r = await this.discord(`/channels/${chan.id}/messages?limit=1`);
+      const r = await this.discord(`/channels/${chan.id}/messages?limit=1`, budgetEnd);
       if (!r.ok) return { status: r.status, msgs: [], cursor: null, wait: r.status === 429 ? await retryAfter(r) : 0 };
       const m = await r.json();
       return { status: 200, msgs: [], cursor: m.length ? m[0].id : '0' };
     }
     const msgs = []; let cur = after;
     for (let page = 0; page < MAX_PAGES; page++) {
-      if (page > 0 && Date.now() >= budgetEnd) return { status: 200, msgs, cursor: cur, backlog: true };   // poll budget used up
-      const r = await this.discord(`/channels/${chan.id}/messages?limit=100&after=${cur}`);
+      if (page > 0 && budgetEnd && Date.now() >= budgetEnd) return { status: 200, msgs, cursor: cur, backlog: true };   // poll budget used up
+      let r;
+      try { r = await this.discord(`/channels/${chan.id}/messages?limit=100&after=${cur}`, budgetEnd); }
+      catch (e) { if (page > 0) return { status: 200, msgs, cursor: cur, backlog: true, partialError: String(e && e.message || e).slice(0, 60) }; throw e; }
       if (!r.ok) return { status: r.status, msgs, cursor: cur, wait: r.status === 429 ? await retryAfter(r) : 0, partial: page > 0 };
       const got = (await r.json()).sort((a, b) => cmpId(a.id, b.id));
       msgs.push(...got);
@@ -528,24 +637,39 @@ export class Watcher {
   }
 
   // ---------- Ingestion: read every channel, no writes except caches. Shared by production and shadow. ----------
+  // V4.3 (R4-2): ONE absolute budget runs from entry, through channel metadata, to the last page. Channels are read in a
+  // rotating order (the next poll starts after the last channel this one reached), so a busy main chat cannot starve the
+  // others. A channel the budget did not reach is DEFERRED: its cursor and last health are kept, it is not "removed", and
+  // the coverage log records it. Discord rate limits (global and per route) are respected by discord().
   async ingest() {
     if (!this.env.DISCORD_TOKEN || !this.env.DISCORD_CHANNEL_ID) { await this.setStatus({ state: 'error', error: 'Discord token or channel ID not set' }); return null; }
     if (!this.authAllowed()) { await this.setStatus({ state: 'error', error: 'Personal Discord token refused: set up the RatLab bot (DISCORD_AUTH_MODE=bot)' }); return null; }
+    const now = Date.now(), budgetEnd = now + this.pollBudget();
+    this._reqLeft = Number(this.env.POLL_MAX_REQUESTS) || 15;                // subrequests this poll may use (Workers Free: 50 per invocation)
+    try { return await this.ingestWithin(now, budgetEnd); } finally { this._reqLeft = null; }
+  }
+  async ingestWithin(now, budgetEnd) {
     const seq = (await this.s.get(this.k('ingestSeq'))) || 0;      // fencing token for the commit
-    const chans = await this.channels();
+    let chans;
+    try { chans = await this.channels(budgetEnd); }
+    catch (e) { const m = String(e && e.message || e); await this.setStatus({ state: 'degraded', error: 'channel list: ' + (m === 'deadline' || m === 'budget' ? 'Discord did not answer in time' : m.slice(0, 80)) }); return { wait: e && e.rateLimited ? e.rateLimited : 0 }; }
     if (!chans) return null;
     if (chans.wait) return { wait: chans.wait };
-    const now = Date.now(), budgetEnd = now + (Number(this.env.POLL_BUDGET_MS) || POLL_BUDGET_MS);
     const cursors = (await this.s.get(this.k('cursors'))) || {};
     const prevHealth = (await this.s.get(this.k('health'))) || {};
-    const health = {}, newCursors = {}, batch = [];
-    let wait = 0, authFailed = false, backlog = false;
-    for (const chan of chans) {
+    const rr = (await this.s.get(this.k('rr'))) || 0;
+    const order = chans.map((c, i) => chans[(i + (rr % chans.length)) % chans.length]);
+    const health = {}, newCursors = {}, batch = [], deferred = [];
+    let wait = 0, authFailed = false, backlog = false, reached = 0;
+    for (const chan of order) {
       const prev = prevHealth[chan.id] || {};
       if (authFailed) { health[chan.id] = { ...prev, name: chan.name, mode: chan.mode, ok: false, status: 401, error: 'skipped: token rejected', tried: now }; continue; }
+      if (Date.now() >= budgetEnd) { deferred.push(chan.id); health[chan.id] = { ...prev, name: chan.name, mode: chan.mode, deferred: true, deferredAt: now }; continue; }
+      reached++;
       let res;
       try { res = await this.fetchNew(chan, cursors[chan.id], budgetEnd); }
-      catch (e) { const msg = String(e && e.message || e); res = { status: 0, msgs: [], cursor: cursors[chan.id] || null, error: msg === 'deadline' ? 'Discord did not answer in time' : msg.slice(0, 120) }; }
+      catch (e) { const msg = String(e && e.message || e); res = { status: 0, msgs: [], cursor: cursors[chan.id] || null, wait: e && e.rateLimited ? e.rateLimited : 0, error: msg === 'deadline' || msg === 'budget' ? 'Discord did not answer in time' : msg.slice(0, 120) }; }
+      if (res.deferred) { reached--; deferred.push(chan.id); health[chan.id] = { ...prev, name: chan.name, mode: chan.mode, deferred: true, deferredAt: now }; continue; }
       const ok = res.status === 200 || res.partial;
       const h = health[chan.id] = { name: chan.name, mode: chan.mode, ok: res.status === 200, status: res.status, tried: now,
         lastOk: res.status === 200 ? now : prev.lastOk || null, newest: prev.newest || null,
@@ -558,12 +682,14 @@ export class Watcher {
       for (const m of res.msgs) batch.push({ m, chan, arrived: Date.now() });
       if (res.msgs.length) h.newest = Date.parse(res.msgs[res.msgs.length - 1].timestamp) || h.newest;
     }
+    if (deferred.length) backlog = true;
+    await this.s.put(this.k('rr'), (rr + Math.max(1, reached)) % Math.max(1, chans.length));
     for (const n of chans.missing || []) health['missing:' + n] = { name: n, ok: false, status: 404, error: 'not found in the server', tried: now };
     const removed = Object.keys(prevHealth).filter(id => !health[id] && !id.startsWith('missing:')).map(id => ({ id, name: prevHealth[id].name, at: now }));
     batch.sort((x, y) => (Date.parse(x.m.timestamp) - Date.parse(y.m.timestamp)) || cmpId(x.m.id, y.m.id));
-    const anyBad = Object.values(health).some(h => !h.ok);
-    const status = { state: authFailed ? 'error' : anyBad ? 'degraded' : 'ok', error: authFailed ? 'Discord token rejected' : anyBad ? Object.values(health).filter(h => !h.ok).map(h => `#${h.name}: ${h.error}`).join(' · ') : '',
-      channel: chans.map(c => '#' + c.name).join(', '), auth: this.authMode(), checked: now };
+    const anyBad = Object.values(health).some(h => !h.ok && !h.deferred);
+    const status = { state: authFailed ? 'error' : anyBad ? 'degraded' : 'ok', error: authFailed ? 'Discord token rejected' : anyBad ? Object.values(health).filter(h => !h.ok && !h.deferred).map(h => `#${h.name}: ${h.error}`).join(' · ') : '',
+      channel: chans.map(c => '#' + c.name).join(', '), auth: this.authMode(), checked: now, deferred: deferred.length ? deferred.map(id => '#' + (health[id] && health[id].name || id)) : undefined };
     // Engine-independent heat (shared polling schedule): newest message carrying any release evidence
     let heat = 0;
     for (const { m } of batch) { const k = classify(msgText(m)); if (['confirm', 'purchase', 'slow', 'hype'].includes(k.cls)) heat = Math.max(heat, Date.parse(m.timestamp) || 0); }
@@ -640,7 +766,7 @@ export class Watcher {
       for (const [id, cur] of Object.entries(ing.newCursors)) puts[id === this.env.DISCORD_CHANNEL_ID ? 'last' : 'last:' + id] = cur;
       await tx.put(puts);
       return { wait: ing.wait, queued };
-    }).then(async r => { if (r && r.queued) await this.s.setAlarm(Date.now() + 100); return r; });
+    }).then(async r => { if (r && r.queued) await this.wake(Date.now() + 100); return r; });
   }
 
   // ---------- Shadow: same stream, every engine, nothing sent. Incremental archive with sequence + coverage. ----------
@@ -688,7 +814,7 @@ export class Watcher {
       }
       pollSeq++;
       const covKey = this.k('cov:' + Math.floor(pollSeq / CH)), cov = (await t.get(covKey)) || [];
-      cov.push({ pollSeq, at: now, firstSeq: seq - entries.length + 1, lastSeq: seq, channels: Object.fromEntries(Object.entries(ing.health).map(([id, h]) => [id, { name: h.name, ok: h.ok, status: h.status, error: h.error || '', read: h.read || 0, from: h.from || null, to: h.to || null }])) });
+      cov.push({ pollSeq, at: now, firstSeq: seq - entries.length + 1, lastSeq: seq, channels: Object.fromEntries(Object.entries(ing.health).map(([id, h]) => [id, { name: h.name, ok: h.ok, deferred: !!h.deferred, status: h.status, error: h.error || '', read: h.read || 0, from: h.from || null, to: h.to || null }])) });
       puts[covKey] = cov;
       const l = (await t.get(this.k('live'))) || {};
       const last = batch.length ? batch[batch.length - 1] : null;
@@ -714,7 +840,10 @@ export class Watcher {
     // Gaps: polls where a channel could not be read, and silences between successful polls longer than 3 minutes
     const gaps = []; let lastOk = null;
     for (const c of coverage) {
-      for (const [id, ch] of Object.entries(c.channels)) if (!ch.ok) gaps.push({ pollSeq: c.pollSeq, at: c.at, channel: ch.name, error: ch.error });
+      for (const [id, ch] of Object.entries(c.channels)) {
+        if (ch.deferred) gaps.push({ pollSeq: c.pollSeq, at: c.at, channel: ch.name, error: 'deferred: poll budget reached before this channel' });
+        else if (!ch.ok) gaps.push({ pollSeq: c.pollSeq, at: c.at, channel: ch.name, error: ch.error });
+      }
       if (lastOk && c.at - lastOk > STALE_POLL_MS) gaps.push({ pollSeq: c.pollSeq, from: lastOk, to: c.at, error: 'no successful poll for ' + Math.round((c.at - lastOk) / 1000) + ' s' });
       lastOk = c.at;
     }
@@ -732,7 +861,7 @@ export class Watcher {
     const v = Object.fromEntries(await Promise.all(names.map(async n => [n, await this.s.get(this.k(n))])));
     const subs = (await this.s.get('subs')) || [], users = (await this.s.get('users')) || {}, now = Date.now();
     const kill = await this.killState(), liveness = livenessOf(v.live, now);
-    const devices = { total: subs.length, owner: subs.filter(x => x.owner).length, members: subs.filter(x => !x.owner && x.user && this.allowed(x, users, 'members')).length,
+    const devices = { total: subs.length, owner: subs.filter(x => x.owner).length, members: subs.filter(x => !x.owner && x.user && this.allowed({ ...x }, users, 'members')).length, membersRegistered: subs.filter(x => !x.owner && x.user).length,
       legacyNeedsReenable: subs.filter(x => !x.owner && !x.user).length, invalidEndpoint: subs.filter(x => !validEndpoint(x.endpoint)).length };
     const warnings = [];
     if (!this.authAllowed()) warnings.push('Personal Discord token refused. Add the RatLab bot to the server and set DISCORD_AUTH_MODE=bot.');
@@ -751,17 +880,36 @@ export class Watcher {
     if (v.status && v.status.state === 'error') { verdict = 'red'; reasons.push(v.status.error); }
     if (kill.on) { verdict = 'red'; reasons.push('kill switch on'); }
     if (verdict === 'green' && (v.status && v.status.state === 'degraded' || warnings.length)) { verdict = 'amber'; if (v.status && v.status.state === 'degraded') reasons.push(v.status.error); }
-    const rc = v.receipts || [], disp = rc.filter(x => x.shownAt && x.sentAt).map(x => Math.round((x.shownAt - x.sentAt) / 1000)).sort((a, b) => a - b);
-    return { version: VERSION, candidate: this.candidate().name, incomingAlerts: this.env.INCOMING_ALERTS === '1', shadow: false, verdict, reasons, kill, liveness,
+    const cfg = this.cfg();
+    for (const w of cfg.warnings) warnings.push(w);
+    if (cfg.mode === 'off' && cfg.ok) { if (verdict === 'green') verdict = 'amber'; reasons.push('delivery mode is off: nothing is sent except scoped owner tests'); }
+    // Display receipts: tests and alerts reported separately; times use the device clock corrected by its offset.
+    const rc = v.receipts || [], dispOf = list => list.filter(x => x.shownAtServer && x.sentAt).map(x => Math.round((x.shownAtServer - x.sentAt) / 1000)).sort((a, b) => a - b);
+    const disp = dispOf(rc.filter(x => !x.test)), dispTest = dispOf(rc.filter(x => x.test));
+    const l = v.live || {}, gaps = (l.pollGaps || []).slice().sort((a, b) => a - b);
+    const scheduling = { alarms: l.alarms || 0, alarmLateMs: l.alarmLateMs ?? null, alarmLateMaxMs: l.alarmLateMaxMs ?? null,
+      pollGapMedianS: gaps.length ? Math.round(gaps[gaps.length >> 1] / 1000) : null, pollGapMaxS: gaps.length ? Math.round(gaps[gaps.length - 1] / 1000) : null,
+      queueAgeLastMs: l.queueAgeLastMs ?? null, queueAgeMaxMs: l.queueAgeMaxMs ?? null, deliverySlices: l.slices || 0, sliceMaxMs: l.sliceMaxMs ?? null,
+      lastSliceSent: l.dispatchSent ?? null, lastSliceHeld: l.dispatchHeld ?? null, expiryLosses: (v.outcomes || {}).expired || 0 };
+    return { version: VERSION, commit: this.env.BUILD_COMMIT || null, config: this.configReport(), scheduling, candidate: this.candidate().name, incomingAlerts: this.env.INCOMING_ALERTS === '1', shadow: false, verdict, reasons, kill, liveness,
       auth: { mode: this.authMode(), allowed: this.authAllowed() }, authcheck: v.authcheck || null, migration: v.schema || null, status: v.status || null, channels: v.health || {},
       outbox: (v.outbox || []).map(o => ({ id: o.id, kind: o.kind, audience: o.audience, at: o.at, expires: o.expires, superseded: o.superseded || null, killExempt: o.killExempt || null, del: Object.values(o.del) })),
       journal: v.journal || [], outcomes: v.outcomes || {}, decisions: (v.decisions || []).slice(0, 100),
-      displayReceipts: { count: rc.length, medianSendToDisplayS: disp.length ? disp[disp.length >> 1] : null, recent: rc.slice(0, 10) },
+      displayReceipts: { count: rc.length, alerts: rc.filter(x => !x.test).length, tests: rc.filter(x => x.test).length, clockSuspect: rc.filter(x => x.clockSuspect).length,
+        medianSendToDisplayS: disp.length ? disp[disp.length >> 1] : null, medianSendToDisplayTestS: dispTest.length ? dispTest[dispTest.length >> 1] : null,
+        note: 'A receipt means the phone displayed the alert. It is not evidence that a person saw it.', recent: rc.slice(0, 10) },
       episode: v.eng && v.eng.ep ? { cid: v.eng.ep.cid, state: v.eng.ep.state, open: v.eng.ep.open, last: v.eng.ep.last, live: v.eng.ep.live, heads: v.eng.ep.heads, event: v.eng.ep.event } : null,
       ownerRepeat: v.pending ? { event: v.pending.event, n: v.pending.n, expires: v.pending.expires } : null,
       devices, ntfy: { configured: !!this.env.NTFY_TOPIC, enabled: this.ntfyEnabled() }, history: { enabled: this.historyEnabled() }, warnings };
   }
-  // Snapshot (preflight before migration, or on demand): no sessions, login locks, password hashes or VAPID private key.
+  configReport() {
+    const c = this.cfg();
+    return { deployEnv: c.deployEnv, deliveryMode: c.mode, requestedMode: c.requested, memberDeliveryApproved: !!String(this.env.MEMBER_DELIVERY_APPROVED || '').trim(),
+      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatchEnabled: this.env.DISPATCH_ENABLED !== '0', ntfy: this.ntfyEnabled(),
+      commit: this.env.BUILD_COMMIT || null, ok: c.ok, errors: c.errors, warnings: c.warnings };
+  }
+  // Redacted DIAGNOSTIC export (preflight before migration, or on demand). It leaves out sessions, login locks, password
+  // hashes and the VAPID private key, so it CANNOT restore a deployment. Restorable backups: backup() / restore().
   async snapshot(store) {
     const all = await store.list({ prefix: '' }), out = {};
     for (const [k, v] of all) {
@@ -770,14 +918,53 @@ export class Watcher {
       if (k === 'users') { out[k] = Object.fromEntries(Object.entries(v || {}).map(([n, u]) => [n, { name: u.name, status: u.status, vault: u.vault, created: u.created }])); continue; }
       out[k] = v;
     }
-    return { at: Date.now(), version: VERSION, keys: Object.keys(out).length, data: out };
+    return { at: Date.now(), version: VERSION, kind: 'diagnostic (redacted, not restorable)', keys: Object.keys(out).length, data: out };
+  }
+  // ---------- Backup and restore (rollback drill) ----------
+  // A full backup of the durable state except sessions and login locks, ENCRYPTED with the BACKUP_KEY secret
+  // (32 random bytes, base64url, set with `wrangler secret put BACKUP_KEY`; never stored in the repo or a ZIP).
+  // Without the key the file is useless, so it can be downloaded and kept by the owner. Restore is refused in production
+  // unless ALLOW_RESTORE = "1" is set for that one deploy.
+  async backupKey() {
+    const raw = String(this.env.BACKUP_KEY || '');
+    let k; try { k = unb64u(raw); } catch (_) { k = null; }
+    if (!k || k.length !== 32) return null;
+    return crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  async backup() {
+    const key = await this.backupKey(); if (!key) return json({ error: 'Set the BACKUP_KEY secret (32 random bytes, base64url) first.' }, 409);
+    const all = await this.s.list({ prefix: '' }), data = {};
+    for (const [k, v] of all) if (!k.startsWith('sess:') && !k.startsWith('lock:')) data[k] = v;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify({ data }))));
+    return json({ format: 'ratlab-dropwatch-backup', v: 1, version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: this.cfg().deployEnv, at: Date.now(), keys: Object.keys(data).length, iv: b64u(iv), ct: b64u(ct) });
+  }
+  async restore(req) {
+    const env = this.cfg().deployEnv;
+    if (env === 'production' && this.env.ALLOW_RESTORE !== '1') return json({ error: 'Restore is refused in production unless ALLOW_RESTORE=1 is set for this deploy.' }, 403);
+    const key = await this.backupKey(); if (!key) return json({ error: 'Set the BACKUP_KEY secret first.' }, 409);
+    const b = await req.json().catch(() => null);
+    if (!b || b.format !== 'ratlab-dropwatch-backup' || b.v !== 1) return json({ error: 'not a Drop Watch backup' }, 400);
+    let data;
+    try { data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(b.iv) }, key, unb64u(b.ct)))).data; }
+    catch (_) { return json({ error: 'backup could not be decrypted with this BACKUP_KEY' }, 400); }
+    const n = await this.tx(async t => {
+      for (const [k] of await t.list({ prefix: '' })) if (!k.startsWith('sess:') && !k.startsWith('lock:') && !(k in data)) await t.delete(k);
+      const entries = Object.entries(data);
+      for (let i = 0; i < entries.length; i += 100) await t.put(Object.fromEntries(entries.slice(i, i + 100)));
+      return entries.length;
+    });
+    await this.wake(Date.now() + 1000);
+    return json({ ok: true, restored: n, from: { version: b.version, commit: b.commit, at: b.at, deployEnv: b.deployEnv } });
   }
   async killState(t) {
     const k = (await (t || this.s).get(this.k('kill'))) || { on: false };
+    const cfg = this.cfg();
+    if (!cfg.ok) return { on: true, source: 'configuration invalid: ' + cfg.errors.join('; ') };      // fail closed
     if (this.env.DISPATCH_ENABLED === '0') return { on: true, source: 'DISPATCH_ENABLED=0' };
     return { on: !!k.on, source: k.on ? 'owner' : '', at: k.at || null };
   }
-  ntfyEnabled() { return this.env.NTFY_ENABLED === '1' && !!this.env.NTFY_TOPIC && !this.shadow(); }
+  ntfyEnabled() { return this.env.NTFY_ENABLED === '1' && !!this.env.NTFY_TOPIC && !this.shadow() && this.cfg().mode === 'members'; }
   async acceptedCount(id) {
     const j = ((await this.s.get(this.k('journal'))) || []).find(x => x.id === id), o = ((await this.s.get(this.k('outbox'))) || []).find(x => x.id === id);
     return j ? (j.counts.accepted || 0) : o ? Object.values(o.del).filter(d => d.state === 'accepted').length : 0;
@@ -794,7 +981,10 @@ export class Watcher {
     }
     return v;
   }
-  allowed(sub, users, audience) {
+  // The server-side delivery ceiling (R4-5) comes first: in owner-only mode a member device is refused here, at planning,
+  // at claim time (attempt) and at sweep, whatever the device's history or the UI says.
+  allowed(sub, users, audience, killExempt) {
+    if (!modeAllows(this.cfg().mode, sub, audience, killExempt)) return false;
     if (sub.owner) return true;
     if (audience === 'owner') return false;
     if (!sub.user) return false;
@@ -806,7 +996,7 @@ export class Watcher {
   targetsFor(item, subs, users) {
     const ok = [], invalid = [];
     for (const s of subs) {
-      if (!this.allowed(s, users, item.audience)) continue;
+      if (!this.allowed(s, users, item.audience, item.killExempt)) continue;
       if (item.killExempt === 'owner-test' && !s.owner) continue;
       (validEndpoint(s.endpoint) ? ok : invalid).push({ key: this.subKey(s), sub: s });
     }
@@ -892,14 +1082,28 @@ export class Watcher {
       if (kill.on && item.killExempt !== 'owner-test') continue;
       for (const tg of this.targetsFor(item, subs, users).ok) {
         const d = item.del[tg.key];
-        if (!d || (d.state === 'pending' && !(d.next > now)) || (d.state === 'uncertain' && !d.resent)) jobs.push({ id: item.id, key: tg.key, endpoint: tg.sub ? tg.sub.endpoint : null });
+        if (!d || (d.state === 'pending' && !(d.next > now)) || (d.state === 'uncertain' && !d.resent))
+          jobs.push({ id: item.id, key: tg.key, endpoint: tg.sub ? tg.sub.endpoint : null, owner: !!(tg.sub && tg.sub.owner), live: item.kind === 'live', expires: item.expires });
       }
     }
+    // V4.3 (R4-3): one bounded SLICE. Most urgent first (owner devices, LIVE, soonest expiry); the slice stops STARTING sends
+    // after DELIVERY_SLICE_MS or SLICE_SENDS requests, and the rest wait for the follow-up wake-up a moment later.
+    jobs.sort((a, b) => (b.owner - a.owner) || (b.live - a.live) || (a.expires - b.expires));
+    const sliceEnd = now + (Number(this.env.DELIVERY_SLICE_MS) || DELIVERY_SLICE_MS), maxSends = Number(this.env.SLICE_SENDS) || SLICE_SENDS;
+    let started = 0, held = 0;
     const v = jobs.some(j => j.key !== 'ntfy') ? await this.vapid() : null;
-    await pool(jobs, SEND_CONCURRENCY, j => this.attempt(j, v));
+    await pool(jobs, Number(this.env.SEND_CONCURRENCY) || SEND_CONCURRENCY, async j => {
+      if (Date.now() >= sliceEnd || started >= maxSends) { held++; return; }
+      started++;
+      await this.attempt(j, v);
+    });
     const after = await this.sweep();
-    await this.touch({ dispatchAt: Date.now(), dispatchSent: jobs.length });
+    await this.tx(async t => {
+      const l = (await t.get(this.k('live'))) || {};
+      await t.put(this.k('live'), { ...l, dispatchAt: Date.now(), dispatchSent: started, dispatchHeld: held, slices: (l.slices || 0) + 1, sliceMaxMs: Math.max(l.sliceMaxMs || 0, Date.now() - now) });
+    });
     const rest = (await this.s.get(this.k('outbox'))) || [];
+    if (held) return Date.now() + 100;                                                     // more to send: come back at once
     return rest.length ? Math.max(after.next || Date.now() + 5000, Date.now() + 250) : null;
   }
 
@@ -915,7 +1119,7 @@ export class Watcher {
       if (j.key !== 'ntfy') {
         const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
         sub = subs.find(s => this.subKey(s) === j.key);
-        if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience)) return null;   // identity + permission at send time
+        if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt)) return null;   // identity + permission + mode at send time
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
       } else if (!this.ntfyEnabled()) return null;
       const d = item.del[j.key] = item.del[j.key] || { state: 'pending', tries: 0, next: 0 };
@@ -936,8 +1140,17 @@ export class Watcher {
           puts[this.k('pending')] = pend;
         }
         if (pend && pend.event !== item.id) pend = null;
-        const rids = (await t.get(this.k('rids'))) || []; rids.unshift({ rid: att, eid: item.id, sentAt: now }); puts[this.k('rids')] = rids.slice(0, KEEP_RECEIPTS);
       }
+      // V4.3 (R4-6): EVERY owner send registers its receipt id (tests, info and alerts alike), whether or not it repeats.
+      if (sub && sub.owner) {
+        const rids = (await t.get(this.k('rids'))) || [];
+        rids.unshift({ rid: att, eid: item.id, sentAt: now, kind: item.kind, test: item.kind === 'test' || !!item.killExempt });
+        puts[this.k('rids')] = rids.slice(0, KEEP_RECEIPTS);
+      }
+      // Queue age at claim (R4-3 metric): how long the item waited between being queued and this send starting.
+      const live = (await t.get(this.k('live'))) || {};
+      const qa = now - (item.created || now);
+      puts[this.k('live')] = { ...live, queueAgeLastMs: qa, queueAgeMaxMs: Math.max(live.queueAgeMaxMs || 0, qa) };
       await t.put(puts);
       return { item: { ...item, del: undefined }, sub, att, pend };
     });
@@ -976,12 +1189,13 @@ export class Watcher {
   }
   payloadFor(item, tg, pend) {
     const p = { title: item.title, body: item.body, level: item.level, url: item.url || '/#watch', link: item.link, tag: item.id, eid: item.id, exp: item.expires };
-    if (tg.sub && tg.sub.owner) Object.assign(p, { rcpt: RECEIPT_URL, rid: tg.att });
-    if (tg.sub && tg.sub.owner && pend) Object.assign(p, { owner: true, ack: OWNER_ACK_URL, ackId: pend.id, rep: 1, body: (item.body || '') + ' · Tap to stop' });
+    const cfg = this.cfg();                                                       // R4-7: callbacks use the configured origin only
+    if (tg.sub && tg.sub.owner && cfg.receiptUrl) Object.assign(p, { rcpt: cfg.receiptUrl, rid: tg.att });
+    if (tg.sub && tg.sub.owner && pend && cfg.ackUrl) Object.assign(p, { owner: true, ack: cfg.ackUrl, ackId: pend.id, rep: 1, body: (item.body || '') + ' · Tap to stop' });
     return p;
   }
   repeatPayload(pend) {        // event id + repeat ordinal + the event's own absolute expiry (never extended)
-    return { ...pend.payload, owner: true, ack: OWNER_ACK_URL, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
+    return { ...pend.payload, owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
       body: `(${pend.n}) ` + (pend.payload.body || '') + ' · Tap to stop' };
   }
   // One provider request with a deadline. status 0 = thrown or timed out (acceptance unknown).
@@ -1003,6 +1217,9 @@ export class Watcher {
         priority: item.level === 'live' ? 5 : 4, tags: [item.level === 'live' ? 'rotating_light' : 'golf'] }) });
   }
   // Owner repeats: advance the counter in a transaction, then send with deadlines. Bounded by the event's own expiry.
+  // V4.3: before EACH device request (after its payload is encrypted) the current pending record, acks, kill switch,
+  // delivery mode and expiry are re-read, so a tap, a kill or an expiry stops the remaining sends. A request already
+  // in flight cannot be recalled.
   async repeatOwner() {
     if (this.shadow()) return null;
     const killOn = (await this.killState()).on;
@@ -1010,23 +1227,36 @@ export class Watcher {
       const pend = await t.get(this.k('pending'));
       if (!pend) return null;
       const now = Date.now();
-      if (now >= pend.expires || killOn) { await t.delete(this.k('pending')); return null; }
+      if (now >= pend.expires || killOn || this.cfg().mode === 'off') { await t.delete(this.k('pending')); return null; }
       if (now < pend.next) return { next: pend.next };
       pend.n++; pend.next = now + OWNER_REPEAT_MS; await t.put(this.k('pending'), pend);
       return { pend, send: true, next: pend.next };
     });
     if (!r) return null;
     if (r.send) {
-      const pend = r.pend, now = Date.now(), ttl = Math.floor((pend.expires - now) / 1000);
-      if (ttl >= 1) {
+      const pend = r.pend;
+      if (Math.floor((pend.expires - Date.now()) / 1000) >= 1) {
         const v = await this.vapid();
-        const payload = this.repeatPayload(pend);
+        const payload = JSON.stringify(this.repeatPayload(pend));
         const owners = ((await this.s.get('subs')) || []).filter(s => s.owner && validEndpoint(s.endpoint));
-        await pool(owners, SEND_CONCURRENCY, s => sendPush(s, JSON.stringify(payload), v, 'high', ttl, (u, i) => this.bounded(u, i, this.deadline())).catch(() => null));
+        const f = (u, i) => this.bounded(u, i, this.deadline());
+        await pool(owners, Number(this.env.SEND_CONCURRENCY) || SEND_CONCURRENCY, async s => {
+          const body = await encryptPayload(payload, s.keys.p256dh, s.keys.auth), auth = await vapidAuth(s.endpoint, v);
+          if (!(await this.stillRepeating(pend))) return;                                 // re-checked after the crypto, right before sending
+          const ttl = Math.floor((pend.expires - Date.now()) / 1000);
+          if (ttl < 1) return;
+          await f(s.endpoint, pushInit(body, auth, 'high', ttl)).catch(() => null);
+        });
       }
     }
     const pend = await this.s.get(this.k('pending'));
     return pend ? Math.min(pend.next, pend.expires) : null;
+  }
+  async stillRepeating(pend) {
+    const now = Date.now();
+    if (now >= pend.expires || this.cfg().mode === 'off' || (await this.killState()).on) return false;
+    const [cur, acks] = await Promise.all([this.s.get(this.k('pending')), this.s.get(this.k('acks'))]);
+    return !!(cur && cur.id === pend.id && !(acks || []).includes(pend.event));
   }
 }
 
@@ -1047,6 +1277,13 @@ function retryAfterHeader(r) {
   const s = Number(h); if (Number.isFinite(s)) return s * 1000;
   const d = Date.parse(h); return Number.isFinite(d) ? Math.max(0, d - Date.now()) : 0;
 }
+// A fully-read response: json() resolves at once (or rejects if the body was not JSON).
+function settled(status, headers, data, bad) {
+  return { ok: status >= 200 && status < 300, status, headers: headers || { get: () => null }, data: bad ? undefined : data, badJson: !!bad,
+    json: async () => { if (bad) throw new Error('bad json'); return data; } };
+}
+// Discord rate-limit bucket key: the route with message ids dropped.
+const routeOf = p => String(p).split('?')[0].replace(/\/messages\/\d+/, '/messages/:id');
 const msgText = m => [m.content || '', ...(m.embeds || []).flatMap(e => [e.title || '', e.description || ''])].join(' ').trim() || ((m.attachments || []).length ? '[photo]' : '');
 const cmpId = (a, b) => (BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0);
 async function retryAfter(r) { const b = await r.json().catch(() => ({})); return Math.ceil((b.retry_after || 60) * 1000) + 5000; }
@@ -1099,9 +1336,11 @@ async function vapidJwt(endpoint, v) {
   return head + '.' + body + '.' + b64u(sig);
 }
 
+async function vapidAuth(endpoint, v) { return `vapid t=${await vapidJwt(endpoint, v)}, k=${v.pub}`; }
+function pushInit(body, auth, urgency, ttl) {
+  return { method: 'POST', body, headers: { 'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm', TTL: String(ttl), Urgency: urgency, Authorization: auth } };
+}
 async function sendPush(sub, text, v, urgency, ttl = 60, f = fetch) {
   const body = await encryptPayload(text, sub.keys.p256dh, sub.keys.auth);
-  return f(sub.endpoint, { method: 'POST', body, headers: {
-    'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm',
-    TTL: String(ttl), Urgency: urgency, Authorization: `vapid t=${await vapidJwt(sub.endpoint, v)}, k=${v.pub}` } });
+  return f(sub.endpoint, pushInit(body, await vapidAuth(sub.endpoint, v), urgency, ttl));
 }

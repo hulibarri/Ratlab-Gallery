@@ -1,3 +1,15 @@
+# RatLab Drop Watch V4.3 — Cloudflare Worker configuration.
+#
+# Three separate deployments, each with its OWN worker name, so each has its own Durable Object storage, VAPID keys,
+# sessions and secrets. Nothing deploys automatically: every deploy is a manual GitHub Actions run of an exact commit,
+# gated by a GitHub environment that needs the owner's approval (see .github/workflows/deploy-worker*.yml).
+#
+#   (top level)    production   api.ratlabgolf.com          DELIVERY_MODE "off" and DISPATCH_ENABLED "0" as checked in
+#   env.staging    staging      staging-api.ratlabgolf.com  owner-only, its own site origin, never a production origin
+#   env.shadow     shadow       workers.dev only            no-send comparison; its code refuses every non-Discord request
+#
+# Secrets are never in this file. They are set per deployment by the workflow (GitHub environment secrets) or with
+# `wrangler secret put NAME [--env staging|shadow]`.
 name = "ratlab-drop-watch"
 main = "src/main.js"
 compatibility_date = "2025-11-01"
@@ -16,27 +28,37 @@ tag = "v1"
 new_sqlite_classes = ["Watcher"]
 
 [vars]
+DEPLOY_ENV = "production"
+# Callback origin for receipts and acks, and the site origins allowed by CORS. Validated at startup (src/config.js).
+PUBLIC_API_ORIGIN = "https://api.ratlabgolf.com"
+SITE_ORIGINS = "https://gallery.ratlabgolf.com, https://ratlabgolf.com, https://hulibarri.github.io"
+# Server-enforced delivery ceiling: off | owner | members. Checked-in default is off.
+# The owner-only pilot sets "owner". "members" ALSO needs MEMBER_DELIVERY_APPROVED to hold the owner's written approval
+# (for example "approved by owner 2027-01-20"); without it the worker holds at owner-only.
+DELIVERY_MODE = "off"
+MEMBER_DELIVERY_APPROVED = ""
 # Extra Discord channels to watch in the same server. ":announce" = only an explicit present-tense "live" counts there.
 WATCH_CHANNELS = "general, new-release-alert:announce"
-# "bot" = the RatLab bot added by the server's admins (default). "user" (a personal token) is refused unless ALLOW_PERSONAL_TOKEN = "1".
+# "bot" = the RatLab bot added by the server's admins. A personal token is refused unless ALLOW_PERSONAL_TOKEN = "1".
 DISCORD_AUTH_MODE = "bot"
 ALLOW_PERSONAL_TOKEN = "0"
 # Authorized sources (candidate C fast path): "channel:<id>" and/or "author:<id>", comma-separated. Empty = nobody.
 AUTHORIZED_SOURCES = ""
-# Which frozen v4.1 candidate runs: A (conservative), B (A + optional incoming alert), C (A + authorized fast path).
-ENGINE_CANDIDATE = "C"
+# Which candidate runs: A (conservative, the default), B (A + optional incoming alert), C (A + authorized fast path).
+ENGINE_CANDIDATE = "A"
 # "1" also sends candidate B's "Drop starting?" incoming alert. Off by default.
 INCOMING_ALERTS = "0"
-# Kill switch: "0" stops every send (ingestion and health keep running). The owner can also flip it at /admin/kill.
-DISPATCH_ENABLED = "1"
-# ntfy stays off until the old shared topic is rotated; then set NTFY_ENABLED = "1" and the new NTFY_TOPIC secret.
+# Kill switch: "0" stops every send (ingestion and health keep running). Checked-in default is "0".
+DISPATCH_ENABLED = "0"
+# ntfy stays off until the old shared topic is rotated (and is used only in members mode).
 NTFY_ENABLED = "0"
 NTFY_SHARE_WITH_MEMBERS = "0"
 # Owner history collection needs the server's permission first.
 HISTORY_ENABLED = "0"
+# Restore from a backup is refused in production unless this is "1" for one deliberate deploy.
+ALLOW_RESTORE = "0"
 
 # ---------- Shadow: no-send comparison deployment ----------
-# Deploy with:  wrangler deploy --env shadow   (never from the production workflow)
 # Its own worker name => its own Durable Object namespace and storage. No routes: reachable only on workers.dev.
 # Secrets for this env: DISCORD_TOKEN (a read-only shadow bot, NOT the production token), DISCORD_CHANNEL_ID, SHADOW_READ_TOKEN.
 # It has no OWNER_PASSWORD, NTFY_TOPIC or VAPID keys, and its code refuses every non-discord.com request.
@@ -51,9 +73,43 @@ name = "WATCHER"
 class_name = "Watcher"
 [env.shadow.vars]
 SHADOW = "1"
+DELIVERY_MODE = "off"
 WATCH_CHANNELS = "general, new-release-alert:announce"
 DISCORD_AUTH_MODE = "bot"
 AUTHORIZED_SOURCES = ""
 DISPATCH_ENABLED = "0"
 NTFY_ENABLED = "0"
 HISTORY_ENABLED = "0"
+
+# ---------- Staging: isolated owner-only deployment ----------
+# Its own worker name => its own Durable Object storage, its own VAPID key pair and its own sessions. Phones that want to
+# receive staging alerts subscribe on the STAGING site (its own origin and service worker), so a production subscription
+# can never receive a staging push and a staging push never calls back to production.
+# Secrets for this env (all different from production): DISCORD_TOKEN (the read-only bot), DISCORD_CHANNEL_ID,
+# OWNER_PASSWORD, BACKUP_KEY.
+[env.staging]
+name = "ratlab-drop-watch-staging"
+workers_dev = false
+routes = [{ pattern = "staging-api.ratlabgolf.com", custom_domain = true }]
+[env.staging.triggers]
+crons = ["*/5 * * * *"]
+[[env.staging.durable_objects.bindings]]
+name = "WATCHER"
+class_name = "Watcher"
+[env.staging.vars]
+DEPLOY_ENV = "staging"
+PUBLIC_API_ORIGIN = "https://staging-api.ratlabgolf.com"
+SITE_ORIGINS = "https://staging.ratlabgolf.com"
+DELIVERY_MODE = "owner"
+MEMBER_DELIVERY_APPROVED = ""
+WATCH_CHANNELS = "general, new-release-alert:announce"
+DISCORD_AUTH_MODE = "bot"
+ALLOW_PERSONAL_TOKEN = "0"
+AUTHORIZED_SOURCES = ""
+ENGINE_CANDIDATE = "A"
+INCOMING_ALERTS = "0"
+DISPATCH_ENABLED = "1"
+NTFY_ENABLED = "0"
+NTFY_SHARE_WITH_MEMBERS = "0"
+HISTORY_ENABLED = "0"
+ALLOW_RESTORE = "1"
