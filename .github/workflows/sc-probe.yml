@@ -1,0 +1,22 @@
+# Read-only test of public Scotty Cameron catalog pages from a GitHub-hosted cloud runner.
+# Runs only on pushes to this test branch. No secrets. Deploys nothing.
+name: sc-probe
+on:
+  push:
+    branches: [sc-monitor-tests]
+permissions:
+  contents: read
+concurrency: { group: sc-probe, cancel-in-progress: false }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm init -y >/dev/null && npm i playwright@1 --no-save && npx playwright install --with-deps chromium
+      - run: node probe/probe.mjs out --cadence-min 5 --interval-s 30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: sc-probe-results, path: out/, retention-days: 30 }

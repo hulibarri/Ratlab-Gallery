@@ -1,0 +1,50 @@
+{
+  "startedAt": "2026-12-08T20:10:21.640Z",
+  "runner": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "env": "other"
+  },
+  "settings": {
+    "pages": [
+      "/store/accessories/",
+      "/store/gallery-putters/",
+      "/store/apparel/"
+    ],
+    "userAgent": "RatLabInventoryMonitor/0.1 (+https://gallery.ratlabgolf.com; authorized read-only catalog check)",
+    "cadenceMinutes": 5,
+    "intervalSeconds": 30
+  },
+  "http": {
+    "/store/accessories/": {
+      "path": "/store/accessories/",
+      "error": "TypeError: fetch failed",
+      "ms": 5,
+      "block": [
+        "network error"
+      ]
+    }
+  },
+  "browser": {
+    "skipped": "playwright not installed"
+  },
+  "cadence": [],
+  "finishedAt": "2026-12-08T20:10:21.771Z",
+  "summary": {
+    "httpReadable": false,
+    "httpProducts": {
+      "/store/accessories/": null
+    },
+    "browserReadable": false,
+    "browserProducts": {},
+    "httpVsBrowserSameIds": true,
+    "cadence": {
+      "requests": 0,
+      "ok": 0,
+      "blocked": false,
+      "medianMs": null,
+      "maxMs": null
+    },
+    "vendor": []
+  }
+}
