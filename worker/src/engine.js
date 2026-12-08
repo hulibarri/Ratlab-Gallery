@@ -111,8 +111,11 @@ export function step(st, m, cfg = CFG) {
 
   let live = null;
   if (cfg.authorizedFastPath && m.trusted && e.kind === 'confirm' && e.explicit) live = 'authorized source confirms the release';
-  else if (confA.size >= (morning && !echo ? 2 : 3) && strong && (!echo || saysLive)) live = `${confA.size} people confirm or report buying`;
-  else if (e.kind === 'confirm' && e.explicit && lagA.size >= 2 && [...lagA].some(a => a !== m.a)) live = `"live" after ${lagA.size} people reported the store lagging`;
+  // Lag reported by at least two people (someone other than the confirmers) corroborates short reports like "done".
+  const lagOthers = lagA.size >= 2 && [...lagA].some(a => !confA.has(a));
+  if (live) { /* fast path already decided */ }
+  else if (confA.size >= (morning && !echo ? 2 : 3) && (strong || lagOthers) && (!echo || saysLive)) live = `${confA.size} people confirm or report buying` + (strong ? '' : ' after the store lagged');
+  else if (e.kind === 'confirm' && lagA.size >= 2 && [...lagA].some(a => a !== m.a) && !echo) live = `release call after ${lagA.size} people reported the store lagging`;
 
   if (live && ep.live && t - ep.live >= cfg.REARM_MS) {
     const others = people(conf.filter(x => !ep.liveAuthors.includes(x.a)));
