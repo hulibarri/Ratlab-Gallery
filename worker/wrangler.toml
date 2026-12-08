@@ -16,5 +16,11 @@ tag = "v1"
 new_sqlite_classes = ["Watcher"]
 
 [vars]
-# Extra Discord channels to watch, in the same server as DISCORD_CHANNEL_ID. ":any" = drop-only channel: any new post is a drop.
-WATCH_CHANNELS = "general, new-release-alert:any"
+# Extra Discord channels to watch, in the same server as DISCORD_CHANNEL_ID. ":announce" = announcement channel: only an explicit "drop is live" post counts.
+WATCH_CHANNELS = "general, new-release-alert:announce"
+# "user" = legacy personal token (current setup). Switch to "bot" once a server admin adds the RatLab bot.
+DISCORD_AUTH_MODE = "user"
+# Discord user IDs whose explicit "drop live" alerts on its own (e.g. the Head Rat). Empty = nobody.
+TRUSTED_AUTHOR_IDS = ""
+# "1" shows the ntfy topic to every Vault member (v3 behaviour). Default: owner only.
+NTFY_SHARE_WITH_MEMBERS = "0"

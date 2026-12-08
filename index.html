@@ -2217,15 +2217,18 @@ async function renderWatch(){
   if(!document.hidden && curScreen === 'watch') vaultTouch();
   const f = dwFeed, st = f && f.status || {};
   const sub = await dwSub().catch(() => null);
-  if(sub && store.get('rlg_owner') && store.get('rlg_owner_sub') !== sub.endpoint){   // tag this phone as the owner's
-    dwCall('/subscribe', { sub: sub.toJSON(), name: 'Owner' }).then(r => { if(r.owner) store.set('rlg_owner_sub', sub.endpoint); }).catch(() => {});
+  // Link this phone's alerts to the signed-in account once (Drop Watch v4 only sends to devices tied to an account with Vault access).
+  const who = (store.get('rlg_owner') ? 'owner:' : 'user:') + ((typeof vault === 'object' && vault && vault.user) || '');
+  if(sub && store.get('rlg_sub_bound') !== who + sub.endpoint){
+    dwCall('/subscribe', { sub: sub.toJSON(), name: store.get('rlg_owner') ? 'Owner' : (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Device') })
+      .then(r => { if(r && r.ok) store.set('rlg_sub_bound', who + sub.endpoint); if(r && r.owner) store.set('rlg_owner_sub', sub.endpoint); }).catch(() => {});
   }
   const ok = f && st.state === 'ok';
   const statusLine = dwErr ? dwErr
     : !f ? 'Connecting…'
-    : ok ? `Watching · checked ${dwAgo(st.checked)}`
+    : ok || st.state === 'degraded' ? `Watching${st.state === 'degraded' ? ' (some channels unavailable)' : ''} · checked ${dwAgo(st.checked)}`
     : st.state === 'starting' ? 'Starting up…' : esc(st.error || 'Watcher has a problem');
-  const down = !!(dwErr || (f && !ok && st.state !== 'starting'));
+  const down = !!(dwErr || (f && !ok && st.state !== 'starting' && st.state !== 'degraded'));
   $('watchBox').innerHTML = `
     <div class="vstat">${down ? '<img src="art/icons/warning.svg" alt="" width="44" height="44">' : ''}<div style="min-width:0"><div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
       <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · Head Rat' : ''}</small></div></div>

@@ -1,4 +1,4 @@
-// RatLab Drop Watch — reads the Discord drop channels and sends drop alerts to the RatLab Vault.
+// RatLab Drop Watch v4 — reads the Discord drop channels and sends drop alerts to the RatLab Vault.
 // Runs on Cloudflare Workers. All state lives in one Durable Object ("Watcher").
 //
 // Secrets (set by the GitHub Action, never in this repo):
@@ -8,64 +8,18 @@
 // Vault access is by account: people sign up with a username + password and the owner approves them.
 //   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
 
-// ---------- Alert rules ----------
-// Built from a year of this channel's history (17 Scotty drops, Dec 2025 – Dec 2026).
-// Pattern every time: drops land around 8:32 AM PT (10:32 Central), a few at 9:02–9:34; the site slows ("slow", "loading",
-// "signed me out") 0–2 min before, then "live" / "drop" / "go" / order numbers once it's up.
-// Backtest on that year: Drop LIVE caught 17/17 (median ~1 min after live), 4 false alarms all year;
-// Drop incoming caught 12/17 about 40 s early, ~60% of those alerts were a real drop.
+// ---------- Alert rules: see engine.js (classifier + release episodes) ----------
+import { step, newState, isDropWindow } from './engine.js';
+export { isDropWindow };
 export const LEVELS = {
-  slow: { level: 'heads', title: '🟠 Drop incoming', note: 'Site is slowing down' },
+  heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   live: { level: 'live', title: '🔴 Drop LIVE', note: 'Drop is live' },
 };
-const RX_SLOW = /^\W*(s+l+o+w+\w*|slo+w+ing|lag+|loading)\W*$|\b(site|it'?s|getting|super|very|so|holy|still|page|website|scotty) (is )?(s+l+o+w+\w*)\b|\bs+l+o+o+w+\b|\bslow (af|for|here|reload\w*)\b|\bslowing\b|\b(not|still|won'?t|taking forever to|can'?t|cant) ?(load|loading|refresh)\b|\bsigned (me )?out\b|\blogged (me )?out\b|\baccess denied\b|\btaking forever\b/i;
-const RX_LIVE = /^\W*(drop+|live|it'?s live|we'?re live|go+|go go go|gooo+|release|boom|lfg|done|got it|it'?s up|it sup|here it is|in|up)\W*$|^\W*drop!+|\bdrop ?drop\b|\b(it'?s|is|went|now|we'?re) live\b|\b(surprise|random|holy) (drop|release)\b|\bnew covers\b|@here|\bgot (it|em|them|both|the (cover|hc|headcover|bag|hat|towel|polo|coin|stein))\b|\brec(ie|ei)pt\b|^\W*#?\d{4}\W*$|\border #?\d{3,5}\b|\b\d{4} (here|for)\b|\bcheck(ed)? ?out\b|\bsold out\b|#\d{4}\b|^\W*let'?s go+\W*$|\bbanger\b/i;
-const RX_WEAK = /^\W*(done|got it|in|up|check(ed)? ?out|it'?s up|it sup|lfg|let'?s go+)\W*$|\bgot (it|em|them|both)\b|\bcheck(ed)? ?out\b/i;
-const RX_VERY = /^\W*(drop+|live|go+|release|boom)\W*$|^\W*drop!+|\bis live\b/i;
-const RX_GIF = /(tenor|klipy|giphy)\.com/i;
-// Said by anyone, one message is enough: "drop live", "drop's live", "drop is live", "live drop", "drop drop"
-export const RX_DEFINITE = /\bdrop'?s? (is )?live\b|\blive drop\b|\bdrop[ !.,-]*drop\b/i;
-const DEFINITE_COOLDOWN = 20 * 60000;
-const LIVE_COOLDOWN = 150 * 60000, SLOW_COOLDOWN = 30 * 60000, WIN = 2 * 60000;
-
-// Pacific-time clock for a timestamp: { day: 0=Sun..6, mins: minutes after midnight }
-const PT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false });
-const DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-export function ptClock(t) {
-  const p = Object.fromEntries(PT.formatToParts(new Date(t)).map(x => [x.type, x.value]));
-  return { day: DAYS[p.weekday], mins: (Number(p.hour) % 24) * 60 + Number(p.minute) };
-}
-const isMorning = t => { const c = ptClock(t); return c.day >= 1 && c.day <= 5 && c.mins >= 390 && c.mins <= 600; };   // Mon–Fri 6:30–10:00
-export const isDropWindow = t => { const c = ptClock(t); return c.day >= 1 && c.day <= 4 && c.mins >= 495 && c.mins <= 585; }; // Mon–Thu 8:15–9:45 PT (every drop this year: 8:32–9:34)
-
-// Feed messages in order; returns the alerts they trigger. `st` is saved between checks.
-export function detect(st, msg) {
-  st.slow = st.slow || []; st.live = st.live || []; st.last = st.last || {};
-  const { t, a, c } = msg, out = [];
-  if (!c || RX_GIF.test(c)) return out;
-  const mo = isMorning(t);
-  if (RX_SLOW.test(c)) st.heat = t;
-  if (RX_SLOW.test(c)) {
-    st.slow = st.slow.filter(x => t - x[0] <= WIN).concat([[t, a]]);
-    const people = new Set(st.slow.map(x => x[1])).size;
-    if (people >= (mo ? 2 : 3) && t - (st.last.slow || 0) > SLOW_COOLDOWN && t - (st.last.live || 0) > LIVE_COOLDOWN) {
-      st.last.slow = t; st.slow = []; out.push('slow');
-    }
-  }
-  if (RX_DEFINITE.test(c)) {
-    st.heat = t;
-    if (t - (st.last.live || 0) > DEFINITE_COOLDOWN) { st.last.live = t; st.live = []; out.push('live'); return out; }
-  }
-  if (RX_LIVE.test(c)) {
-    st.heat = t;
-    const strong = !RX_WEAK.test(c) || /#?\d{4}/.test(c);
-    st.live = st.live.filter(x => t - x[0] <= WIN).concat([[t, a, strong]]);
-    const people = new Set(st.live.map(x => x[1])).size, anyStrong = st.live.some(x => x[2]);
-    const ok = (people >= (mo ? 2 : 3) && anyStrong) || people >= (mo ? 3 : 4) || (RX_VERY.test(c) && t - (st.last.slow || 0) <= 4 * 60000);
-    if (ok && t - (st.last.live || 0) > LIVE_COOLDOWN) { st.last.live = t; st.live = []; out.push('live'); }
-  }
-  return out;
-}
+const FRESH_MS = 3 * 60000;                      // older messages (catch-up after downtime) update state but never push
+const MAX_PAGES = 5;                             // up to 500 new messages per channel per poll; the rest next poll
+const TTL_LIVE_S = 180, TTL_HEADS_S = 120;       // a drop alert older than this is useless: push services drop it
+const RETRY_MS = [3000, 10000, 30000];           // transient push failures (network, 429, 5xx)
+const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100;
 
 const ORIGINS = ['https://gallery.ratlabgolf.com', 'https://ratlabgolf.com', 'https://hulibarri.github.io'];
 const POLL_MIN_MS = 40000, POLL_JITTER_MS = 20000; // check every 40–60 s
@@ -129,9 +83,20 @@ export class Watcher {
         const b = await req.json().catch(() => ({}));
         const subs = (await this.s.get('subs')) || [];
         if (b.test) return json({ ok: true, ownerDevices: subs.filter(x => x.owner).length });
-        const sent = await this.sendTo(subs, { title: String(b.title || 'RatLab archive importer').slice(0, 80), body: String(b.body || '').slice(0, 300),
-          level: 'info', url: '/#login', tag: 'importer' }, null, true);
-        return json({ ok: true, sent });
+        const id = 'importer:' + Date.now();
+        await this.enqueue({ id, kind: 'info', level: 'info', title: String(b.title || 'RatLab archive importer').slice(0, 80), body: String(b.body || '').slice(0, 300),
+          url: '/#login', audience: 'owner', expires: Date.now() + 3600000 });
+        await this.dispatch();
+        const j = ((await this.s.get('journal')) || []).find(x => x.id === id), o = ((await this.s.get('outbox')) || []).find(x => x.id === id);
+        const sent = j ? (j.counts.accepted || 0) : o ? Object.values(o.del).filter(d => d.state === 'accepted').length : 0;
+        return json({ ok: true, sent, queued: !!o });
+      }
+      if (p === '/admin/health') {
+        const [status, health, outbox, journal, decisions, subs, eng] = await Promise.all(['status', 'health', 'outbox', 'journal', 'decisions', 'subs', 'eng4'].map(k => this.s.get(k)));
+        return json({ version: 4, status: status || null, auth: this.authMode(), channels: health || {}, outbox: (outbox || []).map(o => ({ id: o.id, kind: o.kind, audience: o.audience, expires: o.expires, del: Object.values(o.del) })),
+          journal: journal || [], decisions: (decisions || []).slice(0, 100), episode: eng && eng.ep ? { id: eng.ep.id, open: eng.ep.open, live: eng.ep.live, heads: eng.ep.heads } : null,
+          devices: { total: (subs || []).length, owner: (subs || []).filter(x => x.owner).length, legacyWithoutAccount: (subs || []).filter(x => !x.owner && !x.user).length },
+          warnings: [this.authMode() === 'user' ? 'Using a personal Discord token (against Discord terms). Switch to a server-authorized bot: DISCORD_AUTH_MODE=bot.' : ''].filter(Boolean) });
       }
       const users = (await this.s.get('users')) || {};
       if (p === '/admin/users') return json({ users: Object.values(users).map(u => ({ name: u.name, email: u.email || '', status: u.status, vault: hasVault(u), created: u.created, approved: u.approved || null, last: u.last || null })) });
@@ -139,9 +104,13 @@ export class Watcher {
       const key = String(name || '').toLowerCase(), u = users[key];
       if (!u) return json({ error: 'no such account' }, 404);
       if (p === '/admin/approve' && req.method === 'POST') { u.status = 'approved'; u.approved = Date.now(); u.vault = !!vault; await this.s.put('users', users); return json({ ok: true }); }
-      if (p === '/admin/vault' && req.method === 'POST') { u.vault = !!vault; await this.s.put('users', users); return json({ ok: true, vault: u.vault }); }
+      if (p === '/admin/vault' && req.method === 'POST') {
+        u.vault = !!vault; await this.s.put('users', users);
+        if (!u.vault) await this.revokeDevices(key);          // access removed: their phones stop getting alerts now
+        return json({ ok: true, vault: u.vault });
+      }
       if (p === '/admin/remove' && req.method === 'POST') {
-        delete users[key]; await this.s.put('users', users); await this.endSessions(key); return json({ ok: true });
+        delete users[key]; await this.s.put('users', users); await this.endSessions(key); await this.revokeDevices(key); return json({ ok: true });
       }
       return json({ error: 'not found' }, 404);
     }
@@ -149,29 +118,37 @@ export class Watcher {
 
     if (p === '/feed') {
       const [st, alerts, subs] = await Promise.all([this.s.get('status'), this.s.get('alerts'), this.s.get('subs')]);
-      return json({ status: st || { state: 'starting' }, alerts: alerts || [],
-        devices: (subs || []).length, ntfy: this.env.NTFY_TOPIC || '', rules: Object.values(LEVELS).map(l => l.title) });
+      const showNtfy = sess.owner || this.env.NTFY_SHARE_WITH_MEMBERS === '1';
+      return json({ status: st || { state: 'starting' }, alerts: (alerts || []).map(a => ({ id: a.id, rule: a.rule, level: a.level, title: a.title, reason: a.reason || '', channel: a.channel || '', at: a.at, link: a.link })),
+        devices: (subs || []).filter(x => x.user === sess.u).length, ntfy: showNtfy ? this.env.NTFY_TOPIC || '' : '', rules: Object.values(LEVELS).map(l => l.title) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
-      const { sub, name } = await req.json();
-      if (!sub || !sub.endpoint || !sub.keys) return json({ error: 'bad subscription' }, 400);
+      const { sub, name } = await req.json().catch(() => ({}));
+      if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ error: 'bad subscription' }, 400);
+      if (!validEndpoint(sub.endpoint)) return json({ error: 'unsupported push service' }, 400);
       const subs = ((await this.s.get('subs')) || []).filter(x => x.endpoint !== sub.endpoint);
-      const owner = await this.isOwner(req);
-      subs.push({ endpoint: sub.endpoint, keys: sub.keys, name: String(name || 'Phone').slice(0, 40), added: Date.now(), owner });
+      const owner = !!sess.owner;
+      subs.push({ id: (await sha(sub.endpoint)).slice(0, 16), endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+        name: String(name || 'Phone').slice(0, 40), added: Date.now(), owner, user: sess.u });
       await this.s.put('subs', subs);
-      return json({ ok: true, devices: subs.length, owner });
+      return json({ ok: true, devices: subs.filter(x => x.user === sess.u).length, owner });
     }
     if (p === '/unsubscribe' && req.method === 'POST') {
-      const { endpoint } = await req.json();
-      const subs = ((await this.s.get('subs')) || []).filter(x => x.endpoint !== endpoint);
+      const { endpoint } = await req.json().catch(() => ({}));
+      const all = (await this.s.get('subs')) || [];
+      const subs = all.filter(x => !(x.endpoint === endpoint && (x.user === sess.u || !x.user || sess.owner)));
       await this.s.put('subs', subs);
-      return json({ ok: true, devices: subs.length });
+      return json({ ok: true, devices: subs.filter(x => x.user === sess.u).length });
     }
     if (p === '/owner/check') return json({ owner: await this.isOwner(req) });
     if (p === '/test' && req.method === 'POST') {
       if (!(await this.isOwner(req))) return json({ error: 'owner only' }, 403);
-      const sent = await this.pushAll({ title: '🧪 Test alert', body: 'RatLab Vault alerts are working.', level: 'test', url: '/#watch' });
-      return json({ ok: true, sent });
+      // Owner-only by default: a test never reaches members.
+      const id = 'test:' + Date.now();
+      await this.enqueue({ id, kind: 'test', level: 'test', title: '🧪 Test alert', body: 'RatLab Vault alerts are working.', url: '/#watch', audience: 'owner', expires: Date.now() + 60000 });
+      await this.dispatch();
+      const j = ((await this.s.get('journal')) || []).find(x => x.id === id);
+      return json({ ok: true, sent: j ? (j.counts.accepted || 0) : 0 });
     }
     if (p === '/check' && req.method === 'POST') { await this.poll(); return json({ ok: true }); }
 
@@ -244,7 +221,8 @@ export class Watcher {
       users[key] = { name, email, salt, hash: await pwHash(pw, salt), status: 'pending', vault: false, created: Date.now() };
       await this.s.put('users', users);
       // let the owner know on their phone
-      await this.sendTo((await this.s.get('subs')) || [], { title: '👤 New Vault sign-up', body: name + ' (' + email + ') is waiting for approval', level: 'test', url: '/#watch' }, null, true).catch(() => 0);
+      await this.enqueue({ id: 'signup:' + key + ':' + Date.now(), kind: 'info', level: 'test', title: '👤 New Vault sign-up', body: name + ' is waiting for approval', url: '/#watch', audience: 'owner', expires: Date.now() + 3600000 });
+      await this.dispatch().catch(() => null);
       return json({ ok: true, status: 'pending' });
     }
     if (p === '/auth/login' && post) {
@@ -284,6 +262,10 @@ export class Watcher {
     const all = await this.s.list({ prefix: 'sess:' });
     for (const [k, v] of all) if (v && v.u === key) await this.s.delete(k);
   }
+  async revokeDevices(key) {
+    const subs = (await this.s.get('subs')) || [];
+    await this.s.put('subs', subs.filter(x => x.user !== key));
+  }
   async isOwner(req) { const s = await this.session(req); return !!(s && s.owner); }
 
   async ensureAlarm() {
@@ -298,7 +280,7 @@ export class Watcher {
     if (now >= nextPoll) {
       let wait = await this.pollWait();
       try { const w = await this.poll(); if (w) wait = Math.max(wait, w); }
-      catch (e) { await this.setStatus({ state: 'error', error: String(e && e.message || e).slice(0, 200) }); }
+      catch (e) { await this.setStatus({ state: 'error', error: 'poll failed: ' + String(e && e.message || e).slice(0, 200) }); }
       nextPoll = Date.now() + wait; await this.s.put('nextPoll', nextPoll);
     }
     let next = nextPoll;
@@ -310,6 +292,7 @@ export class Watcher {
       const h2 = await this.s.get('hist');
       if (h2 && h2.running) next = Math.min(next, Date.now() + hw);
     }
+    try { const d = await this.dispatch(); if (d) next = Math.min(next, d); } catch (e) { await this.setStatus({ dispatchError: String(e && e.message || e).slice(0, 120) }); }
     const rep = await this.repeatOwner();
     if (rep) next = Math.min(next, rep);
     await this.s.setAlarm(Math.max(next, Date.now() + 1000));
@@ -318,8 +301,9 @@ export class Watcher {
   // How long until the next check: fast when a drop could be happening, slow otherwise.
   async pollWait() {
     const now = Date.now(), r = Math.random();
-    const st = (await this.s.get('det')) || {};
-    if (isDropWindow(now) && st.heat && now - st.heat < 10 * 60000) return 8000 + Math.floor(r * 4000);  // chat is heating up: 8–12 s
+    const st = (await this.s.get('eng4')) || {};
+    const hot = st.ep && now - st.ep.last < 10 * 60000;                                                   // an episode is active
+    if (isDropWindow(now) && hot) return 8000 + Math.floor(r * 4000);                                      // chat is heating up: 8–12 s
     if (isDropWindow(now)) return 20000 + Math.floor(r * 10000);                                          // Mon–Thu 8:15–9:45 PT: 20–30 s
     return POLL_MIN_MS + Math.floor(r * POLL_JITTER_MS);                                                   // otherwise 40–60 s
   }
@@ -343,7 +327,7 @@ export class Watcher {
       if (ts < h.until) { stop = true; continue; }
       const a = (await sha('u:' + (m.author && m.author.id))).slice(0, 10);
       q.exec('INSERT OR IGNORE INTO msgs (id, ts, a, b, c, at) VALUES (?, ?, ?, ?, ?, ?)',
-        m.id, ts, a, m.author && m.author.bot ? 1 : 0, this.text(m).slice(0, 1000), (m.attachments || []).length);
+        m.id, ts, a, m.author && m.author.bot ? 1 : 0, msgText(m).slice(0, 1000), (m.attachments || []).length);
       added++; h.oldest = Math.min(h.oldest || ts, ts);
     }
     h.before = msgs[msgs.length - 1].id; h.count = (h.count || 0) + added; h.error = '';
@@ -353,19 +337,20 @@ export class Watcher {
     if (h.running && h.pages % HIST_BREAK_EVERY === 0) return HIST_BREAK_MS + Math.floor(Math.random() * HIST_BREAK_JITTER_MS);
   }
 
-  async setStatus(st) {
-    const prev = (await this.s.get('status')) || {};
-    await this.s.put('status', { ...prev, ...st, checked: Date.now() });
-  }
 
-  // ---------- Discord ----------
+  // ---------- Discord source adapter ----------
+  // DISCORD_AUTH_MODE = 'bot' (a bot added to the server by its admins: the supported way) or 'user' (legacy personal
+  // token, kept only so the current setup keeps running until a bot is authorized; flagged in the health report).
+  authMode() { return this.env.DISCORD_AUTH_MODE === 'bot' ? 'bot' : 'user'; }
   async discord(path) {
-    return fetch('https://discord.com/api/v9' + path, {
-      headers: { Authorization: this.env.DISCORD_TOKEN, 'User-Agent': UA, Accept: 'application/json' } });
+    const tok = this.env.DISCORD_TOKEN || '';
+    return this.fetchImpl('https://discord.com/api/v10' + path, {
+      headers: { Authorization: this.authMode() === 'bot' ? 'Bot ' + tok : tok, 'User-Agent': this.authMode() === 'bot' ? 'DiscordBot (https://gallery.ratlabgolf.com, 4.0)' : UA, Accept: 'application/json' } });
   }
+  fetchImpl(url, init) { return fetch(url, init); }
 
-  // Watched channels: DISCORD_CHANNEL_ID (chat), plus WATCH_CHANNELS — comma-separated names in the same server (or IDs);
-  // a name ending in ":any" is a drop-only channel where any new post is a drop.
+  // Watched channels: DISCORD_CHANNEL_ID (main chat) + WATCH_CHANNELS ("name" = chat, "name:announce" = announcement
+  // channel where only an explicit present-tense release confirmation counts; the old ":any" is read as ":announce").
   async channels() {
     const main = await this.channelInfo(this.env.DISCORD_CHANNEL_ID);
     if (!main || main.wait !== undefined) return main;
@@ -384,7 +369,7 @@ export class Watcher {
       const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
       const c = /^\d{15,}$/.test(key) ? (gch.list.find(x => x.id === key) || { id: key, name: key }) : gch.list.find(x => norm(x.name) === norm(key));
       if (!c) { missing.push(key); continue; }
-      if (!list.some(x => x.id === c.id)) list.push({ id: c.id, name: c.name, guild: main.guild, mode: mode === 'any' ? 'any' : 'chat' });
+      if (!list.some(x => x.id === c.id)) list.push({ id: c.id, name: c.name, guild: main.guild, mode: mode === 'any' || mode === 'announce' ? 'announce' : 'chat' });
     }
     list.missing = missing;
     return list;
@@ -393,151 +378,191 @@ export class Watcher {
     let chan = await this.s.get('chan');
     if (chan && chan.id === cid) return chan;
     const r = await this.discord('/channels/' + cid);
-    if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected — it changes when you log out or change your password' }); return null; }
+    if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected' }); return null; }
     if (!r.ok) { await this.setStatus({ state: 'error', error: 'Discord said ' + r.status + ' for the channel' }); return r.status === 429 ? { wait: 60000 } : null; }
     const c = await r.json();
     chan = { id: cid, name: c.name || 'channel', guild: c.guild_id || '@me' };
-    await this.s.put('chan', chan); await this.s.delete('last');
+    await this.s.put('chan', chan);
     return chan;
   }
 
+  // Fetch everything after the cursor (paged, oldest first). Never mutates storage: the caller commits atomically.
+  async fetchNew(chan, after) {
+    if (!after) {                                           // first look at a channel: start from now
+      const r = await this.discord(`/channels/${chan.id}/messages?limit=1`);
+      if (!r.ok) return { status: r.status, msgs: [], cursor: null, wait: r.status === 429 ? await retryAfter(r) : 0 };
+      const m = await r.json();
+      return { status: 200, msgs: [], cursor: m.length ? m[0].id : '0' };
+    }
+    const msgs = []; let cur = after;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const r = await this.discord(`/channels/${chan.id}/messages?limit=100&after=${cur}`);
+      if (!r.ok) return { status: r.status, msgs, cursor: cur, wait: r.status === 429 ? await retryAfter(r) : 0, partial: page > 0 };
+      const got = (await r.json()).sort((a, b) => cmpId(a.id, b.id));
+      msgs.push(...got);
+      if (got.length) cur = got[got.length - 1].id;
+      if (got.length < 100) return { status: 200, msgs, cursor: cur };
+    }
+    return { status: 200, msgs, cursor: cur, backlog: true };   // more left: picked up on the next poll (no gap)
+  }
+
+  // ---------- Ingestion: fetch all channels, then classify in global time order, then ONE atomic commit ----------
   async poll() {
-    const cid = this.env.DISCORD_CHANNEL_ID;
-    if (!this.env.DISCORD_TOKEN || !cid) { await this.setStatus({ state: 'error', error: 'Discord token or channel ID not set' }); return; }
+    if (!this.env.DISCORD_TOKEN || !this.env.DISCORD_CHANNEL_ID) { await this.setStatus({ state: 'error', error: 'Discord token or channel ID not set' }); return; }
     const chans = await this.channels();
     if (!chans) return;
     if (chans.wait) return chans.wait;
-    const names = chans.map(c => '#' + c.name).join(', ') + (chans.missing && chans.missing.length ? ` (not found: ${chans.missing.join(', ')})` : '');
-    const st = (await this.s.get('det')) || {};
-    const alerts = (await this.s.get('alerts')) || [];
-    const toSend = [];
-    let wait = 0;
+    const now = Date.now();
+    const cursors = (await this.s.get('cursors')) || await this.legacyCursors(chans);
+    const health = (await this.s.get('health')) || {};
+    const newCursors = {}, batch = [];
+    let wait = 0, authFailed = false;
     for (const chan of chans) {
-      const w = await this.pollChannel(chan, st, alerts, toSend);
-      if (w === 'stop') return;
-      if (w) wait = Math.max(wait, w);
+      if (authFailed) { health[chan.id] = { ...(health[chan.id] || {}), name: chan.name, ok: false, status: 401, error: 'skipped: token rejected', tried: now }; continue; }
+      let res;
+      try { res = await this.fetchNew(chan, cursors[chan.id]); }
+      catch (e) { res = { status: 0, msgs: [], cursor: cursors[chan.id] || null, error: String(e && e.message || e).slice(0, 120) }; }
+      const ok = res.status === 200 || res.partial;
+      const h = health[chan.id] = { name: chan.name, mode: chan.mode, ok: res.status === 200, status: res.status, tried: now,
+        lastOk: res.status === 200 ? now : (health[chan.id] || {}).lastOk || null,
+        error: res.status === 200 ? '' : res.error || (res.status === 401 ? 'token rejected' : res.status === 403 ? 'no access to this channel' : res.status === 404 ? 'channel not found' : res.status === 429 ? 'rate limited' : 'Discord error ' + res.status),
+        backlog: !!res.backlog };
+      if (res.status === 401) authFailed = true;
+      if (res.wait) wait = Math.max(wait, res.wait);
+      if (ok && res.cursor) newCursors[chan.id] = res.cursor;
+      for (const m of res.msgs) batch.push({ m, chan });
+      if (res.msgs.length) h.newest = Date.parse(res.msgs[res.msgs.length - 1].timestamp) || null;
     }
-    await this.s.put({ det: st, alerts: alerts.slice(0, KEEP_ALERTS) });
-    await this.s.delete('recent'); await this.s.delete('hits'); await this.s.delete('fired');
-    if (!wait) await this.setStatus({ state: 'ok', error: '', channel: names });
-    // One push per poll: the biggest alert wins.
-    if (toSend.length) {
-      const top = toSend.find(a => a.level === 'live') || toSend[0];
-      await this.pushAll({ title: top.title, body: `${top.author}: ${top.text}`.slice(0, 180), level: top.level, url: '/#watch', link: top.link, tag: top.rule });
+    if (chans.missing && chans.missing.length) for (const n of chans.missing) health['missing:' + n] = { name: n, ok: false, status: 404, error: 'not found in the server', tried: now };
+
+    batch.sort((x, y) => (Date.parse(x.m.timestamp) - Date.parse(y.m.timestamp)) || cmpId(x.m.id, y.m.id));
+    const st = (await this.s.get('eng4')) || newState();
+    const outbox = (await this.s.get('outbox')) || [];
+    const alerts = (await this.s.get('alerts')) || [];
+    const log = (await this.s.get('decisions')) || [];
+    const trusted = new Set(String(this.env.TRUSTED_AUTHOR_IDS || '').split(',').map(x => x.trim()).filter(Boolean));
+    for (const { m, chan } of batch) {
+      const t = Date.parse(m.timestamp) || now;
+      const text = msgText(m);
+      const r = step(st, { id: m.id, t, a: (m.author && m.author.id) || '?', c: text, ch: chan.id, mode: chan.mode,
+        trusted: !!(m.author && trusted.has(m.author.id)), fresh: now - t <= FRESH_MS });
+      if (r.k && r.k.cls !== 'chatter' && r.k.cls !== 'empty' || r.alerts.length)
+        log.unshift({ at: t, ch: chan.name, msg: m.id, cls: r.k ? r.k.cls : '', d: r.decisions.join('; ') });
+      for (const a of r.alerts) {
+        const id = `${a.episode}:${a.kind}`;
+        if (outbox.some(o => o.id === id) || alerts.some(x => x.id === id)) continue;     // idempotent
+        const L = LEVELS[a.kind];
+        const item = { id, kind: a.kind, level: L.level, title: L.title, body: `${a.reason} · #${chan.name}`, at: t, link: `https://discord.com/channels/${chan.guild}/${chan.id}/${m.id}`,
+          created: now, expires: now + (a.kind === 'live' ? TTL_LIVE_S : TTL_HEADS_S) * 1000, audience: 'members', del: {} };
+        if (a.kind === 'live') {     // a confirmed release supersedes its own not-yet-sent heads-up
+          const h = outbox.findIndex(o => o.id === `${a.episode}:heads` && !Object.keys(o.del).length);
+          if (h >= 0) outbox.splice(h, 1);
+        }
+        outbox.push(item);
+        alerts.unshift({ id, rule: a.kind, level: L.level, title: L.title, reason: a.reason, channel: chan.name, at: t, link: item.link });
+      }
     }
+    const anyBad = Object.values(health).some(h => !h.ok);
+    const status = { state: authFailed ? 'error' : anyBad ? 'degraded' : 'ok', error: authFailed ? 'Discord token rejected' : anyBad ? Object.values(health).filter(h => !h.ok).map(h => `#${h.name}: ${h.error}`).join(' · ') : '',
+      channel: chans.map(c => '#' + c.name).join(', '), auth: this.authMode(), checked: now };
+    // One atomic write: cursors only for channels that were read, plus detector state, outbox, alert list, health.
+    await this.s.put({ cursors: { ...cursors, ...newCursors }, eng4: st, outbox, alerts: alerts.slice(0, KEEP_ALERTS), decisions: log.slice(0, KEEP_DECISIONS), health, status });
+    await this.dispatch();
     return wait;
   }
-
-  async pollChannel(chan, st, alerts, toSend) {
-    const cid = chan.id, lastKey = chan.mode === 'chat' && cid === this.env.DISCORD_CHANNEL_ID ? 'last' : 'last:' + cid;
-
-    const last = await this.s.get(lastKey);
-    const r = await this.discord(`/channels/${cid}/messages?limit=50` + (last ? '&after=' + last : ''));
-    if (r.status === 429) {
-      const b = await r.json().catch(() => ({}));
-      await this.setStatus({ state: 'slowed', error: 'Discord asked to slow down' });
-      return Math.ceil((b.retry_after || 60) * 1000) + 5000;
-    }
-    if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected — it changes when you log out or change your password' }); return 'stop'; }
-    if (!r.ok) { await this.setStatus({ state: 'error', error: `Discord said ${r.status} for #${chan.name}` }); return 0; }
-
-    const msgs = (await r.json()).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
-    if (!msgs.length) return 0;
-    await this.s.put(lastKey, msgs[msgs.length - 1].id);
-    if (!last) return 0;            // first look at a channel: start from now, don't alert on old messages
-
-    for (const m of msgs) {
-      const text = this.text(m) || (m.attachments && m.attachments.length ? '[photo]' : '');
-      const t = Date.parse(m.timestamp) || Date.now();
-      let kinds;
-      st.last = st.last || {};
-      if (chan.mode === 'any') {      // drop-only channel: any new post is a drop
-        if (!text || t - (st.last.live || 0) <= DEFINITE_COOLDOWN) kinds = [];
-        else { st.last = st.last || {}; st.last.live = t; kinds = ['live']; }
-      } else {
-        if (!text) continue;
-        kinds = detect(st, { t, a: (m.author && m.author.id) || '?', c: text });
-      }
-      for (const kind of kinds) {
-        const L = LEVELS[kind], slim = this.slim(m, chan);
-        const al = { id: m.id + ':' + kind, rule: kind, level: L.level, title: L.title, author: slim.author, text: slim.text, at: t, link: slim.link, channel: chan.name };
-        alerts.unshift(al); toSend.push(al);
-      }
-    }
-    return 0;
+  async legacyCursors(chans) {          // v3 kept 'last' (main) and 'last:<id>'
+    const c = {};
+    for (const ch of chans) { const v = await this.s.get(ch.id === this.env.DISCORD_CHANNEL_ID ? 'last' : 'last:' + ch.id); if (v) c[ch.id] = v; }
+    return c;
   }
 
-  text(m) {
-    const parts = [m.content || ''];
-    for (const e of m.embeds || []) parts.push(e.title || '', e.description || '');
-    return parts.join(' ').trim();
-  }
-  slim(m, chan) {
-    return {
-      id: m.id,
-      author: (m.author && (m.author.global_name || m.author.username)) || 'someone',
-      text: this.text(m).slice(0, 400) || (m.attachments && m.attachments.length ? '[photo]' : ''),
-      at: Date.parse(m.timestamp) || Date.now(),
-      link: `https://discord.com/channels/${chan.guild}/${chan.id}/${m.id}`,
-    };
+  async setStatus(st) {
+    const prev = (await this.s.get('status')) || {};
+    await this.s.put('status', { ...prev, ...st, checked: Date.now() });
   }
 
-  // ---------- Web Push ----------
+  // ---------- Delivery: outbox -> providers, with per-device state, retries and expiry ----------
   async vapid() {
     let v = await this.s.get('vapid');
-    if (!v) { // made once, on first use; the private key never leaves this Worker
+    if (!v) {
       const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-      v = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey),
-            pub: b64u(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))) };
+      v = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: b64u(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))) };
       await this.s.put('vapid', v);
     }
     return v;
   }
-
-  async ntfy(p) {
-    const topic = this.env.NTFY_TOPIC;
-    if (!topic) return 0;
-    try {
-      const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, title: p.title, message: p.body || '', click: p.link || 'https://gallery.ratlabgolf.com/#watch',
-          priority: p.level === 'live' ? 5 : p.level === 'heads' ? 4 : 3, tags: [p.level === 'live' ? 'rotating_light' : 'golf'] }) });
-      return r.ok ? 1 : 0;
-    } catch (e) { return 0; }
+  // Who may receive: the owner, and approved accounts that currently have Vault access. Checked at send time.
+  allowed(sub, users, audience) {
+    if (sub.owner) return true;
+    if (audience === 'owner') return false;
+    if (!sub.user) return false;                 // legacy subscription without an account: must re-enable alerts
+    const u = users[sub.user];
+    return !!(u && u.status === 'approved' && hasVault(u));
   }
-
-  async pushAll(payload) {
-    const viaNtfy = await this.ntfy(payload);
-    const subs = (await this.s.get('subs')) || [];
-    let pend = null;
-    if (subs.some(x => x.owner)) { // owner: keep pinging every 10 s until a tap (max 5 min)
-      pend = { id: b64u(crypto.getRandomValues(new Uint8Array(18))), payload, start: Date.now(), next: Date.now() + OWNER_REPEAT_MS, n: 1 };
-      await this.s.put('pending', pend);
-      await this.s.setAlarm(Math.min((await this.s.getAlarm()) || Infinity, pend.next));
+  async enqueue(item) {
+    const outbox = (await this.s.get('outbox')) || [];
+    if (!outbox.some(o => o.id === item.id)) outbox.push({ del: {}, created: Date.now(), ...item });
+    await this.s.put('outbox', outbox);
+  }
+  async dispatch() {
+    const outbox = (await this.s.get('outbox')) || [];
+    if (!outbox.length) return null;
+    const subs = (await this.s.get('subs')) || [], users = (await this.s.get('users')) || {};
+    const journal = (await this.s.get('journal')) || [];
+    const now = Date.now(), gone = new Set(); let next = null;
+    const v = await this.vapid();
+    for (const item of outbox) {
+      const targets = subs.filter(s => this.allowed(s, users, item.audience)).map(s => ({ key: 'wp:' + s.id, sub: s }));
+      if (this.env.NTFY_TOPIC && item.audience === 'members' && item.kind !== 'test') targets.push({ key: 'ntfy', ntfy: true });
+      for (const tg of targets) {
+        const d = item.del[tg.key] = item.del[tg.key] || { state: 'pending', tries: 0, next: 0 };
+        if (d.state !== 'pending') continue;
+        if (now > item.expires) { d.state = 'expired'; continue; }
+        if (d.next > now) { next = next == null ? d.next : Math.min(next, d.next); continue; }
+        let st = 0;
+        try {
+          if (tg.ntfy) st = await this.ntfy(item);
+          else {
+            const payload = { title: item.title, body: item.body, level: item.level, url: item.url || '/#watch', link: item.link, tag: item.id };
+            const r = await sendPush(tg.sub, JSON.stringify(payload), v, item.level === 'live' || tg.sub.owner ? 'high' : 'normal', Math.max(1, Math.round((item.expires - now) / 1000)), this.fetchImpl.bind(this));
+            st = r.status;
+          }
+        } catch (e) { st = 0; }
+        d.tries++; d.last = st; d.at = now;
+        if (st >= 200 && st < 300) d.state = 'accepted';            // accepted by the push service, not proof it was shown
+        else if (st === 404 || st === 410) { d.state = 'gone'; if (tg.sub) gone.add(tg.sub.id); }
+        else if (st === 0 || st === 429 || st >= 500) {
+          if (d.tries >= RETRY_MS.length + 1) d.state = 'failed';
+          else { d.next = now + RETRY_MS[d.tries - 1]; next = next == null ? d.next : Math.min(next, d.next); }
+        } else d.state = 'failed';
+      }
+      item.done = targets.every(tg => item.del[tg.key] && item.del[tg.key].state !== 'pending') || now > item.expires;
     }
-    return (await this.sendTo(subs, payload, pend)) + viaNtfy;
+    const remaining = outbox.filter(o => !o.done);
+    for (const o of outbox.filter(o => o.done)) {
+      const c = {}; for (const d of Object.values(o.del)) c[d.state] = (c[d.state] || 0) + 1;
+      journal.unshift({ id: o.id, kind: o.kind, audience: o.audience, created: o.created, finished: now, counts: c });
+    }
+    const puts = { outbox: remaining, journal: journal.slice(0, KEEP_JOURNAL) };
+    if (gone.size) puts.subs = subs.filter(s => !gone.has(s.id));
+    await this.s.put(puts);
+    // Owner alerts repeat until tapped (live/heads only)
+    for (const o of outbox.filter(o => o.done && (o.kind === 'live' || o.kind === 'heads') && !o.repeatArmed)) {
+      if (subs.some(s => s.owner)) await this.s.put('pending', { id: b64u(crypto.getRandomValues(new Uint8Array(18))), event: o.id, payload: { title: o.title, body: o.body, level: o.level, url: '/#watch', link: o.link }, start: now, next: now + OWNER_REPEAT_MS, n: 1 });
+      o.repeatArmed = true;
+    }
+    return remaining.length ? next : null;
   }
-
+  async ntfy(item) {       // private topic for the owner's own ntfy app; title and reason only
+    const r = await this.fetchImpl('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: this.env.NTFY_TOPIC, title: item.title, message: item.body || '', click: item.link || 'https://gallery.ratlabgolf.com/#watch',
+        priority: item.level === 'live' ? 5 : 4, tags: [item.level === 'live' ? 'rotating_light' : 'golf'] }) });
+    return r.status;
+  }
   ownerPayload(payload, pend) {
     return { ...payload, ack: OWNER_ACK_URL, ackId: pend.id, tag: 'owner-' + pend.n, owner: true,
       body: (pend.n > 1 ? `(${pend.n}) ` : '') + (payload.body || '') + ' · Tap to stop' };
   }
-
-  async sendTo(subs, payload, pend, ownerOnly = false) {
-    if (!subs.length) return 0;
-    const v = await this.vapid();
-    const dead = new Set(); let sent = 0;
-    await Promise.all(subs.filter(x => !ownerOnly || x.owner).map(async sub => {
-      try {
-        const body = sub.owner && pend ? this.ownerPayload(payload, pend) : payload;
-        const r = await sendPush(sub, JSON.stringify(body), v, payload.level === 'live' || sub.owner ? 'high' : 'normal');
-        if (r.status === 404 || r.status === 410) dead.add(sub.endpoint);
-        else if (r.ok) sent++;
-      } catch (e) {}
-    }));
-    if (dead.size) await this.s.put('subs', subs.filter(s => !dead.has(s.endpoint)));
-    return sent;
-  }
-
   async repeatOwner() {
     const pend = await this.s.get('pending');
     if (!pend) return null;
@@ -545,11 +570,20 @@ export class Watcher {
     if (now - pend.start > OWNER_REPEAT_MAX_MS) { await this.s.delete('pending'); return null; }
     if (now >= pend.next) {
       pend.n++; pend.next = now + OWNER_REPEAT_MS; await this.s.put('pending', pend);
-      await this.sendTo((await this.s.get('subs')) || [], pend.payload, pend, true);
+      const v = await this.vapid();
+      for (const s of ((await this.s.get('subs')) || []).filter(s => s.owner))
+        await sendPush(s, JSON.stringify(this.ownerPayload(pend.payload, pend)), v, 'high', 30, this.fetchImpl.bind(this)).catch(() => null);
     }
     return pend.next;
   }
 }
+
+const msgText = m => [m.content || '', ...(m.embeds || []).flatMap(e => [e.title || '', e.description || ''])].join(' ').trim() || ((m.attachments || []).length ? '[photo]' : '');
+const cmpId = (a, b) => (BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0);
+async function retryAfter(r) { const b = await r.json().catch(() => ({})); return Math.ceil((b.retry_after || 60) * 1000) + 5000; }
+// Push services a subscription may point at (anything else is refused at /subscribe)
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /\.notify\.windows\.com$/];
+export function validEndpoint(u) { try { const x = new URL(u); return x.protocol === 'https:' && PUSH_HOSTS.some(rx => rx.test(x.hostname)); } catch (e) { return false; } }
 
 const EMAIL_RX = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const hasVault = u => u.vault !== false;   // accounts approved before the Vault switch existed keep access
@@ -596,9 +630,9 @@ async function vapidJwt(endpoint, v) {
   return head + '.' + body + '.' + b64u(sig);
 }
 
-async function sendPush(sub, text, v, urgency) {
+async function sendPush(sub, text, v, urgency, ttl = 60, f = fetch) {
   const body = await encryptPayload(text, sub.keys.p256dh, sub.keys.auth);
-  return fetch(sub.endpoint, { method: 'POST', body, headers: {
+  return f(sub.endpoint, { method: 'POST', body, headers: {
     'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm',
-    TTL: '3600', Urgency: urgency, Authorization: `vapid t=${await vapidJwt(sub.endpoint, v)}, k=${v.pub}` } });
+    TTL: String(ttl), Urgency: urgency, Authorization: `vapid t=${await vapidJwt(sub.endpoint, v)}, k=${v.pub}` } });
 }
