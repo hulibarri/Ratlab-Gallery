@@ -1,9 +1,9 @@
-// RatLab Drop Watch — reads one Discord channel and sends drop alerts to the RatLab Vault.
+// RatLab Drop Watch — reads the Discord drop channels and sends drop alerts to the RatLab Vault.
 // Runs on Cloudflare Workers. All state lives in one Durable Object ("Watcher").
 //
 // Secrets (set by the GitHub Action, never in this repo):
 //   DISCORD_TOKEN       your Discord login token
-//   DISCORD_CHANNEL_ID  the channel to watch
+//   DISCORD_CHANNEL_ID  the main chat channel to watch (more channels: WATCH_CHANNELS in wrangler.toml)
 //   OWNER_PASSWORD      your own password: sign in as "RatLab" with it for the owner tools (approving accounts, tests, history)
 // Vault access is by account: people sign up with a username + password and the owner approves them.
 //   NTFY_TOPIC          optional: also send every alert to this ntfy.sh topic
@@ -23,6 +23,9 @@ const RX_LIVE = /^\W*(drop+|live|it'?s live|we'?re live|go+|go go go|gooo+|relea
 const RX_WEAK = /^\W*(done|got it|in|up|check(ed)? ?out|it'?s up|it sup|lfg|let'?s go+)\W*$|\bgot (it|em|them|both)\b|\bcheck(ed)? ?out\b/i;
 const RX_VERY = /^\W*(drop+|live|go+|release|boom)\W*$|^\W*drop!+|\bis live\b/i;
 const RX_GIF = /(tenor|klipy|giphy)\.com/i;
+// Said by anyone, one message is enough: "drop live", "drop's live", "drop is live", "live drop", "drop drop"
+export const RX_DEFINITE = /\bdrop'?s? (is )?live\b|\blive drop\b|\bdrop[ !.,-]*drop\b/i;
+const DEFINITE_COOLDOWN = 20 * 60000;
 const LIVE_COOLDOWN = 150 * 60000, SLOW_COOLDOWN = 30 * 60000, WIN = 2 * 60000;
 
 // Pacific-time clock for a timestamp: { day: 0=Sun..6, mins: minutes after midnight }
@@ -48,6 +51,10 @@ export function detect(st, msg) {
     if (people >= (mo ? 2 : 3) && t - (st.last.slow || 0) > SLOW_COOLDOWN && t - (st.last.live || 0) > LIVE_COOLDOWN) {
       st.last.slow = t; st.slow = []; out.push('slow');
     }
+  }
+  if (RX_DEFINITE.test(c)) {
+    st.heat = t;
+    if (t - (st.last.live || 0) > DEFINITE_COOLDOWN) { st.last.live = t; st.live = []; out.push('live'); return out; }
   }
   if (RX_LIVE.test(c)) {
     st.heat = t;
@@ -357,66 +364,107 @@ export class Watcher {
       headers: { Authorization: this.env.DISCORD_TOKEN, 'User-Agent': UA, Accept: 'application/json' } });
   }
 
+  // Watched channels: DISCORD_CHANNEL_ID (chat), plus WATCH_CHANNELS — comma-separated names in the same server (or IDs);
+  // a name ending in ":any" is a drop-only channel where any new post is a drop.
+  async channels() {
+    const main = await this.channelInfo(this.env.DISCORD_CHANNEL_ID);
+    if (!main || main.wait !== undefined) return main;
+    const list = [{ ...main, mode: 'chat' }];
+    const want = String(this.env.WATCH_CHANNELS || '').split(',').map(x => x.trim()).filter(Boolean);
+    if (!want.length) return list;
+    let gch = await this.s.get('guildChans');
+    if (!gch || gch.guild !== main.guild || Date.now() - gch.at > 6 * 3600000) {
+      const r = await this.discord(`/guilds/${main.guild}/channels`);
+      gch = { guild: main.guild, at: Date.now(), list: r.ok ? (await r.json()).filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name })) : (gch ? gch.list : []) };
+      await this.s.put('guildChans', gch);
+    }
+    const missing = [];
+    for (const w of want) {
+      const [key, mode] = w.split(':').map(x => x.trim());
+      const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const c = /^\d{15,}$/.test(key) ? (gch.list.find(x => x.id === key) || { id: key, name: key }) : gch.list.find(x => norm(x.name) === norm(key));
+      if (!c) { missing.push(key); continue; }
+      if (!list.some(x => x.id === c.id)) list.push({ id: c.id, name: c.name, guild: main.guild, mode: mode === 'any' ? 'any' : 'chat' });
+    }
+    list.missing = missing;
+    return list;
+  }
+  async channelInfo(cid) {
+    let chan = await this.s.get('chan');
+    if (chan && chan.id === cid) return chan;
+    const r = await this.discord('/channels/' + cid);
+    if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected — it changes when you log out or change your password' }); return null; }
+    if (!r.ok) { await this.setStatus({ state: 'error', error: 'Discord said ' + r.status + ' for the channel' }); return r.status === 429 ? { wait: 60000 } : null; }
+    const c = await r.json();
+    chan = { id: cid, name: c.name || 'channel', guild: c.guild_id || '@me' };
+    await this.s.put('chan', chan); await this.s.delete('last');
+    return chan;
+  }
+
   async poll() {
     const cid = this.env.DISCORD_CHANNEL_ID;
     if (!this.env.DISCORD_TOKEN || !cid) { await this.setStatus({ state: 'error', error: 'Discord token or channel ID not set' }); return; }
-
-    // Channel name + server ID (for "open in Discord" links), fetched once.
-    let chan = await this.s.get('chan');
-    if (!chan || chan.id !== cid) {
-      const r = await this.discord('/channels/' + cid);
-      if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected — it changes when you log out or change your password' }); return; }
-      if (!r.ok) { await this.setStatus({ state: 'error', error: 'Discord said ' + r.status + ' for the channel' }); return r.status === 429 ? 60000 : 0; }
-      const c = await r.json();
-      chan = { id: cid, name: c.name || 'channel', guild: c.guild_id || '@me' };
-      await this.s.put('chan', chan);
-      await this.s.delete('last');
+    const chans = await this.channels();
+    if (!chans) return;
+    if (chans.wait) return chans.wait;
+    const names = chans.map(c => '#' + c.name).join(', ') + (chans.missing && chans.missing.length ? ` (not found: ${chans.missing.join(', ')})` : '');
+    const st = (await this.s.get('det')) || {};
+    const alerts = (await this.s.get('alerts')) || [];
+    const toSend = [];
+    let wait = 0;
+    for (const chan of chans) {
+      const w = await this.pollChannel(chan, st, alerts, toSend);
+      if (w === 'stop') return;
+      if (w) wait = Math.max(wait, w);
     }
+    await this.s.put({ det: st, alerts: alerts.slice(0, KEEP_ALERTS) });
+    await this.s.delete('recent'); await this.s.delete('hits'); await this.s.delete('fired');
+    if (!wait) await this.setStatus({ state: 'ok', error: '', channel: names });
+    // One push per poll: the biggest alert wins.
+    if (toSend.length) {
+      const top = toSend.find(a => a.level === 'live') || toSend[0];
+      await this.pushAll({ title: top.title, body: `${top.author}: ${top.text}`.slice(0, 180), level: top.level, url: '/#watch', link: top.link, tag: top.rule });
+    }
+    return wait;
+  }
 
-    const last = await this.s.get('last');
+  async pollChannel(chan, st, alerts, toSend) {
+    const cid = chan.id, lastKey = chan.mode === 'chat' && cid === this.env.DISCORD_CHANNEL_ID ? 'last' : 'last:' + cid;
+
+    const last = await this.s.get(lastKey);
     const r = await this.discord(`/channels/${cid}/messages?limit=50` + (last ? '&after=' + last : ''));
     if (r.status === 429) {
       const b = await r.json().catch(() => ({}));
       await this.setStatus({ state: 'slowed', error: 'Discord asked to slow down' });
       return Math.ceil((b.retry_after || 60) * 1000) + 5000;
     }
-    if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected — it changes when you log out or change your password' }); return; }
-    if (!r.ok) { await this.setStatus({ state: 'error', error: 'Discord said ' + r.status }); return; }
+    if (r.status === 401) { await this.setStatus({ state: 'error', error: 'Discord token rejected — it changes when you log out or change your password' }); return 'stop'; }
+    if (!r.ok) { await this.setStatus({ state: 'error', error: `Discord said ${r.status} for #${chan.name}` }); return 0; }
 
     const msgs = (await r.json()).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
-    if (!last) { // first run: start from now, don't alert on old messages
-      if (msgs.length) await this.s.put('last', msgs[msgs.length - 1].id);
-      await this.s.delete('recent');
-      await this.setStatus({ state: 'ok', error: '', channel: chan.name });
-      return;
-    }
-    if (!msgs.length) { await this.setStatus({ state: 'ok', error: '', channel: chan.name }); return; }
-
-    const st = (await this.s.get('det')) || {};
-    const alerts = (await this.s.get('alerts')) || [];
-    const toSend = [];
+    if (!msgs.length) return 0;
+    await this.s.put(lastKey, msgs[msgs.length - 1].id);
+    if (!last) return 0;            // first look at a channel: start from now, don't alert on old messages
 
     for (const m of msgs) {
-      const text = this.text(m);
-      if (!text) continue;
+      const text = this.text(m) || (m.attachments && m.attachments.length ? '[photo]' : '');
       const t = Date.parse(m.timestamp) || Date.now();
-      for (const kind of detect(st, { t, a: (m.author && m.author.id) || '?', c: text })) {
+      let kinds;
+      st.last = st.last || {};
+      if (chan.mode === 'any') {      // drop-only channel: any new post is a drop
+        if (!text || t - (st.last.live || 0) <= DEFINITE_COOLDOWN) kinds = [];
+        else { st.last = st.last || {}; st.last.live = t; kinds = ['live']; }
+      } else {
+        if (!text) continue;
+        kinds = detect(st, { t, a: (m.author && m.author.id) || '?', c: text });
+      }
+      for (const kind of kinds) {
         const L = LEVELS[kind], slim = this.slim(m, chan);
-        const al = { id: m.id + ':' + kind, rule: kind, level: L.level, title: L.title, author: slim.author, text: slim.text, at: t, link: slim.link };
+        const al = { id: m.id + ':' + kind, rule: kind, level: L.level, title: L.title, author: slim.author, text: slim.text, at: t, link: slim.link, channel: chan.name };
         alerts.unshift(al); toSend.push(al);
       }
     }
-
-    await this.s.put({ last: msgs[msgs.length - 1].id, det: st, alerts: alerts.slice(0, KEEP_ALERTS) });
-    await this.s.delete('recent'); // the Vault no longer shows the chat, so none is kept
-    await this.s.delete('hits'); await this.s.delete('fired'); // old rule state
-    await this.setStatus({ state: 'ok', error: '', channel: chan.name });
-
-    // One push per poll: the biggest alert wins.
-    if (toSend.length) {
-      const top = toSend.find(a => a.level === 'live') || toSend[0];
-      await this.pushAll({ title: top.title, body: `${top.author}: ${top.text}`.slice(0, 180), level: top.level, url: '/#watch', link: top.link, tag: top.rule });
-    }
+    return 0;
   }
 
   text(m) {

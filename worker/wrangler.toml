@@ -14,3 +14,7 @@ class_name = "Watcher"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Watcher"]
+
+[vars]
+# Extra Discord channels to watch, in the same server as DISCORD_CHANNEL_ID. ":any" = drop-only channel: any new post is a drop.
+WATCH_CHANNELS = "general, new-release-alert:any"
