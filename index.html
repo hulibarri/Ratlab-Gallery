@@ -2103,7 +2103,9 @@ async function dwCall(path, body){
   return r.json();
 }
 async function dwRefresh(){
-  try{ dwFeed = await dwCall('/feed'); dwErr = ''; }
+  try{ const t0 = Date.now(); dwFeed = await dwCall('/feed'); dwErr = '';
+    // Drop Watch v4.2: tell the service worker how far this phone's clock is from the server's, so it can drop expired alerts correctly
+    if(dwFeed && dwFeed.serverNow && 'caches' in window){ const off = Math.round(dwFeed.serverNow - (t0 + Date.now()) / 2); caches.open('rlg-clock').then(c => c.put('/offset', new Response(String(off)))).catch(() => {}); } }
   catch(e){ dwErr = /Failed to fetch|Load failed|NetworkError/.test(e.message) ? 'Can’t reach the drop watcher yet' : e.message; }
   await dwHistLoad(); await dwHealthLoad();
   renderWatch();
@@ -2131,7 +2133,12 @@ async function dwAlertsOff(){
   try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
   catch(e){ toast(e.message); }
 }
-async function dwTest(){ try{ const r = await dwCall('/test', {}); toast(r.sent ? 'Test sent' : 'No phones signed up yet'); }catch(e){ toast(/403/.test(e.message) ? 'Only the Head Rat can send tests' : e.message); } }
+async function dwTest(){
+  const scoped = !!(dwHealth && dwHealth.kill && dwHealth.kill.on);
+  if(scoped && !confirm('Alerts are stopped. Send a test to YOUR phones only? Members still get nothing.')) return;
+  try{ const r = await dwCall('/test', scoped ? { scope: 'owner-test' } : {}); toast(r.sent ? (r.scoped ? 'Owner-only test sent' : 'Test sent') : 'No phones signed up yet'); }
+  catch(e){ toast(/403/.test(e.message) ? 'Only the Head Rat can send tests' : e.message); }
+}
 
 let dwHist = null;
 async function dwHistLoad(){ if(!store.get('rlg_owner')) return; try{ dwHist = await dwCall('/history/status'); }catch(e){ dwHist = { error: e.message }; } }
@@ -2246,6 +2253,7 @@ function dwHealthPanel(){
       ${kv('Accepted by push services', tried ? `${sent} of ${tried}` : '—')}
       ${kv('Expired · failed · uncertain', `${oc.expired || 0} · ${oc.failed || 0} · ${(oc.uncertain || 0) + (oc['uncertain-final'] || 0)}`)}
       ${kv('Removed devices (gone) · refused', `${oc.gone || 0} · ${oc.refused || 0}`)}
+      ${kv('Shown on your phone (receipts)', h.displayReceipts && h.displayReceipts.count ? `${h.displayReceipts.count} · median ${h.displayReceipts.medianSendToDisplayS} s after sending` : '—')}
       ${kv('Time from message to sent', lat.length ? 'median ' + lat.sort((a, b) => a - b)[lat.length >> 1] + ' s (last ' + lat.length + ')' : '—')}
       ${kv('Waiting to send', String((h.outbox || []).length))}
       ${kv('Devices', `${h.devices.owner} yours · ${h.devices.members} members` + (h.devices.legacyNeedsReenable ? ` · <b>${h.devices.legacyNeedsReenable} need re-enable</b>` : ''))}
