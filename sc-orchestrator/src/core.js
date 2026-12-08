@@ -48,7 +48,8 @@ export class Core {
     const cfg = { ...s.cfg, monthlyCapHours: this.capHours() };
     let d = decide(t, cfg, st);
     // A manual start holds the machine up until its own end, inside or outside the window.
-    if (s.session?.manual && t < s.session.endAt && !blockedReason) d = running ? { action: 'none', reason: 'manual' } : d;
+    // The schedule switch (disabled) and an owner pause don't apply to a manual session; the kill switch and breaker do.
+    if (s.session?.manual && t < s.session.endAt && !s.killed && !s.breaker) d = running ? { action: 'none', reason: 'manual' } : { action: 'start', reason: 'manual' };
     if (d.action === 'none' && running && s.session && t >= s.session.endAt && !shouldRun(t, cfg) && !(s.wake.until > t)) d = { action: 'stop', reason: 'session over' };
 
     // Machine running with no session (orchestrator state lost, or started by hand in the Fly dashboard): adopt it if

@@ -86,6 +86,13 @@ await ok('manual start from the dashboard outside the window runs its minutes, t
   const stop = r.fly.calls.find(c => c[0] === 'stop'); assert.ok(stop);
   assert.ok(stop[1] - at('2026-12-18T20:00:00Z') <= 16 * 60000);
 });
+await ok('manual start works while the schedule is disabled (owner test), and still stops at its end', async () => {
+  const r = rig({ start: '2026-12-15T22:00:00Z', enabled: false });
+  assert.equal((await r.core.control({ action: 'start', minutes: 5 })).ok, true);
+  await r.run('2026-12-15T22:12:00Z', beating(r));
+  assert.deepEqual(r.fly.calls.map(c => c[0]), ['start', 'stop']);
+  assert.ok(r.fly.calls[1][1] - at('2026-12-15T22:00:00Z') <= 6 * 60000);
+});
 await ok('manual stop inside the window holds until the next window (no instant restart)', async () => {
   const r = rig(); await r.run('2026-12-15T16:20:00Z', beating(r));
   await r.core.control({ action: 'stop' });
