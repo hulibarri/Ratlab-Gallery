@@ -1,0 +1,84 @@
+{
+ "at": 1796764422053,
+ "version": "4.3.2",
+ "commit": "f78253ef6bf965a078ff34b7b9d9020f29a7c128",
+ "deployEnv": "staging",
+ "mode": "owner",
+ "dispatch": "on",
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": null
+ },
+ "syntheticRuns": [],
+ "events": [
+  {
+   "eid": "test:1796763350905",
+   "kind": "test",
+   "test": true,
+   "postedAt": null,
+   "detectedAt": 1796763350905,
+   "firstSentAt": 1796763351005,
+   "firstShownAt": 1796763351854,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 849,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "test:1796763559819",
+   "kind": "test",
+   "test": true,
+   "postedAt": null,
+   "detectedAt": 1796763559819,
+   "firstSentAt": 1796763559819,
+   "firstShownAt": 1796763561070,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1251,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "test:1796763566708",
+   "kind": "test",
+   "test": true,
+   "postedAt": null,
+   "detectedAt": 1796763566708,
+   "firstSentAt": 1796763566708,
+   "firstShownAt": 1796763567582,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 874,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  },
+  {
+   "eid": "test:1796763569896",
+   "kind": "test",
+   "test": true,
+   "postedAt": null,
+   "detectedAt": 1796763569896,
+   "firstSentAt": 1796763569896,
+   "firstShownAt": 1796763570765,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 869,
+   "firstDisplays": 1,
+   "reminderDisplays": []
+  }
+ ],
+ "undelivered": [
+  {
+   "id": "Rmxf6nij8:live",
+   "at": 1796763594644,
+   "rule": "live"
+  }
+ ],
+ "duplicates": []
+}
