@@ -74,6 +74,7 @@ export function fakePhone() {
   const caches = { open: async () => cache };
   const self = { caches, addEventListener: (t, f) => { handlers[t] = f; }, registration: { showNotification: async (title, o) => { shown.push({ title, ...o }); }, getNotifications: async () => [] },
     skipWaiting() {}, clients: { claim() {}, matchAll: async () => [] } };
-  vm.runInNewContext(fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8'), { self, caches, Response: class { constructor(b) { this.b = b; } }, fetch: async () => ({}), Date, encodeURIComponent, String, console });
+  const swPath = ['../../sw.js', '../../site/sw.js'].map(x => new URL(x, import.meta.url)).find(u => fs.existsSync(u));   // repo layout, or the review package layout
+  vm.runInNewContext(fs.readFileSync(swPath, 'utf8'), { self, caches, Response: class { constructor(b) { this.b = b; } }, fetch: async () => ({}), Date, encodeURIComponent, String, console });
   return { shown, async push(payload) { let p; await handlers.push({ data: { json: () => payload, text: () => JSON.stringify(payload) }, waitUntil: x => { p = x; } }); await p; } };
 }
