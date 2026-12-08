@@ -34,6 +34,11 @@ jobs:
           chmod +x /tmp/orch.sh
       - name: Status before
         run: /tmp/orch.sh status | head -c 3000
+      - name: Drop Watch staging link (signed heartbeat, record-only listed signal; neither alerts)
+        run: |
+          /tmp/orch.sh control '{"action":"test-heartbeat"}'
+          /tmp/orch.sh control '{"action":"test-signal"}'
+          /tmp/orch.sh status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('lastReport',JSON.stringify(s.lastReport),'cfg',JSON.stringify(s.schedule))"
       - name: Manual start for 5 minutes
         run: /tmp/orch.sh control "{\"action\":\"start\",\"minutes\":$(tr -d '[:space:]' < sc-orchestrator/E2E.txt | grep -oE '^[0-9]+' || echo 5)}"
       - name: Watch until the session ends (max 12 min)

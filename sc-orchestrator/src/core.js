@@ -4,6 +4,7 @@ import { decide, discordWake, proposeWiden, shouldRun, nextWindows, windowEndAt,
 
 const MT = ['06:00', '15:00'];
 export const DEFAULT_CFG = {
+  version: 2,                // bump to replace a stored weekly schedule on the next load (owner skip/extra dates are kept)
   // Vincent, Dec 8, 2026: first Mon-Thu 8:15-10:15 PT; then "max it out" within $4.50/month. Fly test showed 2 GB is enough,
   // so: Mon-Fri 6:00 AM-3:00 PM Pacific (9 AM-6 PM Eastern), 5 min lead and grace, Discord wake outside. ~211 h, ~$4.20.
   weekly: { 1: MT, 2: MT, 3: MT, 4: MT, 5: MT },
@@ -15,6 +16,7 @@ export const DEFAULT_CFG = {
 const BEAT_GRACE_MS = 3 * 60000, GIVE_UP_MS = 6 * 60000, MAX_RECOVERIES = 2, HISTORY = 40, ERRORS = 30;
 
 export function initState(s = {}) {
+  if (s.cfg && (s.cfg.version ?? 1) < DEFAULT_CFG.version) s = { ...s, cfg: { ...structuredClone(DEFAULT_CFG), skip: s.cfg.skip ?? [], extra: s.cfg.extra ?? {} } };
   return { cfg: structuredClone(DEFAULT_CFG), enabled: false, killed: false, breaker: null, machine: null, session: null,
     month: null, wake: {}, baseline: {}, history: [], errors: [], outOfWindow: [], proposals: [], connectivity: null, ...s };
 }
@@ -177,6 +179,6 @@ export class Core {
       runtimeMonthMin: s.month?.runtimeMin ?? 0, costMonthUsd: this.cost(), capUsd: this.cap, starts: s.month?.starts ?? 0,
       wakesToday: s.wake.on === pt(t).date ? s.wake.count : 0, nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
       errors: s.errors.slice(-10), history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
-      proposals: s.proposals, connectivity: s.connectivity, schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra } };
+      proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra } };
   }
 }
