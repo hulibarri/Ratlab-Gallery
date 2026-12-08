@@ -87,9 +87,9 @@ getting past the edge denial by changing networks to ones the edge doesn't scree
 - `11-GPT-ROUND2-FIXES-AND-AUTHORIZATION.md`: merger v3 fixes, authorization evaluation, next steps.
 - `12-CALIBRATION-AND-SOAK.md`: calibration, 30-minute soak results, parser v2, resources, cost.
 - `13-MERGER-V4-LIFECYCLE-AND-DELIVERY.md`: restock and unresponsive-send fixes.
-- `poc/`: isolated proof of concept (detector, breaker, merger), with 11 offline tests on **synthetic** fixtures.
-  It runs against no live site, because no authorized method can currently reach the catalog.
-- `../README.md`, `../02-test-results/`: round 1 (the measured Azure and Cloudflare denials, logs, harness).
+- `poc/`: proof of concept (detector, breaker, parser v2, merger v4), with 35 offline tests on synthetic fixtures and on
+  live catalog markup captured in run 48169736289 (`poc/fixtures/live-2026-12-08.json`). It makes no network requests.
+- `round1/README.md`, `round1/02-test-results/`: round 1 and the raw logs of every run.
 
 ## Still unknown
 - Whether an ordinary home connection is served (untested; recommendation 4).
