@@ -8,3 +8,9 @@ assert.deepEqual(blockSignal(403, '<h1>Access Denied</h1>'), ['status 403', 'acc
 assert.deepEqual(blockSignal(200, '<title>Just a moment...</title>'), ['challenge page']);
 assert.deepEqual(blockSignal(200, 'fine'), []);
 console.log('parse tests ok');
+import { diffCatalog } from './parse.mjs';
+assert.deepEqual(diffCatalog({ productIds: ['1', '2'] }, { productIds: ['1', '2', '3'] }), { added: ['3'], removed: [], countBefore: 2, countAfter: 3 });
+assert.equal(diffCatalog({ productIds: ['1'] }, { productIds: ['1'] }), null);
+assert.equal(diffCatalog({ productIds: ['1'] }, { productIds: [] }), null, 'empty or blocked page is not a sell-out');
+assert.deepEqual(diffCatalog({ productIds: ['1', '2'] }, { productIds: ['2'] }).removed, ['1']);
+console.log('diff tests ok');

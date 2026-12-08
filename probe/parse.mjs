@@ -40,3 +40,14 @@ export const vendorHints = (headers, cookieNames) => {
   return hints;
 };
 
+
+// Compare two catalog snapshots of one page. "Newly available" = a productId that wasn't there before.
+// Returns null when there is nothing to report. A page that came back empty or blocked is never a change.
+export function diffCatalog(prev, next) {
+  if (!prev || !next || !next.productIds.length) return null;
+  const before = new Set(prev.productIds), after = new Set(next.productIds);
+  const added = next.productIds.filter(id => !before.has(id));
+  const removed = prev.productIds.filter(id => !after.has(id));
+  if (!added.length && !removed.length) return null;
+  return { added, removed, countBefore: prev.productIds.length, countAfter: next.productIds.length };
+}

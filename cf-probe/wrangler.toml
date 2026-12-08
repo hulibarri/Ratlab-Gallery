@@ -1,0 +1,5 @@
+# One-time test worker. Not deployed. Separate name; no routes; touches nothing in Drop Watch.
+name = "ratlab-sc-probe"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
