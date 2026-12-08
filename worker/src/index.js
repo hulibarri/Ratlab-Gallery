@@ -159,7 +159,12 @@ export class Watcher {
       const { id } = await req.json().catch(() => ({}));
       const ok = await this.tx(async t => {
         const pend = await t.get(this.k('pending'));
-        if (!pend || !id || id !== pend.id) return false;
+        if (!pend || !id || id !== pend.id) {           // every tap is logged, also a late or stale one (diagnosis of "I tapped it")
+          const why = !id ? 'no id' : !pend ? 'nothing repeating any more (already stopped or expired)' : 'tap was for an older alert';
+          await t.put(this.k('tapLog'), [{ at: Date.now(), ok: false, why }, ...((await t.get(this.k('tapLog'))) || [])].slice(0, 30));
+          return false;
+        }
+        await t.put(this.k('tapLog'), [{ at: Date.now(), ok: true, event: pend.event, reminders: pend.n }, ...((await t.get(this.k('tapLog'))) || [])].slice(0, 30));
         const acks = ((await t.get(this.k('acks'))) || []).filter(x => x !== pend.event);
         acks.unshift(pend.event);                                   // never re-arm repeats for an acknowledged event
         await t.put(this.k('acks'), acks.slice(0, KEEP_ACKS)); await t.delete(this.k('pending'));
@@ -1332,7 +1337,7 @@ export class Watcher {
       likelyStale: !!(d.registered && (d.accepted || 0) >= 3 && !(d.receipts || 0)) }));
     return { at: Date.now(), version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: this.cfg().deployEnv, mode: this.cfg().mode, dispatch: this.cfg().dispatch,
       repeat: { everyS: this.repeatMs() / 1000, max: this.repeatMax() || 'until tapped or expired' },
-      kill: await this.killState(), plan: plan || null, checks: plan ? this.planChecks(plan, events) : null, syntheticRuns: log, events, devices, acks: ackLog.slice(0, 20),
+      kill: await this.killState(), plan: plan || null, checks: plan ? this.planChecks(plan, events) : null, syntheticRuns: log, events, devices, acks: ackLog.slice(0, 20), taps: ((await this.s.get(this.k('tapLog'))) || []).slice(0, 20),
       timing: { firstDisplayDetectToShownMs: events.filter(e => e.kind === 'live' && e.detectToShownMs != null).map(e => ({ eid: e.eid, ms: e.detectToShownMs })),
         reminderSendToShownMedianMs: med(events.flatMap(e => e.reminderTimings.map(x => x.sendToShownMs))) },
       duplicates: events.filter(e => e.firstDisplays > 1).map(e => e.eid),
