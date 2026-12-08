@@ -12,6 +12,7 @@ export const DEFAULT_CFG = {
   extra: {},                // PT date -> [start, end] for special releases (e.g. a weekend drop), owner-editable
   leadMin: 5, graceMin: 5,
   wakeMinutes: 20, maxWakesPerDay: 2,
+  sweepEveryMin: 120,       // outside the windows: boot, read every page once, stop (new product discovery)
 };
 const BEAT_GRACE_MS = 3 * 60000, GIVE_UP_MS = 6 * 60000, MAX_RECOVERIES = 2, HISTORY = 40, ERRORS = 30;
 
@@ -52,11 +53,20 @@ export class Core {
     // A manual start holds the machine up until its own end, inside or outside the window.
     // The schedule switch (disabled) and an owner pause don't apply to a manual session; the kill switch and breaker do.
     if (s.session?.manual && t < s.session.endAt && !s.killed && !s.breaker) d = running ? { action: 'none', reason: 'manual' } : { action: 'start', reason: 'manual' };
+    // A sweep holds the machine until it reports done (or its 5-minute limit).
+    if (s.session?.sweep && t < s.session.endAt && !s.killed && !s.breaker && running) d = { action: 'none', reason: 'sweep' };
     if (d.action === 'none' && running && s.session && t >= s.session.endAt && !shouldRun(t, cfg) && !(s.wake.until > t)) d = { action: 'stop', reason: 'session over' };
 
     // Machine running with no session (orchestrator state lost, or started by hand in the Fly dashboard): adopt it if
     // it should be running, so the watchdog and the cap still apply; otherwise decide() stops it.
     if (running && !s.session && d.action === 'none' && d.reason === 'running') s.session = { id: `ses-${t}`, reason: 'adopted', manual: false, startedAt: t, endAt: windowEndAt(t, cfg) ?? t + 30 * 60000, lastBeat: null, recoveries: 0, restarted: false, checks: 0 };
+    // Discovery sweep outside the windows: every sweepEveryMin, not within 20 min of a window, only while nothing runs.
+    if (d.action === 'none' && s.cfg.sweepEveryMin > 0 && !running && !s.session && !blockedReason && !shouldRun(t, cfg) && s.month.runtimeMin / 60 < cfg.monthlyCapHours
+        && t - (s.lastSweepAt ?? 0) >= s.cfg.sweepEveryMin * 60000 && !shouldRun(t + 20 * 60000, cfg)) {
+      s.lastSweepAt = t;
+      if (await this.start('sweep')) { s.session.sweep = true; s.session.endAt = t + 5 * 60000; }
+      return this.summary('sweep');
+    }
     if (d.action === 'start') await this.start(d.reason);
     else if (d.action === 'stop') await this.stop(d.reason);
     else if (running && s.session) await this.watchdog(t);
@@ -94,7 +104,7 @@ export class Core {
   // The machine stopped on its own (crash, out of memory) while a session should still be running: start it again, twice at most.
   async recover(t, cfg) {
     const ses = this.s.session;
-    if (t >= ses.endAt || ses.blocked) { ses.endedAt = t; ses.stopReason = ses.blocked ? 'blocked' : 'ended'; this.s.history.push(ses); this.s.history = this.s.history.slice(-HISTORY); this.s.session = null; return; }
+    if (t >= ses.endAt || ses.blocked || ses.ending) { ses.endedAt = t; ses.stopReason = ses.blocked ? 'blocked' : ses.sweep ? 'sweep done' : 'ended'; this.s.history.push(ses); this.s.history = this.s.history.slice(-HISTORY); this.s.session = null; return; }
     if (ses.recoveries >= MAX_RECOVERIES) {
       if (!ses.gaveUp) { ses.gaveUp = true; this.err('monitor keeps stopping; gave up for this session'); await this.report('error'); }
       ses.endedAt = t; ses.stopReason = 'gave up'; this.s.history.push(ses); this.s.history = this.s.history.slice(-HISTORY); this.s.session = null;
@@ -109,7 +119,7 @@ export class Core {
   session() {
     const s = this.s, t = this.now();
     if (s.killed || s.breaker || !s.session) return { run: false, reason: s.killed ? 'kill switch' : s.breaker ? 'breaker' : 'no session' };
-    return { run: true, sessionId: s.session.id, endAt: s.session.endAt, baseline: s.baseline, signalUrl: this.env.SIGNAL_URL || null,
+    return { run: true, sessionId: s.session.id, endAt: s.session.endAt, sweep: !!s.session.sweep, baseline: s.baseline, signalUrl: this.env.SIGNAL_URL || null,
       pollMs: 20000, otherMs: 60000, beatMs: 60000, now: t };
   }
   async beat(b) {
@@ -123,8 +133,10 @@ export class Core {
       return { stop: true };
     }
     if (s.session && (!b.session || b.session === s.session.id)) {
-      s.session.lastBeat = t; s.session.checks = b.checks ?? s.session.checks; s.session.loadMsP50 = b.loadMsP50 ?? null;
-      s.session.mem = b.mem ?? null;
+      s.session.lastBeat = t; s.session.checks = b.checks ?? s.session.checks; s.session.loadMsP50 = b.loadMsP50 ?? s.session.loadMsP50 ?? null;
+      s.session.mem = b.mem ?? s.session.mem ?? null;
+      if (b.state === 'stopping') s.session.ending = true;
+      if (b.discovered) s.session.discovered = b.discovered;
       for (const e of b.errors ?? []) if (!s.errors.some(x => x.at === e.at && x.msg === e.msg)) this.err(e.msg, { path: e.path, at: e.at });
     }
     const stop = s.killed || !s.session || (b.session && s.session && b.session !== s.session.id);
@@ -154,6 +166,13 @@ export class Core {
       case 'start': s.pausedUntil = null; if (s.killed || s.breaker) return { ok: false, error: s.killed ? 'kill switch is on' : 'breaker is open' };
         if (s.session) return { ok: true, note: 'already running' };
         return { ok: await this.start('manual', { manual: true, minutes: Math.min(+minutes || 30, 180) }) };
+      case 'sweep-now': {
+        if (s.killed || s.breaker) return { ok: false, error: s.killed ? 'kill switch is on' : 'breaker is open' };
+        if (s.session) return { ok: false, error: 'a session is running' };
+        const t = this.now(); s.lastSweepAt = t;
+        const ok = await this.start('sweep'); if (ok) { s.session.sweep = true; s.session.endAt = t + 5 * 60000; }
+        return { ok };
+      }
       case 'stop': s.pausedUntil = windowEndAt(this.now(), s.cfg) ?? null; await this.stop('manual stop'); return { ok: true, pausedUntil: s.pausedUntil };
       case 'kill': s.killed = { at: this.now() }; await this.stop('kill switch'); return { ok: true };
       case 'unkill': s.killed = false; return { ok: true };
@@ -178,7 +197,7 @@ export class Core {
       session: s.session && { id: s.session.id, reason: s.session.reason, startedAt: s.session.startedAt, endAt: s.session.endAt, lastBeat: s.session.lastBeat, checks: s.session.checks, loadMsP50: s.session.loadMsP50, mem: s.session.mem },
       runtimeMonthMin: s.month?.runtimeMin ?? 0, costMonthUsd: this.cost(), capUsd: this.cap, starts: s.month?.starts ?? 0,
       wakesToday: s.wake.on === pt(t).date ? s.wake.count : 0, nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
-      errors: s.errors.slice(-10), history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
+      errors: s.errors.slice(-10), lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
       proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra } };
   }
 }

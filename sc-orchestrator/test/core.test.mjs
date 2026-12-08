@@ -5,7 +5,7 @@ import { verify, signedHeaders } from '../src/index.js';
 
 // Most tests pin the original Mon-Thu 8:15-10:15 PT window and a $2 cap to exercise the logic; the last test checks the live defaults.
 const T = ['08:15', '10:15'];
-const TEST_CFG = { ...structuredClone(DEFAULT_CFG), weekly: { 1: T, 2: T, 3: T, 4: T } };
+const TEST_CFG = { ...structuredClone(DEFAULT_CFG), weekly: { 1: T, 2: T, 3: T, 4: T }, sweepEveryMin: 0 };   // sweeps tested on their own
 const at = s => Date.parse(s);
 function rig({ start = '2026-12-15T16:00:00Z', enabled = true, env = {}, cfg = TEST_CFG } = {}) {
   let t = at(start);
@@ -167,13 +167,33 @@ await ok('HMAC: valid signature accepted; tampered body, wrong key, stale timest
   assert.equal(await verify('k2', h['X-RL-Ts'], h['X-RL-Sig'], body, ts), false);
   assert.equal(await verify('k1', h['X-RL-Ts'], h['X-RL-Sig'], body, ts + 121000), false);
 });
+await ok('discovery sweeps: every 2 h outside the window, each ends when the monitor reports done', async () => {
+  const r = rig({ start: '2026-12-19T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });   // Sat midnight PT
+  const sweepBeat = async () => { const ses = r.s.session; if (ses?.sweep && r.fly.state === 'started' && r.t - ses.startedAt >= 2 * 60000) { await r.core.beat({ session: ses.id, state: 'stopping', checks: 4, discovered: 0 }); r.fly.state = 'stopped'; } };
+  await r.run('2026-12-20T08:00:00Z', sweepBeat);
+  const starts = r.fly.calls.filter(c => c[0] === 'start').length;
+  assert.equal(starts, 12, `sweeps ${starts}`);
+  assert.equal(r.s.history.filter(h => h.stopReason === 'sweep done').length, 12);
+  assert.ok(r.s.month.runtimeMin <= 12 * 3, `runtime ${r.s.month.runtimeMin}`);
+  assert.equal(r.core.session().run, false);
+});
+await ok('sweeps pause near a window; none while disabled, killed or blocked', async () => {
+  const r = rig({ start: '2026-12-21T13:45:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });   // Mon 5:45 PT, window starts 5:55 with lead
+  await r.core.tick();
+  assert.equal(r.fly.calls.length, 0, 'sweep right before a window');
+  const off = rig({ start: '2026-12-19T08:00:00Z', cfg: DEFAULT_CFG, enabled: false }); await off.run('2026-12-19T12:00:00Z'); assert.equal(off.fly.calls.length, 0);
+  const k = rig({ start: '2026-12-19T08:00:00Z', cfg: DEFAULT_CFG }); k.s.killed = { at: 1 }; await k.run('2026-12-19T12:00:00Z'); assert.equal(k.fly.calls.length, 0);
+  const b = rig({ start: '2026-12-19T08:00:00Z', cfg: DEFAULT_CFG }); b.s.breaker = { at: 1 }; await b.run('2026-12-19T12:00:00Z'); assert.equal(b.fly.calls.length, 0);
+});
 await ok('live defaults (Vincent, $4.50): Mon-Fri 6:00-15:00 PT, Friday runs, a long month stays under the cap at the 2 GB rate', async () => {
   const r = rig({ start: '2027-01-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });
   await r.run('2027-01-02T08:00:00Z', beating(r));      // Fri Jan 1, PST
-  assert.deepEqual(r.fly.calls.map(c => [c[0], new Date(c[1]).toISOString().slice(11, 16)]), [['start', '13:55'], ['stop', '23:05']]);
-  const m = rig({ start: '2027-03-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });   // 23 weekdays, DST change
-  await m.run('2027-04-01T07:00:00Z', beating(m));
-  console.log(`   Mar 2027 defaults: ${(m.s.month.runtimeMin / 60).toFixed(1)} h, $${m.core.cost()}`);
+  const hm = r.fly.calls.map(c => c[0] + ' ' + new Date(c[1]).toISOString().slice(11, 16));
+  assert.ok(hm.includes('start 13:55') && hm.includes('stop 23:05'), hm.join(', '));   // window 5:55 AM-3:05 PM PST; the rest are sweeps
+  const m = rig({ start: '2027-03-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });   // 23 weekdays, DST change, with sweeps
+  const both = async () => { await beating(m)(); const ses = m.s.session; if (ses?.sweep && m.fly.state === 'started' && m.t - ses.startedAt >= 2 * 60000) { await m.core.beat({ session: ses.id, state: 'stopping' }); m.fly.state = 'stopped'; } };
+  await m.run('2027-04-01T07:00:00Z', both);
+  console.log(`   Mar 2027 defaults incl. sweeps: ${(m.s.month.runtimeMin / 60).toFixed(1)} h, ${m.s.month.starts} starts, $${m.core.cost()}`);
   assert.ok(m.core.cost() <= 4.50);
 });
 console.log(`\n${n} orchestrator tests passed`);

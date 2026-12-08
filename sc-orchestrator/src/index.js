@@ -63,6 +63,7 @@ export class Orch {
     if (!nonce) return false; if (this.nonces.has(nonce)) return true; this.nonces.set(nonce, t); return false;
   }
   async fetch(req) {
+    if (new URL(req.url).pathname === '/__tick') { try { return Response.json(await this.tick()); } catch (e) { return Response.json({ ok: false, error: String(e) }, { status: 500 }); } }
     const url = new URL(req.url), body = req.method === 'POST' ? await req.text() : '';
     const ts = req.headers.get('X-RL-Ts'), sig = req.headers.get('X-RL-Sig');
     const monitorPaths = ['/session', '/beat', '/connectivity'], ownerPaths = ['/wake', '/control', '/status'];
@@ -96,10 +97,13 @@ export class Orch {
 }
 
 export default {
-  async scheduled(_e, env, ctx) { const stub = env.ORCH.get(env.ORCH.idFromName('main')); ctx.waitUntil(stub.tick()); },
+  // The Durable Object is a plain class (no RPC), so the cron reaches it through an internal fetch path that the public
+  // fetch handler below refuses.
+  async scheduled(_e, env, ctx) { const stub = env.ORCH.get(env.ORCH.idFromName('main')); ctx.waitUntil(stub.fetch(new Request('https://internal/__tick', { method: 'POST' }))); },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/health') return Response.json({ ok: true, service: 'ratlab-sc-orchestrator' });
+    if (url.pathname.startsWith('/__')) return Response.json({ ok: false, error: 'not found' }, { status: 404 });
     return env.ORCH.get(env.ORCH.idFromName('main')).fetch(req);
   },
 };
