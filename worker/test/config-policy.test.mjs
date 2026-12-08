@@ -7,7 +7,9 @@ import { test, done } from './rig.mjs';
 
 delete globalThis.DROPWATCH_TEST_ENV;                     // policy checks see ONLY what the files set
 const root = new URL('../../', import.meta.url);
-const read = p => fs.readFileSync(new URL(p, root), 'utf8');
+// Repository layout (.github/workflows) or review-package layout (01-source/workflows)
+const WF = fs.existsSync(new URL('.github/workflows/', root)) ? '.github/workflows/' : 'workflows/';
+const read = p => fs.readFileSync(new URL(p.replace(/^\.github\/workflows\//, WF), root), 'utf8');
 const toml = read('worker/wrangler.toml');
 
 // Minimal TOML reader for this file: [section] / [[array]] headers and `key = "string"` or `key = [...]`/bool lines.
@@ -69,7 +71,7 @@ await test('staging and shadow workflows: manual only, own approval environment,
   }
 });
 await test('no workflow deploys the worker automatically', async () => {
-  for (const f of fs.readdirSync(new URL('.github/workflows/', root))) {
+  for (const f of fs.readdirSync(new URL(WF, root))) {
     const w = read('.github/workflows/' + f);
     if (!/wrangler-action|wrangler deploy/.test(w) || /pages deploy/.test(w)) continue;
     const on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:') > 0 ? w.indexOf('\npermissions:') : w.indexOf('\njobs:'));
