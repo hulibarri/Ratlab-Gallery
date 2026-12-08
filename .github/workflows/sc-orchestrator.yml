@@ -1,0 +1,80 @@
+# Staging orchestrator for the direct monitor (owner-approved plan, Dec 8, 2026: Fly.io monitor, automatic start/stop,
+# health, spend cap, recovery; owner-only testing; no customer notifications). Deploys the Worker, sets its secrets
+# (derived keys and the Fly token; values are masked and never printed), and, when a Fly token is present, points the
+# Fly monitor Machine at the orchestrator. Triggered by pushes to sc-orchestrator/** or fly-monitor/** on this branch.
+name: sc-orchestrator
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['sc-orchestrator/**', 'fly-monitor/**', '.github/workflows/sc-orchestrator.yml']
+permissions:
+  contents: read
+concurrency: { group: sc-orchestrator, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node sc-orchestrator/test/core.test.mjs
+      - run: node fly-monitor/test/runner.test.mjs
+      - run: node round2/poc/test.mjs
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Derive staging keys (same derivation as Drop Watch staging; never printed)
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN missing"; exit 1; }
+          SK=$(printf '%s' "ratlab/staging/signal-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
+          OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
+          echo "::add-mask::$SK"; echo "::add-mask::$OK"
+          echo "SIGNAL_KEY=$SK" >> "$GITHUB_ENV"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"
+          test -n "$FLY_API_TOKEN" && echo "fly token present" || echo "fly token not set yet: orchestrator deploys, Fly steps skipped"
+      - name: Deploy orchestrator Worker
+        working-directory: sc-orchestrator
+        run: |
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          printf '%s' "$SIGNAL_KEY" | npx --yes wrangler@4 secret put SIGNAL_KEY
+          printf '%s' "$ORCH_KEY" | npx --yes wrangler@4 secret put ORCH_KEY
+          if [ -n "$FLY_API_TOKEN" ]; then printf '%s' "$FLY_API_TOKEN" | npx --yes wrangler@4 secret put FLY_API_TOKEN; fi
+      - name: Point the Fly monitor at the orchestrator (build image, set secret, create or update the stopped Machine)
+        if: env.FLY_API_TOKEN != ''
+        working-directory: fly-monitor
+        run: |
+          curl -fsSL https://fly.io/install.sh | sh
+          export PATH="$HOME/.fly/bin:$PATH"
+          APP=ratlab-sc-monitor
+          flyctl apps list | grep -q "^$APP\b\| $APP " || flyctl apps create $APP --org personal || true
+          printf 'SIGNAL_KEY=%s\n' "$SIGNAL_KEY" | flyctl secrets import --app $APP --stage
+          TAG=g$(git rev-parse --short HEAD)
+          flyctl deploy --app $APP --build-only --push --image-label $TAG --remote-only
+          IMG=registry.fly.io/$APP:$TAG
+          ID=$(flyctl machine list --app $APP --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const m=l.find(x=>x.config?.metadata?.role==='sc-monitor');process.stdout.write(m?m.id:'')")
+          COMMON="--app $APP --region lax --vm-cpu-kind shared --vm-cpus 2 --vm-memory ${MONITOR_MEM:-2048} --restart no --env MODE=monitor --env ORCH_URL=https://sc-orch-staging.ratlabgolf.com --metadata role=sc-monitor"
+          if [ -z "$ID" ]; then flyctl machine create $IMG $COMMON; else flyctl machine update $ID --image $IMG $COMMON --skip-start --yes; fi
+          flyctl machine list --app $APP
+      - name: Orchestrator status (no secrets in output)
+        run: |
+          sleep 20
+          TS=$(($(date +%s%3N)))
+          SIG=$(printf '%s.' "$TS" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
+          for u in https://sc-orch-staging.ratlabgolf.com; do curl -s -m 20 "$u/health"; echo; curl -s -m 20 -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" "$u/status" | head -c 4000; echo; done
+      - name: Enable or disable the schedule (sc-orchestrator/SCHEDULE.txt holds "enabled" or "disabled")
+        run: |
+          WANT=$(tr -d '[:space:]' < sc-orchestrator/SCHEDULE.txt 2>/dev/null || echo disabled)
+          ACTION=$([ "$WANT" = "enabled" ] && echo enable || echo disable)
+          BODY="{\"action\":\"$ACTION\",\"by\":\"workflow\",\"nonce\":\"wf-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"}"
+          TS=$(date +%s%3N)
+          SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
+          curl -s -m 20 -X POST -H "content-type: application/json" -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" --data "$BODY" https://sc-orch-staging.ratlabgolf.com/control; echo

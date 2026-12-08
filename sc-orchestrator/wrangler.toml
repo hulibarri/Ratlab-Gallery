@@ -5,6 +5,7 @@ name = "ratlab-sc-orchestrator"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+routes = [{ pattern = "sc-orch-staging.ratlabgolf.com", custom_domain = true }]
 
 [triggers]
 crons = ["* * * * *"]
@@ -20,9 +21,10 @@ new_sqlite_classes = ["Orch"]
 [vars]
 FLY_APP = "ratlab-sc-monitor"
 # Drop Watch staging signal endpoint; empty = log-only (the monitor logs signals but sends nothing)
-SIGNAL_URL = ""
-HEARTBEAT_URL = ""
+SIGNAL_URL = "https://staging-api.ratlabgolf.com/signal"
+HEARTBEAT_URL = "https://staging-api.ratlabgolf.com/signal/heartbeat"
 CAP_USD = "2"
 # Fly shared-cpu-2x, 2 GB (Dec 8, 2026 list price $13.39/730 h). Updated to the 4 GB rate if the connectivity test needs it.
 RATE_USD_HOUR = "0.01834"
 IDLE_USD_MONTH = "0.30"
+

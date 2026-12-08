@@ -81,3 +81,38 @@ export function monthlyHours(cfg, year, month) {
   for (; pt(t).date.slice(0, 7) === startDate.slice(0, 7); t += 60000) if (shouldRun(t, cfg)) mins++;
   return mins / 60;
 }
+
+// Pacific wall time (date 'YYYY-MM-DD', minutes after midnight) -> UTC ms. PST is UTC-8, PDT is UTC-7.
+export function ptToUtc(date, mins) {
+  const [y, m, d] = date.split('-').map(Number);
+  for (const off of [8, 7]) {
+    const c = Date.UTC(y, m - 1, d, 0, mins + off * 60);
+    const p = pt(c);
+    if (p.date === date && p.mins === mins % 1440) return c;
+  }
+  return Date.UTC(y, m - 1, d, 0, mins + 8 * 60);   // inside the spring-forward gap (2-3 AM); never used by the schedule
+}
+const addDays = (date, n) => new Date(Date.UTC(...date.split('-').map((v, i) => +v - (i === 1 ? 1 : 0))) + n * 86400000).toISOString().slice(0, 10);
+const hmm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+
+// Upcoming windows as UTC instants: [{start, end, date}] with the boot lead and the grace included. One step per day.
+export function nextWindows(t, cfg, n = 5, days = 21) {
+  const out = []; const today = pt(t).date;
+  for (let i = 0; i < days && out.length < n; i++) {
+    const date = addDays(today, i);
+    const dow = new Date(date + 'T12:00:00Z').getUTCDay();
+    const w = windowFor(date, dow, cfg);
+    if (!w) continue;
+    const start = ptToUtc(date, w[0] - (cfg.leadMin ?? 5)), end = ptToUtc(date, w[1] + (cfg.graceMin ?? 5));
+    if (end > t) out.push({ start, end, date });
+  }
+  return out;
+}
+
+// When the current window (with grace) ends; null if t is outside every window.
+export function windowEndAt(t, cfg) {
+  if (!shouldRun(t, cfg)) return null;
+  const { date, dow } = pt(t);
+  const w = windowFor(date, dow, cfg);
+  return ptToUtc(date, w[1] + (cfg.graceMin ?? 5));
+}

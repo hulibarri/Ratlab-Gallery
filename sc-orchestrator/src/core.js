@@ -31,7 +31,7 @@ export class Core {
   // One cron tick (every minute).
   async tick() {
     const t = this.now(), s = this.s;
-    if (!s.month || s.month.key !== this.monthKey(t)) s.month = { key: this.monthKey(t), runtimeMin: 0, starts: 0, wakes: 0 };
+    this.ensureMonth(t);
     let m;
     try { m = await this.fly.get(); } catch (e) { this.err(`fly get failed: ${e.message || e}`); return this.summary('fly-unreachable'); }
     if (!m) { this.err('no Fly Machine found for the app'); return this.summary('no-machine'); }
@@ -39,7 +39,10 @@ export class Core {
     const running = ['started', 'starting'].includes(m.state);
     if (running) s.month.runtimeMin += 1;                 // ticks are one minute apart
 
-    const blockedReason = s.killed ? 'kill switch' : s.breaker ? 'breaker' : !s.enabled ? 'disabled' : null;
+    if (s.pausedUntil && t >= s.pausedUntil) s.pausedUntil = null;
+    // Machine stopped by itself while a session is open: recovery decides (restart up to twice, or close the session).
+    if (!running && s.session && !s.session.endedAt) { await this.recover(t, { ...s.cfg }); return this.summary('recovery'); }
+    const blockedReason = s.killed ? 'kill switch' : s.breaker ? 'breaker' : !s.enabled ? 'disabled' : s.pausedUntil ? 'paused by owner' : null;
     const st = { running, breaker: blockedReason, hoursThisMonth: s.month.runtimeMin / 60, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count };
     const cfg = { ...s.cfg, monthlyCapHours: this.capHours() };
     let d = decide(t, cfg, st);
@@ -57,8 +60,10 @@ export class Core {
     return this.summary(d.reason);
   }
 
+  ensureMonth(t) { if (!this.s.month || this.s.month.key !== this.monthKey(t)) this.s.month = { key: this.monthKey(t), runtimeMin: 0, starts: 0, wakes: 0 }; }
   async start(reason, { manual = false, minutes } = {}) {
     const t = this.now(), s = this.s, cfg = s.cfg;
+    this.ensureMonth(t);
     const endAt = manual ? t + (minutes ?? 30) * 60000 : reason === 'discord wake' ? s.wake.until : (windowEndAt(t, cfg) ?? t + 30 * 60000);
     try { await this.fly.start(); } catch (e) { this.err(`fly start failed: ${e.message || e}`); return false; }
     s.session = { id: `ses-${t}`, reason, manual, startedAt: t, endAt, lastBeat: null, recoveries: 0, restarted: false, checks: 0 };
@@ -86,7 +91,12 @@ export class Core {
   async recover(t, cfg) {
     const ses = this.s.session;
     if (t >= ses.endAt || ses.blocked) { ses.endedAt = t; ses.stopReason = ses.blocked ? 'blocked' : 'ended'; this.s.history.push(ses); this.s.history = this.s.history.slice(-HISTORY); this.s.session = null; return; }
-    if (ses.recoveries >= MAX_RECOVERIES) { if (!ses.gaveUp) { ses.gaveUp = true; this.err('monitor keeps stopping; gave up for this session'); await this.report('error'); } return; }
+    if (ses.recoveries >= MAX_RECOVERIES) {
+      if (!ses.gaveUp) { ses.gaveUp = true; this.err('monitor keeps stopping; gave up for this session'); await this.report('error'); }
+      ses.endedAt = t; ses.stopReason = 'gave up'; this.s.history.push(ses); this.s.history = this.s.history.slice(-HISTORY); this.s.session = null;
+      this.s.pausedUntil = windowEndAt(t, cfg) ?? null;          // no new start until this window is over
+      return;
+    }
     ses.recoveries++; this.err(`machine stopped unexpectedly; recovery start ${ses.recoveries}`);
     try { await this.fly.start(); } catch (e) { this.err(`recovery start failed: ${e.message || e}`); }
   }
@@ -131,16 +141,16 @@ export class Core {
     const st = discordWake(t, cfg, { breaker: s.breaker || s.killed || !s.enabled, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count });
     const woke = st.wakeUntil && st.wakeUntil !== s.wake.until;
     s.wake = { until: st.wakeUntil, on: st.wakesOn, count: st.wakesToday };
-    if (woke) { s.month.wakes = (s.month?.wakes ?? 0) + 1; await this.tick(); }
+    if (woke) { this.ensureMonth(t); s.month.wakes = (s.month?.wakes ?? 0) + 1; await this.tick(); }
     return { ok: true, woke: !!woke, inWindow: shouldRun(t, cfg) };
   }
   async control({ action, minutes, skip, extra, proposal }) {
     const s = this.s;
     switch (action) {
-      case 'start': if (s.killed || s.breaker) return { ok: false, error: s.killed ? 'kill switch is on' : 'breaker is open' };
+      case 'start': s.pausedUntil = null; if (s.killed || s.breaker) return { ok: false, error: s.killed ? 'kill switch is on' : 'breaker is open' };
         if (s.session) return { ok: true, note: 'already running' };
         return { ok: await this.start('manual', { manual: true, minutes: Math.min(+minutes || 30, 180) }) };
-      case 'stop': await this.stop('manual stop'); return { ok: true };
+      case 'stop': s.pausedUntil = windowEndAt(this.now(), s.cfg) ?? null; await this.stop('manual stop'); return { ok: true, pausedUntil: s.pausedUntil };
       case 'kill': s.killed = { at: this.now() }; await this.stop('kill switch'); return { ok: true };
       case 'unkill': s.killed = false; return { ok: true };
       case 'reset-breaker': s.breaker = null; return { ok: true };
