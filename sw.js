@@ -124,6 +124,9 @@ function callback(url, body) {
   } catch (_) { return Promise.resolve(null); }
 }
 async function display(d) {
+  // iOS keeps every banner even with the same tag, so close the earlier one (e.g. the previous reminder) first:
+  // one alert stays on screen and the newest reminder replaces it.
+  try { for (const n of await self.registration.getNotifications({ tag: d.tag || 'drop' })) n.close(); } catch (_) {}
   await self.registration.showNotification(d.title || 'RatLab Vault', {
     body: d.body || '', icon: 'apple-touch-icon.png', badge: 'brand/badge.png', tag: d.tag || 'drop', renotify: true,
     requireInteraction: d.level === 'live' || !!d.owner,
@@ -132,7 +135,7 @@ async function display(d) {
 }
 // The owner's receipt says what the service worker did with the push: shown (and whether it is then listed in
 // Notification Center), or deliberately blocked as a duplicate or as expired.
-const SW_RECEIPT_VERSION = 'sw-4.3.2';
+const SW_RECEIPT_VERSION = 'sw-4.3.2b';
 async function receipt(d, outcome) {
   if (!(d.rcpt && d.rid)) return;
   const k = await clock(), shownAt = Date.now();

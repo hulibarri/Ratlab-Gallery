@@ -141,7 +141,13 @@ await test('automated test plan end to end with the REAL service worker: release
     const ev = id => res.events.find(e => e.eid === id);
     const R1 = ev(rel[0].detected[0]), R2 = ev(rel[1].detected[0]), R3 = ev(rel[2].detected[0]);
     assert.equal(R1.firstDisplays, 1); assert.ok(R1.reminderDisplays.length >= 1, 'reminders shown: ' + JSON.stringify({ R1, rem: r.payloads.filter(p => p.rep > 1).map(p => ({ rep: p.rep, rid: p.rid, rcpt: !!p.rcpt })) })); assert.ok(R1.detectToShownMs != null && R1.detectToShownMs < 10000);
-    const ack = plan.steps.find(x => x.k === 'ack').result; assert.equal(ack.acked, true);
+    const acks = plan.steps.filter(x => x.k === 'ack').map(x => x.result), ack = acks[0]; assert.equal(ack.acked, true);
+    assert.equal(acks.length, 2); assert.equal(acks[1].acked, true, 'plan taps R3 too: ' + JSON.stringify(acks[1])); assert.equal(acks[1].event, rel[2].detected[0]);
+    assert.ok(Math.max(1, ...R3.reminderDisplays) <= acks[1].remindersBeforeAck + 1, 'R3 reminders stopped after the tap');
+    // reminders share the first alert's tag, so one banner per event stays on screen
+    const openByTag = {}; for (const n of phone.shown.filter(n => !n.closed)) openByTag[n.tag] = (openByTag[n.tag] || 0) + 1;
+    assert.ok(Object.values(openByTag).every(c => c === 1), 'each reminder replaces the previous banner (iOS stacks same-tag banners): ' + JSON.stringify(openByTag));
+    assert.ok(phone.shown.filter(n => n.closed).length >= 1, 'an earlier banner was closed by a reminder');
     const lastRem = Math.max(...R1.reminderDisplays); assert.ok(lastRem <= ack.remindersBeforeAck + 1, 'reminders stopped after the tap');
     assert.equal(R2.killOnAtDetection, true); assert.equal(R2.providerRequests, 0, 'kill switch: never sent'); assert.equal(R2.firstDisplays, 0);
     assert.equal(R3.firstDisplays, 1);

@@ -86,7 +86,7 @@ export function fakePhone(o = {}) {
   const caches = { open: async name => cacheOf(name) };
   let failShow = o.failShow || 0;
   const self = { caches, indexedDB: o.indexedDB || undefined, addEventListener: (t, f) => { handlers[t] = f; },
-    registration: { showNotification: async (title, opt) => { await asyncTick(); if (failShow > 0) { failShow--; throw new Error('show failed'); } shown.push({ title, ...opt }); }, getNotifications: async () => [] },
+    registration: { showNotification: async (title, opt) => { await asyncTick(); if (failShow > 0) { failShow--; throw new Error('show failed'); } shown.push({ title, ...opt, closed: false }); }, getNotifications: async (f = {}) => shown.filter(n => !n.closed && (!f.tag || n.tag === f.tag)).map(n => ({ tag: n.tag, close() { n.closed = true; } })) },
     skipWaiting() {}, clients: { claim() {}, matchAll: async () => [] } };
   class Response { constructor(b) { this.b = b; } async text() { return String(this.b); } }
   const swPath = ['../../sw.js', '../../site/sw.js'].map(x => new URL(x, import.meta.url)).find(u => fs.existsSync(u));   // repo layout, or the review package layout

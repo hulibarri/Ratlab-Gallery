@@ -54,6 +54,7 @@ const PLAN_STEPS = [
   [300000, 'killOff', 'kill switch off after R2 expired: R2 must stay unsent'],
   [320000, 'expiredProbe', 'an already-expired alert: the phone must block it'],
   [350000, 'release', 'R3: final release reaches the phone'],
+  [385000, 'ack', 'simulated tap on R3: reminders must stop'],
   [420000, 'end', 'done'],
 ];
 const QUARANTINE = 'quarantine:', QUARANTINED_ON_RESTORE = new Set(['outbox', 'pending', 'cursors']);
@@ -1185,8 +1186,8 @@ export class Watcher {
     switch (st.k) {
       case 'release': { const r = await this.syntheticPost(now); return { detected: r.detected.map(d => d.id), killOn: (await this.killState()).on }; }
       case 'ack': {
-        const pend = await this.s.get(this.k('pending')), r1 = plan.steps.find(x => x.k === 'release' && x.result);
-        if (!pend || !r1 || !r1.result.detected.includes(pend.event)) return { acked: false, why: 'no reminders running for R1' };
+        const pend = await this.s.get(this.k('pending')), rel = plan.steps.filter(x => x.k === 'release' && x.result && x.result.detected).pop();
+        if (!pend || !rel || !rel.result.detected.includes(pend.event)) return { acked: false, why: 'no reminders running for the last release' };
         await this.tx(async t => { const acks = ((await t.get(this.k('acks'))) || []).filter(x => x !== pend.event); acks.unshift(pend.event); await t.put(this.k('acks'), acks.slice(0, KEEP_ACKS)); await t.delete(this.k('pending')); });
         return { acked: true, event: pend.event, remindersBeforeAck: pend.n };
       }
@@ -1498,7 +1499,7 @@ export class Watcher {
     return p;
   }
   repeatPayload(pend) {        // event id + repeat ordinal + the event's own absolute expiry (never extended)
-    return { ...pend.payload, ...(pend.rid && this.cfg().receiptUrl ? { rcpt: this.cfg().receiptUrl, rid: pend.rid } : {}), owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
+    return { ...pend.payload, ...(pend.rid && this.cfg().receiptUrl ? { rcpt: this.cfg().receiptUrl, rid: pend.rid } : {}), owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: pend.event, eid: pend.event, exp: pend.expires,
       body: `(${pend.n}) ` + (pend.payload.body || '') + ' · Tap to stop' };
   }
   // One provider request with a deadline. status 0 = thrown or timed out (acceptance unknown).
