@@ -41,7 +41,7 @@ const SEND_DEADLINE_MS = 8000, SEND_CONCURRENCY = 6, LEASE_MARGIN_MS = 4000;
 const DISCORD_DEADLINE_MS = 10000, POLL_BUDGET_MS = 25000, DISCORD_MAX_BYTES = 2 * 1024 * 1024;
 // Delivery is time-sliced so one alarm can never hold polling hostage (R4-3): a slice stops STARTING sends after
 // DELIVERY_SLICE_MS or after SLICE_SENDS requests (Workers Free allows 50 subrequests per invocation; Discord needs some).
-const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;
+const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000, MEMBER_DEVICE_SOFT_LIMIT = 100;
 const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 200;
 const SHADOW_CHUNK = 200;
 const STALE_POLL_MS = 3 * 60000, DEAD_POLL_MS = 5 * 60000;
@@ -480,14 +480,23 @@ export class Watcher {
   fetchImpl(url, init) { return fetch(url, init); }
   // Any outbound request with a hard deadline on the response HEADERS (rejects with 'deadline'; the request is aborted).
   // Used for push providers, whose response body is never read (it is cancelled so the connection is released).
+  // Workers let at most 6 requests wait for response headers at once per invocation; dispatch and owner repeats share
+  // one gate so together they never exceed it (the deadline starts once a slot is held).
   async bounded(url, init, ms) {
+    const release = await this.slot();
     const ctl = new AbortController(), d = deadline(ms, ctl);
     try {
       const r = await Promise.race([d.p, Promise.resolve().then(() => this.egress(url, { ...init, signal: ctl.signal }))]);
       try { if (r && r.body && typeof r.body.cancel === 'function') r.body.cancel().catch(() => {}); } catch (_) {}
       return r;
     }
-    finally { d.clear(); }
+    finally { d.clear(); release(); }
+  }
+  slot() {
+    const g = this._gate || (this._gate = { n: 0, q: [] }), max = SEND_CONCURRENCY;
+    const take = () => { g.n++; let done = false; return () => { if (done) return; done = true; g.n--; const next = g.q.shift(); if (next) next(); }; };
+    if (g.n < max) return Promise.resolve(take());
+    return new Promise(res => g.q.push(() => res(take())));
   }
   // V4.3 (R4-1): one deadline covers the request, the WHOLE body and JSON parsing. On timeout the request is aborted and the
   // body cancelled; a body over maxBytes is refused. Returns a settled response whose json() can no longer block:
@@ -867,6 +876,7 @@ export class Watcher {
     if (!this.authAllowed()) warnings.push('Personal Discord token refused. Add the RatLab bot to the server and set DISCORD_AUTH_MODE=bot.');
     else if (this.authMode() === 'user') warnings.push('Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.');
     if (this.env.NTFY_TOPIC && !this.ntfyEnabled()) warnings.push('ntfy is off. The old topic was shared with members: rotate it before turning NTFY_ENABLED on.');
+    if (devices.total > MEMBER_DEVICE_SOFT_LIMIT) warnings.push(`${devices.total} devices: above ${MEMBER_DEVICE_SOFT_LIMIT}, delivery of one alert can outlast its 3-minute life on a slow push service (load test). Per-device delivery rows are needed first.`);
     if (devices.legacyNeedsReenable) warnings.push(`${devices.legacyNeedsReenable} device(s) from before the upgrade get nothing until re-enabled in the Vault.`);
     if (v.live && v.live.backlog) warnings.push('Discord backlog: more messages waiting than one poll reads.');
     if (kill.on) warnings.push('Kill switch is ON: alerts are queued and expire without being sent.');

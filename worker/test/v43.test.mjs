@@ -364,4 +364,19 @@ await test('config report shows the deployed commit and never a secret', async (
   finally { r.restore(); }
 });
 
+// ================= Benchmark harness (audit note): expiry and schedule alignment, sealed splits =================
+await test('replay harness V4.3: worker-exact expiry (<), one shared schedule by default, validation and holdout refused', async () => {
+  const fs = await import('node:fs'), zlib = await import('node:zlib'), os = await import('node:os'), path = await import('node:path'), { spawnSync } = await import('node:child_process');
+  const src = fs.readFileSync(new URL('../bench/strict_replay_v43.mjs', import.meta.url), 'utf8');
+  assert.match(src, /const ok = p < a\.t \+/); assert.ok(!/const ok = p <= a\.t/.test(src)); assert.match(src, /opt\('schedule', 'shared'\)/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-')), t = Date.parse('2026-01-13T16:32:00Z');
+  const m = [{ id: '1', ts: t - 30000, a: 'x', c: 'slow' }, { id: '2', ts: t - 20000, a: 'y', c: 'so slow' }, { id: '3', ts: t + 5000, a: 'z', c: 'drop is live' }];
+  fs.writeFileSync(path.join(dir, 'm.ndjson.gz'), zlib.gzipSync(m.map(x => JSON.stringify(x)).join('\n')));
+  fs.writeFileSync(path.join(dir, 'd.csv'), `id,t,x,y,split,z,start,end\nS0,2026-01-13T16:32:00Z,,,dev,,2026-01-13T16:30:00Z,2026-01-13T16:32:30Z\n`);
+  const run = (...a) => spawnSync(process.execPath, [new URL('../bench/strict_replay_v43.mjs', import.meta.url).pathname, path.join(dir, 'm.ndjson.gz'), path.join(dir, 'd.csv'), ...a], { encoding: 'utf8' });
+  const ok = run('--split', 'dev', '--seeds', '2'); assert.equal(ok.status, 0, ok.stderr); const rep = JSON.parse(ok.stdout);
+  assert.match(rep.schedule, /shared/); assert.ok(rep.engines.v43A.endToEndAfterLatestPlausibleS); assert.ok(rep.notes.some(n => /not store verification/.test(n)));
+  assert.notEqual(run('--split', 'validation').status, 0); assert.notEqual(run('--split', 'holdout').status, 0); assert.notEqual(run('--split', 'holdout', '--allow-sealed').status, 0);
+});
+
 done();
