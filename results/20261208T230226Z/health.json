@@ -1,0 +1,440 @@
+{
+ "at": 1796770946256,
+ "version": "4.3.2",
+ "commit": "99609597202659d67a77641bffd32ee32de3ee83",
+ "verdict": "amber",
+ "reasons": [],
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796769019087
+ },
+ "config": {
+  "deployEnv": "staging",
+  "deliveryMode": "owner",
+  "dispatch": "on",
+  "source": "synthetic",
+  "ok": true
+ },
+ "displayReceipts": {
+  "count": 42,
+  "alerts": 32,
+  "tests": 10,
+  "clockSuspect": 0,
+  "firstAlertDisplays": 4,
+  "medianSendToDisplayS": 1,
+  "medianSendToDisplayTestS": 0.9,
+  "reminderDisplays": 10,
+  "medianReminderSendToDisplayS": 0.7,
+  "blocked": 4,
+  "note": "A receipt means the phone displayed the alert. It is not evidence that a person saw it.",
+  "recent": [
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "JFRhzHooKPQ9YcQO",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769158862,
+    "shownAt": 1796769159590,
+    "offsetMs": 18,
+    "shownAtServer": 1796769159608,
+    "clockSuspect": false,
+    "receivedAt": 1796769159915,
+    "rep": 9,
+    "outcome": "shown",
+    "listed": true,
+    "open": 4,
+    "dev": "dev-4469f26c",
+    "sentRep": 9,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "Q81jVjRz3tg3bIKE",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769148862,
+    "shownAt": 1796769149610,
+    "offsetMs": 18,
+    "shownAtServer": 1796769149628,
+    "clockSuspect": false,
+    "receivedAt": 1796769149888,
+    "rep": 8,
+    "outcome": "shown",
+    "listed": true,
+    "open": 3,
+    "dev": "dev-4469f26c",
+    "sentRep": 8,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "y0dU0hvSEQ1JjReA",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769138862,
+    "shownAt": 1796769139533,
+    "offsetMs": 18,
+    "shownAtServer": 1796769139551,
+    "clockSuspect": false,
+    "receivedAt": 1796769139736,
+    "rep": 7,
+    "outcome": "shown",
+    "listed": true,
+    "open": 4,
+    "dev": "dev-4469f26c",
+    "sentRep": 7,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "b3k5iQqhWyMmbOTt",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769128862,
+    "shownAt": 1796769129593,
+    "offsetMs": 18,
+    "shownAtServer": 1796769129611,
+    "clockSuspect": false,
+    "receivedAt": 1796769129860,
+    "rep": 6,
+    "outcome": "shown",
+    "listed": true,
+    "open": 3,
+    "dev": "dev-4469f26c",
+    "sentRep": 6,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "9EwMd4uFJ_vdh3QR",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769118862,
+    "shownAt": 1796769119516,
+    "offsetMs": 18,
+    "shownAtServer": 1796769119534,
+    "clockSuspect": false,
+    "receivedAt": 1796769119749,
+    "rep": 5,
+    "outcome": "shown",
+    "listed": true,
+    "open": 4,
+    "dev": "dev-4469f26c",
+    "sentRep": 5,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "2hYdT_xtxCbZxe_U",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769108862,
+    "shownAt": 1796769109721,
+    "offsetMs": 18,
+    "shownAtServer": 1796769109739,
+    "clockSuspect": false,
+    "receivedAt": 1796769109932,
+    "rep": 4,
+    "outcome": "shown",
+    "listed": true,
+    "open": 3,
+    "dev": "dev-4469f26c",
+    "sentRep": 4,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "U7TzIA2VXJ1yNIOy",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769098862,
+    "shownAt": 1796769099558,
+    "offsetMs": 18,
+    "shownAtServer": 1796769099576,
+    "clockSuspect": false,
+    "receivedAt": 1796769099767,
+    "rep": 3,
+    "outcome": "shown",
+    "listed": true,
+    "open": 3,
+    "dev": "dev-4469f26c",
+    "sentRep": 3,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "9SeDhZ1U2IHNMOR2",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769088862,
+    "shownAt": 1796769089561,
+    "offsetMs": 18,
+    "shownAtServer": 1796769089579,
+    "clockSuspect": false,
+    "receivedAt": 1796769089788,
+    "rep": 2,
+    "outcome": "shown",
+    "listed": true,
+    "open": 2,
+    "dev": "dev-4469f26c",
+    "sentRep": 2,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "rid": "Su0-u-O5mlaF6a7e",
+    "kind": "live",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796769069034,
+    "shownAt": 1796769069774,
+    "offsetMs": 18,
+    "shownAtServer": 1796769069792,
+    "clockSuspect": false,
+    "receivedAt": 1796769069990,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "probe-exp:1796768719034",
+    "rid": "YX4PEpNEo4IEpcEy",
+    "kind": "test",
+    "test": true,
+    "probe": "expired",
+    "sentAt": 1796769039034,
+    "shownAt": 1796769039832,
+    "offsetMs": 18,
+    "shownAtServer": 1796769039850,
+    "clockSuspect": false,
+    "receivedAt": 1796769040036,
+    "rep": 1,
+    "outcome": "expired",
+    "listed": null,
+    "open": null,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   }
+  ]
+ },
+ "outcomes": {
+  "accepted": 24,
+  "expired": 5
+ },
+ "devices": {
+  "owner": 1,
+  "members": 0
+ },
+ "scheduling": {
+  "alarms": 446,
+  "alarmLateMs": 0,
+  "alarmLateMaxMs": 2,
+  "pollGapMedianS": 50,
+  "pollGapMaxS": 60,
+  "queueAgeLastMs": 0,
+  "queueAgeMaxMs": 100,
+  "deliverySlices": 131,
+  "sliceMaxMs": 227,
+  "lastSliceSent": 2,
+  "lastSliceHeld": 0,
+  "expiryLosses": 5
+ },
+ "combined": {
+  "email": {
+   "configured": false,
+   "binding": true,
+   "from": "alerts@ratlabgolf.com",
+   "queued": 0,
+   "log": []
+  },
+  "products": {
+   "total": 0
+  }
+ },
+ "journal": [
+  {
+   "id": "Rmxf9wrii:live",
+   "kind": "live",
+   "created": 1796769069034,
+   "observed": 1796769065034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-exp:1796768719034",
+   "kind": "test",
+   "created": 1796769039034,
+   "observed": 1796769039034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf9rigy:live",
+   "kind": "live",
+   "created": 1796768824034,
+   "observed": 1796768820034,
+   "counts": {
+    "expired": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796768719034:again",
+   "kind": "test",
+   "created": 1796768783034,
+   "observed": 1796768783034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796768719034",
+   "kind": "test",
+   "created": 1796768779047,
+   "observed": 1796768779047,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf9p9ga:live",
+   "kind": "live",
+   "created": 1796768719034,
+   "observed": 1796768715034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf7xeh5:live",
+   "kind": "live",
+   "created": 1796765739561,
+   "observed": 1796765735561,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-exp:1796765389517",
+   "kind": "test",
+   "created": 1796765709517,
+   "observed": 1796765709517,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf7s5ed:live",
+   "kind": "live",
+   "created": 1796765494517,
+   "observed": 1796765490517,
+   "counts": {
+    "expired": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796765389517:again",
+   "kind": "test",
+   "created": 1796765453517,
+   "observed": 1796765453517,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796765389517",
+   "kind": "test",
+   "created": 1796765449540,
+   "observed": 1796765449540,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf7pwdp:live",
+   "kind": "live",
+   "created": 1796765389517,
+   "observed": 1796765385517,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf6nij8:live",
+   "kind": "live",
+   "created": 1796763598644,
+   "observed": 1796763594644,
+   "counts": {
+    "expired": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763569896",
+   "kind": "test",
+   "created": 1796763569896,
+   "observed": 1796763569896,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763566708",
+   "kind": "test",
+   "created": 1796763566708,
+   "observed": 1796763566708,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763559819",
+   "kind": "test",
+   "created": 1796763559819,
+   "observed": 1796763559819,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763350905",
+   "kind": "test",
+   "created": 1796763350905,
+   "observed": 1796763350905,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  }
+ ]
+}
