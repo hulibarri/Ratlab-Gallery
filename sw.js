@@ -130,10 +130,22 @@ async function display(d) {
     data: { url: d.url || '/#watch', link: d.link || '', ack: d.ack || '', ackId: d.ackId || '' },
   });
 }
-async function receipt(d) {
+// The owner's receipt says what the service worker did with the push: shown (and whether it is then listed in
+// Notification Center), or deliberately blocked as a duplicate or as expired.
+const SW_RECEIPT_VERSION = 'sw-4.3.2';
+async function receipt(d, outcome) {
   if (!(d.rcpt && d.rid)) return;
-  const k = await clock();
-  await callback(d.rcpt, { eid: d.eid, rid: d.rid, rep: d.rep || 1, shownAt: Date.now(), off: k.off });
+  const k = await clock(), shownAt = Date.now();
+  let listed = null;
+  if (outcome === 'shown') { try { listed = (await self.registration.getNotifications({ tag: d.tag || 'drop' })).length > 0; } catch (_) { listed = null; } }
+  await callback(d.rcpt, { eid: d.eid, rid: d.rid, rep: d.rep || 1, shownAt, off: k.off, outcome, listed, sw: SW_RECEIPT_VERSION });
+}
+// Staging test probes only (payload.probe is set only by the staging test plan): show a visible notice instead of nothing,
+// so a deliberately blocked test push is never a silent push (iOS revokes subscriptions after repeated silent pushes).
+async function probeNotice(d, outcome) {
+  if (!d.probe) return;
+  await self.registration.showNotification(outcome === 'duplicate' ? '✅ Staging test: duplicate blocked' : '✅ Staging test: expired alert blocked', {
+    body: 'This is the expected result of an automatic test.', icon: 'apple-touch-icon.png', tag: 'probe-' + outcome, data: { url: '/#watch' } });
 }
 
 const receipts = new Set();         // in-flight receipts, kept alive by the push event but outside the per-event queue
@@ -159,7 +171,10 @@ function handle(d) {
     run.catch(() => {}).then(() => { if (chains.get(d.eid) === run) chains.delete(d.eid); });
   }
   // The receipt starts only after the alert is shown and recorded; it is not part of the queue above.
-  const tail = run.then(r => { if (r !== 'shown') return; const p = receipt(d); receipts.add(p); return p.finally(() => receipts.delete(p)); }, () => {});
+  const tail = run.then(async r => {
+    if (r !== 'shown') await probeNotice(d, r).catch(() => {});
+    const p = receipt(d, r); receipts.add(p); return p.finally(() => receipts.delete(p));
+  }, () => {});
   return { run, tail };
 }
 

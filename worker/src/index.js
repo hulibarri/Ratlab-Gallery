@@ -41,7 +41,21 @@ const SEND_DEADLINE_MS = 8000, SEND_CONCURRENCY = 6, LEASE_MARGIN_MS = 4000;
 const DISCORD_DEADLINE_MS = 10000, POLL_BUDGET_MS = 25000, DISCORD_MAX_BYTES = 2 * 1024 * 1024;
 // Delivery is time-sliced so one alarm can never hold polling hostage (R4-3): a slice stops STARTING sends after
 // DELIVERY_SLICE_MS or after SLICE_SENDS requests (Workers Free allows 50 subrequests per invocation; Discord needs some).
-const SYN_CHAN = '1000000000000000001', SYN_GAP_MS = 21 * 60000;   // engine QUIET_MS (20 min) + 1 min
+const SYN_CHAN = '1000000000000000001', SYN_GAP_MS = 30000;   // each synthetic release starts from a fresh engine state (see syntheticPost)
+// Automated staging test plan: [offset ms from start, step, what it proves]
+const PLAN_STEPS = [
+  [0, 'release', 'R1: detected release reaches the locked phone; reminders follow'],
+  [35000, 'ack', 'simulated tap on R1: reminders must stop'],
+  [60000, 'dupFirst', 'duplicate check, first copy: shown'],
+  [64000, 'dupSecond', 'duplicate check, second copy under the same event id: the phone must block it'],
+  [80000, 'replay', 'the same Discord messages read twice: the server must not alert again'],
+  [100000, 'killOn', 'kill switch on'],
+  [105000, 'release', 'R2 while the kill switch is on: detected, never sent'],
+  [300000, 'killOff', 'kill switch off after R2 expired: R2 must stay unsent'],
+  [320000, 'expiredProbe', 'an already-expired alert: the phone must block it'],
+  [350000, 'release', 'R3: final release reaches the phone'],
+  [420000, 'end', 'done'],
+];
 const QUARANTINE = 'quarantine:', QUARANTINED_ON_RESTORE = new Set(['outbox', 'pending', 'cursors']);
 const DELIVERY_SLICE_MS = 5000, SLICE_SENDS = 30, RECEIPT_TOLERANCE_MS = 10 * 60000;
 const KEEP_DECISIONS = 300, KEEP_JOURNAL = 100, KEEP_ALERTS = 60, KEEP_ACKS = 50, KEEP_RECEIPTS = 200;
@@ -160,8 +174,11 @@ export class Watcher {
         const receivedAt = Date.now(), dev = Number(b.shownAt) || null, off = Number.isFinite(Number(b.off)) ? Number(b.off) : 0;
         const corrected = dev ? dev + off : null;
         const suspect = !corrected || corrected < known.sentAt - RECEIPT_TOLERANCE_MS || corrected > receivedAt + 5000;
-        if (!rc.some(x => x.rid === b.rid)) rc.unshift({ eid: b.eid, rid: b.rid, kind: known.kind || null, test: !!known.test, sentAt: known.sentAt, shownAt: dev,
-          offsetMs: off, shownAtServer: suspect ? null : corrected, clockSuspect: suspect, receivedAt, rep: Number(b.rep) || 1 });
+        const outcome = ['shown', 'duplicate', 'expired'].includes(b.outcome) ? b.outcome : 'shown', repN = Number(b.rep) || 1;
+        // One receipt per send and reminder number. "shown" = the phone's service worker displayed it (listed: it was then
+        // found in Notification Center); "duplicate"/"expired" = the service worker received it and deliberately blocked it.
+        if (!rc.some(x => x.rid === b.rid && (x.rep || 1) === repN && (x.outcome || 'shown') === outcome)) rc.unshift({ eid: b.eid, rid: b.rid, kind: known.kind || null, test: !!known.test, probe: known.probe || null, sentAt: known.sentAt, shownAt: dev,
+          offsetMs: off, shownAtServer: suspect ? null : corrected, clockSuspect: suspect, receivedAt, rep: repN, outcome, listed: typeof b.listed === 'boolean' ? b.listed : null, sw: typeof b.sw === 'string' ? b.sw.slice(0, 20) : null });
         await t.put(this.k('receipts'), rc.slice(0, KEEP_RECEIPTS));
         return true;
       });
@@ -191,6 +208,7 @@ export class Watcher {
       if (p === '/admin/quarantine') return this.quarantine(req);
       if (p === '/admin/synthetic') return this.syntheticRun(req);
       if (p === '/admin/results') return json(await this.results());
+      if (p === '/admin/testplan') return this.testPlan(req);
       if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
       if (p === '/admin/kill' && req.method === 'POST') {
@@ -454,6 +472,7 @@ export class Watcher {
     if (!this.shadow()) {
       tasks.push(this.scheduledTest().catch(() => null));
       tasks.push(this.scheduledSynthetic().catch(() => null));
+      tasks.push(this.runPlan().catch(async e => { await this.planNote('error', String(e && e.message || e).slice(0, 120)); return null; }));
       tasks.push(this.dispatch().catch(async e => { await this.touch({ dispatchErrAt: Date.now(), dispatchErr: String(e && e.message || e).slice(0, 120) }); return Date.now() + 3000; }));
       tasks.push(this.repeatOwner().catch(() => null));
       if (this.historyEnabled()) tasks.push((async () => {
@@ -1089,14 +1108,19 @@ export class Watcher {
     // V4.3.2 phase 2: a DELAYED test release, so the phone can be locked with Safari and the app closed when it fires.
     const at = b.delayS == null ? now : now + Number(b.delayS) * 1000;
     if (b.delayS != null && (!Number.isInteger(Number(b.delayS)) || Number(b.delayS) < 10 || Number(b.delayS) > 600)) return json({ error: 'delayS must be a whole number of seconds from 10 to 600' }, 400);
-    if (at < nextAt) return json({ error: `A new release episode needs ${Math.round(SYN_GAP_MS / 60000)} quiet minutes after the last run.`, nextAllowedAt: nextAt }, 409);
+    if (at < nextAt) return json({ error: `Test releases need ${Math.round(SYN_GAP_MS / 1000)} s between them.`, nextAllowedAt: nextAt }, 409);
     if (b.delayS != null) { await this.s.put(this.k('schedSyn'), { at, created: now }); await this.wake(at); return json({ ok: true, scheduledAt: at, kill: await this.killState() }); }
     return json({ ok: true, ...(await this.syntheticPost(now)), kill: await this.killState() });
   }
   // Post one scripted release now and run the real poll on it. Returns what the engine detected from THIS run only.
-  async syntheticPost(now) {
+  // V4.3.2 phase 2 automation: every synthetic release runs on an ISOLATED, fresh engine state (staging synthetic source
+  // only), so each one is an independent episode without the 20-minute quiet wait. The engine code and candidate A are
+  // unchanged; only this staging test fixture's stored engine state is reset. Set opts.keepState to replay into the
+  // existing state (the duplicate-replay test).
+  async syntheticPost(now, opts = {}) {
     const syn = (await this.s.get(this.k('syn'))) || { msgs: [], runs: 0, lastAt: 0 };
     if (!((await this.s.get(this.k('cursors'))) || {})[SYN_CHAN]) { await this.migrate(); await this.poll(); }   // set the read position first
+    if (!opts.keepState && this.synthetic()) await this.s.put(this.k('eng'), newState());
     const run = syn.runs + 1, base = BigInt(now) << 22n;
     const script = [['drop live', 'a', -8000], ['got it 8444', 'b', -6000], ['drop is live', 'c', -4000], ['got the cover', 'd', -2000]];
     const msgs = script.map(([c, a, dt], i) => ({ id: String(base + BigInt(i + 1)), timestamp: new Date(now + dt).toISOString(), content: c,
@@ -1109,6 +1133,85 @@ export class Watcher {
     await this.s.put(this.k('syn'), { ...s2, log: [...(s2.log || []), { run, postedAt: now, detectedAt: Date.now(), detected: detected.map(d => d.id), killOn: kill.on }].slice(-50) });
     return { run, detected, poll: typeof r === 'string' ? r : 'ok' };
   }
+  // ---------- Automated phase-2 test plan (staging synthetic source only) ----------
+  // One start, about 7 minutes, no taps: a detected release with reminders and a simulated tap; a duplicate the PHONE must
+  // block; a replayed Discord batch the SERVER must ignore; a release while the kill switch is on that must expire unsent;
+  // an already-expired alert the PHONE must block; a final release. Every step and every phone receipt is recorded.
+  async testPlan(req) {
+    if (!this.synthetic()) return json({ error: 'Test plans run only on staging with the synthetic source.' }, 409);
+    const plan = await this.s.get(this.k('plan'));
+    if (req.method !== 'POST') return json({ plan: plan || null });
+    const b = await req.json().catch(() => ({}));
+    if (b.abort === true) { if (plan && !plan.done) await this.finishPlan(plan, 'aborted by owner'); return json({ ok: true }); }
+    if (b.start !== true) return json({ error: 'POST {"start":true} or {"abort":true}' }, 400);
+    if (plan && !plan.done) return json({ error: 'A test plan is already running.', plan }, 409);
+    if (this.cfg().dispatch !== 'on') return json({ error: 'Owner alerts must be on (staging-deploy-owner-alerts) for the test plan.' }, 409);
+    const d = b.delayS == null ? 60 : Number(b.delayS);
+    if (!Number.isInteger(d) || d < 0 || d > 1800) return json({ error: 'delayS must be 0 to 1800' }, 400);
+    const t0 = Date.now() + d * 1000, steps = PLAN_STEPS.map(([off, k, label]) => ({ at: t0 + off, k, label, done: false }));
+    const np = { id: 'plan-' + t0, start: t0, steps, done: false, notes: [] };
+    await this.s.put(this.k('plan'), np); await this.wake(t0);
+    return json({ ok: true, plan: np });
+  }
+  async planNote(kind, text) { const p = await this.s.get(this.k('plan')); if (!p) return; p.notes = [...(p.notes || []), { at: Date.now(), kind, text }].slice(-30); await this.s.put(this.k('plan'), p); }
+  async finishPlan(plan, why) {
+    const k = await this.s.get(this.k('kill'));
+    if (k && k.on && k.by === 'testplan') await this.s.put(this.k('kill'), { on: false, at: Date.now(), by: 'testplan' });   // never leave our kill on
+    plan.done = true; plan.finishedAt = Date.now(); plan.outcome = why; await this.s.put(this.k('plan'), plan);
+  }
+  async runPlan() {
+    let plan = await this.s.get(this.k('plan'));
+    if (!plan || plan.done) return null;
+    if (!this.synthetic() || this.cfg().dispatch !== 'on') { await this.finishPlan(plan, 'stopped: not staging owner-alerts mode'); return null; }
+    const ownerKill = await this.s.get(this.k('kill'));
+    if (ownerKill && ownerKill.on && ownerKill.by !== 'testplan') { await this.finishPlan(plan, 'stopped: the owner kill switch is on'); return null; }
+    for (const st of plan.steps) {
+      if (st.done) continue;
+      if (Date.now() < st.at) return st.at;
+      st.done = true; st.ranAt = Date.now();
+      try { st.result = await this.planStep(st, plan); } catch (e) { st.result = { error: String(e && e.message || e).slice(0, 120) }; }
+      plan = { ...(await this.s.get(this.k('plan'))), steps: plan.steps };
+      await this.s.put(this.k('plan'), plan);
+      await this.dispatch().catch(() => null);
+    }
+    await this.finishPlan(plan, 'completed');
+    return null;
+  }
+  async planStep(st, plan) {
+    const now = Date.now(), find = k => plan.steps.find(x => x.k === k && x.result);
+    switch (st.k) {
+      case 'release': { const r = await this.syntheticPost(now); return { detected: r.detected.map(d => d.id), killOn: (await this.killState()).on }; }
+      case 'ack': {
+        const pend = await this.s.get(this.k('pending')), r1 = plan.steps.find(x => x.k === 'release' && x.result);
+        if (!pend || !r1 || !r1.result.detected.includes(pend.event)) return { acked: false, why: 'no reminders running for R1' };
+        await this.tx(async t => { const acks = ((await t.get(this.k('acks'))) || []).filter(x => x !== pend.event); acks.unshift(pend.event); await t.put(this.k('acks'), acks.slice(0, KEEP_ACKS)); await t.delete(this.k('pending')); });
+        return { acked: true, event: pend.event, remindersBeforeAck: pend.n };
+      }
+      case 'dupFirst': case 'dupSecond': {
+        const eid = 'probe-dup:' + plan.start;
+        await this.enqueue({ id: st.k === 'dupFirst' ? eid : eid + ':again', eid, kind: 'test', level: 'test', title: '🧪 Staging test: duplicate check', body: 'You should see this once, then a "duplicate blocked" notice.',
+          url: '/#watch', audience: 'owner', expires: now + 60000, probe: st.k === 'dupSecond' ? 'duplicate' : undefined });
+        return { eid };
+      }
+      case 'replay': {
+        const syn = (await this.s.get(this.k('syn'))) || {}, r1 = find('release');
+        const run = r1 && (syn.log || []).find(l => l.detected.some(id => r1.result.detected.includes(id)));
+        const msgs = run ? (syn.msgs || []).filter(m => m.author && m.author.id.startsWith(`synthetic-${run.run}-`)) : [];
+        if (!msgs.length) return { replayed: 0 };
+        const before = ((await this.s.get(this.k('alerts'))) || []).length;
+        await this.tx(async t => { const c = (await t.get(this.k('cursors'))) || {}; c[SYN_CHAN] = String(BigInt(msgs[0].id) - 1n); await t.put(this.k('cursors'), c); });
+        await this.poll().catch(() => null);
+        return { replayed: msgs.length, newAlerts: ((await this.s.get(this.k('alerts'))) || []).length - before };
+      }
+      case 'killOn': await this.s.put(this.k('kill'), { on: true, at: now, by: 'testplan' }); return { kill: true };
+      case 'killOff': { const k = await this.s.get(this.k('kill')); if (k && k.by === 'testplan') await this.s.put(this.k('kill'), { on: false, at: now, by: 'testplan' }); return { kill: false }; }
+      case 'expiredProbe':
+        await this.enqueue({ id: 'probe-exp:' + plan.start, kind: 'test', level: 'test', title: '🧪 Staging test: expiry check', body: 'This alert was already expired.', url: '/#watch',
+          audience: 'owner', expires: now + 60000, probe: 'expired' });
+        return { eid: 'probe-exp:' + plan.start };
+      default: return { ok: true };
+    }
+  }
   async scheduledSynthetic() {
     const st = await this.s.get(this.k('schedSyn')); if (!st) return null;
     const now = Date.now(); if (now < st.at) return st.at;
@@ -1119,23 +1222,28 @@ export class Watcher {
   // Phase 2 results (owner only): per alert, when the release was posted, detected, first sent, and DISPLAYED on the phone
   // (device receipt, clock-corrected). No endpoints, keys or account data.
   async results() {
-    const [rc, syn, journal, outbox, alerts] = await Promise.all(['receipts', 'syn', 'journal', 'outbox', 'alerts'].map(n => this.s.get(this.k(n))));
+    const [rc, syn, journal, outbox, alerts, plan, rids] = await Promise.all(['receipts', 'syn', 'journal', 'outbox', 'alerts', 'plan', 'rids'].map(n => this.s.get(this.k(n))));
     const items = [...(journal || []), ...(outbox || [])], log = (syn && syn.log) || [];
-    const byEid = {};
-    for (const x of rc || []) (byEid[x.eid] = byEid[x.eid] || []).push(x);
-    const events = Object.entries(byEid).map(([eid, list]) => {
-      const it = items.find(i => i.id === eid) || {}, run = log.find(l => l.detected.includes(eid)) || null;
-      const first = list.filter(x => (x.rep || 1) === 1).sort((a, b) => (a.shownAtServer || a.receivedAt) - (b.shownAtServer || b.receivedAt))[0] || null;
-      const shown = first && first.shownAtServer;
-      return { eid, kind: list[0].kind, test: list[0].test, postedAt: run ? run.postedAt : null, detectedAt: run ? run.detectedAt : it.created || null,
-        firstSentAt: first ? first.sentAt : null, firstShownAt: shown || null, clockSuspect: !!(first && first.clockSuspect),
-        detectToShownMs: shown && run ? shown - run.detectedAt : null, postToShownMs: shown && run ? shown - run.postedAt : null, sendToShownMs: shown && first ? shown - first.sentAt : null,
-        firstDisplays: list.filter(x => (x.rep || 1) === 1).length, reminderDisplays: list.filter(x => (x.rep || 1) > 1).map(x => x.rep).sort((a, b) => a - b) };
-    }).sort((a, b) => (a.firstSentAt || 0) - (b.firstSentAt || 0));
+    const sentBy = {}; for (const r of rids || []) (sentBy[r.eid] = sentBy[r.eid] || []).push(r);
+    const eids = new Set([...Object.keys(sentBy), ...(alerts || []).filter(a => a.channel === 'SYNTHETIC-TEST').map(a => a.id)]);
+    const events = [...eids].map(eid => {
+      const list = (rc || []).filter(x => x.eid === eid), its = items.filter(i => (i.eid || i.id) === eid), run = log.find(l => l.detected.includes(eid)) || null;
+      const shown = list.filter(x => (x.outcome || 'shown') === 'shown'), first = shown.filter(x => (x.rep || 1) === 1).sort((a, b) => (a.shownAtServer || a.receivedAt) - (b.shownAtServer || b.receivedAt))[0] || null;
+      const firstShownAt = first && first.shownAtServer || null, sends = sentBy[eid] || [];
+      const accepted = its.reduce((n, i) => n + (i.counts ? (i.counts.accepted || 0) : Object.values(i.del || {}).filter(d => d.state === 'accepted').length), 0);
+      return { eid, kind: (sends[0] || list[0] || {}).kind || (run ? 'live' : null), test: !!(sends[0] || {}).test, probe: (sends.find(x => x.probe) || {}).probe || null,
+        postedAt: run ? run.postedAt : null, detectedAt: run ? run.detectedAt : (its[0] && its[0].created) || null, killOnAtDetection: run ? run.killOn : null,
+        providerRequests: sends.length, providerAccepted: accepted, expiredUnsent: its.some(i => i.counts ? (i.counts.expired || 0) > 0 && !accepted : false),
+        swReceipts: list.length, swBlocked: list.filter(x => x.outcome && x.outcome !== 'shown').map(x => x.outcome),
+        firstSentAt: sends.length ? Math.min(...sends.map(x => x.sentAt)) : null, firstShownAt, listedInNotificationCenter: first ? first.listed : null, clockSuspect: !!(first && first.clockSuspect), sw: first ? first.sw : null,
+        detectToShownMs: firstShownAt && run ? firstShownAt - run.detectedAt : null, postToShownMs: firstShownAt && run ? firstShownAt - run.postedAt : null,
+        sendToShownMs: firstShownAt && first ? firstShownAt - first.sentAt : null,
+        firstDisplays: shown.filter(x => (x.rep || 1) === 1).length, reminderDisplays: shown.filter(x => (x.rep || 1) > 1).map(x => x.rep).sort((a, b) => a - b) };
+    }).sort((a, b) => (a.firstSentAt || a.detectedAt || 0) - (b.firstSentAt || b.detectedAt || 0));
     return { at: Date.now(), version: VERSION, commit: this.env.BUILD_COMMIT || null, deployEnv: this.cfg().deployEnv, mode: this.cfg().mode, dispatch: this.cfg().dispatch,
-      kill: await this.killState(), syntheticRuns: log, events,
-      undelivered: (alerts || []).filter(a => a.channel === 'SYNTHETIC-TEST' && !byEid[a.id]).map(a => ({ id: a.id, at: a.at, rule: a.rule })),
-      duplicates: events.filter(e => e.firstDisplays > 1).map(e => e.eid) };
+      kill: await this.killState(), plan: plan || null, syntheticRuns: log, events,
+      duplicates: events.filter(e => e.firstDisplays > 1).map(e => e.eid),
+      definitions: { providerAccepted: 'Apple push service returned 201 (queued for the phone)', swReceipts: 'the phone\'s service worker reported back', firstShownAt: 'the service worker displayed it (clock-corrected)', listedInNotificationCenter: 'after displaying, the service worker found it in Notification Center', visible: 'only the owner can confirm a person saw it' } };
   }
   async killState(t) {
     const k = (await (t || this.s).get(this.k('kill'))) || { on: false };
@@ -1325,7 +1433,7 @@ export class Watcher {
         if (acks.includes(item.id)) pend = null;                                              // acknowledged: never re-arm
         else if (!(pend && pend.event === item.id) && !(pend && pend.expires > now && pend.kind === 'live' && item.kind !== 'live')) {
           pend = { id: rid(), event: item.id, kind: item.kind, episode: item.episode, payload: { title: item.title, body: item.body, level: item.level, url: '/#watch', link: item.link },
-            start: now, expires: item.expires, next: now + OWNER_REPEAT_MS, n: 1 };
+            start: now, expires: item.expires, next: now + OWNER_REPEAT_MS, n: 1, rid: att };      // rid: reminder receipts count per reminder number
           puts[this.k('pending')] = pend;
         }
         if (pend && pend.event !== item.id) pend = null;
@@ -1333,7 +1441,7 @@ export class Watcher {
       // V4.3 (R4-6): EVERY owner send registers its receipt id (tests, info and alerts alike), whether or not it repeats.
       if (sub && sub.owner) {
         const rids = (await t.get(this.k('rids'))) || [];
-        rids.unshift({ rid: att, eid: item.id, sentAt: now, kind: item.kind, test: item.kind === 'test' || !!item.killExempt });
+        rids.unshift({ rid: att, eid: item.eid || item.id, sentAt: now, kind: item.kind, test: item.kind === 'test' || !!item.killExempt, probe: item.probe || null });
         puts[this.k('rids')] = rids.slice(0, KEEP_RECEIPTS);
       }
       // Queue age at claim (R4-3 metric): how long the item waited between being queued and this send starting.
@@ -1377,14 +1485,17 @@ export class Watcher {
     });
   }
   payloadFor(item, tg, pend) {
-    const p = { title: item.title, body: item.body, level: item.level, url: item.url || '/#watch', link: item.link, tag: item.id, eid: item.id, exp: item.expires };
+    const p = { title: item.title, body: item.body, level: item.level, url: item.url || '/#watch', link: item.link, tag: item.eid || item.id, eid: item.eid || item.id, exp: item.expires };
+    // Staging test probes (test plan only): a resend under an already-shown event id, or a payload already past its
+    // expiry, to exercise the PHONE's duplicate and expiry checks. The phone shows a visible "blocked" notice for them.
+    if (item.probe) { p.probe = item.probe; if (item.probe === 'expired') p.exp = Date.now() - 5000; }
     const cfg = this.cfg();                                                       // R4-7: callbacks use the configured origin only
     if (tg.sub && tg.sub.owner && cfg.receiptUrl) Object.assign(p, { rcpt: cfg.receiptUrl, rid: tg.att });
     if (tg.sub && tg.sub.owner && pend && cfg.ackUrl) Object.assign(p, { owner: true, ack: cfg.ackUrl, ackId: pend.id, rep: 1, body: (item.body || '') + ' · Tap to stop' });
     return p;
   }
   repeatPayload(pend) {        // event id + repeat ordinal + the event's own absolute expiry (never extended)
-    return { ...pend.payload, owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
+    return { ...pend.payload, ...(pend.rid && this.cfg().receiptUrl ? { rcpt: this.cfg().receiptUrl, rid: pend.rid } : {}), owner: true, ack: this.cfg().ackUrl, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
       body: `(${pend.n}) ` + (pend.payload.body || '') + ' · Tap to stop' };
   }
   // One provider request with a deadline. status 0 = thrown or timed out (acceptance unknown).
