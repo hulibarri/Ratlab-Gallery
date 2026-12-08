@@ -18,6 +18,8 @@ Push the reviewed commit to branch `staging-deploy-discord-observe`. The staging
 3. deploys with `DISCORD_SOURCE=discord`, `DISPATCH_ENABLED=0` (a policy test fails if that branch could ever turn
    alerts on).
 Going back to the synthetic source = push to `staging-deploy` again.
+Owner alerts from real Discord (after observation looks right and with approval) = push to
+`staging-deploy-discord-owner-alerts` (Discord source, `DISPATCH_ENABLED=1`, delivery mode still owner-only).
 
 ## Vincent's part (about 10 minutes, iPhone Safari works)
 1. Create the bot and copy its token: worker/docs/DISCORD_SETUP.md steps 1-3.
