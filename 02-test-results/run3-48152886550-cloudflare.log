@@ -1,0 +1,213 @@
+﻿2026-12-08T20:21:55.9064779Z Current runner version: '2.338.2'
+2026-12-08T20:21:55.9093465Z ##[group]Runner Image Provisioner
+2026-12-08T20:21:55.9094467Z Hosted Compute Agent
+2026-12-08T20:21:55.9095107Z Version: 20261111.635
+2026-12-08T20:21:55.9095809Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T20:21:55.9096654Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T20:21:55.9097645Z Worker ID: {851bac3f-1042-4ca9-98ed-19f8988c80d6}
+2026-12-08T20:21:55.9098532Z Region: northcentralus
+2026-12-08T20:21:55.9099167Z Cloud: Azure
+2026-12-08T20:21:55.9099766Z ##[endgroup]
+2026-12-08T20:21:55.9101248Z ##[group]Operating System
+2026-12-08T20:21:55.9101985Z Ubuntu
+2026-12-08T20:21:55.9102634Z 26.04.1
+2026-12-08T20:21:55.9103209Z LTS
+2026-12-08T20:21:55.9103790Z ##[endgroup]
+2026-12-08T20:21:55.9104468Z ##[group]Runner Image
+2026-12-08T20:21:55.9105178Z Image: ubuntu-26.04
+2026-12-08T20:21:55.9106215Z Version: 20261129.15.1
+2026-12-08T20:21:55.9107859Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T20:21:55.9109498Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T20:21:55.9110509Z ##[endgroup]
+2026-12-08T20:21:55.9111749Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T20:21:55.9114029Z Contents: read
+2026-12-08T20:21:55.9114772Z Metadata: read
+2026-12-08T20:21:55.9115379Z ##[endgroup]
+2026-12-08T20:21:55.9117764Z Secret source: Actions
+2026-12-08T20:21:55.9118838Z Cache mode: write
+2026-12-08T20:21:55.9119828Z Prepare workflow directory
+2026-12-08T20:21:55.9820603Z Prepare all required actions
+2026-12-08T20:21:55.9924316Z Getting action download info
+2026-12-08T20:21:56.2322155Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T20:21:56.3908777Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T20:21:56.5876423Z Complete job name: cf-probe
+2026-12-08T20:21:56.6772534Z ##[group]Run actions/checkout@v4
+2026-12-08T20:21:56.6774394Z with:
+2026-12-08T20:21:56.6775212Z   repository: hulibarri/Ratlab-Gallery
+2026-12-08T20:21:56.6781618Z   token: ***
+2026-12-08T20:21:56.6782139Z   ssh-strict: true
+2026-12-08T20:21:56.6782635Z   ssh-user: git
+2026-12-08T20:21:56.6783118Z   persist-credentials: true
+2026-12-08T20:21:56.6783640Z   clean: true
+2026-12-08T20:21:56.6784118Z   sparse-checkout-cone-mode: true
+2026-12-08T20:21:56.6784675Z   fetch-depth: 1
+2026-12-08T20:21:56.6785135Z   fetch-tags: false
+2026-12-08T20:21:56.6785610Z   show-progress: true
+2026-12-08T20:21:56.6786094Z   lfs: false
+2026-12-08T20:21:56.6786531Z   submodules: false
+2026-12-08T20:21:56.6787012Z   set-safe-directory: true
+2026-12-08T20:21:56.6787795Z   allow-unsafe-pr-checkout: false
+2026-12-08T20:21:56.6788770Z env:
+2026-12-08T20:21:56.6789487Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-08T20:21:56.6790127Z   CLOUDFLARE_ACCOUNT_ID: ***
+2026-12-08T20:21:56.6790642Z ##[endgroup]
+2026-12-08T20:21:57.1533480Z Syncing repository: hulibarri/Ratlab-Gallery
+2026-12-08T20:21:57.1535320Z ##[group]Getting Git version info
+2026-12-08T20:21:57.1536140Z Working directory is '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-08T20:21:57.1537474Z [command]/usr/bin/git version
+2026-12-08T20:21:57.1892496Z git version 2.56.1
+2026-12-08T20:21:57.1923766Z ##[endgroup]
+2026-12-08T20:21:57.1931638Z Temporarily overriding HOME='/home/runner/work/_temp/0b0aeafd-5b4e-4bb8-8526-3bea5b2fa1d8' before making global git config changes
+2026-12-08T20:21:57.1933951Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T20:21:57.1937787Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-08T20:21:57.1994765Z Deleting the contents of '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-08T20:21:57.2003704Z ##[group]Initializing the repository
+2026-12-08T20:21:57.2004965Z [command]/usr/bin/git init /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-08T20:21:57.2360311Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T20:21:57.2362115Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T20:21:57.2363525Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T20:21:57.2364322Z hint: call:
+2026-12-08T20:21:57.2364898Z hint:
+2026-12-08T20:21:57.2365735Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T20:21:57.2366637Z hint:
+2026-12-08T20:21:57.2367538Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T20:21:57.2369034Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T20:21:57.2370216Z hint:
+2026-12-08T20:21:57.2371090Z hint: 	git branch -m <name>
+2026-12-08T20:21:57.2372066Z hint:
+2026-12-08T20:21:57.2373041Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T20:21:57.2375151Z Initialized empty Git repository in /home/runner/work/Ratlab-Gallery/Ratlab-Gallery/.git/
+2026-12-08T20:21:57.2387827Z [command]/usr/bin/git remote add origin https://github.com/hulibarri/Ratlab-Gallery
+2026-12-08T20:21:57.2459209Z ##[endgroup]
+2026-12-08T20:21:57.2460468Z ##[group]Disabling automatic garbage collection
+2026-12-08T20:21:57.2461826Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T20:21:57.2493423Z ##[endgroup]
+2026-12-08T20:21:57.2494909Z ##[group]Setting up auth
+2026-12-08T20:21:57.2500544Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T20:21:57.2537444Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T20:21:57.3160165Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T20:21:57.3196853Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T20:21:57.3494196Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T20:21:57.3532757Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T20:21:57.3835165Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T20:21:57.3878327Z ##[endgroup]
+2026-12-08T20:21:57.3879917Z ##[group]Fetching the repository
+2026-12-08T20:21:57.3889722Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +db7993ed27506f98f520944b36faa0eb8f04e472:refs/remotes/origin/sc-monitor-tests
+2026-12-08T20:21:57.7982351Z From https://github.com/hulibarri/Ratlab-Gallery
+2026-12-08T20:21:57.7983930Z  * [new ref]         db7993ed27506f98f520944b36faa0eb8f04e472 -> origin/sc-monitor-tests
+2026-12-08T20:21:57.7988093Z ##[endgroup]
+2026-12-08T20:21:57.7989574Z ##[group]Determining the checkout info
+2026-12-08T20:21:57.7991236Z ##[endgroup]
+2026-12-08T20:21:57.7996176Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T20:21:57.8049098Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T20:21:57.8082295Z ##[group]Checking out the ref
+2026-12-08T20:21:57.8086127Z [command]/usr/bin/git checkout --progress --force -B sc-monitor-tests refs/remotes/origin/sc-monitor-tests
+2026-12-08T20:21:57.8367198Z Switched to a new branch 'sc-monitor-tests'
+2026-12-08T20:21:57.8372688Z branch 'sc-monitor-tests' set up to track 'origin/sc-monitor-tests'.
+2026-12-08T20:21:57.8379530Z ##[endgroup]
+2026-12-08T20:21:57.8423810Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T20:21:57.8451423Z db7993ed27506f98f520944b36faa0eb8f04e472
+2026-12-08T20:21:57.8853092Z ##[group]Run actions/setup-node@v4
+2026-12-08T20:21:57.8854406Z with:
+2026-12-08T20:21:57.8855345Z   node-version: 22
+2026-12-08T20:21:57.8856622Z   always-auth: false
+2026-12-08T20:21:57.8857842Z   check-latest: false
+2026-12-08T20:21:57.8867823Z   token: ***
+2026-12-08T20:21:57.8868787Z env:
+2026-12-08T20:21:57.8870342Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-08T20:21:57.8871780Z   CLOUDFLARE_ACCOUNT_ID: ***
+2026-12-08T20:21:57.8872970Z ##[endgroup]
+2026-12-08T20:21:58.0506532Z (node:2390) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T20:21:58.0511960Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T20:21:58.0517211Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-08T20:21:58.0520559Z ##[group]Environment details
+2026-12-08T20:21:58.4055973Z node: v22.23.5
+2026-12-08T20:21:58.4058487Z npm: 10.9.9
+2026-12-08T20:21:58.4058934Z yarn: 1.22.22
+2026-12-08T20:21:58.4060297Z ##[endgroup]
+2026-12-08T20:21:58.4213371Z ##[group]Run test -n "$CLOUDFLARE_API_TOKEN" && echo "token present" || { echo "CLOUDFLARE_API_TOKEN missing"; exit 1; }
+2026-12-08T20:21:58.4214317Z [36;1mtest -n "$CLOUDFLARE_API_TOKEN" && echo "token present" || { echo "CLOUDFLARE_API_TOKEN missing"; exit 1; }[0m
+2026-12-08T20:21:58.4215124Z [36;1mtest -n "$CLOUDFLARE_ACCOUNT_ID" && echo "account id present" || { echo "CLOUDFLARE_ACCOUNT_ID missing"; exit 1; }[0m
+2026-12-08T20:21:58.4262784Z shell: /usr/bin/bash -e {0}
+2026-12-08T20:21:58.4263141Z env:
+2026-12-08T20:21:58.4263774Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-08T20:21:58.4264175Z   CLOUDFLARE_ACCOUNT_ID: ***
+2026-12-08T20:21:58.4264486Z ##[endgroup]
+2026-12-08T20:21:58.4355046Z token present
+2026-12-08T20:21:58.4355477Z account id present
+2026-12-08T20:21:58.4391129Z ##[group]Run npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+2026-12-08T20:21:58.4391692Z [36;1mnpx --yes wrangler@4 deploy 2>&1 | tee deploy.log[0m
+2026-12-08T20:21:58.4392349Z [36;1mURL=$(grep -oE 'https://ratlab-sc-probe\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)[0m
+2026-12-08T20:21:58.4392962Z [36;1mecho "URL=$URL" >> "$GITHUB_ENV"[0m
+2026-12-08T20:21:58.4393499Z [36;1mKEY=$(openssl rand -hex 16); echo "::add-mask::$KEY"; echo "KEY=$KEY" >> "$GITHUB_ENV"[0m
+2026-12-08T20:21:58.4394172Z [36;1mprintf '%s' "$KEY" | npx --yes wrangler@4 secret put PROBE_KEY --name ratlab-sc-probe[0m
+2026-12-08T20:21:58.4428257Z shell: /usr/bin/bash -e {0}
+2026-12-08T20:21:58.4428589Z env:
+2026-12-08T20:21:58.4429116Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-08T20:21:58.4429517Z   CLOUDFLARE_ACCOUNT_ID: ***
+2026-12-08T20:21:58.4429830Z ##[endgroup]
+2026-12-08T20:22:07.8998640Z npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-08T20:22:13.1763755Z 
+2026-12-08T20:22:13.1764805Z  ⛅️ wrangler 4.172.0
+2026-12-08T20:22:13.1765471Z ────────────────────
+2026-12-08T20:22:13.9140020Z Total Upload: 3.49 KiB / gzip: 1.76 KiB
+2026-12-08T20:22:14.5647198Z Uploaded ratlab-sc-probe (0.77 sec)
+2026-12-08T20:22:14.9988743Z Deployed ratlab-sc-probe triggers (0.43 sec)
+2026-12-08T20:22:14.9989381Z   https://ratlab-sc-probe.hulibarri.workers.dev
+2026-12-08T20:22:14.9998552Z Current Version ID: dd262842-60d9-44fb-a688-b4d3e3f53d99
+2026-12-08T20:22:15.0012745Z 
+2026-12-08T20:22:15.0014165Z Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+2026-12-08T20:22:16.6553102Z 
+2026-12-08T20:22:16.6563896Z  ⛅️ wrangler 4.172.0
+2026-12-08T20:22:16.6564740Z ────────────────────
+2026-12-08T20:22:16.7040320Z 🌀 Creating the secret for the Worker "ratlab-sc-probe"
+2026-12-08T20:22:17.1118096Z ✨ Success! Uploaded secret PROBE_KEY
+2026-12-08T20:22:17.2003289Z ##[group]Run test -n "$URL" || { echo "no workers.dev URL found"; exit 1; }
+2026-12-08T20:22:17.2003870Z [36;1mtest -n "$URL" || { echo "no workers.dev URL found"; exit 1; }[0m
+2026-12-08T20:22:17.2004268Z [36;1mfor i in 1 2 3 4 5 6; do[0m
+2026-12-08T20:22:17.2004692Z [36;1m  CODE=$(curl -s -o result.json -w '%{http_code}' -H "x-probe-key: $KEY" "$URL/")[0m
+2026-12-08T20:22:17.2005415Z [36;1m  if [ "$CODE" = "200" ]; then break; fi[0m
+2026-12-08T20:22:17.2005805Z [36;1m  echo "worker not ready ($CODE), waiting"; sleep 10[0m
+2026-12-08T20:22:17.2006146Z [36;1mdone[0m
+2026-12-08T20:22:17.2006412Z [36;1mecho "CFPROBE $(cat result.json)"[0m
+2026-12-08T20:22:17.2048603Z shell: /usr/bin/bash -e {0}
+2026-12-08T20:22:17.2048896Z env:
+2026-12-08T20:22:17.2049439Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-08T20:22:17.2049803Z   CLOUDFLARE_ACCOUNT_ID: ***
+2026-12-08T20:22:17.2050154Z   URL: https://ratlab-sc-probe.hulibarri.workers.dev
+2026-12-08T20:22:17.2050585Z   KEY: ***
+2026-12-08T20:22:17.2050864Z ##[endgroup]
+2026-12-08T20:22:17.4790086Z worker not ready (404), waiting
+2026-12-08T20:22:31.1316211Z CFPROBE {"at":"2026-12-08T20:22:27.766Z","colo":"BOS","results":[{"path":"/robots.txt","status":200,"ms":262,"server":"cloudflare","block":[],"products":null,"deniedRef":null},{"path":"/store/accessories/","status":403,"ms":74,"server":"cloudflare","block":["status 403","access-denied page"],"products":null,"deniedRef":"18&#46;9209c617&#46;1796761351&#46;aa83b6d1"}]}
+2026-12-08T20:22:31.1356122Z ##[group]Run npx --yes wrangler@4 delete --name ratlab-sc-probe --force || echo "DELETE FAILED - remove ratlab-sc-probe in the Cloudflare dashboard"
+2026-12-08T20:22:31.1357206Z [36;1mnpx --yes wrangler@4 delete --name ratlab-sc-probe --force || echo "DELETE FAILED - remove ratlab-sc-probe in the Cloudflare dashboard"[0m
+2026-12-08T20:22:31.1396656Z shell: /usr/bin/bash -e {0}
+2026-12-08T20:22:31.1396954Z env:
+2026-12-08T20:22:31.1397694Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-08T20:22:31.1398061Z   CLOUDFLARE_ACCOUNT_ID: ***
+2026-12-08T20:22:31.1398418Z   URL: https://ratlab-sc-probe.hulibarri.workers.dev
+2026-12-08T20:22:31.1398843Z   KEY: ***
+2026-12-08T20:22:31.1399074Z ##[endgroup]
+2026-12-08T20:22:32.7435067Z 
+2026-12-08T20:22:32.7436503Z  ⛅️ wrangler 4.172.0
+2026-12-08T20:22:32.7438005Z ────────────────────
+2026-12-08T20:22:33.5145847Z Successfully deleted ratlab-sc-probe
+2026-12-08T20:22:33.5808535Z Post job cleanup.
+2026-12-08T20:22:33.7087528Z (node:2580) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T20:22:33.7088500Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T20:22:33.7343954Z Post job cleanup.
+2026-12-08T20:22:33.8298887Z [command]/usr/bin/git version
+2026-12-08T20:22:33.8338829Z git version 2.56.1
+2026-12-08T20:22:33.8376724Z Temporarily overriding HOME='/home/runner/work/_temp/9c83c62e-9a34-482e-bc38-d4f764cf989f' before making global git config changes
+2026-12-08T20:22:33.8378631Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T20:22:33.8381895Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-08T20:22:33.8426674Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T20:22:33.8466040Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T20:22:33.8812385Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T20:22:33.8871383Z http.https://github.com/.extraheader
+2026-12-08T20:22:33.8893585Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T20:22:33.8931174Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T20:22:33.9368868Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T20:22:33.9422234Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T20:22:33.9924385Z Cleaning up orphan processes
+2026-12-08T20:22:34.0374866Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
