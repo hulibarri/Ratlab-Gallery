@@ -1,0 +1,145 @@
+name: Staging - deploy Drop Watch (owner only)
+# ONE manual run publishes the isolated staging copy: the watcher "ratlab-drop-watch-staging" (staging-api.ratlabgolf.com,
+# its own storage, VAPID keys and devices) and the site "ratlab-gallery-staging" (https://ratlab-gallery-staging.pages.dev).
+# It never deploys the production worker or the live Gallery, and staging can only ever alert the owner's own devices.
+#
+# Start it from the GitHub app or github.com on an iPhone: Actions > this workflow > Run workflow > choose the branch.
+# Starting a run IS the deploy approval, so only the owner should start it.
+#
+# Secrets (repository or "staging" environment):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   already used by the existing workflows
+#   STAGING_OWNER_PASSWORD                         optional; when absent the existing OWNER_PASSWORD signs in to staging too
+#   STAGING_DISCORD_TOKEN, STAGING_DISCORD_CHANNEL_ID   optional: the authorized BOT. Absent => the synthetic test source
+#   STAGING_BACKUP_KEY                             optional (backup/restore drill only)
+# The production/personal DISCORD_TOKEN is never used here.
+on:
+  workflow_dispatch:
+    inputs:
+      sending:
+        description: 'test-only = only the "Send owner test" button sends (start here). owner-alerts = detected releases also alert your own devices.'
+        type: choice
+        options: [test-only, owner-alerts]
+        default: test-only
+      commit:
+        description: 'Optional: full commit SHA to double-check (leave empty to use the tip of the chosen branch)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: staging
+  cancel-in-progress: false
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 40
+    steps:
+      - name: Check the request
+        env:
+          WANT: ${{ inputs.commit }}
+        run: '[ -z "$WANT" ] || [ "$WANT" = "$GITHUB_SHA" ] || { echo "Requested commit $WANT is not the tip of the chosen branch ($GITHUB_SHA)"; exit 1; }'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: Full test suite (with dependencies, real workerd runtime and load test)
+        working-directory: worker
+        run: |
+          npm ci
+          node test/run-all.mjs --with-load
+
+      - name: Choose staging settings
+        id: cfg
+        env:
+          SENDING: ${{ inputs.sending }}
+          HAS_BOT: ${{ secrets.STAGING_DISCORD_TOKEN != '' && secrets.STAGING_DISCORD_CHANNEL_ID != '' }}
+          HAS_PW: ${{ secrets.STAGING_OWNER_PASSWORD != '' || secrets.OWNER_PASSWORD != '' }}
+        run: |
+          [ "$HAS_PW" = "true" ] || { echo "::error::No owner password secret (STAGING_OWNER_PASSWORD or OWNER_PASSWORD)."; exit 1; }
+          if [ "$SENDING" = "owner-alerts" ]; then echo "dispatch=1" >> "$GITHUB_OUTPUT"; else echo "dispatch=0" >> "$GITHUB_OUTPUT"; fi
+          if [ "$HAS_BOT" = "true" ]; then echo "source=discord" >> "$GITHUB_OUTPUT"; else echo "source=synthetic" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Deploy the staging watcher
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx --yes wrangler@4 deploy --env staging
+          --var BUILD_COMMIT:${{ github.sha }}
+          --var DISPATCH_ENABLED:${{ steps.cfg.outputs.dispatch }}
+          --var DISCORD_SOURCE:${{ steps.cfg.outputs.source }}
+
+      - name: Store the staging secrets (never printed, never written to the repository)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PW: ${{ secrets.STAGING_OWNER_PASSWORD || secrets.OWNER_PASSWORD }}
+          BOT: ${{ secrets.STAGING_DISCORD_TOKEN }}
+          CHAN: ${{ secrets.STAGING_DISCORD_CHANNEL_ID }}
+          BKEY: ${{ secrets.STAGING_BACKUP_KEY }}
+          SOURCE: ${{ steps.cfg.outputs.source }}
+        run: |
+          f="$RUNNER_TEMP/staging-secrets.json"; umask 077
+          node -e 'const e=process.env,o={OWNER_PASSWORD:e.PW}; if(e.SOURCE==="discord"){o.DISCORD_TOKEN=e.BOT;o.DISCORD_CHANNEL_ID=e.CHAN;} if(e.BKEY)o.BACKUP_KEY=e.BKEY; require("fs").writeFileSync(process.argv[1],JSON.stringify(o))' "$f"
+          npx --yes wrangler@4 secret bulk "$f" --env staging
+          rm -f "$f"
+
+      - name: Assemble the staging site (no production proxy)
+        run: |
+          mkdir -p _site
+          cp -r index.html search.js sw.js manifest.webmanifest manifest-staging.webmanifest apple-touch-icon.png favicon.png favicon.ico icon-512.png brand art icons data photos thumbs _site/
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > _site/_headers
+          test -s _site/manifest-staging.webmanifest
+          node -e 'const m=JSON.parse(require("fs").readFileSync("_site/manifest-staging.webmanifest","utf8")); if(m.name!=="RatLab STAGING"||m.id!=="/?app=staging") process.exit(1)'
+          grep -q "manifest-staging.webmanifest" _site/index.html
+          grep -q "staging-api.ratlabgolf.com" _site/index.html
+          [ ! -e _site/functions ]
+
+      - name: Create the staging site project (first run only)
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages project create ratlab-gallery-staging --production-branch=main
+
+      - name: Publish the staging site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy _site --project-name=ratlab-gallery-staging --branch=main --commit-hash=${{ github.sha }} --commit-dirty=true
+
+      - name: Verify over HTTPS (site, manifest, API, CORS, separate push keys)
+        run: |
+          SITE=https://ratlab-gallery-staging.pages.dev API=https://staging-api.ratlabgolf.com
+          ok=0
+          for i in $(seq 1 40); do
+            m=$(curl -fsS "$SITE/manifest-staging.webmanifest" 2>/dev/null) && k=$(curl -fsS "$API/vapid" 2>/dev/null) && ok=1 && break
+            echo "waiting for HTTPS (try $i/40)"; sleep 15
+          done
+          [ "$ok" = 1 ] || { echo "::error::Staging site or API did not answer over HTTPS within 10 minutes"; exit 1; }
+          echo "$m" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=JSON.parse(s); if(m.name!=="RatLab STAGING"||m.id!=="/?app=staging"){console.log("bad manifest");process.exit(1)} console.log("manifest OK")})'
+          curl -fsS "$SITE/" | grep -q "manifest-staging.webmanifest" && echo "site OK"
+          acao=$(curl -fsS -o /dev/null -D - -X OPTIONS -H "Origin: $SITE" "$API/feed" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
+          [ "$acao" = "$SITE" ] || { echo "::error::Staging API does not allow $SITE (got '$acao')"; exit 1; }; echo "CORS OK"
+          sk=$(echo "$k" | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).key')
+          pk=$(curl -fsS https://api.ratlabgolf.com/vapid 2>/dev/null | node -pe 'try{JSON.parse(require("fs").readFileSync(0,"utf8")).key}catch(e){""}' || true)
+          [ -n "$sk" ] && [ "$sk" != "$pk" ] || { echo "::error::Staging push key missing or equal to production"; exit 1; }; echo "separate push keys OK"
+          if curl -fsS "https://staging.ratlabgolf.com/manifest-staging.webmanifest" >/dev/null 2>&1; then echo "custom domain staging.ratlabgolf.com also answers"; else echo "custom domain not attached (optional)"; fi
+
+      - name: Summary
+        env:
+          DISPATCH: ${{ steps.cfg.outputs.dispatch }}
+          SOURCE: ${{ steps.cfg.outputs.source }}
+        run: |
+          {
+            echo "## Staging is up"
+            echo "Open on your iPhone in Safari: **https://ratlab-gallery-staging.pages.dev**, then Share > Add to Home Screen (it is named *RatLab STAGING*)."
+            echo ""
+            echo "- Sending: $([ "$DISPATCH" = 1 ] && echo 'owner alerts ON (your own devices only)' || echo 'owner test button only')"
+            echo "- Release source: $([ "$SOURCE" = discord ] && echo 'Discord bot' || echo 'synthetic test releases (no Discord needed)')"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Production was not touched."
+          } >> "$GITHUB_STEP_SUMMARY"
