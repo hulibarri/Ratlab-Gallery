@@ -4,6 +4,12 @@
 Prepared Dec 8, 2026 for independent review. Nothing was purchased, signed up for or deployed. No proxy was used.
 No request in this round went to scottycameron.com.
 
+## Proxy routing within the stated authorization (see 06-AUTHORIZED-PROXY-EVALUATION.md)
+The owner confirms the authorization covers proxy-based access. The home test shows the edge denies an honestly identified
+plain-HTTP client even on a residential network. A proxy only changes the network, so honest HTTP polling through any
+proxy is expected to be denied as well. The one open case is a stock headless browser on a residential or ISP route.
+A free home test decides it. If it passes, a fully hosted design (cloud VM + one static ISP proxy) costs about $25 to $70 a month.
+
 ## Update after the home-connection test (see 05-HOME-CONNECTION-TEST.md)
 An ordinary home connection was also denied (robots.txt 200, /store/accessories/ 403 "Access Denied"). The edge refuses
 automated, honestly identified clients on every network tested, so recommendation 3 below no longer holds.
@@ -40,6 +46,7 @@ getting past the edge denial by changing networks to ones the edge doesn't scree
 - `03-ROUTING-VS-CIRCUMVENTION.md`: the line between legitimate routing and getting around a denial, applied to each category.
 - `04-ARCHITECTURE-AND-COSTS.md`: the proposed device + Cloudflare design, shared delivery, duplicate prevention and monthly cost.
 - `05-HOME-CONNECTION-TEST.md`: the home-connection result and what it changes.
+- `06-AUTHORIZED-PROXY-EVALUATION.md`: proxy routing within the stated authorization, the open case, hosted design, costs, concerns.
 - `poc/`: isolated proof of concept (detector, breaker, merger), with 11 offline tests on **synthetic** fixtures.
   It runs against no live site, because no authorized method can currently reach the catalog.
 - `../README.md`, `../02-test-results/`: round 1 (the measured Azure and Cloudflare denials, logs, harness).
