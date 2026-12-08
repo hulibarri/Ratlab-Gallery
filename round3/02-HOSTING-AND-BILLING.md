@@ -30,14 +30,14 @@ GCP and Azure stop/deallocate behaviour is from their standard docs and was not 
 
 `node round3/schedule/cost.mjs` gives a month of running hours on the Pacific clock (January 2027) and applies each host's billing rule:
 
-| Schedule | h/mo | Fly.io 2 GB | AWS t4g.small | DigitalOcean 2 GB | Hetzner CPX11 (US) | Hetzner CX23 (EU) |
-|---|---|---|---|---|---|---|
-| A. Tue 8:15 to 9:45 | 6.7 | $0.42 | $0.79 | $0.30 | $0.28 | $0.12 |
-| B. Mon and Tue 8:15 to 9:45 | 13.3 | $0.54 | $0.93 | $0.42 | $0.60 | $0.22 |
-| **C. Mon to Thu 8:15 to 9:45** | **26.7** | **$0.79** | **$1.22** | **$0.66** | **$1.09** | **$0.39** |
-| D. Mon to Fri 7:00 to 11:00 | 87.5 | $1.90 | $2.55 | $1.74 | $2.77 | $0.95 |
-| E. Mon to Fri 6:00 to 18:00 | 255.5 | $4.99 | $6.21 | $4.74 | $8.25 | $2.77 |
-| F. 24/7 | 744 | $13.65 | $16.22 | $13.29 | $19.43 | $6.47 |
+| Schedule | h/mo | Fly 2 GB | **Fly 4 GB** | AWS t4g.small 2 GB | AWS t4g.medium 4 GB | DO 2 GB | Hetzner CPX11 US 2 GB | Hetzner CX23 EU 4 GB |
+|---|---|---|---|---|---|---|---|---|
+| A. Tue 8:15 to 9:45 | 6.7 | $0.42 | $0.53 | $0.79 | $0.90 | $0.30 | $0.28 | $0.12 |
+| B. Mon and Tue 8:15 to 9:45 | 13.3 | $0.54 | $0.76 | $0.93 | $1.15 | $0.42 | $0.60 | $0.22 |
+| **C. Mon to Thu 8:15 to 9:45** | **26.7** | $0.79 | **$1.23** | $1.22 | $1.67 | $0.66 | $1.09 | $0.39 |
+| D. Mon to Fri 7:00 to 11:00 | 87.5 | $1.90 | $3.34 | $2.55 | $4.02 | $1.74 | $2.77 | $0.95 |
+| E. Mon to Fri 6:00 to 18:00 | 255.5 | $4.99 | $9.19 | $6.21 | $10.50 | $4.74 | $8.25 | $2.77 |
+| F. 24/7 | 744 | $13.65 | $25.88 | $16.22 | $28.72 | $13.29 | $19.43 | $6.47 |
 
 What is included:
 * stopped-disk or snapshot storage;
@@ -52,12 +52,15 @@ What is not included:
 
 ## Choices that matter more than the price
 
-* **Every option on the recommended schedule costs under $1.25 a month.** Price does not decide this; simplicity and start-up speed do.
+* **Every option on the recommended schedule costs under $1.70 a month, even with 4 GB.** Price does not decide this; simplicity and start-up speed do.
 * **Stop/start hosts (Fly.io, AWS, GCP, Azure deallocate)** keep the machine. No rebuild, no image drift and no snapshot restore each morning. Hetzner and DigitalOcean must delete and recreate a server around 18 times a month. That works through their API, but it is more moving parts and about a minute more start-up, and a failed create on a drop morning is a missed drop.
 * **Fly.io starts in under a second from stopped.** That is the only host fast enough for the Discord wake (doc 03) to matter.
 * **Network:** each host egresses from its own datacenter range. Round 2 measured only Azure (GitHub runner) with the headed browser. The block was per client, so another host is expected to behave the same, but this is **not yet measured**. The first step on any chosen host is one approved headed load of `/store/accessories/` that stops at any denial.
 * **Hetzner US** (CPX11) showed "currently unavailable" on the plan page when fetched. Its cheap CX23 is EU-only; that is fine for latency, since Akamai serves from a nearby edge.
 
-## Resources
+## Resources (measured in the soak)
 
-Sized from the soak (see `round2/12-CALIBRATION-AND-SOAK.md`): 2 GB RAM and 1 to 2 shared vCPUs are enough for one headed Chromium tab with images blocked. 1 GB plans are not recommended; Chromium with xvfb leaves too little headroom.
+* During the 30-minute soak, Chromium plus Node used **1.62 to 1.72 GB of summed RSS** on a 16 GB runner. Summed RSS over-counts pages shared between Chromium processes, and Chromium uses more when memory is plentiful, so the real need is lower.
+* That was not measured on a 2 GB machine. Plan on **4 GB**, which adds about $0.45 a month on schedule C, or prove 2 GB in the first host test.
+* CPU stayed at 10 to 36% (summed per-process average on 4 cores), and the load average stayed under 1.1.
+* One or two shared vCPUs are enough.

@@ -1,12 +1,12 @@
 // Direct inventory signal (proof of concept, v2 after GPT review).
-// - "available" means a product shows an enabled Add To Cart control on the catalog page (parseTiles). A new product
+// - "available" means a product shows an enabled Add To Cart or Select Size/Weight control on the catalog page (parseTilesV2 on live markup). A new product
 //   that is only listed (coming soon, drawing entry, disabled, unknown) raises a 'listed' event, never a LIVE.
 // - A product moving from listed to available raises 'available'. That is the drop signal.
 // - A product that stops being available (sold out, disabled, removed) raises 'unavailable', which closes it in the
 //   merger so a later restock is a new release. Never an alert by itself.
 // - Any block opens the breaker: one health event, no further requests until the owner resets it. No identity,
 //   address or client changes to get past a denial.
-import { parseCatalog, parseTiles, blockSignal } from '../../probe/parse.mjs';
+import { parseCatalog, parseTilesAuto as parseTiles, blockSignal } from '../../probe/parse.mjs';
 
 export class InventoryWatch {
   constructor({ pages, fetchPage, now = () => Date.now(), onEvent }) {

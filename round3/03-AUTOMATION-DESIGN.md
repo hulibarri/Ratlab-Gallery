@@ -25,7 +25,7 @@ Nothing here is deployed or purchased. Code: `round3/schedule/schedule.mjs` (sch
 5. **9:50 PT:** `decide() = stop`, and the Fly API `stop` is called. Compute billing ends, and only the root filesystem is billed.
 6. **Two fuses against a runaway bill:**
    * The Machine also shuts itself down at window end + 15 min, even if the orchestrator is down.
-   * The orchestrator refuses to start once the month's running hours reach the cap (default 40 h, about $1.20 on Fly).
+   * The orchestrator refuses to start once the month's running hours reach the cap (default 40 h, about $1.70 on a 4 GB Fly Machine).
 
 ## Pacific time, DST, holidays, changes
 

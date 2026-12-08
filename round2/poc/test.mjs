@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { InventoryWatch } from './inventory-watch.mjs';
 import { AlertMerger } from './alert-merge.mjs';
 import { catalogPage, BEFORE, DROP, withState, ACCESS_DENIED } from './fixtures/make.mjs';
-import { parseTiles } from '../../probe/parse.mjs';
+import { parseTiles, parseTilesV2 } from '../../probe/parse.mjs';
+import { readFileSync } from 'node:fs';
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('ok', name); };
 const P = '/store/accessories/';
 const scripted = pages => { let i = 0; return async () => pages[Math.min(i++, pages.length - 1)]; };
@@ -180,5 +181,40 @@ await t('end to end: available -> one push, Discord echo suppressed', async () =
     onEvent: e => e.type === 'inventory' && m.signal({ source: 'direct', level: e.level, productIds: e.productIds, at: e.at }) });
   await w.tick(); await w.tick(); await m.signal({ source: 'discord', level: 'live', at: 60e3 });
   assert.equal(s.sent.length, 1); assert.equal(s.sent[0].source, 'direct');
+});
+
+// ---- live markup (run 48169736289, Dec 8 2026; images and page tokens stripped) ----
+const LIVE = JSON.parse(readFileSync(new URL('./fixtures/live-2026-12-08.json', import.meta.url))).pages;
+const livePage = arts => ({ status: 200, html: `<html><body><p>Showing ${arts.length} results</p>${arts.join('\n')}</body></html>` });
+await t('live markup: all 77 tiles parse, none unknown, matching the page counts', () => {
+  const want = { '/store/accessories/': [31, 30, 1], '/store/gallery-putters/': [3, 0, 3], '/store/apparel/': [43, 42, 1] };
+  for (const [pg, [total, avail, sold]] of Object.entries(want)) {
+    const r = parseTilesV2(LIVE[pg].join(''));
+    assert.equal(r.length, total, pg);
+    assert.equal(r.filter(x => x.state === 'available').length, avail, pg);
+    assert.equal(r.filter(x => x.state === 'sold-out').length, sold, pg);
+    assert.equal(r.filter(x => x.state === 'unknown').length, 0, pg);
+    assert.ok(r.every(x => x.id && x.slug && x.price), pg);
+  }
+});
+const toAvailable = a => a.replace(/<a class="disAddtoCardBtn"([^>]*?)href="javascript:void\(0\)" id="AddToCartSimple-(\d+)"([^>]*?) style="display: none;">SOLD OUT<\/a>/,
+  (_, x, id, y) => `<a class=""${x}href="/store/scottyproduct/addtocartplp/?productId=${id}" id="AddToCartSimple-${id}"${y}>Add To Cart</a>`).replace('tocart disAddtoCardDiv', 'tocart');
+await t('live markup: a sold-out putter switching to Add To Cart raises available', async () => {
+  const before = LIVE['/store/gallery-putters/'], after = [toAvailable(before[0]), ...before.slice(1)];
+  assert.notEqual(after[0], before[0]);
+  const w = new InventoryWatch({ pages: ['/store/gallery-putters/'], fetchPage: scripted([livePage(before), livePage(after)]) });
+  await w.tick(); const { events } = await w.tick();
+  assert.equal(events.length, 1); assert.equal(events[0].level, 'available'); assert.deepEqual(events[0].productIds, ['23220']);
+});
+await t('live markup: a new Club Cameron-style accessory tile appearing with Add To Cart raises available', async () => {
+  const base = LIVE['/store/accessories/'];
+  const neu = base[0].replaceAll('23143', '29999').replace(/cookie-cutter-scotty-dog-ornament-scotty-blue/g, 'club-cameron-test-headcover');
+  const w = new InventoryWatch({ pages: ['/store/accessories/'], fetchPage: scripted([livePage(base), livePage([neu, ...base])]) });
+  await w.tick(); const { events } = await w.tick();
+  assert.equal(events[0].level, 'available'); assert.deepEqual(events[0].productIds, ['29999']);
+});
+await t('live markup: an unchanged page raises nothing', async () => {
+  const w = new InventoryWatch({ pages: ['/store/apparel/'], fetchPage: scripted([livePage(LIVE['/store/apparel/'])]) });
+  await w.tick(); assert.equal((await w.tick()).events.length, 0);
 });
 console.log(`\n${n} passed`);

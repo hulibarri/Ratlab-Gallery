@@ -105,3 +105,6 @@ export function parseTilesV2(html) {
   }
   return out;
 }
+
+// Live pages use the article markup (v2); the synthetic round-2 fixtures use the older generic pattern (v1).
+export const parseTilesAuto = html => (/id=["']productTile-\d+/i.test(html) ? parseTilesV2(html) : parseTiles(html));

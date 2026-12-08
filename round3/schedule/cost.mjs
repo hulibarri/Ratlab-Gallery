@@ -18,7 +18,9 @@ export const SCHEDULES = {
 const EUR = 1.08;
 export const HOSTS = {
   'Fly.io shared-cpu-2x 2GB (stop/start)':   { perHour: 13.39 / 730, idle: 2 * 0.15, startSec: 1 },
+  'Fly.io shared-cpu-2x 4GB (stop/start)':   { perHour: (13.39 + 2 * 6) / 730, idle: 2 * 0.15, startSec: 1 },
   'AWS t4g.small + 8GB gp3 (stop/start)':    { perHour: 0.0168 + 0.005, idle: 8 * 0.08, startSec: 45 },
+  'AWS t4g.medium 4GB + 8GB gp3 (stop/start)': { perHour: 0.0336 + 0.005, idle: 8 * 0.08, startSec: 45 },
   'DigitalOcean 2GB (destroy/recreate)':     { perHour: 12 / 672, idle: 3 * 0.06, startSec: 60, minSec: 60 },
   'Hetzner CPX11 US (destroy/recreate)':     { perHour: 0.0288 * EUR, idle: 3 * 0.011 * EUR, startSec: 60, roundUpHour: true, cap: 17.99 * EUR },
   'Hetzner CX23 EU (destroy/recreate)':      { perHour: 0.0096 * EUR, idle: 3 * 0.011 * EUR, startSec: 60, roundUpHour: true, cap: 5.99 * EUR },
