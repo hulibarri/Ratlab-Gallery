@@ -42,18 +42,19 @@ jobs:
           echo "::add-mask::$SK"; echo "::add-mask::$OK"
           echo "SIGNAL_KEY=$SK" >> "$GITHUB_ENV"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"
           # The token was piped in from Windows: strip CR/LF and stray spaces (value never printed).
-          if [ -n "$FLY_API_TOKEN" ]; then FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_API_TOKEN=$FT" >> "$GITHUB_ENV"; echo "fly token present (${#FT} chars, prefix ${FT:0:5})"; else echo "fly token not set yet: orchestrator deploys, Fly steps skipped"; fi
+          if [ -n "$FLY_API_TOKEN" ]; then FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"; echo "fly token present (${#FT} chars, prefix ${FT:0:5})"; else echo "fly token not set yet: orchestrator deploys, Fly steps skipped"; fi
       - name: Deploy orchestrator Worker
         working-directory: sc-orchestrator
         run: |
           npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
           printf '%s' "$SIGNAL_KEY" | npx --yes wrangler@4 secret put SIGNAL_KEY
           printf '%s' "$ORCH_KEY" | npx --yes wrangler@4 secret put ORCH_KEY
-          if [ -n "$FLY_API_TOKEN" ]; then printf '%s' "$FLY_API_TOKEN" | npx --yes wrangler@4 secret put FLY_API_TOKEN; fi
+          if [ -n "$FLY_TOKEN" ]; then printf '%s' "$FLY_TOKEN" | npx --yes wrangler@4 secret put FLY_API_TOKEN; fi
       - name: Point the Fly monitor at the orchestrator (build image, set secret, create or update the stopped Machine)
         if: env.FLY_API_TOKEN != ''
         working-directory: fly-monitor
         run: |
+          export FLY_API_TOKEN="$FLY_TOKEN"
           curl -fsSL https://fly.io/install.sh | sh
           export PATH="$HOME/.fly/bin:$PATH"
           APP=ratlab-sc-monitor
