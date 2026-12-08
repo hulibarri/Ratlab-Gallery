@@ -33,9 +33,11 @@ export function rig({ chans = [{ id: 'main', name: 'chat', mode: 'chat' }], env 
   const w = Object.create(Watcher.prototype); w.s = s; w.state = { storage: s };
   w.env = { DISCORD_TOKEN: 'fixture', DISCORD_CHANNEL_ID: 'main', DISCORD_AUTH_MODE: 'bot', ...env };
   w.channels = async () => chans.map(c => ({ guild: 'g', ...c }));
-  const discord = {}, calls = [], pushes = [], pushStatus = [], egress = [], payloads = [];
+  const discord = {}, calls = [], pushes = [], pushStatus = [], egress = [], payloads = []; let pushHang = false;
   const fakeDiscord = async path => {
     calls.push(path);
+    if (path === '/users/@me') return { ok: true, status: 200, json: async () => ({ id: 'bot', username: 'RatLab Bot' }) };
+    if (discord.hang) return new Promise(() => {});                                   // Discord never answers
     const id = path.match(/channels\/([^/?]+)/)[1], src = discord[id];
     if (typeof src === 'number') return { ok: false, status: src, json: async () => ({ retry_after: 2 }) };
     const all = (src || []).slice().sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
@@ -48,6 +50,7 @@ export function rig({ chans = [{ id: 'main', name: 'chat', mode: 'chat' }], env 
   w.fetchImpl = async (url, init = {}) => {
     egress.push({ url: String(url), host: String(url).split('/')[2] });
     if (String(url).startsWith('https://discord.com/api/v10')) return fakeDiscord(String(url).slice('https://discord.com/api/v10'.length));
+    if (pushHang && PUSH_HOST(String(url).split('/')[2])) { pushes.push({ url, st: 'hang' }); return new Promise((_, rej) => { if (init.signal) init.signal.addEventListener('abort', () => rej(new Error('aborted'))); }); }
     let st = pushStatus.length ? pushStatus.shift() : 201;
     if (st === 'hang') { pushes.push({ url, st: 'hang' }); return new Promise((_, rej) => { if (init.signal) init.signal.addEventListener('abort', () => rej(new Error('aborted'))); }); }
     const ra = typeof st === 'object' ? st.retryAfter : null; if (typeof st === 'object') st = st.status;
@@ -56,7 +59,7 @@ export function rig({ chans = [{ id: 'main', name: 'chat', mode: 'chat' }], env 
   };
   const pf = w.payloadFor.bind(w); w.payloadFor = (...a) => { const p = pf(...a); payloads.push(p); return p; };
   const realNow = Date.now; Date.now = () => now;
-  return { w, data, discord, calls, pushes, pushStatus, egress, payloads, putLog, setNow: t => { now = t; }, now: () => now, restore: () => { Date.now = realNow; } };
+  return { w, data, discord, calls, pushes, pushStatus, egress, payloads, putLog, hangPushes: on => { pushHang = on; }, setNow: t => { now = t; }, now: () => now, restore: () => { Date.now = realNow; } };
 }
 export async function addSub(r, user, owner = false, host) {
   const sub = await realSub(host);

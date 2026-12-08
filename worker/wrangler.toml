@@ -1,5 +1,5 @@
 name = "ratlab-drop-watch"
-main = "src/index.js"
+main = "src/main.js"
 compatibility_date = "2025-11-01"
 workers_dev = true
 routes = [{ pattern = "api.ratlabgolf.com", custom_domain = true }]

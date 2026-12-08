@@ -680,14 +680,14 @@ export class Watcher {
       if (((await t.get(this.k('ingestSeq'))) || 0) !== ing.seq) return;
       let seq = (await t.get(this.k('seq'))) || 0, pollSeq = (await t.get(this.k('pollSeq'))) || 0;
       const puts = {};
-      const chunkOf = n => this.k('log:' + Math.floor(n / SHADOW_CHUNK));
+      const CH = this.chunk(), chunkOf = n => this.k('log:' + Math.floor(n / CH));
       for (const e of entries) {
         seq++; const key = chunkOf(seq);
         const chunk = puts[key] || (await t.get(key)) || [];
         chunk.push({ seq, ...e }); puts[key] = chunk;
       }
       pollSeq++;
-      const covKey = this.k('cov:' + Math.floor(pollSeq / SHADOW_CHUNK)), cov = (await t.get(covKey)) || [];
+      const covKey = this.k('cov:' + Math.floor(pollSeq / CH)), cov = (await t.get(covKey)) || [];
       cov.push({ pollSeq, at: now, firstSeq: seq - entries.length + 1, lastSeq: seq, channels: Object.fromEntries(Object.entries(ing.health).map(([id, h]) => [id, { name: h.name, ok: h.ok, status: h.status, error: h.error || '', read: h.read || 0, from: h.from || null, to: h.to || null }])) });
       puts[covKey] = cov;
       const l = (await t.get(this.k('live'))) || {};
@@ -700,15 +700,17 @@ export class Watcher {
     });
     return { wait: ing.wait };
   }
+  chunk() { return Number(this.env.SHADOW_CHUNK) || SHADOW_CHUNK; }   // archive chunk size (smaller only in tests)
   async shadowHttp(req, p, url) {
     const tok = this.env.SHADOW_READ_TOKEN || '';
     if (p !== '/shadow/report' || !tok || !(await same(await sha(bearer(req)), await sha(tok)))) return json({ error: 'not found' }, 404);
     const after = Number(url.searchParams.get('after') || 0), limit = Math.min(1000, Number(url.searchParams.get('limit') || 500));
     const [seq, pollSeq, live, health, status, authcheck] = await Promise.all(['seq', 'pollSeq', 'live', 'health', 'status', 'authcheck'].map(n => this.s.get(this.k(n))));
     const log = [], coverage = [];
-    for (let c = Math.floor((after + 1) / SHADOW_CHUNK); c <= Math.floor((seq || 0) / SHADOW_CHUNK) && log.length < limit; c++)
+    const CH = this.chunk();
+    for (let c = Math.floor((after + 1) / CH); c <= Math.floor((seq || 0) / CH) && log.length < limit; c++)
       for (const e of (await this.s.get(this.k('log:' + c))) || []) if (e.seq > after && log.length < limit) log.push(e);
-    for (let c = 0; c <= Math.floor((pollSeq || 0) / SHADOW_CHUNK); c++) coverage.push(...((await this.s.get(this.k('cov:' + c))) || []));
+    for (let c = 0; c <= Math.floor((pollSeq || 0) / CH); c++) coverage.push(...((await this.s.get(this.k('cov:' + c))) || []));
     // Gaps: polls where a channel could not be read, and silences between successful polls longer than 3 minutes
     const gaps = []; let lastOk = null;
     for (const c of coverage) {
@@ -978,6 +980,10 @@ export class Watcher {
     if (tg.sub && tg.sub.owner && pend) Object.assign(p, { owner: true, ack: OWNER_ACK_URL, ackId: pend.id, rep: 1, body: (item.body || '') + ' · Tap to stop' });
     return p;
   }
+  repeatPayload(pend) {        // event id + repeat ordinal + the event's own absolute expiry (never extended)
+    return { ...pend.payload, owner: true, ack: OWNER_ACK_URL, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
+      body: `(${pend.n}) ` + (pend.payload.body || '') + ' · Tap to stop' };
+  }
   // One provider request with a deadline. status 0 = thrown or timed out (acceptance unknown).
   async sendOne(item, tg, v, pend) {
     const now = Date.now();
@@ -1014,8 +1020,7 @@ export class Watcher {
       const pend = r.pend, now = Date.now(), ttl = Math.floor((pend.expires - now) / 1000);
       if (ttl >= 1) {
         const v = await this.vapid();
-        const payload = { ...pend.payload, owner: true, ack: OWNER_ACK_URL, ackId: pend.id, rep: pend.n, tag: 'owner:' + pend.event, eid: pend.event, exp: pend.expires,
-          body: `(${pend.n}) ` + (pend.payload.body || '') + ' · Tap to stop' };
+        const payload = this.repeatPayload(pend);
         const owners = ((await this.s.get('subs')) || []).filter(s => s.owner && validEndpoint(s.endpoint));
         await pool(owners, SEND_CONCURRENCY, s => sendPush(s, JSON.stringify(payload), v, 'high', ttl, (u, i) => this.bounded(u, i, this.deadline())).catch(() => null));
       }

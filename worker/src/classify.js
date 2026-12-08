@@ -68,7 +68,7 @@ export function features(text) {
     else if (buy && !isQ && !isF && !isP) buyOk = true;                 // v4.2 (GPT R3-1): a past-tense purchase is not current
   }
   // A purchase in a message that also talks about the past counts only with a present-time marker.
-  if (buyOk && past && !NOWISH.test(c)) buyOk = false;
+  if (buyOk && PAST.test(c) && !NOWISH.test(c)) buyOk = false;
   const retracted = RETRACT.test(c);
   if (retracted) { pos = false; posExplicit = false; buyOk = false; negConf = true; }
   f.retracted = retracted;

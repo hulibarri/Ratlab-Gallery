@@ -1,0 +1,11 @@
+{
+  "name": "ratlab-drop-watch",
+  "private": true,
+  "type": "module",
+  "description": "Drop Watch worker. Unit tests need no packages; the workerd integration test needs miniflare (local Durable Object runtime, no network).",
+  "scripts": {
+    "test": "node test/gpt-round2.test.mjs; node test/gpt-round3.test.mjs && node test/v41.test.mjs && node test/v42.test.mjs",
+    "test:workerd": "node test/workerd.integration.mjs"
+  },
+  "devDependencies": { "miniflare": "3.20250718.0" }
+}
