@@ -346,7 +346,8 @@ await test('backup / restore drill: encrypted full backup, wipe, restore gives i
     await addSub(r, 'ratlab', true); await r.w.vapid(); await r.data.set(K('cursors'), { main: '123' }); await r.w.enqueue(item());
     const before = Object.fromEntries([...r.data].filter(([k]) => !k.startsWith('sess:') && !k.startsWith('lock:')));
     const b = await http(r)('/admin/backup', null, 'tok-owner', 'GET'); assert.equal(b.st, 200);
-    const text = JSON.stringify(b.j); for (const s of ['HASH', 'SALT', '"priv"', '123']) assert.ok(!text.includes(s), 'backup is encrypted: ' + s);
+    const text = JSON.stringify(b.j); for (const s of ['"HASH"', '"SALT"', '"priv"', '"123"'])   // quoted: random ciphertext can contain the bare letters (was a 1-in-~20 flake)
+    assert.ok(!text.includes(s), 'backup is encrypted: ' + s);
     for (const k of [...r.data.keys()]) if (!k.startsWith('sess:')) r.data.delete(k);                     // disaster
     const res2 = await http(r)('/admin/restore', b.j, 'tok-owner'); assert.equal(res2.st, 200, JSON.stringify(res2.j));
     const after = Object.fromEntries([...r.data].filter(([k]) => !k.startsWith('sess:') && !k.startsWith('lock:')));
