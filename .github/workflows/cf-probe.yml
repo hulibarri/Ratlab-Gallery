@@ -43,4 +43,5 @@ jobs:
       - name: Delete throwaway worker
         if: always()
         working-directory: cf-probe
-        run: npx --yes wrangler@4 delete --name ratlab-sc-probe --force || echo "delete failed: remove ratlab-sc-probe in the Cloudflare dashboard"
+        run: |
+          npx --yes wrangler@4 delete --name ratlab-sc-probe --force || echo "DELETE FAILED - remove ratlab-sc-probe in the Cloudflare dashboard"
