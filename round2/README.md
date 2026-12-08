@@ -4,6 +4,12 @@
 Prepared Dec 8, 2026 for independent review. Nothing was purchased, signed up for or deployed. No proxy was used.
 No request in this round went to scottycameron.com.
 
+## Latest: ordinary browser vs automation on the same home IP (see 08-HOME-BROWSER-COMPARISON.md)
+The owner's home IP is not blocked: an ordinary visible browser got the full catalog (31 products). On the same IP,
+curl and stock headless Playwright were denied. The block is per client (Akamai Bot Manager), not per network,
+so **no proxy would fix it**. Open question for a hosted design: an unmodified headed browser on a cloud machine.
+Detector v2 fixes GPT's three defects (09-DETECTOR-V2.md; 20 tests).
+
 ## Diagnosis (see 07-DIAGNOSIS.md)
 Verified: the denial is an Akamai edge rule on HTML pages (robots.txt is served everywhere). It denied honest non-browser
 clients on Azure, Cloudflare and a residential home connection, so it is not IP reputation alone. The best fit is
@@ -54,6 +60,8 @@ getting past the edge denial by changing networks to ones the edge doesn't scree
 - `05-HOME-CONNECTION-TEST.md`: the home-connection result and what it changes.
 - `06-AUTHORIZED-PROXY-EVALUATION.md`: proxy routing within the stated authorization, the open case, hosted design, costs, concerns.
 - `07-DIAGNOSIS.md`: the evidence table, verified findings, assumptions, and which hypotheses the data supports.
+- `08-HOME-BROWSER-COMPARISON.md`: ordinary browser, plain HTTP and automation compared on the same home IP.
+- `09-DETECTOR-V2.md`: fixes for GPT's three detector defects.
 - `poc/`: isolated proof of concept (detector, breaker, merger), with 11 offline tests on **synthetic** fixtures.
   It runs against no live site, because no authorized method can currently reach the catalog.
 - `../README.md`, `../02-test-results/`: round 1 (the measured Azure and Cloudflare denials, logs, harness).

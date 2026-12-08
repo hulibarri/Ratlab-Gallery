@@ -1,0 +1,13 @@
+Home browser diagnostic, Dec 8, 2026 ~21:02 UTC. Owner's Windows 11 PC, same home IP as run 4. Owner approved.
+One attempt per method, no retries, no header/User-Agent/fingerprint changes, no proxy. Nothing downloaded or installed
+(Python Playwright and Edge were already on the PC). As reported by the Remote Control session on the owner's PC; its
+fuller notes are on the PC at C:\Users\hulib\Downloads\SC-access-test-home-2026-12-08.md.
+
+A. curl, default headers                  /store/accessories/  403 "Access Denied" (Akamai)  0.17 s  Server: Acushnet Holdings Corp. Web Server  -> stopped
+B. Stock headless Playwright 1.64.1, Edge 158 (UA reported "HeadlessChrome/158")
+                                           /store/accessories/  403 "Access Denied"  Akamai ref 18.8604d217.1796763734.1b450a5f  no cookies set  -> stopped
+C. Visible (non-headless) Chromium: the Claude desktop app's built-in browser pane, not driven by Playwright
+                                           /store/accessories/  200  "Showing 31 results", 93 product links
+                                           navigator.webdriver = false; cookies set: bm_mi, bm_sv (Akamai Bot Manager), _SCTOK
+Not done: the owner browsing by hand in his own Chrome (C stands in for an ordinary browser on the same IP).
+Cleanup: temp test files deleted, browser pane closed, no headless browser left running.
