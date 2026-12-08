@@ -41,9 +41,14 @@ await t('parseTiles reads per-product state', () => {
   const tiles = parseTiles(catalogPage([...BEFORE, ...withState(DROP.slice(0, 1), 'sold-out')]));
   assert.equal(tiles.find(x => x.id === '23301').state, 'sold-out'); assert.equal(tiles.find(x => x.id === '23143').state, 'available');
 });
-await t('sell-out (items removed) is not an alert', async () => {
+await t('sell-out (item removed) raises "unavailable", never "available"', async () => {
   const w = new InventoryWatch({ pages: [P], fetchPage: scripted([ok(BEFORE), ok(BEFORE.slice(1))]) });
-  await w.tick(); assert.equal((await w.tick()).events.length, 0);
+  await w.tick(); const { events } = await w.tick();
+  assert.equal(events.length, 1); assert.equal(events[0].level, 'unavailable'); assert.deepEqual(events[0].productIds, ['23143']);
+});
+await t('sold-out label raises "unavailable"', async () => {
+  const w = new InventoryWatch({ pages: [P], fetchPage: scripted([ok(BEFORE), ok([...withState(BEFORE.slice(0, 1), 'sold-out'), ...BEFORE.slice(1)])]) });
+  await w.tick(); const { events } = await w.tick(); assert.equal(events[0].states['23143'], 'sold-out');
 });
 await t('Akamai 403 opens the breaker, one health event, no further requests', async () => {
   let calls = 0; const pages = [ok(BEFORE), { status: 403, html: ACCESS_DENIED }, ok([...BEFORE, ...DROP])];
@@ -138,6 +143,36 @@ await t('GPT 2: a thrown send error also leaves the release undelivered', async 
 await t('GPT 3: a listed-only direct event never sends', async () => {
   const s = sender(); const m = new AlertMerger({ send: s.send });
   assert.equal((await m.signal({ source: 'direct', level: 'listed', productIds: ['1'], at: 0 })).recordOnly, true); assert.equal(s.sent.length, 0);
+});
+await t('GPT r2b-1: same product back in stock 7 days later sends again', async () => {
+  const s = sender(); const m = new AlertMerger({ send: s.send });
+  await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 0 });
+  assert.equal((await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 7 * 24 * 3600e3 })).sent, true);
+  assert.equal(s.sent.length, 2);
+});
+await t('sold out, then restocked 1 hour later, sends again', async () => {
+  const s = sender(); const m = new AlertMerger({ send: s.send });
+  await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 0 });
+  assert.equal((await m.signal({ source: 'direct', level: 'unavailable', productIds: ['A'], at: 20 * M })).recordOnly, true);
+  assert.equal((await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 80 * M })).sent, true);
+  assert.equal(s.sent.length, 2);
+});
+await t('quick sell-out and restock within 10 min is not swallowed by the first release', async () => {
+  const s = sender(); const m = new AlertMerger({ send: s.send });
+  await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 0 });
+  await m.signal({ source: 'direct', level: 'unavailable', productIds: ['A'], at: 2 * M });
+  assert.equal((await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 5 * M })).sent, true);
+});
+await t('GPT r2b-2: an unresponsive send times out and does not block later signals', async () => {
+  let calls = 0; const m = new AlertMerger({ sendTimeoutMs: 50, send: () => { calls++; return calls === 1 ? new Promise(() => {}) : true; } });
+  const a = await m.signal({ source: 'direct', level: 'available', productIds: ['A'], at: 0 });
+  const b = await m.signal({ source: 'discord', level: 'live', at: 1000 });
+  assert.equal(a.sent, false); assert.equal(b.sent, true); assert.equal(calls, 2);
+});
+await t('every send carries idempotencyKey = releaseId (late duplicate protection)', async () => {
+  const got = []; const m = new AlertMerger({ send: a => { got.push(a); return true; } });
+  const r = await m.signal({ source: 'discord', level: 'live', at: 0 });
+  assert.equal(got[0].idempotencyKey, r.releaseId);
 });
 await t('end to end: available -> one push, Discord echo suppressed', async () => {
   const s = sender(); const m = new AlertMerger({ send: s.send });

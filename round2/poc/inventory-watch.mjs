@@ -2,6 +2,8 @@
 // - "available" means a product shows an enabled Add To Cart control on the catalog page (parseTiles). A new product
 //   that is only listed (coming soon, drawing entry, disabled, unknown) raises a 'listed' event, never a LIVE.
 // - A product moving from listed to available raises 'available'. That is the drop signal.
+// - A product that stops being available (sold out, disabled, removed) raises 'unavailable', which closes it in the
+//   merger so a later restock is a new release. Never an alert by itself.
 // - Any block opens the breaker: one health event, no further requests until the owner resets it. No identity,
 //   address or client changes to get past a denial.
 import { parseCatalog, parseTiles, blockSignal } from '../../probe/parse.mjs';
@@ -34,9 +36,12 @@ export class InventoryWatch {
       }
       const becameAvailable = ids.filter(id => now[id] === 'available' && prev[id] !== 'available');
       const newlyListed = added.filter(id => now[id] !== 'available');
+      const becameUnavailable = prevIds.filter(id => prev[id] === 'available' && now[id] !== 'available');
       if (becameAvailable.length) events.push({ type: 'inventory', level: 'available', source: 'direct', path, productIds: becameAvailable, at: t });
       if (newlyListed.length) events.push({ type: 'inventory', level: 'listed', source: 'direct', path, productIds: newlyListed,
         states: Object.fromEntries(newlyListed.map(id => [id, now[id]])), at: t });
+      if (becameUnavailable.length) events.push({ type: 'inventory', level: 'unavailable', source: 'direct', path, productIds: becameUnavailable,
+        states: Object.fromEntries(becameUnavailable.map(id => [id, now[id] || 'removed'])), at: t });
     }
     for (const e of events) await this.onEvent?.(e);
     return { events };
