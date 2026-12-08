@@ -47,7 +47,7 @@ await test('shadow cannot send: no routes, dispatch off, mode off', async () => 
   assert.equal(loadConfig(vars.shadow).mode, 'off');
 });
 await test('every [vars] table names only known settings (no secrets in the file)', async () => {
-  const known = new Set(['COMBINED_ALERTS', 'ORCH_URL', 'OWNER_REPEAT_S', 'OWNER_REPEAT_MAX', 'DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
+  const known = new Set(['EMAIL_FROM', 'COMBINED_ALERTS', 'ORCH_URL', 'OWNER_REPEAT_S', 'OWNER_REPEAT_MAX', 'DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
     'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'NTFY_ENABLED', 'NTFY_SHARE_WITH_MEMBERS', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'DISCORD_SOURCE', 'SHADOW']);
   for (const [n, v] of Object.entries(vars)) for (const k of Object.keys(v)) assert.ok(known.has(k), `${n}: unexpected var ${k}`);
   for (const [n, v] of Object.entries(vars)) if (n !== 'staging') assert.notEqual(v.COMBINED_ALERTS, '1', `${n}: combined alerts are staging-only until approved`);

@@ -26,6 +26,7 @@ const suites = [
   { name: 'v43', file: 'v43.test.mjs' },
   { name: 'config-policy', file: 'config-policy.test.mjs' },
   { name: 'combined', file: 'combined.test.mjs' },
+  { name: 'discovery', file: 'discovery.test.mjs' },
   { name: 'sc-merger', file: 'sc-merger/merger.test.mjs' },   // the inventory thread's merger tests, verbatim, against src/merge.js
   { name: 'sc-merger-gpt', file: 'sc-merger/gpt-regression.mjs' },
   { name: 'sw-reminders', file: 'sw-reminders.test.mjs' },

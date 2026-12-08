@@ -2300,12 +2300,24 @@ function dwMonitorsCard(h, kv, when, secs){
       ${kv('Next windows', wins.length ? wins.map(w => esc(tm(w.start) + '–' + new Date(w.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))).join('<br>') : '—')}
       ${kv('Hosting this month', hb && hb.costMonthUsd != null ? esc('$' + Number(hb.costMonthUsd).toFixed(2) + ' of $' + Number(hb.capUsd || 2).toFixed(2) + ' cap · ' + Math.round((hb.runtimeMonthMin || 0) / 60 * 10) / 10 + ' h runtime · ' + (hb.wakesToday || 0) + ' Discord wakes today') : '—')}
       ${kv('Recent releases', rels.length ? rels.map(r => esc(when(r.directAt ?? r.discordAt) + ' · ' + gap(r) + (r.deliveredBy ? ' · alerted by ' + r.deliveredBy : ''))).join('<br>') : 'None yet')}
+      ${kv('Products found', c.products ? (c.products.total + ' tracked' + (c.products.recent.length ? '<br>' + c.products.recent.slice(0, 5).map(p => `${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name || p.id)}</a>` : esc(p.name || p.id)}${p.price ? ' ' + esc(p.price) : ''} · ${esc(p.state || '?')} · first seen ${esc(when(p.firstSeenAt))}`).join('<br>') : '')) : '—')}
+      ${kv('Owner email', !c.email ? '—' : (!c.email.binding ? '<b style="color:var(--red)">Cloudflare email not connected</b>' : !c.email.configured ? '<b style="color:#e0a030">add your address below</b>' : (c.email.log[0] ? (c.email.log[0].ok ? 'last sent ' + esc(when(c.email.log[0].at)) : '<b style="color:var(--red)">last failed: ' + esc(c.email.log[0].code || '') + '</b>') : 'ready, nothing sent yet')) + (c.email.queued ? ' · ' + c.email.queued + ' waiting' : ''))}
       ${kv('Errors', errs.length ? errs.map(e => esc((e.at ? when(e.at) + ' · ' : '') + e.msg)).join('<br>') : 'None')}
     </ul>
+    <div class="dw-row" style="margin-top:8px"><input id="dwEmail" type="email" placeholder="Your email for product alerts" style="flex:1;min-width:0;padding:8px 10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:14px"><button class="btn" style="flex:none" onclick="dwEmailSave()">Save</button><button class="btn" style="flex:none" onclick="dwEmailTest()">Test</button></div>
     ${hb && hb.proposals && hb.proposals.length ? `<p class="note" style="margin-top:8px;color:var(--text)">Window change suggested: ${hb.proposals.map(p => esc(p.text || '') + ` <button class="btn" style="padding:4px 10px;font-size:12px" onclick="dwMonitor('approve-widen',{proposal:${Number(p.at) || 0}})">Approve</button>`).join('<br>')}</p>` : ''}
     <div class="dw-row wrap" style="margin-top:8px">${btn('start', 'Start browser now')}${btn('stop', 'Stop browser')}${hb && (hb.state === 'blocked' || (hb.breaker && hb.breaker.open)) ? btn('reset-breaker', 'Reset breaker') : ''}${hb && hb.state === 'disabled' ? btn('enable', 'Turn schedule on') : btn('disable', 'Turn schedule off')}${hb && hb.state === 'killed' ? btn('unkill', 'Undo kill') : btn('kill', 'Kill browser monitor', true)}</div>
     <div class="dw-row" style="margin-top:8px"><input id="dwSkip" placeholder="Skip dates, e.g. 2026-12-24, 2026-12-31" style="flex:1;min-width:0;padding:8px 10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:14px"><button class="btn" style="flex:none" onclick="dwSkipDates()">Save</button></div>
     <p class="note" style="margin-top:6px">Discord keeps watching around the clock whatever the browser does. "Stop all alerts" below stops alerts from both.</p></div>`;
+}
+async function dwEmailSave(){
+  const v = ((document.getElementById('dwEmail') || {}).value || '').trim(); if(!v){ toast('Type your email first'); return; }
+  try{ await dwCall('/admin/email', { to: v }); toast('Saved'); }catch(e){ toast(e.message); }
+  await dwHealthLoad(); renderWatch();
+}
+async function dwEmailTest(){
+  try{ const r = await dwCall('/admin/email', { test: true }); toast(r.ok ? 'Test email sent' : 'Email failed: ' + ((r.last && r.last.code) || 'unknown')); }catch(e){ toast(e.message); }
+  await dwHealthLoad(); renderWatch();
 }
 async function dwSkipDates(){
   const v = (document.getElementById('dwSkip') || {}).value || '', skip = v.split(/[\s,]+/).filter(Boolean);

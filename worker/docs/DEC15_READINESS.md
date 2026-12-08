@@ -22,3 +22,21 @@ Latest sensible time for step 3: Mon Dec 14, so Discord owner alerts are live be
 - Production Drop Watch v3 keeps running unchanged throughout.
 - If the browser monitor is down or blocked, Discord still alerts (dashboard shows it red; no member impact).
 - "Stop all alerts" (kill switch) stops alerts from both sources at once.
+
+## Unexpected product discovery (added Dec 8)
+Pages watched by the browser monitor (public catalog pages only): `/store/`, `/store/accessories/`, `/store/gallery-putters/`, `/store/apparel/`. Never product pages, cart, ajax or account.
+Polling: in the window (Mon-Fri 6:00-15:00 PT) accessories every 20 s, the other three about every 3 min; outside it a 4-page sweep every 2 h, plus a 20 min wake on any Discord incoming signal.
+Event types: new-product (id never seen), newly-available (seen, never available before), restock (available again after unavailable/listed). Price and name changes are recorded, never alerted. Each product keeps first-seen time and its change history (up to 40 changes, 5000 products).
+Limitations: only products linked on those 4 pages; outside the window a find can be up to 2 h late (sooner if Discord wakes it); the monitor's very first read of a page sets the baseline silently; an Akamai denial stops the monitor (breaker, dashboard red); owner only.
+Email: Cloudflare Email Service `send_email` binding `EMAIL`, from `alerts@ratlabgolf.com`. Needs the ratlabgolf.com sender domain onboarded in Cloudflare Email Service and Vincent's address saved in the dashboard (on the Workers Free plan the address must be a verified destination). Retries after 1, 5, 15 min; every attempt logged; health warns on failure.
+
+### Final deployment tests for discovery (run on staging before Dec 15)
+1. Dashboard > Drop monitors > Owner email: save address, tap Test -> email arrives, status shows "last sent".
+2. Signed test signal `discovered` with a new product id -> one push "New product" + one email, both with a working direct link; product appears in "Products found".
+3. Same signal again -> no second push or email (dedupe); history keeps one entry.
+4. Same product `state: available` after `listed` -> "Newly available" push + email.
+5. Product `unavailable` then `available` -> "Restock" push + email.
+6. `sweep: true` signal outside the window -> alert says "Found in a 2-hourly sweep".
+7. Break email (unverified address) -> health warning "Owner email failed: <code>", entry in log, retries shown.
+8. Stop heartbeats for 10 min -> dashboard warns heartbeat stale.
+Automated equivalents: `test/discovery.test.mjs` (9 tests).

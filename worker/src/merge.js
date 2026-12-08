@@ -17,7 +17,7 @@
 //  - Every release records which source saw it first and the gap to the other source.
 export const MERGE_DEFAULTS = { correlateMs: 10 * 60e3, releaseIdleMs: 2 * 3600e3, keepReleases: 60, keepLog: 300 };
 const SENDS = { direct: new Set(['available']), discord: new Set(['live']) };
-const RECORD = { direct: new Set(['listed']), discord: new Set(['incoming']) };
+const RECORD = { direct: new Set(['listed', 'discovered']), discord: new Set(['incoming']) };   // discovered: product discovery (products.js), never a release
 
 export function emptyMerge() { return { releases: [], log: [], seq: 0 }; }
 

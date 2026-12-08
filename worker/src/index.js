@@ -26,6 +26,7 @@ import { classify } from './classify.js';
 import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
+import { emailAdmin, productsAdmin, processEmailQueue } from './products.js';
 import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn } from './combined.js';
 export { isDropWindow, loadConfig };
 export const VERSION = '4.3.2';
@@ -152,7 +153,7 @@ export class Watcher {
   async fetch(req) {
     const url = new URL(req.url), p = url.pathname;
     await this.ensureAlarm();
-    if (p === '/kick') { await this.stallCheck(); return json({ ok: true }); }
+    if (p === '/kick') { await this.stallCheck(); if (combinedOn(this.env)) await processEmailQueue(this).catch(() => null); return json({ ok: true }); }
     if (this.shadow()) return this.shadowHttp(req, p, url);
     if (p === '/vapid') return json({ key: (await this.vapid()).pub });
     if (p === '/ack' && req.method === 'POST') {
@@ -223,6 +224,8 @@ export class Watcher {
       if (p === '/admin/results') return json(await this.results());
       if (p === '/admin/testplan') return this.testPlan(req);
       if (p === '/admin/monitor') return monitorAdmin(this, req);
+      if (p === '/admin/email') return emailAdmin(this, req);
+      if (p === '/admin/products') return productsAdmin(this);
       if (p === '/admin/devices') {                                  // owner devices by pseudonym; remove a stale one (GPT phase 2 item 3)
         if (req.method !== 'POST') return json({ devices: (await this.results()).devices });
         const b = await req.json().catch(() => ({})), keep = typeof b.keepOnly === 'string' ? b.keepOnly : null, drop = typeof b.remove === 'string' ? b.remove : null;
@@ -985,6 +988,9 @@ export class Watcher {
       if (hb && (hb.state === 'blocked' || (hb.breaker && hb.breaker.open))) warnings.push('Browser monitor is BLOCKED' + (hb.breaker && hb.breaker.reason ? ': ' + String(hb.breaker.reason).slice(0, 120) : '') + '. Discord is still covering. Reset the breaker only after checking why.');
       if (hb && hb.state === 'error') warnings.push('Browser monitor reported an error. Discord is still covering.');
       const wf = (combined.wakes || []).find(x => !x.ok); if (wf && Date.now() - wf.at < 24 * 3600000) warnings.push('A Discord wake of the browser monitor failed: ' + (wf.why || 'status ' + wf.status) + '.');
+      const em = combined.email, ef = (em.log || []).find(x => !x.ok);
+      if (!em.binding || !em.from || !em.configured) warnings.push('Owner email is not ready: ' + (!em.binding ? 'Cloudflare email sending is not connected' : !em.from ? 'no sender address' : 'save your email address in Drop monitors') + '. Push alerts still work.');
+      if (ef && Date.now() - ef.at < 24 * 3600000 && !(em.log[0] && em.log[0].ok)) warnings.push('Owner email failed: ' + ef.code + (em.queued ? ` (${em.queued} waiting to retry)` : '') + '.');
     }
     const cap = this.cfg().memberCap, eligible = devices.memberDevicesEligible;
     if (eligible > cap) warnings.push(`Capacity: ${eligible} member devices are registered but delivery is limited to ${cap}. Members mode is HELD at owner-only for everyone until devices are removed (no member is silently skipped).`);

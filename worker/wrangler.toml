@@ -128,4 +128,9 @@ HISTORY_ENABLED = "0"
 # SIGNAL_KEY / ORCH_KEY are secrets set by the staging workflow.
 COMBINED_ALERTS = "1"
 ORCH_URL = "https://sc-orch-staging.ratlabgolf.com"
+# Owner email for product discovery (Cloudflare Email Service). The sender domain must be onboarded in the dashboard.
+EMAIL_FROM = "alerts@ratlabgolf.com"
 ALLOW_RESTORE = "1"
+
+[[env.staging.send_email]]
+name = "EMAIL"

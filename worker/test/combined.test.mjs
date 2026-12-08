@@ -36,7 +36,7 @@ await test('direct first: one owner alert; the Discord LIVE for the same release
   try {
     const a = await signal(r, { level: 'available', productIds: ['23301', '23302'], products: [{ id: '23301', name: 'Holiday Headcover', url: 'https://www.scottycameron.com/store/accessories/x/' }], observedAt: T0 - 2000 });
     assert.equal(a.st, 200, JSON.stringify(a.j)); assert.equal(a.j.sent, true);
-    assert.equal(outbox(r).length, 1); assert.match(outbox(r)[0].title, /In stock now/); assert.match(outbox(r)[0].body, /Holiday Headcover/);
+    assert.equal(outbox(r).length, 1); assert.match(outbox(r)[0].title, /New product, available now/); assert.match(outbox(r)[0].body, /Holiday Headcover/);
     await r.w.dispatch(); assert.equal(r.pushes.length, 1, 'owner device only (staging owner mode)');
     r.setNow(T0 + 40000); await discordRelease(r);
     assert.equal(outbox(r).filter(o => o.source === 'discord').length, 0, 'Discord echo not queued');
