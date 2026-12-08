@@ -1266,7 +1266,7 @@
 
 <script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '6.5';
+const APP_VERSION = '6.6';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1645,9 +1645,10 @@ function upcomingItems(){
   const today = new Date(); today.setHours(0,0,0,0);
   const items = soon.map((c, i) => {
     const d = isDate(c.date) ? toDate(c.date) : null;
-    const st = /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
+    const out = /^released|^out now/i.test(c.when || '');
+    const st = out ? ['Out now',''] : /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
     return { id: 'tl-soon-' + i, d, sort: d ? +d : +today + 10 * 86400000, name: c.name, pill: st[0], cls: st[1], link: c.link || '',
-      note: (d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || '') };
+      note: (out ? c.when + ' · ' : d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || '') };
   });
   const rel = (releases && releases.releases) || [];
   rel.map((r, i) => ({ r, i, nx: nextOf(r) })).filter(x => x.nx && !(x.r.featured && featured && featured.show))
@@ -1784,12 +1785,13 @@ function renderFeatured(){
   if(!f || !f.show){ $('featBox').innerHTML = `<div class="hero-copy"><div class="eyebrow">RatLab Gallery</div><h1 class="hero-title">At the Gallery</h1><p class="hero-sub">Collector intelligence, in one place.</p></div><span class="hero-rat"><img src="brand/rat-cream.webp" alt="" width="480" height="637" decoding="async"></span>`; $('h26Box').innerHTML = ''; $('featSec').classList.add('plain'); return; }
   $('featSec').classList.remove('plain');
   const fd = isDate(f.date) ? toDate(f.date) : null;
-  $('featPill').textContent = fd ? MON[fd.getMonth()] + ' ' + fd.getDate() + ' · ' + daysAway(fd) : '';
+  const when = d => f.released ? 'Released now' : daysAway(d);   // after release day the box says "Released now", not a countdown
+  $('featPill').textContent = fd ? MON[fd.getMonth()] + ' ' + fd.getDate() + ' · ' + when(fd) : '';
   $('featBox').innerHTML = `<button class="fcard" onclick="openFeatured(this)" aria-label="${esc(f.name + ' ' + (f.subtitle || ''))}, view details">
     <span class="hero-photo"><img src="${esc(f.images[0])}" alt="" width="900" height="900" fetchpriority="high"></span>
     <div class="copy hero-copy"><div class="eyebrow">RatLab Gallery · Featured release${fd ? ' · ' + esc(MON[fd.getMonth()] + ' ' + fd.getDate()) : ''}</div>
       <h3 class="hero-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h3>
-      <p class="hero-sub">${esc(f.price || '')}${f.price ? ' retail' : ''}${fd ? ' · ' + esc(daysAway(fd)) : ''}</p><span class="btn-cream">View release <i>→</i></span></div></button>`;
+      <p class="hero-sub">${esc(f.price || '')}${f.price ? ' retail' : ''}${fd ? ' · ' + esc(when(fd)) : ''}</p><span class="btn-cream">View release <i>→</i></span></div></button>`;
 
   // Detail page
   const [y,m,d] = f.date.split('-').map(Number);
@@ -1800,7 +1802,7 @@ function renderFeatured(){
       <div class="pd-head"><div class="kick">${esc(f.eyebrow || 'Featured release')}</div>
         <h1 class="pd-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h1>
         <div class="pd-price">${esc(f.price || '')} <span>retail</span></div>
-        <div class="pd-pills"><span class="pill">Drops ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))} · ${esc(daysAway(day))}</span></div></div>
+        <div class="pd-pills"><span class="pill">${f.released ? 'Released' : 'Drops'} ${esc(day.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))}${f.released ? '' : ' · ' + esc(daysAway(day))}</span></div></div>
       <div class="pd-media"><div class="feat">${sliderHTML('h26Slides', f)}</div></div>
       <div class="pd-body">
         ${f.intro ? `<p class="pd-desc">${esc(f.intro)}</p>` : ''}
