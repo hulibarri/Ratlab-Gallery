@@ -5,29 +5,32 @@ version, phone model, network (Wi-Fi/5G), the time sent (health panel) and the t
 
 ## Before you start
 - iOS **16.4 or later**: Settings > General > About.
-- Staging deployed with **sending = test-only** (IPHONE_START_HERE.md).
+- Staging deployed in **test-only** mode (IPHONE_START_HERE.md).
 - RatLab STAGING installed from https://ratlab-gallery-staging.pages.dev, opened from the home screen, signed in,
   alerts on. Health panel shows: Running as **staging · delivery owner only**, 1 device (yours).
 
-## Phase 1: scoped owner tests only (DISPATCH_ENABLED=0)
-Only the "Send test" button can send in this phase. Each test is a separate alert with its own id.
+## Phase 1: owner tests only (DISPATCH_ENABLED=0, synthetic source)
+Only owner tests can send in this phase. **Test in 30 s** has the server send the test 30 s later, on its own clock,
+so you can lock the phone, switch apps or go offline first. No second device is needed. Each test is a separate alert
+with its own id. Tests last 60 s and never repeat.
 
 | # | Test | How | Pass |
 |---|---|---|---|
-| 1 | App closed, phone locked | Send test, confirm "your phones only" | Lock-screen banner within **10 s**. The health panel counts a *test* receipt. |
-| 2 | Phone unlocked, in another app | Send test | Banner within 10 s |
+| 1 | Phone locked | Test in 30 s, then lock the phone and put it face down | A lock-screen banner arrives about 30 s later (within **10 s** of the scheduled time). The health panel counts a *test* receipt. |
+| 2 | In another app | Test in 30 s, then open another app | A banner shows over the other app |
 | 3 | RatLab STAGING open | Send test | It shows **once** |
-| 4 | Duplicates | Send test 5 times, about 20 s apart | Exactly **5** banners, and test receipts go up by 5 |
-| 5 | Expiry | Airplane mode on. Send test. Wait **2 minutes** (a test lives 60 s). Airplane mode off. | The old test is **not** shown |
-| 6 | Sending switch is off | Look at the health panel | It shows sending stopped (DISPATCH_ENABLED=0), and every Send test asks "your phones only". Don't tap "Turn sending back on" in this phase: the switch is set by the workflow. The kill-switch test is test 12. |
-| 7 | Isolation | After test 1, open the live Gallery app | The live app shows nothing new. All receipts appear only in the staging health panel. The workflow already checked that staging and production use different push keys. |
-| 8 | Focus / Do Not Disturb (record only) | Focus on, Send test | Write down whether it is held or shown. This is iOS behaviour. |
-| 9 | Low Power Mode (record only) | Low Power on, locked 10 min, Send test | Write down the delay |
+| 4 | Duplicates | Send test 5 times, about 20 s apart | Exactly **5** banners, and *test* receipts go up by 5. Tests never repeat, so any extra banner is a duplicate. |
+| 5 | Expiry while offline | Test in 30 s, then airplane mode on at once. Wait **3 min**, then airplane mode off. | The test fired while you were offline and lived 60 s, so it is **not** shown afterwards |
+| 6 | Sending switch off | Look at the health panel | It shows sending stopped (DISPATCH_ENABLED=0), and every test asks "your phones only". Don't tap "Turn sending back on"; the workflow sets this switch. |
+| 7 | Isolation | After test 1, open the live Gallery app | Nothing new appears there. Receipts appear only in the staging health panel. The deploy already checked that both push keys are valid and different. |
+| 8 | Synthetic release, no alert | Run test release (detect only, no alert) | The toast says "detected · sending is off". **No banner.** The release appears under recent alerts. |
+| 9 | Focus / Low Power (record only) | Focus or Low Power on, Test in 30 s, lock the phone | Write down whether it was held or shown, and the delay. This is iOS behaviour. |
 
-**Phase 1 passes when** tests 1 to 7 pass and the median send-to-display (health panel receipts) is under 10 s.
+**Phase 1 passes when** tests 1 to 8 pass and the median send-to-display (health panel receipts) is under 10 s.
 
 ## Phase 2: owner alerts from detected releases (DISPATCH_ENABLED=1)
-Run the workflow again with **sending = owner-alerts**. The release source is still the **synthetic test source**:
+After phase 1 passes and you approve, the same commit is deployed to `staging-deploy-owner-alerts`. That is the
+same staging, with owner-only alerts on. The release source is still the **synthetic test source**:
 the health panel's **Run test release** button posts four scripted confirmations from four different synthetic people.
 They go through the real watcher (ingest, engine candidate A unchanged, outbox, delivery), with no Discord.
 A new test release is allowed only after **21 quiet minutes**, so every run is a new, independent episode and cannot
@@ -36,7 +39,7 @@ be swallowed by deduplication.
 | # | Test | How | Pass |
 |---|---|---|---|
 | 10 | Detected release | Phone locked. Tap Run test release. | The toast says "detected". A banner "SYNTHETIC TEST · …" arrives within about 15 s. The health panel's recent alerts show it. |
-| 11 | Owner repeats and tap to stop | Don't tap the alert from test 10 | It repeats on the owner schedule. Tapping it stops the repeats. |
+| 11 | Reminders vs duplicates | Don't tap the alert from test 10 | Owner **reminders** come about every 10 s. They are labelled "(2) … · Tap to stop", "(3) …" and replace the previous banner. Tapping one stops them. A reminder is intentional, not a duplicate. A duplicate would be a second unnumbered banner for the same release. |
 | 12 | Kill switch with a NEW episode | Tap Stop all alerts. Wait until 21 min after test 10. Tap Run test release. | The toast says "detected · sending is off". The alert appears in recent alerts. **No banner.** Then turn sending back on. |
 | 13 | After kill off | 21 min later, Run test release | A banner arrives again |
 

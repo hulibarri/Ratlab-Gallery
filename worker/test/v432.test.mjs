@@ -78,6 +78,24 @@ await test('synthetic endpoint is owner-only and refused when the source is Disc
   try { await d.w.s.put('sess:' + await sha('tok-owner'), { u: 'ratlab', name: 'RatLab', owner: true, exp: T0 + 1e9 }); assert.equal((await http(d)('/admin/synthetic', { run: true }, 'tok-owner')).st, 409); } finally { d.restore(); }
 });
 
+await test('delayed owner test (round 7): fires on the server clock while the phone is locked, owner devices only; never widened', async () => {
+  const r = await synRig({ DISPATCH_ENABLED: undefined });
+  try {
+    assert.equal((await http(r)('/test', { delayS: 30 }, 'tok-owner')).st, 409, 'sending is off: an unscoped test is refused, scheduled or not');
+    assert.equal((await http(r)('/test', { scope: 'owner-test', delayS: 5 }, 'tok-owner')).st, 400);
+    const s1 = await http(r)('/test', { scope: 'owner-test', delayS: 30 }, 'tok-owner'); assert.equal(s1.st, 200); assert.equal(s1.j.scheduledAt, T0 + 30000);
+    await r.w.alarm(); assert.equal(r.pushes.length, 0, 'not before it is due');
+    r.setNow(T0 + 31000); await r.w.alarm(); await r.w.dispatch();
+    assert.equal(r.pushes.length, 1, 'owner device only'); assert.match(r.payloads[0].title || JSON.stringify(r.payloads[0]), /Scheduled test/);
+  } finally { r.restore(); }
+  const k = await synRig({ DISPATCH_ENABLED: '1' });
+  try {
+    assert.equal((await http(k)('/test', { delayS: 30 }, 'tok-owner')).st, 200);
+    await http(k)('/admin/kill', { on: true }, 'tok-owner');
+    k.setNow(T0 + 31000); await k.w.alarm(); await k.w.dispatch(); assert.equal(k.pushes.length, 0, 'kill switch came on: unscoped scheduled test dropped');
+  } finally { k.restore(); }
+});
+
 // ================= Packaging (GPT round 6, item 1, 2, 4) =================
 const root = new URL('../../', import.meta.url);
 const read = p => { try { return fs.readFileSync(new URL(p, root), 'utf8'); } catch (_) { return null; } };

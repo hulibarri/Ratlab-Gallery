@@ -268,6 +268,16 @@ export class Watcher {
       if (kill.on && b.scope !== 'owner-test') return json({ ok: false, error: 'Kill switch is on. Send a scoped owner test to bypass it for your own devices only.' }, 409);
       // With delivery mode off, a test is always scoped to the owner's devices.
       const scoped = kill.on || this.cfg().mode === 'off';
+      // V4.3.2 (GPT round 7): a DELAYED owner test (10 s to 10 min), so the phone can be locked, put away or offline
+      // when it fires. The server sends it on its own clock; no second device is needed.
+      if (b.delayS != null) {
+        const d = Number(b.delayS);
+        if (!Number.isInteger(d) || d < 10 || d > 600) return json({ error: 'delayS must be a whole number of seconds from 10 to 600' }, 400);
+        const at = Date.now() + d * 1000;
+        await this.s.put(this.k('schedTest'), { at, scoped, by: 'owner', created: Date.now() });
+        await this.wake(at);
+        return json({ ok: true, scheduledAt: at, scoped });
+      }
       const id = 'test:' + Date.now();
       await this.enqueue({ id, kind: 'test', level: 'test', title: '🧪 Test alert', body: 'RatLab Vault alerts are working.', url: '/#watch', audience: 'owner', expires: Date.now() + 60000,
         killExempt: scoped ? 'owner-test' : undefined });
@@ -441,6 +451,7 @@ export class Watcher {
     })() : Promise.resolve(nextPoll);
     const tasks = [pollTask];
     if (!this.shadow()) {
+      tasks.push(this.scheduledTest().catch(() => null));
       tasks.push(this.dispatch().catch(async e => { await this.touch({ dispatchErrAt: Date.now(), dispatchErr: String(e && e.message || e).slice(0, 120) }); return Date.now() + 3000; }));
       tasks.push(this.repeatOwner().catch(() => null));
       if (this.historyEnabled()) tasks.push((async () => {
@@ -453,6 +464,19 @@ export class Watcher {
     }
     const times = (await Promise.all(tasks)).filter(x => typeof x === 'number' && x > 0);
     await this.wake(Math.max(Math.min(...times, Date.now() + 60000), Date.now() + 100));      // step 3: lower-only
+  }
+  // A delayed owner test that is due: queue it now (audience owner, 60 s life). If the kill switch came on after it was
+  // scheduled without the owner-only scope, it is dropped, never widened.
+  async scheduledTest() {
+    const st = await this.s.get(this.k('schedTest')); if (!st) return null;
+    const now = Date.now(); if (now < st.at) return st.at;
+    await this.s.delete(this.k('schedTest'));
+    const kill = await this.killState();
+    if (kill.on && !st.scoped) return null;
+    const scoped = kill.on || this.cfg().mode === 'off' || st.scoped;
+    await this.enqueue({ id: 'test:' + st.at, kind: 'test', level: 'test', title: '🧪 Scheduled test alert', body: 'RatLab Vault alerts are working.', url: '/#watch', audience: 'owner',
+      expires: now + 60000, killExempt: scoped ? 'owner-test' : undefined });
+    return now + 50;
   }
   async pollWait() {
     if (Number(this.env.POLL_INTERVAL_MS) > 0) return Number(this.env.POLL_INTERVAL_MS);      // test harnesses only; never in wrangler.toml

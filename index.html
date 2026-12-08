@@ -2149,10 +2149,12 @@ async function dwAlertsOff(){
   try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
   catch(e){ toast(e.message); }
 }
-async function dwTest(){
+async function dwTest(delayS){
   const scoped = !!(dwHealth && dwHealth.kill && dwHealth.kill.on);
   if(scoped && !confirm('Alerts are stopped. Send a test to YOUR phones only? Members still get nothing.')) return;
-  try{ const r = await dwCall('/test', scoped ? { scope: 'owner-test' } : {}); toast(r.sent ? (r.scoped ? 'Owner-only test sent' : 'Test sent') : 'No phones signed up yet'); }
+  const body = Object.assign(scoped ? { scope: 'owner-test' } : {}, delayS ? { delayS } : {});
+  try{ const r = await dwCall('/test', body);
+    toast(r.scheduledAt ? 'Test arrives in about ' + delayS + ' s: lock your phone now' : r.sent ? (r.scoped ? 'Owner-only test sent' : 'Test sent') : 'No phones signed up yet'); }
   catch(e){ toast(/403/.test(e.message) ? 'Only the Head Rat can send tests' : e.message); }
 }
 
@@ -2287,7 +2289,7 @@ function dwHealthPanel(){
     </ul></div>
     ${jr.length ? `<div class="opt"><h3 class="h">Recent alerts</h3><ul class="terms">${jr.map(j => kv(when(j.observed || j.created) + ' · ' + j.kind, Object.entries(j.counts).map(([k, n]) => esc(n + ' ' + k)).join(', ') + (j.resent ? ' · ' + j.resent + ' resent' : ''))).join('')}</ul></div>` : ''}
     ${(h.warnings || []).length ? `<div class="warn"><b>Needs attention:</b><ul class="bul">${h.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
-    <div class="dw-row" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">Run test release</button>` : ''}</div>
+    <div class="dw-row" style="margin-top:10px">${h.kill && h.kill.on ? `<button class="btn red" onclick="dwKill(false)">Turn sending back on</button>` : `<button class="btn" onclick="dwKill(true)">Stop all alerts</button>`}<button class="btn" onclick="dwHealthLoad().then(renderWatch)">Refresh</button>${h.config && h.config.source === 'synthetic' ? `<button class="btn" onclick="dwSynthetic()">${h.kill && h.kill.on ? 'Run test release (detect only, no alert)' : 'Run test release'}</button>` : ''}</div>
     <p class="note" style="margin-top:6px">“Accepted” means Apple or Google took the alert. It can't prove the phone showed it.</p>
   </details>`;
 }
@@ -2317,7 +2319,7 @@ async function renderWatch(){
       <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · Head Rat' : ''}</small></div></div>
     <div class="dw-row">
       ${sub && !reenable ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">${reenable ? 'Re-enable alerts' : 'Turn on alerts'}</button>`}
-      ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button>` : ''}
+      ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button><button class="btn" onclick="dwTest(30)">Test in 30 s</button>` : ''}
     </div>
     ${reenable ? `<div class="tip" style="margin-top:12px"><b>Re-enable alerts on this phone</b>Drop alerts were upgraded, or this phone was set up under a different account. Until you tap Re-enable alerts, this phone won't get alerts for ${esc(vault.user)}.</div>` : ''}
     ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:18px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}

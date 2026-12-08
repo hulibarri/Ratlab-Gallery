@@ -70,9 +70,13 @@ await test('staging and shadow workflows: manual only, own approval environment,
     assert.ok(secrets.every(n => n.startsWith(env.toUpperCase() + '_')), file + ': ' + secrets.join(','));
   }
 });
-await test('V4.3.2 staging workflow: manual only, staging environment, full tests first, staging targets only, no production Discord token', async () => {
+// V4.3.2 (round 7): staging starts by a manual run OR a push to the dedicated staging-deploy branches (never main), so the
+// live GitHub Pages site and the production worker are never rebuilt by a staging deploy.
+const stagingPushOnly = on => { const m = on.match(/push:\s*\n\s*branches:\s*\[([^\]]*)\]/); return !!m && m[1].split(',').map(x => x.trim()).every(b => /^staging-deploy(-owner-alerts)?$/.test(b)); };
+await test('V4.3.2 staging workflow: manual or staging-deploy branch only, staging environment, full tests first, staging targets only, no production Discord token', async () => {
   const w = read('.github/workflows/staging.yml'), on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:'));
-  assert.ok(!/\bpush:|pull_request|schedule:|workflow_run/.test(on)); assert.match(w, /environment: staging/);
+  assert.ok(!/pull_request|schedule:|workflow_run/.test(on)); assert.ok(stagingPushOnly(on), 'push only to staging-deploy branches'); assert.match(w, /environment: staging/);
+  assert.match(w, /Staging never deploys from main/); assert.match(w, /github\.event_name == 'push' && 'synthetic'/);
   assert.match(w, /deploy --env staging/); assert.ok(!/deploy --env (production|shadow)|wrangler@4 deploy\s*$/m.test(w));
   assert.ok(w.indexOf('run-all.mjs --with-load') > 0 && w.indexOf('run-all.mjs --with-load') < w.indexOf('wrangler@4 deploy'), 'full suite before deploying');
   assert.match(w, /--project-name=ratlab-gallery-staging /);
@@ -85,7 +89,7 @@ await test('no workflow deploys the worker automatically', async () => {
     const w = read('.github/workflows/' + f);
     if (!/wrangler-action|wrangler deploy/.test(w) || /pages deploy/.test(w)) continue;
     const on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:') > 0 ? w.indexOf('\npermissions:') : w.indexOf('\njobs:'));
-    assert.ok(!/\bpush:/.test(on), f + ' deploys on push');
+    assert.ok(!/\bpush:/.test(on) || (f === 'staging.yml' && stagingPushOnly(on)), f + ' deploys on push');
   }
 });
 

@@ -1,6 +1,6 @@
 # Drop Watch V4.3.2 staging runbook
 
-The simplest path is IPHONE_START_HERE.md (everything from an iPhone). This page is the reference.
+The simplest path is IPHONE_START_HERE.md. This page is the reference.
 
 ## What staging is
 | | Production (unchanged, still v3) | Staging |
@@ -14,22 +14,32 @@ The simplest path is IPHONE_START_HERE.md (everything from an iPhone). This page
 
 Never use ratlab-gallery-preview.pages.dev for this: its /api goes to production.
 
+## How a staging deploy starts (never from main)
+- **Push** the exact reviewed commit to `staging-deploy` (test-only) or `staging-deploy-owner-alerts` (owner alerts).
+  A push always uses the synthetic source. Only these two branch names start it.
+- Or **Run workflow** with the exact commit SHA, which requires the file on main. Merging it to main would rebuild the
+  live GitHub Pages site (the content is unchanged, but it is still a production deployment), so this route is not
+  used without separate approval.
+- On main, only `deploy-worker.yml` (on `worker/**`) deploys production. Neither route pushes to main.
+
 ## One workflow does everything
-`.github/workflows/staging.yml` is manual only and runs in the `staging` environment. It:
+`.github/workflows/staging.yml` runs in the `staging` environment. It:
 1. runs the full test suite (dependencies, the real workerd runtime and the load test) on the exact commit;
 2. deploys the staging watcher. The **sending** choice sets DISPATCH_ENABLED: test-only = "0" (only the scoped owner
    test sends), owner-alerts = "1". The release source is set automatically: Discord when STAGING_DISCORD_TOKEN and
    STAGING_DISCORD_CHANNEL_ID exist, synthetic otherwise;
 3. stores the secrets through Cloudflare. The owner password is STAGING_OWNER_PASSWORD if set, else the existing
-   OWNER_PASSWORD. The production/personal DISCORD_TOKEN is never used;
-4. assembles the site, including `manifest-staging.webmanifest`, and fails the build if it is missing or wrong;
+   OWNER_PASSWORD. A separate staging password is recommended but optional. The production/personal DISCORD_TOKEN
+   is never used;
+4. assembles the site from public assets only. It includes `manifest-staging.webmanifest` and fails if that is
+   missing or wrong, or if any unexpected or non-public file is present (noindex is not access control);
 5. publishes the site to the Pages project `ratlab-gallery-staging`;
-6. verifies over HTTPS:
+6. verifies over HTTPS. Every check is a hard failure:
    - the manifest returns 200 and its name and id parse;
    - the site serves the staging pages;
    - the staging API answers on its custom domain with TLS;
    - CORS allows the staging site;
-   - the staging push key differs from production's.
+   - both push keys (staging and production) can be read, are valid P-256 keys, and differ. If either cannot be read, the run fails.
 
    It also reports whether the optional custom domain answers;
 7. writes a summary with the link to open on the iPhone.
@@ -41,7 +51,7 @@ app from just one of the two, because each origin is a separate app on the phone
 
 ## Stop or remove
 - Stop sending: health panel > **Stop all alerts**.
-- Back to owner-test-only: run the workflow with sending = test-only.
+- Back to owner-test-only: redeploy through `staging-deploy`.
 - Remove staging completely: Cloudflare dashboard > Workers & Pages > delete `ratlab-drop-watch-staging` and
   `ratlab-gallery-staging`. Production is unaffected.
 

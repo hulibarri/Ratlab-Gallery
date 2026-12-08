@@ -35,7 +35,7 @@ That would break Discord's terms, and `ALLOW_PERSONAL_TOKEN` stays "0". The bot 
    On Windows PowerShell: `$env:DISCORD_BOT_TOKEN='paste-token'; node tools/discord-check.mjs <id>`, then
    `Remove-Item Env:DISCORD_BOT_TOKEN`. Every line must say OK.
 8. In GitHub (works in Safari): Settings > Secrets and variables > Actions > New secret: `STAGING_DISCORD_TOKEN` (the bot
-   token) and `STAGING_DISCORD_CHANNEL_ID`. Run the staging workflow again; it switches to Discord by itself.
+   token) and `STAGING_DISCORD_CHANNEL_ID`. Then staging is redeployed with the Discord source (needs your OK).
 9. After the staging deploy: health panel > Discord check (`/admin/discord-check`). It repeats the same checks from the
    watcher itself, every 6 hours, and shows a warning if access is lost.
 
