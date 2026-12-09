@@ -60,6 +60,12 @@ export function decide(t, cfg, state) {
 // A Discord "incoming" outside the window may wake the monitor for a short, bounded time.
 export function discordWake(t, cfg, state) {
   if (shouldRun(t, cfg) || state.breaker) return state;
+  // Already awake: a new event (e.g. LIVE after a heads-up) extends the open wake without using a second daily slot,
+  // never past twice the wake length from when it was first accepted.
+  if (state.wakeUntil && t < state.wakeUntil) {
+    const limit = (state.wakeAcceptedAt ?? t) + 2 * (cfg.wakeMinutes ?? 20) * 60000;
+    return { ...state, wakeUntil: Math.max(state.wakeUntil, Math.min(t + (cfg.wakeMinutes ?? 20) * 60000, limit)) };
+  }
   const today = pt(t).date;
   const used = state.wakesOn === today ? state.wakesToday : 0;
   if (used >= (cfg.maxWakesPerDay ?? 2)) return state;

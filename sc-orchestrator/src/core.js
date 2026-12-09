@@ -54,6 +54,11 @@ export class Core {
     this.s.alerts ??= []; this.s.breakerLog ??= [];
   }
   monthKey(t) { return pt(t).date.slice(0, 7); }
+  accrued(t = this.now()) {
+    const p = pt(t), [y, m] = p.date.split('-').map(Number), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const frac = Math.min(1, (Number(p.date.slice(8, 10)) - 1 + p.mins / 1440) / days);
+    return +(this.idle * frac + ((this.s.month?.runtimeMin ?? 0) / 60) * this.rate).toFixed(3);
+  }
   cost() { const m = this.s.month; return m ? +(this.idle + (m.runtimeMin / 60) * this.rate).toFixed(3) : this.idle; }
   capHours() { return Math.max(0, (this.cap - this.idle) / this.rate); }
   // Hours still held back for reserved release days later this month (released on the day itself).
@@ -79,9 +84,13 @@ export class Core {
     s.ledgerAt = t;
     const fresh = !!(s.session?.lastBeat && t - s.session.lastBeat <= 150000);
     const allowed = s.enabled && !s.pausedUntil && !s.killed && !s.breaker && !this.overCap(t);
-    for (let u = Math.max(from, t - 10 * 60000); u + 60000 <= t + 1; u += 60000) {
+    // Every scheduled minute counts in windowMin (GPT round 7), however long the gap since the last tick (up to 14 days).
+    // Only the last 2 minutes are classified from the current state; older minutes in a gap were not observed and are
+    // recorded as unknownMin: never covered, never backfilled from the current heartbeat or switches.
+    for (let u = Math.max(from, t - 14 * 86400000); u + 60000 <= t + 1; u += 60000) {
       if (!shouldRun(u, s.cfg)) continue;
       const d = this.day(u); d.windowMin += 1;
+      if (u < t - 2 * 60000) { d.unknownMin = (d.unknownMin ?? 0) + 1; continue; }
       if (allowed) d.enabledMin = (d.enabledMin ?? 0) + 1; else d.pausedMin = (d.pausedMin ?? 0) + 1;
       if (fresh) d.coveredMin += 1;
     }
@@ -94,7 +103,7 @@ export class Core {
       const cmp = Object.values(d.catalog).reduce((a, c) => [a[0] + c.compared, a[1] + c.matched], [0, 0]);
       const hp = q => histPct(d.hist, q);
       return { date: d.date, uptimePct: pct(d.coveredMin, d.windowMin), enabledUptimePct: pct(d.coveredMin, d.enabledMin ?? 0),
-        windowMin: Math.round(d.windowMin), enabledMin: Math.round(d.enabledMin ?? 0), pausedMin: Math.round(d.pausedMin ?? 0), coveredMin: Math.round(d.coveredMin),
+        windowMin: Math.round(d.windowMin), enabledMin: Math.round(d.enabledMin ?? 0), pausedMin: Math.round(d.pausedMin ?? 0), unknownMin: Math.round(d.unknownMin ?? 0), coveredMin: Math.round(d.coveredMin),
         loadMsP50: hp(0.5), loadMsP95: hp(0.95), percentileMethod: d.hist ? 'daily histogram of every page load (bucket upper bound)' : null,
         catalogAccuracyPct: cmp[0] ? +(100 * cmp[1] / cmp[0]).toFixed(1) : null, catalogCompared: cmp[0], reads: d.reads, okReads: d.okReads,
         beatP50MedianMs: med(d.p50s), beatP95MaxMs: d.p95s.length ? Math.max(...d.p95s.slice().sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(d.p95s.length * 0.95)))) : null, maxMs: d.maxMs,
@@ -406,6 +415,7 @@ export class Core {
       return { stop: true };
     }
     if (current) {
+      if (s.session.reason === 'discord wake' && s.wake?.acceptedAt && !s.wake.firstBeatAt) s.wake.firstBeatAt = t;
       s.session.lastBeat = t; s.session.checks = b.checks ?? s.session.checks; s.session.loadMsP50 = b.loadMsP50 ?? s.session.loadMsP50 ?? null;
       s.session.mem = b.mem ?? s.session.mem ?? null; s.session.outbox = b.outbox ?? s.session.outbox ?? null;
       if (b.state === 'stopping') s.session.ending = true;
@@ -427,22 +437,43 @@ export class Core {
   // Discord early wake from Drop Watch. Candidate A (the default engine) never emits "incoming"; its earliest signal is the
   // store-lag heads-up, so heads, incoming and LIVE all wake the browser outside the window (20 min, 2 a day, every gate
   // applies). LIVE outside the window also records a widening proposal for the owner. Unknown reasons are refused (400).
-  async wake({ reason, at }) {
+  async wake({ reason, at, eventId, eid }) {
     const t = this.now(), s = this.s, cfg = s.cfg;
     if (!WAKE_REASONS.includes(reason)) { s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason: String(reason).slice(0, 40), refused: true }].slice(-20); return { ok: false, error: 'unknown reason', status: 400 }; }
+    // Idempotent per logical event (GPT round 7): the same eventId (Drop Watch sends eid) within 24 h is answered from
+    // the first result and changes nothing, whatever its nonce or timestamp.
+    const key = typeof (eventId ?? eid) === 'string' ? String(eventId ?? eid).slice(0, 120) : null;
+    s.wakeEvents = Object.fromEntries(Object.entries(s.wakeEvents ?? {}).filter(([, v]) => t - v.at < 24 * 3600000));
+    if (key && s.wakeEvents[key]) {
+      const first = s.wakeEvents[key];
+      s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason, eventId: key, duplicate: true, woke: false }].slice(-20);
+      return { ok: true, duplicate: true, woke: false, firstWoke: first.woke, why: 'duplicate event', ...this.wakeProgress() };
+    }
     let proposal = null;
     if (reason === 'discord-live') {
       proposal = proposeWiden(at ?? t, cfg);
       if (proposal) { s.outOfWindow.push({ at: at ?? t }); s.outOfWindow = s.outOfWindow.slice(-20); s.proposals.push({ at: t, ...proposal }); s.proposals = s.proposals.slice(-10); }
     }
     this.ensureMonth(t);
-    const st = discordWake(t, cfg, { breaker: !!this.gate(t) || !s.enabled, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count });
-    const woke = st.wakeUntil && st.wakeUntil !== s.wake.until;
-    s.wake = { until: st.wakeUntil, on: st.wakesOn, count: st.wakesToday };
-    const why = woke ? null : shouldRun(t, cfg) ? 'in window (already monitoring)' : this.gate(t) || (!s.enabled ? 'schedule disabled' : s.wake.until > t ? 'already awake' : 'daily wake limit reached');
-    s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason, sentAt: at ?? null, woke: !!woke, why, enabled: s.enabled, inWindow: shouldRun(t, cfg) }].slice(-20);
-    if (woke) { s.month.wakes = (s.month?.wakes ?? 0) + 1; await this.tick(); }
-    return { ok: true, woke: !!woke, why, inWindow: shouldRun(t, cfg), proposal };
+    const prev = s.wake ?? {};
+    const st = discordWake(t, cfg, { breaker: !!this.gate(t) || !s.enabled, wakeUntil: prev.until, wakesOn: prev.on, wakesToday: prev.count, wakeAcceptedAt: prev.acceptedAt });
+    const awake = !!(prev.until && t < prev.until);
+    const woke = !awake && st.wakeUntil && st.wakeUntil !== prev.until;
+    const extended = awake && st.wakeUntil > prev.until;
+    s.wake = { ...prev, until: st.wakeUntil, on: st.wakesOn, count: st.wakesToday };
+    if (extended && s.session && !s.session.endedAt && s.session.reason === 'discord wake') s.session.endAt = Math.max(s.session.endAt, st.wakeUntil);
+    const why = woke ? null : shouldRun(t, cfg) ? 'in window (already monitoring)' : this.gate(t) || (!s.enabled ? 'schedule disabled' : extended ? 'already awake: extended' : awake ? 'already awake' : 'daily wake limit reached');
+    if (key) { s.wakeEvents[key] = { at: t, woke: !!woke }; const ks = Object.keys(s.wakeEvents); for (const k of ks.slice(0, Math.max(0, ks.length - 200))) delete s.wakeEvents[k]; }
+    s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason, eventId: key, sentAt: at ?? null, woke: !!woke, extended: !!extended, why, enabled: s.enabled, inWindow: shouldRun(t, cfg) }].slice(-20);
+    if (woke) { s.month.wakes = (s.month?.wakes ?? 0) + 1; s.wake.acceptedAt = t; s.wake.startedAt = null; s.wake.firstBeatAt = null; await this.tick(); }
+    // accepted = the trigger was taken; machineStarted = Fly confirmed the start; firstBeatAt = the browser is monitoring.
+    return { ok: true, woke: !!woke, extended: !!extended, accepted: !!(woke || extended), why, inWindow: shouldRun(t, cfg), proposal, ...this.wakeProgress() };
+  }
+  wakeProgress() {
+    const w = this.s.wake ?? {}, ses = this.s.session;
+    const wakeSes = ses && !ses.endedAt && ses.reason === 'discord wake';
+    if (wakeSes && w.acceptedAt && !w.startedAt && ['started', 'starting'].includes(this.s.machine?.state)) w.startedAt = this.now();
+    return { machineStarted: !!(wakeSes && w.startedAt), firstBeatAt: w.firstBeatAt ?? null };
   }
   async control({ action, minutes, skip, extra, reserves, proposal, kind, by, confirm }) {
     const s = this.s, t = this.now();
@@ -515,12 +546,12 @@ export class Core {
     const state = s.killed ? 'killed' : s.breaker ? 'blocked' : s.pendingStop ? 'stopping' : this.overCap(t) ? 'capped' : !s.enabled ? 'disabled' : s.session ? (s.session.lastBeat ? 'running' : 'starting') : 'idle';
     return { v: 1, state, note, at: t, enabled: s.enabled, killed: !!s.killed, breaker: s.breaker, machine: s.machine, pendingStop: s.pendingStop ?? null,
       session: s.session && { id: s.session.id, reason: s.session.reason, startedAt: s.session.startedAt, endAt: s.session.endAt, lastBeat: s.session.lastBeat, checks: s.session.checks, loadMsP50: s.session.loadMsP50, mem: s.session.mem, outbox: s.session.outbox ?? null },
-      runtimeMonthMin: +(s.month?.runtimeMin ?? 0).toFixed(1), costMonthUsd: this.cost(), capUsd: this.cap, availableHours: +this.availableHours(t).toFixed(2), reservedHours: this.reservedHours(t),
+      runtimeMonthMin: +(s.month?.runtimeMin ?? 0).toFixed(1), costMonthUsd: this.cost(), costBasis: 'estimate from metered run time at the Fly list price; costMonthUsd books the whole month of stopped disk, costAccruedUsd only the days so far; not an invoice', costAccruedUsd: this.accrued(t), capUsd: this.cap, availableHours: +this.availableHours(t).toFixed(2), reservedHours: this.reservedHours(t),
       starts: s.month?.starts ?? 0, wakesToday: s.wake.on === pt(t).date ? s.wake.count : 0,
       nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
       errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, pushed: a.pushed ?? null, tries: a.tries, test: !!a.test })),
       lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
-      daily: this.report14(t), wakeLog: (s.wakeLog ?? []).slice(-5), drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
+      daily: this.report14(t), wakeLog: (s.wakeLog ?? []).slice(-5), wakeState: { until: s.wake?.until ?? null, count: s.wake?.count ?? 0, acceptedAt: s.wake?.acceptedAt ?? null, startedAt: s.wake?.startedAt ?? null, firstBeatAt: s.wake?.firstBeatAt ?? null }, drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
       schedule: { weekly: s.cfg.weekly, weeklyFrom: s.cfg.weeklyFrom ?? [], weeklyNow: weeklyAt(pt(t).date, s.cfg), skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };
   }
 }

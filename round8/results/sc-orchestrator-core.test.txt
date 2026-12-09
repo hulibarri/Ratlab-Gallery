@@ -1,0 +1,30 @@
+ok disabled by default: nothing starts until enabled
+ok Tue Dec 15 (PST): starts 8:10 PT (16:10 UTC), stops 10:20 PT (18:20 UTC), ~130 min billed
+ok summer (PDT): starts 8:10 PT = 15:10 UTC
+ok Fri, Sat, Sun: no start
+ok session handed to the monitor: end time, stored baseline, signal URL
+ok watchdog: no heartbeat for 3 min -> one restart; still silent at 6 min -> owner error, machine stopped for the window (round 5)
+ok recovery: machine dies mid-window -> restarted, at most twice per session
+ok denial: blocked beat opens breaker, monitor told to stop, no starts on later days until reset
+ok kill switch: stops now, never starts until unkill
+ok manual start from the dashboard outside the window runs its minutes, then stops
+ok manual start works while the schedule is disabled (owner test), and still stops at its end
+ok manual stop inside the window holds until the next window (no instant restart)
+ok Discord incoming outside the window wakes the browser at once for 20 min, 2 per day
+ok Discord incoming inside the window: no extra start (already running)
+ok Discord LIVE outside the window -> widening proposal; owner approves it
+ok holiday skip and special-release extra dates
+ok spend cap: no start once the month would exceed $2
+ok Fly API down: tick logs an error and does nothing else
+ok machine started by hand in Fly during the window is adopted (watchdog and cap apply)
+ok status: next windows, cost, schedule for the dashboard
+   Jan 2027 at $0.01834/h: 34.7 h, $0.936
+   Jan 2027 at $0.03478/h: 34.7 h, $1.506
+ok full month (Jan 2027, minute ticks): runtime and cost under the $2 cap at 2 GB and 4 GB rates
+ok HMAC: valid signature accepted; tampered body, wrong key, stale timestamp rejected
+ok discovery sweeps: every 2 h outside the window, each ends when the monitor reports done
+ok sweeps pause near a window; none while disabled, killed or blocked
+   Mar 2027 defaults incl. sweeps: 174.9 h, 325 starts, $4.054
+ok live defaults (Vincent, $4.50): from Jan 1, 2027 Mon-Fri 6:00-13:00 PT, Friday runs, a long month stays under the cap at the lax 2 GB rate
+
+25 orchestrator tests passed

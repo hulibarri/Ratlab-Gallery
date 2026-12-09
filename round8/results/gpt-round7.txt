@@ -1,0 +1,2 @@
+PASS duplicate logical wake does not consume second daily wake
+PASS 30 minute observation gap remains in scheduled coverage denominator

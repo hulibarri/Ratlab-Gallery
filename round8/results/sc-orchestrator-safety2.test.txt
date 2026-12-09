@@ -1,0 +1,23 @@
+ok denial exit wins when it coincides with the kill switch and a pending stop
+ok denial exit wins at the cap; later windows and Discord wakes never start until the owner resets
+ok an owner reset is not undone by the old denial exit still on the machine record
+ok a requested stop (exit 143) or a planned end (exit 0) never latches the breaker
+ok stale or missing session id: no baseline or telemetry change, told to stop
+ok a denial reported by a stale session still opens the breaker (fail safe), without touching the baseline
+ok Fly outage at the cap: blind stop sent, pending stop kept and paced, confirmed when Fly answers; no start
+ok outage while killed: blind stop too
+ok budget deadline: the monitor is handed an end no later than the remaining budget allows
+ok daily record: uptime, catalog accuracy, response times, failures, cost per PT day
+ok GPT round 6: paused, disabled and capped window minutes stay in the denominator, reported separately
+ok GPT round 6: a 10-minute cron gap across midnight PT is split between the two dates
+ok monitor and orchestrator use the same histogram edges
+ok GPT round 6: early clean exit, external stop and unknown exit each warn the owner (monitor-exited); no restart
+ok Discord heads-up, incoming and LIVE each wake the browser outside the window (candidate A only sends heads); unknown refused
+ok drill crash: two recoveries, then monitor-crashing as a TEST push; machine left stopped
+ok drill silent: watchdog restart, then monitor-silent (TEST) and the machine is stopped
+ok watchdog restart when Fly first reports "stopping": restart happens once the stop is confirmed (live trial finding)
+ok drill denial-exit: breaker latched by the exit code, denial TEST push, no restart until reset
+ok drill cap: a running session is stopped and verified, cap-reached TEST push; the real month flag is untouched
+ok drills: one at a time, unknown kinds refused
+
+21 round-5 safety, record and drill tests passed

@@ -1,0 +1,11 @@
+ok winter start at 08:10 PST = 16:10 UTC
+ok summer start at 08:10 PDT = 15:10 UTC
+ok DST change days (Mon Mar 15 2027 after spring-forward; Mon Nov 2 2026 after fall-back)
+ok weekend and Friday idle
+ok holiday skip and extra date
+ok decide: start, none, stop, breaker, cap
+ok discord wake outside window is bounded (20 min, 2 per day)
+ok widen proposal for an out-of-window drop
+ok monthly hours: Jan 2027 Mon-Thu window = 16 days x 100 min
+
+9 schedule tests passed

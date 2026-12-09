@@ -1,0 +1,8 @@
+ok deployed meter uses the lax price and the real disk size, cap stays $4.50
+ok December schedule unchanged: Thu Dec 31 2:30 PM PT, Mon Dec 14 2:59 PM PT and the Christmas Drop still run
+ok from Jan 1, 2027: Mon-Fri 6:00-13:00 PT with 5 min lead and grace
+ok a stored version 3 schedule is replaced by the new one; owner skip and extra dates are kept
+ok cap hours at the real price: (4.50 - idle) / rate, 10 h held for Dec 15
+ok December fits under the corrected cap; full months on the new schedule stay under $4.50 at the lax price
+ok status separates accrued cost (days so far) from the conservative month figure (whole month of disk)
+7 cost and schedule tests passed

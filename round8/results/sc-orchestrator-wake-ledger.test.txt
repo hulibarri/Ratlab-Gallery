@@ -1,0 +1,8 @@
+ok Drop Watch eid is the idempotency key: a repeat with a new nonce/time changes nothing
+ok a duplicate after the wake ended does not wake again
+ok LIVE for the same drop while awake extends the open wake without a second slot, capped at 2x the wake length
+ok two distinct releases on one day use the two slots; a third is refused
+ok accepted, machine started and first beat are reported separately
+ok a wake while blocked by the breaker is not accepted
+ok a 3-hour gap in a window: 180 window minutes, 178 unknown, none counted covered
+7 wake and ledger tests passed

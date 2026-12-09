@@ -69,4 +69,12 @@ ok('December fits under the corrected cap; full months on the new schedule stay 
   assert.ok(jan < monthlyHours(DEFAULT_CFG, 2026, 12), 'January window hours are lower than a full December');
 });
 
+ok('status separates accrued cost (days so far) from the conservative month figure (whole month of disk)', () => {
+  const t = at('2026-12-16T08:00:00Z');   // Dec 16, 00:00 PT
+  const s = initState(); const c = new Core({ state: s, fly: {}, now: () => t, env: ENV }); c.ensureMonth(t); s.month.runtimeMin = 60;
+  const run = +ENV.RATE_USD_HOUR, idle = +ENV.IDLE_USD_MONTH, sum = c.summary('x');
+  assert.ok(Math.abs(sum.costMonthUsd - (idle + run)) < 0.001);
+  assert.ok(Math.abs(sum.costAccruedUsd - (idle * 15 / 31 + run)) < 0.001);
+  assert.match(sum.costBasis, /not an invoice/);
+});
 console.log(`${n} cost and schedule tests passed`);
