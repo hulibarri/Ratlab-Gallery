@@ -1,0 +1,31 @@
+# Owner phone check (GPT round 4 item 6, Vincent Dec 9): signed test heartbeat, then one SIMULATED warning of each kind
+# (test:true) through Drop Watch staging, which sends a private push marked TEST and keeps it out of real history.
+# Nothing is wrong and nothing else changes: no denial of the website, no machine start. Triggered by changing
+# sc-orchestrator/WARN.txt. No secrets printed.
+name: sc-warn
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['sc-orchestrator/WARN.txt']
+permissions:
+  contents: read
+concurrency: { group: sc-warn, cancel-in-progress: false }
+jobs:
+  warn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
+      BY: warn-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test heartbeat, then simulated warnings 20 s apart
+        run: |
+          test -n "$ORCH_KEY" || { echo "STAGING_ORCH_KEY missing"; exit 1; }
+          O=sc-orchestrator/tools/orch.sh
+          echo "heartbeat: $($O control '{"action":"test-heartbeat"}')"
+          for k in $(tr -d '\r' < sc-orchestrator/WARN.txt | grep -E '^kinds:' | cut -d: -f2); do
+            echo "$k: $($O control "{\"action\":\"test-warning\",\"kind\":\"$k\"}" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify({ok:r.ok,sent:r.alert?.sent,error:r.error}))")"
+            sleep 20
+          done
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('state',s.state,'lastReport',JSON.stringify(s.lastReport),'alerts',JSON.stringify(s.alerts))"
