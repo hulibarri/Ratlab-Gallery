@@ -1,0 +1,30 @@
+# Watch the orchestrator for a while (no actions taken): wake log, session, beats, machine, daily record. Used to verify
+# that an automated Discord wake from Drop Watch staging really starts the Fly browser. Triggered by sc-orchestrator/WATCH.txt.
+name: sc-watch
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['sc-orchestrator/WATCH.txt']
+permissions:
+  contents: read
+concurrency: { group: sc-watch, cancel-in-progress: false }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
+      BY: watch
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poll status every 30 s (up to 30 min; stops 2 min after a woken session ends)
+        run: |
+          O=sc-orchestrator/tools/orch.sh; seen=0; done_at=0
+          for i in $(seq 1 60); do
+            S=$($O status)
+            echo "$S" | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'session',s.session?JSON.stringify({r:s.session.reason,end:new Date(s.session.endAt).toISOString().slice(11,16),beat:s.session.lastBeat?new Date(s.session.lastBeat).toISOString().slice(11,19):null,checks:s.session.checks,p50:s.session.loadMsP50}):null,'wake',JSON.stringify((s.wakeLog||[]).slice(-2)))"
+            if echo "$S" | grep -q '"reason":"discord wake"'; then seen=1; fi
+            if [ $seen = 1 ] && echo "$S" | grep -q '"session":null'; then done_at=$((done_at+1)); [ $done_at -ge 4 ] && break; fi
+            sleep 30
+          done
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('FINAL wakeLog',JSON.stringify(s.wakeLog),'history',JSON.stringify(s.history.slice(-3)),'alerts',JSON.stringify(s.alerts.slice(-3)),'DAILY',JSON.stringify(s.daily.slice(0,2)),'cost',s.costMonthUsd,'runtimeMin',s.runtimeMonthMin)"
