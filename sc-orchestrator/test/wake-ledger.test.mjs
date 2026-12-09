@@ -75,4 +75,11 @@ await ok('a 3-hour gap in a window: 180 window minutes, 178 unknown, none counte
   const d = r.c.report14(r.t).find(x => x.date === '2026-12-15');
   assert.equal(d.windowMin, 180); assert.equal(d.unknownMin, 178); assert.equal(d.coveredMin, 0);
 });
+await ok('a manual session that ends while the schedule is disabled is labelled "schedule disabled", not an access denial', async () => {
+  const r = rig(); r.s.enabled = false;
+  await r.c.control({ action: 'start', minutes: 3 });
+  for (let i = 0; i < 5; i++) { r.adv(1); await r.c.beat({ session: r.s.session?.id, state: 'running', checks: i }); await r.c.tick(); }
+  const h = r.s.history.at(-1);
+  assert.ok(h, 'session closed'); assert.doesNotMatch(h.stopReason, /denial/); assert.equal(r.s.breaker, null);
+});
 console.log(`${n} wake and ledger tests passed`);

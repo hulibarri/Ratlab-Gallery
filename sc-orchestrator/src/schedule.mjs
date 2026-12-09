@@ -49,7 +49,7 @@ export function shouldRun(t, cfg) {
 // Decide one orchestrator step. state = { running, breaker, hoursThisMonth, wakeUntil }
 // Returns { action: 'start'|'stop'|'none', reason }.
 export function decide(t, cfg, state) {
-  if (state.breaker) return state.running ? { action: 'stop', reason: 'breaker: access denial seen, owner reset needed' } : { action: 'none', reason: 'breaker' };
+  if (state.breaker) return state.running ? { action: 'stop', reason: state.blockedWhy ?? 'breaker: access denial seen, owner reset needed' } : { action: 'none', reason: 'breaker' };
   const overCap = (state.hoursThisMonth ?? 0) >= (cfg.monthlyCapHours ?? Infinity);
   const want = (shouldRun(t, cfg) || (state.wakeUntil && t < state.wakeUntil)) && !overCap;
   if (want && !state.running) return { action: 'start', reason: state.wakeUntil && t < state.wakeUntil && !shouldRun(t, cfg) ? 'discord wake' : 'window' };

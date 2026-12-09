@@ -211,7 +211,7 @@ export class Core {
     if (!running && s.session) { await this.recover(t, m); return this.summary('recovery'); }
 
     const blockedReason = !s.enabled ? 'disabled' : s.pausedUntil ? 'paused by owner' : null;
-    const st = { running, breaker: blockedReason, hoursThisMonth: s.month.runtimeMin / 60, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count };
+    const st = { running, breaker: blockedReason, blockedWhy: blockedReason ? `schedule ${blockedReason}` : undefined, hoursThisMonth: s.month.runtimeMin / 60, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count };
     const cfg = { ...s.cfg, monthlyCapHours: this.availableHours(t) };
     let d = decide(t, cfg, st);
     // A manual start holds the machine up until its own end, inside or outside the window.
