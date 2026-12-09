@@ -55,6 +55,18 @@ After the secrets step the deploy deletes the retired NTFY_TOPIC secret (already
    the owner test are owner-only by code).
 5. No claim that a genuine drop was verified until a real release happens.
 
+## GPT rev 3 corrections (Dec 9)
+1. **Held-phase owner test.** A TEST warning is an owner test: it passes the hold (DISPATCH_ENABLED=0) and Stop all
+   alerts to Vincent's own devices only. Real warnings stay held and answer `pushed:false, held:true` (never a false
+   "pushed"). Step 3 verifies device receipt, by Vincent seeing the alert, not by the response. Before member delivery: owner panel
+   **Clear pending tests** (`POST /admin/clear-tests`) removes every pending synthetic item. Tests: held-phase.test.mjs,
+   GPT's gpt-rev3-held-warning.mjs (unchanged).
+2. **ntfy secret.** The deploy lists secrets as JSON and stops if the list fails or can't be parsed. It deletes
+   NTFY_TOPIC, lists again and stops unless it's gone ("VERIFIED: NTFY_TOPIC is not stored"). The GitHub secret
+   NTFY_TOPIC is deleted on Vincent's PC in the same session as the key creation (with his OK).
+   **V4 rollback target:** the production merge commit itself, dry-run in step 3 (`rollback: true`, same commit;
+   ancestry and V4 checks pass). Later releases roll back to it. Exact V3 stays the last resort only.
+
 ## Policy decisions in this build (GPT final review)
 - Monitor-start finds: unknown age stays owner-only; a verified transition (the product's own history shows it sold out
   or listed, now available) is a genuine release and goes to all members.

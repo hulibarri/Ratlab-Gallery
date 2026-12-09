@@ -241,6 +241,14 @@ export class Watcher {
       }
       if (p === '/admin/config') return json(this.configReport());
       if (p === '/admin/discord-check') return json(await this.authCheck(true));
+      // GPT rev 3 review: before member delivery is switched on, clear every pending synthetic item (owner tests, TEST
+      // warnings, member self-tests, a scheduled test). Genuine alerts are untouched. Owner only; idempotent.
+      if (p === '/admin/clear-tests' && req.method === 'POST') {
+        const n = await this.tx(async t => { const ob = (await t.get(this.k('outbox'))) || [];
+          const keep = ob.filter(i => !(i.kind === 'test' || i.selfTest || i.killExempt === 'owner-test' || /^warn:test:/.test(i.id || '')));
+          await t.put(this.k('outbox'), keep); await t.delete(this.k('schedTest')); return ob.length - keep.length; });
+        return json({ ok: true, cleared: n, pendingTests: 0 });
+      }
       if (p === '/admin/kill' && req.method === 'POST') {
         const b = await req.json().catch(() => ({}));
         await this.tx(t => t.put(this.k('kill'), { on: !!b.on, at: Date.now(), by: 'owner' }));

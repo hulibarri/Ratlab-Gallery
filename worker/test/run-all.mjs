@@ -29,6 +29,8 @@ const suites = [
   { name: 'discovery', file: 'discovery.test.mjs' },
   { name: 'routing', file: 'routing.test.mjs' },
   { name: 'gpt-production-final', file: 'gpt-production-final.mjs' },
+  { name: 'gpt-rev3-held', file: 'gpt-rev3-held-warning.mjs', exitOnly: true },   // GPT's file, unchanged; prints JSON, passes by exit code
+  { name: 'held-phase', file: 'held-phase.test.mjs' },
   { name: 'onboarding', file: 'onboarding.test.mjs' },
   { name: 'onboarding-ui', file: 'onboarding-ui.test.mjs' },
   { name: 'sc-merger', file: 'sc-merger/merger.test.mjs' },   // the inventory thread's merger tests, verbatim, against src/merge.js
@@ -44,7 +46,7 @@ for (const s of suites) {
   const r = spawnSync(process.execPath, ['--import', './test/test-env.mjs', 'test/' + s.file, ...(s.args || [])], { cwd: root, encoding: 'utf8', timeout: 20 * 60000 });
   const out = (r.stdout || '') + (r.stderr || '');
   if (outDir) fs.writeFileSync(path.join(outDir, s.name + '.txt'), out);
-  const fails = [...out.matchAll(/^FAIL (.+)$/gm)].map(m => m[1].trim()), passes = (out.match(/^PASS /gm) || []).length;
+  const fails = [...out.matchAll(/^FAIL (.+)$/gm)].map(m => m[1].trim()), passes = s.exitOnly ? (r.status === 0 ? 1 : 0) : (out.match(/^PASS /gm) || []).length;
   const unexpected = fails.filter(f => !(s.expectFail || []).includes(f)), missing = (s.expectFail || []).filter(f => !fails.includes(f));
   const ok = unexpected.length === 0 && (r.status === 0 || fails.length > 0) && passes > 0;
   if (!ok) bad++;

@@ -72,7 +72,8 @@ await test('R4-8 production workflow: manual only, exact commit from main, appro
   // Dec 9 2026 (Vincent): ntfy retired. No ntfy input or setting; the deploy deletes the old topic secret, after the
   // secrets step; the V3 last resort does not restore it.
   assert.ok(!/inputs\.ntfy|NTFY_ENABLED/.test(w), 'no ntfy option'); assert.match(w, /secret delete NTFY_TOPIC/);
-  assert.ok(w.indexOf('secret delete NTFY_TOPIC') > w.indexOf('secret bulk'), 'retired after secrets are stored'); assert.ok(!/NTFY_TOPIC:/.test(v3), 'V3 rollback never sets the topic');
+  assert.ok(w.indexOf('secret delete NTFY_TOPIC') > w.indexOf('secret bulk'), 'retired after secrets are stored');
+  assert.match(w, /secret list --format json\)" \|\| \{ echo "secret list FAILED"; exit 1; \}/, 'a failed listing stops the deploy'); assert.match(w, /VERIFIED: NTFY_TOPIC is not stored/, 're-listed after deletion'); assert.ok(!/NTFY_TOPIC:/.test(v3), 'V3 rollback never sets the topic');
   assert.ok(!/secrets\.DISCORD_TOKEN\b/.test(w), 'never the old repo-level DISCORD_TOKEN (the personal token)'); assert.ok(!/--env (staging|shadow)/.test(w));
 });
 await test('staging and shadow workflows: manual only, own approval environment, own secret names, never production', async () => {

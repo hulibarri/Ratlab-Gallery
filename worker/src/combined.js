@@ -87,8 +87,8 @@ export async function signalHttp(w, req, p) {
       if (dup) return w.json({ ok: true, test, warning, warningId, pushed: false, duplicate: true });
     }
     if (!test) await w.s.put(w.k('monitor'), { ...hb, warning, receivedAt: now });     // a test heartbeat never touches the real monitor state
-    const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: txt(b.warningMsg, 160), session: sessionId(b.session), warningId }) : false;
-    return w.json({ ok: true, test, warning, warningId, pushed });
+    const m = warning ? await monitorWarning(w, warning, { test, now, detail: txt(b.warningMsg, 160), session: sessionId(b.session), warningId }) : { pushed: false, held: false };
+    return w.json({ ok: true, test, warning, warningId, pushed: m.pushed, ...(m.held ? { held: true } : {}) });
   }
   // /signal
   if (b.v !== 1 || b.source !== 'direct' || !LEVELS.has(b.level)) return w.json({ error: 'v:1, source "direct", level available|listed|unavailable|discovered' }, 400);
@@ -242,14 +242,21 @@ export async function monitorWarning(w, warning, { test = false, now = Date.now(
     const outbox = (await t.get(w.k('outbox'))) || [];
     outbox.push({ id: `warn:${test ? 'test:' : ''}${warning}:${now}`, kind: 'info', level: 'info', del: {}, created: now, at: now, source: 'monitor',
       title: (test ? '🧪 TEST · ' : '') + '⚠️ Browser monitor: ' + WARNINGS[warning], body: detail || 'Discord is still covering.',
-      link: null, url: '/#watch', expires: now + 30 * 60000, audience: 'owner' });
+      link: null, url: '/#watch', expires: now + 30 * 60000, audience: 'owner',
+      // GPT rev 3 review: a TEST warning is an owner test, so it passes the held phase (DISPATCH_ENABLED=0) and the kill
+      // switch to Vincent's own devices only, like the owner test button. Real warnings obey the hold.
+      killExempt: test ? 'owner-test' : undefined });
     const puts = { [w.k(test ? 'warnTest' : 'warnSent')]: sent, [w.k('outbox')]: outbox };
     if (!test) { const log = (await t.get(w.k('warnLog'))) || []; puts[w.k('warnLog')] = [{ at: now, warning, warningId, detail, session }, ...log].slice(0, 50); }
     await t.put(puts);
     return true;
   });
   if (r) await w.wake(Date.now() + 50);
-  return r;
+  // "pushed" means it can actually be sent now: queued AND (an owner test, or sending not held/stopped). A real warning
+  // queued while held reports pushed:false, held:true (it sends if sending resumes before it expires in 30 min).
+  if (!r) return { queued: false, pushed: false, held: false };
+  const held = !test && !!(await w.killState()).on;
+  return { queued: true, pushed: !held, held };
 }
 // Called from the alarm: no heartbeat for 20 min (the orchestrator reports at least every 15 min in every state) -> one push
 // per silence. Only after a first heartbeat, never while the monitor reported itself killed.

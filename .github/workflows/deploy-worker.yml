@@ -135,4 +135,13 @@ jobs:
         run: |
           # Deletes the NTFY_TOPIC secret from the production worker so no version (V4, an earlier V4, or the V3 last
           # resort) can publish to the old topic again. Already gone is fine.
-          if npx --yes wrangler@4 secret list | grep -q '"NTFY_TOPIC"'; then yes | npx --yes wrangler@4 secret delete NTFY_TOPIC; echo "NTFY_TOPIC deleted"; else echo "NTFY_TOPIC already gone"; fi
+          # GPT rev 3 review: a failed listing must never read as "absent". List as JSON and fail the step unless it parses
+          # as an array of secret names; delete; list again and fail unless NTFY_TOPIC is gone. Prints names only.
+          has() { out="$(npx --yes wrangler@4 secret list --format json)" || { echo "secret list FAILED"; exit 1; }
+            printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("[")));if(!Array.isArray(j))process.exit(3);const n=j.map(x=>x.name);console.log("secrets: "+n.join(", "));process.exit(n.includes("NTFY_TOPIC")?0:1)})'; }
+          set +e; has; rc=$?; set -e
+          [ $rc -le 1 ] || { echo "Could not read the secret list (code $rc). NTFY_TOPIC NOT verified; stopping."; exit 1; }
+          if [ $rc -eq 0 ]; then yes | npx --yes wrangler@4 secret delete NTFY_TOPIC; fi
+          set +e; has; rc=$?; set -e
+          [ $rc -eq 1 ] || { echo "NTFY_TOPIC still present or unverifiable after deletion (code $rc)"; exit 1; }
+          echo "VERIFIED: NTFY_TOPIC is not stored in the production worker"
