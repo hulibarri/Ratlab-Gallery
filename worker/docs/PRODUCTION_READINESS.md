@@ -32,7 +32,10 @@ Re-run the read-only check after deploy (branch `prod-inspect`).
 
 ## Deploy inputs (workflow "Deploy drop watcher (production)", manual, from main, production approval)
 `delivery` owner|members (+ written approval text), `discord` personal|followed|none (see DISCORD_ACCESS_OPTIONS.md),
-`ntfy` keep|off. Needs production secrets OWNER_PASSWORD, BACKUP_KEY, PROD_SIGNAL_KEY, PROD_ORCH_KEY (random, created by
+`ntfy` keep|off. **Vincent chose (Dec 9, 06:19 UTC): `discord: personal`** (his own account, as V3 today; he authorizes
+monitoring his own conversations; Discord does not support automating personal accounts, see DISCORD_ACCESS_OPTIONS.md).
+Personal mode was not exercised on staging (the personal token is never copied to staging); it uses V3's token already
+stored in the production worker, and V4 health shows a standing warning for it. Needs production secrets OWNER_PASSWORD, BACKUP_KEY, PROD_SIGNAL_KEY, PROD_ORCH_KEY (random, created by
 the store-monitor thread, never printed), and DISCORD_BOT_TOKEN/DISCORD_CHANNEL_ID only for `followed`.
 Config fails closed; members mode without approval text holds at owner-only.
 
