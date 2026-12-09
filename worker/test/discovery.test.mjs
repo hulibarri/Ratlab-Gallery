@@ -131,4 +131,19 @@ await test('test:true signals alert (marked TEST) but never enter the permanent 
     assert.deepEqual(again.j.events, [], 'tests dedupe too');
   } finally { r.restore(); }
 });
+await test('Dec 9 Quarter-Zip: an unseen id the monitor already knew (prevState set) is NOT a new product; a real discovery (prevState null) still is', async () => {
+  const r = await drig();
+  try {
+    const qz = { id: '21823', name: 'Scotty Bulldog Quarter-Zip', price: '$155.00', category: 'apparel', state: 'unavailable', prevState: 'available' };
+    const a = await signal(r, { level: 'unavailable', productIds: ['21823'], products: [qz], path: '/store/apparel/' });
+    assert.equal(a.st, 200); assert.deepEqual(a.j.events || [], [], 'known product going sold out: no event'); assert.ok(!outbox(r).some(o => /New product/.test(o.title || '')), 'no "New product" push');
+    const b = await signal(r, { level: 'unavailable', productIds: ['23130'], products: [{ id: '23130', name: 'X', state: 'unavailable', prevState: 'listed' }] });
+    assert.deepEqual(b.j.events || [], [], 'known listed product: not "new"');
+    // later restock of the seeded product is classified as a restock (owner-only discovery event, never "new")
+    r.setNow(T0 + 600000); const c = await signal(r, { level: 'available', productIds: ['21823'], products: [{ ...qz, state: 'available', prevState: 'unavailable' }] });
+    assert.deepEqual((c.j.events || []).map(e => e.type), ['restock']);
+    const d = await signal(r, { level: 'discovered', productIds: ['99001'], products: [{ id: '99001', name: 'Brand new', state: 'listed', prevState: null }] });
+    assert.deepEqual((d.j.events || []).map(e => e.type), ['new-product'], 'genuinely new still alerts the owner');
+  } finally { r.restore(); }
+});
 done();

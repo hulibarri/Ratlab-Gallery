@@ -98,7 +98,7 @@ export async function signalHttp(w, req, p) {
   // Retries carry the original observedAt. Older than 15 min (the monitor's retry bound) = record-only: history, no alert.
   const stale = Number.isFinite(observedAt) && observedAt < now - STALE_SIGNAL_MS;
   const at = Number.isFinite(observedAt) && observedAt <= now + 5000 ? observedAt : now;   // a future clock is never trusted
-  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
+  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), prevState: STATES.has(x && x.prevState) ? x.prevState : null, price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
   const sig = { source: 'direct', level: b.level, at, productIds: ids, atStart: b.atStart === true, sweep: b.sweep === true };
   const isTest = b.test === true;
   const prefix = (isTest ? '🧪 TEST · ' : '') + (sig.sweep ? '🔎 Found in a 2-hourly sweep · ' : sig.atStart ? '🟡 Found at monitor start · ' : '');
@@ -112,8 +112,9 @@ export async function signalHttp(w, req, p) {
     const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
     // GPT final review item 3: a monitor-start find is owner-only because nobody knows when it became available, EXCEPT a
     // verified transition: the product's own history shows it was recorded unavailable/listed before and is available
-    // now (restock / newly available). That is a genuine release and goes to members like any other.
-    if (sig.atStart && !isTest && !stale && events.some(e => (e.type === 'restock' || e.type === 'newly-available') && e.state === 'available')) { sig.atStart = false; sig.verifiedTransition = true; }
+    // now (restock / newly available). That is a genuine release and goes to members like any other. A transition known
+    // only from the monitor's prevState on our first sighting (fromBaseline) is not our own history: stays owner-only.
+    if (sig.atStart && !isTest && !stale && events.some(e => (e.type === 'restock' || e.type === 'newly-available') && e.state === 'available' && !e.fromBaseline)) { sig.atStart = false; sig.verifiedTransition = true; }
     // A test signal never touches the real merger (it could otherwise mark a genuine Discord release a duplicate) and is
     // owner-only: tests, drills and simulations never reach subscribers.
     const merged = stale ? { state: null, result: { recordOnly: true, stale: true } }

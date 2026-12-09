@@ -33,12 +33,19 @@ export async function recordProducts(w, t, products, at, path, opts = {}) {
   for (const p of products) {
     if (!p.id) continue;
     const state = STATES.has(p.state) ? p.state : 'unknown', key = w.k(ns + ':' + p.id);
-    let r = await t.get(key), type = null;
+    let r = await t.get(key), type = null, fromBaseline = false;
     if (!r) {
       if (opts.test && index.length >= cap) await t.delete(w.k(ns + ':' + index.shift()));
       if (index.length >= cap) continue;                                   // bounded: never silently overwrite history
       r = { id: p.id, name: p.name, url: p.url, price: p.price, category: p.category, path: path || null, firstSeenAt: at, firstAvailableAt: null, state: null, stateAt: null, changes: [] };
-      index.push(p.id); type = 'new-product';
+      index.push(p.id);
+      // Dec 9 (false "New product spotted: Scotty Bulldog Quarter-Zip"): our history started empty at the production
+      // cutover, but the monitor already knows its catalog. A first sighting is a NEW product only when the monitor has no
+      // prior state for it (prevState null) and the signal is not a plain state change (unavailable/available/restock).
+      // Otherwise the product is known: seed its state from prevState, so only a real change can produce an event.
+      const known = !!(p.prevState && p.prevState !== 'unknown');
+      if (known) { if (p.prevState && p.prevState !== 'unknown') { r.state = p.prevState; if (p.prevState === 'available' || p.prevState === 'unavailable') r.firstAvailableAt = at - 1; } r.seeded = true; fromBaseline = true; }
+      else type = 'new-product';
     }
     const prev = r.state;
     if (state !== 'unknown' && state !== prev) {
@@ -50,7 +57,7 @@ export async function recordProducts(w, t, products, at, path, opts = {}) {
     for (const f of ['name', 'url', 'price', 'category']) if (p[f]) r[f] = p[f];
     r.lastSeenAt = at;
     puts[key] = r;
-    if (type) events.push({ test: !!opts.test || undefined, type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state });
+    if (type) events.push({ test: !!opts.test || undefined, type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state, fromBaseline: fromBaseline || undefined });
   }
   puts[w.k(ns + 'Index')] = index;
   await t.put(puts);
