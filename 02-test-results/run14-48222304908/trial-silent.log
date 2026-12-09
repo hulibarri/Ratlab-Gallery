@@ -1,0 +1,329 @@
+﻿2026-12-09T03:37:39.3941659Z Current runner version: '2.338.2'
+2026-12-09T03:37:39.3956765Z ##[group]Runner Image Provisioner
+2026-12-09T03:37:39.3957351Z Hosted Compute Agent
+2026-12-09T03:37:39.3957769Z Version: 20261111.635
+2026-12-09T03:37:39.3958176Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T03:37:39.3958829Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T03:37:39.3959226Z Worker ID: {a7275840-d3cc-4a6c-b7f8-06dbecbcc6bf}
+2026-12-09T03:37:39.3959627Z Region: centralus
+2026-12-09T03:37:39.3960000Z Cloud: Azure
+2026-12-09T03:37:39.3960377Z ##[endgroup]
+2026-12-09T03:37:39.3961227Z ##[group]Operating System
+2026-12-09T03:37:39.3961582Z Ubuntu
+2026-12-09T03:37:39.3961880Z 26.04.1
+2026-12-09T03:37:39.3962279Z LTS
+2026-12-09T03:37:39.3962582Z ##[endgroup]
+2026-12-09T03:37:39.3962938Z ##[group]Runner Image
+2026-12-09T03:37:39.3963475Z Image: ubuntu-26.04
+2026-12-09T03:37:39.3963855Z Version: 20261129.15.1
+2026-12-09T03:37:39.3964618Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-09T03:37:39.3965477Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-09T03:37:39.3966014Z ##[endgroup]
+2026-12-09T03:37:39.3966717Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T03:37:39.3967990Z Contents: read
+2026-12-09T03:37:39.3968400Z Metadata: read
+2026-12-09T03:37:39.3968720Z ##[endgroup]
+2026-12-09T03:37:39.3969916Z Secret source: Actions
+2026-12-09T03:37:39.3970536Z Cache mode: write
+2026-12-09T03:37:39.3971106Z Prepare workflow directory
+2026-12-09T03:37:39.4269900Z Prepare all required actions
+2026-12-09T03:37:39.4313835Z Getting action download info
+2026-12-09T03:37:39.7307179Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-09T03:37:39.8413794Z Complete job name: trial
+2026-12-09T03:37:39.8906900Z ##[group]Run actions/checkout@v4
+2026-12-09T03:37:39.8907298Z with:
+2026-12-09T03:37:39.8907551Z   repository: hulibarri/Ratlab-Gallery
+2026-12-09T03:37:39.8909648Z   token: ***
+2026-12-09T03:37:39.8909885Z   ssh-strict: true
+2026-12-09T03:37:39.8910124Z   ssh-user: git
+2026-12-09T03:37:39.8910371Z   persist-credentials: true
+2026-12-09T03:37:39.8910643Z   clean: true
+2026-12-09T03:37:39.8910888Z   sparse-checkout-cone-mode: true
+2026-12-09T03:37:39.8911172Z   fetch-depth: 1
+2026-12-09T03:37:39.8911412Z   fetch-tags: false
+2026-12-09T03:37:39.8911661Z   show-progress: true
+2026-12-09T03:37:39.8911902Z   lfs: false
+2026-12-09T03:37:39.8912128Z   submodules: false
+2026-12-09T03:37:39.8912377Z   set-safe-directory: true
+2026-12-09T03:37:39.8912659Z   allow-unsafe-pr-checkout: false
+2026-12-09T03:37:39.8912999Z env:
+2026-12-09T03:37:39.8913589Z   ORCH_KEY: ***
+2026-12-09T03:37:39.8917334Z   FLY_API_TOKEN: ***
+2026-12-09T03:37:39.8917719Z   BY: trial
+2026-12-09T03:37:39.8918094Z ##[endgroup]
+2026-12-09T03:37:40.0586581Z Syncing repository: hulibarri/Ratlab-Gallery
+2026-12-09T03:37:40.0587528Z ##[group]Getting Git version info
+2026-12-09T03:37:40.0587930Z Working directory is '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T03:37:40.0588528Z [command]/usr/bin/git version
+2026-12-09T03:37:40.0609384Z git version 2.56.1
+2026-12-09T03:37:40.0621467Z ##[endgroup]
+2026-12-09T03:37:40.0632842Z Temporarily overriding HOME='/home/runner/work/_temp/332260a3-5327-4832-8a53-0361642aa395' before making global git config changes
+2026-12-09T03:37:40.0634201Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T03:37:40.0635266Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T03:37:40.0680626Z Deleting the contents of '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T03:37:40.0682988Z ##[group]Initializing the repository
+2026-12-09T03:37:40.0685994Z [command]/usr/bin/git init /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T03:37:40.0761672Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T03:37:40.0762732Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T03:37:40.0763596Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T03:37:40.0764136Z hint: call:
+2026-12-09T03:37:40.0764467Z hint:
+2026-12-09T03:37:40.0764855Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T03:37:40.0765290Z hint:
+2026-12-09T03:37:40.0765714Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T03:37:40.0766312Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T03:37:40.0766811Z hint:
+2026-12-09T03:37:40.0767157Z hint: 	git branch -m <name>
+2026-12-09T03:37:40.0767557Z hint:
+2026-12-09T03:37:40.0768000Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T03:37:40.0769812Z Initialized empty Git repository in /home/runner/work/Ratlab-Gallery/Ratlab-Gallery/.git/
+2026-12-09T03:37:40.0777438Z [command]/usr/bin/git remote add origin https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T03:37:40.0818391Z ##[endgroup]
+2026-12-09T03:37:40.0818820Z ##[group]Disabling automatic garbage collection
+2026-12-09T03:37:40.0821138Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T03:37:40.0851351Z ##[endgroup]
+2026-12-09T03:37:40.0851823Z ##[group]Setting up auth
+2026-12-09T03:37:40.0856669Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T03:37:40.0882452Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T03:37:40.1247634Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T03:37:40.1275770Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T03:37:40.1482539Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T03:37:40.1507677Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T03:37:40.1708146Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T03:37:40.1739604Z ##[endgroup]
+2026-12-09T03:37:40.1740262Z ##[group]Fetching the repository
+2026-12-09T03:37:40.1746319Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1efcfc9c893716980892bcb63d71921ccca94cce:refs/remotes/origin/sc-monitor-tests
+2026-12-09T03:37:40.5483643Z From https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T03:37:40.5484591Z  * [new ref]         1efcfc9c893716980892bcb63d71921ccca94cce -> origin/sc-monitor-tests
+2026-12-09T03:37:40.5488440Z ##[endgroup]
+2026-12-09T03:37:40.5489169Z ##[group]Determining the checkout info
+2026-12-09T03:37:40.5490722Z ##[endgroup]
+2026-12-09T03:37:40.5496318Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T03:37:40.5535639Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T03:37:40.5559126Z ##[group]Checking out the ref
+2026-12-09T03:37:40.5561225Z [command]/usr/bin/git checkout --progress --force -B sc-monitor-tests refs/remotes/origin/sc-monitor-tests
+2026-12-09T03:37:40.5660818Z Switched to a new branch 'sc-monitor-tests'
+2026-12-09T03:37:40.5665365Z branch 'sc-monitor-tests' set up to track 'origin/sc-monitor-tests'.
+2026-12-09T03:37:40.5669385Z ##[endgroup]
+2026-12-09T03:37:40.5700741Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T03:37:40.5719514Z 1efcfc9c893716980892bcb63d71921ccca94cce
+2026-12-09T03:37:40.5890996Z ##[group]Run FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"
+2026-12-09T03:37:40.5891966Z [36;1mFT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"[0m
+2026-12-09T03:37:40.5892729Z [36;1mcat > /tmp/show.js <<'JS'[0m
+2026-12-09T03:37:40.5893120Z [36;1mconst s=JSON.parse(require('fs').readFileSync(0,'utf8'));[0m
+2026-12-09T03:37:40.5895582Z [36;1mconsole.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'exit',JSON.stringify(s.machine?.exit),'session',s.session?JSON.stringify({r:s.session.reason,beat:!!s.session.lastBeat,checks:s.session.checks,p50:s.session.loadMsP50,outbox:s.session.outbox}):null,'pendingStop',JSON.stringify(s.pendingStop),'breaker',JSON.stringify(s.breaker),'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'drill',JSON.stringify(s.drill),'alerts',JSON.stringify((s.alerts||[]).slice(-2)),'errors',JSON.stringify((s.errors||[]).slice(-2).map(e=>e.msg)));[0m
+2026-12-09T03:37:40.5897539Z [36;1mJS[0m
+2026-12-09T03:37:40.5897849Z [36;1mecho "TRIAL_START=$(date +%s%3N)" >> "$GITHUB_ENV"[0m
+2026-12-09T03:37:40.5898378Z [36;1m# TRIAL.txt may hold a line "steps: 1 2 3 4 5" to run only some drills (default: all)[0m
+2026-12-09T03:37:40.5899068Z [36;1mST=$(grep -E '^steps:' sc-orchestrator/TRIAL.txt | cut -d: -f2); echo "STEPS=${ST:-1 2 3 4 5}" >> "$GITHUB_ENV"[0m
+2026-12-09T03:37:40.5927751Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:37:40.5928051Z env:
+2026-12-09T03:37:40.5928516Z   ORCH_KEY: ***
+2026-12-09T03:37:40.5931484Z   FLY_API_TOKEN: ***
+2026-12-09T03:37:40.5931751Z   BY: trial
+2026-12-09T03:37:40.5931993Z ##[endgroup]
+2026-12-09T03:37:40.6120117Z ##[group]Run O=sc-orchestrator/tools/orch.sh
+2026-12-09T03:37:40.6120537Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:37:40.6120945Z [36;1m$O status | tee /tmp/before.json | node /tmp/show.js[0m
+2026-12-09T03:37:40.6121745Z [36;1mnode -e "const s=JSON.parse(require('fs').readFileSync('/tmp/before.json','utf8'));if(s.enabled){console.log('schedule is enabled; trial refuses to run');process.exit(1)}"[0m
+2026-12-09T03:37:40.6145695Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:37:40.6145991Z env:
+2026-12-09T03:37:40.6146437Z   ORCH_KEY: ***
+2026-12-09T03:37:40.6149371Z   FLY_API_TOKEN: ***
+2026-12-09T03:37:40.6149638Z   BY: trial
+2026-12-09T03:37:40.6152549Z   FLY_TOKEN: ***
+2026-12-09T03:37:40.6152808Z   TRIAL_START: 1796787460605
+2026-12-09T03:37:40.6153091Z   STEPS:  3
+2026-12-09T03:37:40.6153485Z ##[endgroup]
+2026-12-09T03:37:40.8001387Z 03:37:40 disabled machine stopped exit null session null pendingStop null breaker null runtimeMin 24.9 cost 0.308 drill {"kind":"cap","on":false,"until":1796787091656,"handouts":0,"log":[],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:37:40.8304468Z ##[group]Run echo \" $STEPS \" | grep -q ' 1 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T03:37:40.8305054Z [36;1mecho \" $STEPS \" | grep -q ' 1 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T03:37:40.8305497Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:37:40.8305909Z [36;1m$O control '{"action":"drill","kind":"signal","minutes":8}'[0m
+2026-12-09T03:37:40.8306344Z [36;1m$O control '{"action":"start","minutes":3}'[0m
+2026-12-09T03:37:40.8307002Z [36;1mfor i in $(seq 1 18); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done[0m
+2026-12-09T03:37:40.8307642Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T03:37:40.8308676Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT signal drill',JSON.stringify(s.drill?.result),'last session',JSON.stringify(s.history.at(-1)),'machine',s.machine.state,JSON.stringify(s.machine.exit))"[0m
+2026-12-09T03:37:40.8336035Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:37:40.8336332Z env:
+2026-12-09T03:37:40.8336811Z   ORCH_KEY: ***
+2026-12-09T03:37:40.8339764Z   FLY_API_TOKEN: ***
+2026-12-09T03:37:40.8340040Z   BY: trial
+2026-12-09T03:37:40.8342964Z   FLY_TOKEN: ***
+2026-12-09T03:37:40.8343390Z   TRIAL_START: 1796787460605
+2026-12-09T03:37:40.8343686Z   STEPS:  3
+2026-12-09T03:37:40.8343936Z ##[endgroup]
+2026-12-09T03:37:40.8396512Z step skipped
+2026-12-09T03:37:40.8423606Z ##[group]Run echo \" $STEPS \" | grep -q ' 2 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T03:37:40.8424161Z [36;1mecho \" $STEPS \" | grep -q ' 2 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T03:37:40.8424596Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:37:40.8425004Z [36;1m$O control '{"action":"drill","kind":"crash","minutes":12}'[0m
+2026-12-09T03:37:40.8425434Z [36;1m$O control '{"action":"start","minutes":10}'[0m
+2026-12-09T03:37:40.8426089Z [36;1mfor i in $(seq 1 24); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done[0m
+2026-12-09T03:37:40.8426723Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T03:37:40.8427070Z [36;1m$O control '{"action":"stop"}'[0m
+2026-12-09T03:37:40.8428047Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT crash drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='monitor-crashing')),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"[0m
+2026-12-09T03:37:40.8450718Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:37:40.8451018Z env:
+2026-12-09T03:37:40.8451422Z   ORCH_KEY: ***
+2026-12-09T03:37:40.8454615Z   FLY_API_TOKEN: ***
+2026-12-09T03:37:40.8454882Z   BY: trial
+2026-12-09T03:37:40.8457843Z   FLY_TOKEN: ***
+2026-12-09T03:37:40.8458107Z   TRIAL_START: 1796787460605
+2026-12-09T03:37:40.8458399Z   STEPS:  3
+2026-12-09T03:37:40.8458646Z ##[endgroup]
+2026-12-09T03:37:40.8506143Z step skipped
+2026-12-09T03:37:40.8532050Z ##[group]Run echo \" $STEPS \" | grep -q ' 3 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T03:37:40.8532591Z [36;1mecho \" $STEPS \" | grep -q ' 3 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T03:37:40.8533034Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:37:40.8533609Z [36;1m$O control '{"action":"drill","kind":"silent","minutes":16}'[0m
+2026-12-09T03:37:40.8534042Z [36;1m$O control '{"action":"start","minutes":14}'[0m
+2026-12-09T03:37:40.8534693Z [36;1mfor i in $(seq 1 45); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done[0m
+2026-12-09T03:37:40.8535319Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T03:37:40.8536318Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT silent drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='monitor-silent')),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"[0m
+2026-12-09T03:37:40.8559519Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:37:40.8559813Z env:
+2026-12-09T03:37:40.8560222Z   ORCH_KEY: ***
+2026-12-09T03:37:40.8563349Z   FLY_API_TOKEN: ***
+2026-12-09T03:37:40.8563638Z   BY: trial
+2026-12-09T03:37:40.8566573Z   FLY_TOKEN: ***
+2026-12-09T03:37:40.8566841Z   TRIAL_START: 1796787460605
+2026-12-09T03:37:40.8567127Z   STEPS:  3
+2026-12-09T03:37:40.8567373Z ##[endgroup]
+2026-12-09T03:37:40.9883639Z {"ok":true,"drill":{"kind":"silent","at":1796787460927,"until":1796788420927,"handouts":2,"armed":false,"log":[],"warned":{},"result":null}}
+2026-12-09T03:37:42.6503382Z {"ok":true}
+2026-12-09T03:38:02.7814136Z 03:38:02 disabled machine stopped exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 24.9 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":2,"log":[],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:38:22.9161045Z 03:38:22 disabled machine stopped exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 24.9 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:38:43.0400163Z 03:38:43 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 25.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:39:03.2293439Z 03:39:03 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 25.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:39:23.3647810Z 03:39:23 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 25.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:39:43.4951659Z 03:39:43 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 26.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:40:03.6591762Z 03:40:03 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 26.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:40:23.8479650Z 03:40:23 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 26.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:40:43.9831011Z 03:40:43 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 27.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:41:04.1586127Z 03:41:04 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 27.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:41:24.3229798Z 03:41:24 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 27.6 cost 0.308 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.","DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering."]
+2026-12-09T03:41:44.4584433Z 03:41:44 stopping machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop {"reason":"watchdog restart","since":1796787685518,"attempts":1,"lastTry":1796787685518,"lastError":"state stopping","restart":true} breaker null runtimeMin 28.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:42:04.6143955Z 03:42:04 stopping machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop {"reason":"watchdog restart","since":1796787685518,"attempts":1,"lastTry":1796787685518,"lastError":"state stopping","restart":true} breaker null runtimeMin 28.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:42:24.7513115Z 03:42:24 stopping machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop {"reason":"watchdog restart","since":1796787685518,"attempts":1,"lastTry":1796787685518,"lastError":"state stopping","restart":true} breaker null runtimeMin 28.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:42:44.9607304Z 03:42:44 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 29.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":1,"log":[{"at":1796787497487,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:43:05.0996403Z 03:43:05 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 29.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:43:25.8647847Z 03:43:25 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 30.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:43:46.0002523Z 03:43:45 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 30.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:44:06.1400304Z 03:44:06 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 30.6 cost 0.309 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:44:26.2683403Z 03:44:26 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 31.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:44:46.3867028Z 03:44:46 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 31.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:45:06.5410232Z 03:45:06 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 31.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:45:26.6698061Z 03:45:26 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 32.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:45:46.7852831Z 03:45:46 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 32.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:46:06.9222681Z 03:46:06 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 32.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:46:27.0587566Z 03:46:27 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 33.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:46:47.1968472Z 03:46:47 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 33.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:47:07.3509922Z 03:47:07 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 33.6 cost 0.31 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:47:27.4646474Z 03:47:27 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 34.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:47:47.6540637Z 03:47:47 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 34.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:48:07.7860742Z 03:48:07 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 34.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:48:27.9092690Z 03:48:27 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 35.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:48:48.0596071Z 03:48:48 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 35.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:49:08.2128012Z 03:49:08 disabled machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 35.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"denial-1796786785316","kind":"denial","at":1796786785316,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true}] errors ["DRILL: Monthly spend limit reached ($0.307 of $4.5, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.","no heartbeat for 3 minutes; restarting the machine"]
+2026-12-09T03:49:28.4692523Z 03:49:28 stopping machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop {"reason":"monitor silent","since":1796788165580,"attempts":1,"lastTry":1796788165580,"lastError":"state stopping"} breaker null runtimeMin 36.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true},{"id":"monitor-silent-1796788165456","kind":"monitor-silent","at":1796788165456,"sent":true,"tries":1,"test":true}] errors ["no heartbeat for 3 minutes; restarting the machine","DRILL: Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering."]
+2026-12-09T03:49:48.7153400Z 03:49:48 stopping machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop {"reason":"monitor silent","since":1796788165580,"attempts":1,"lastTry":1796788165580,"lastError":"state stopping"} breaker null runtimeMin 36.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true},{"id":"monitor-silent-1796788165456","kind":"monitor-silent","at":1796788165456,"sent":true,"tries":1,"test":true}] errors ["no heartbeat for 3 minutes; restarting the machine","DRILL: Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering."]
+2026-12-09T03:50:08.8296545Z 03:50:08 stopping machine started exit {"code":143,"oom":false,"requested":true,"at":1796787693289} session {"r":"manual","beat":true,"checks":0,"outbox":null} pendingStop {"reason":"monitor silent","since":1796788165580,"attempts":1,"lastTry":1796788165580,"lastError":"state stopping"} breaker null runtimeMin 36.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true},{"id":"monitor-silent-1796788165456","kind":"monitor-silent","at":1796788165456,"sent":true,"tries":1,"test":true}] errors ["no heartbeat for 3 minutes; restarting the machine","DRILL: Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering."]
+2026-12-09T03:50:28.9422368Z 03:50:28 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796788172541} session null pendingStop null breaker null runtimeMin 37.6 cost 0.311 drill {"kind":"silent","on":true,"until":1796788420927,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"tries":1,"test":true},{"id":"monitor-silent-1796788165456","kind":"monitor-silent","at":1796788165456,"sent":true,"tries":1,"test":true}] errors ["no heartbeat for 3 minutes; restarting the machine","DRILL: Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering."]
+2026-12-09T03:50:29.7154151Z {"ok":true}
+2026-12-09T03:50:29.8189063Z RESULT silent drill alerts [{"id":"monitor-silent-1796780672031","kind":"monitor-silent","at":1796780672031,"sent":true,"tries":1,"test":true},{"id":"monitor-silent-1796788165456","kind":"monitor-silent","at":1796788165456,"sent":true,"tries":1,"test":true}] machine stopped last {"id":"ses-1796787461088","reason":"manual","discovered":0,"startedAt":1796787461088,"endedAt":1796788225690,"stopReason":"monitor silent","checks":0}
+2026-12-09T03:50:29.8246253Z ##[group]Run echo \" $STEPS \" | grep -q ' 4 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T03:50:29.8246579Z [36;1mecho \" $STEPS \" | grep -q ' 4 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T03:50:29.8246792Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:50:29.8247183Z [36;1m$O control '{"action":"drill","kind":"denial-exit","minutes":8}'[0m
+2026-12-09T03:50:29.8247454Z [36;1m$O control '{"action":"start","minutes":5}'[0m
+2026-12-09T03:50:29.8247769Z [36;1mfor i in $(seq 1 12); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if echo "$S" | grep -q '"breaker":{'; then break; fi; done[0m
+2026-12-09T03:50:29.8248145Z [36;1mecho "start while blocked (expect refusal): $($O control '{"action":"start","minutes":3}')"[0m
+2026-12-09T03:50:29.8248468Z [36;1mecho "reset without confirm (expect refusal): $($O control '{"action":"reset-breaker"}')"[0m
+2026-12-09T03:50:29.8248722Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T03:50:29.8248976Z [36;1mecho "owner reset: $($O control '{"action":"reset-breaker","confirm":"reset"}')"[0m
+2026-12-09T03:50:29.8249593Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT denial drill breakerLog',JSON.stringify(s.breakerLog),'alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='denial').slice(-1)),'machine',s.machine.state,JSON.stringify(s.machine.exit))"[0m
+2026-12-09T03:50:29.8276627Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:50:29.8290931Z env:
+2026-12-09T03:50:29.8291481Z   ORCH_KEY: ***
+2026-12-09T03:50:29.8293079Z   FLY_API_TOKEN: ***
+2026-12-09T03:50:29.8293469Z   BY: trial
+2026-12-09T03:50:29.8294994Z   FLY_TOKEN: ***
+2026-12-09T03:50:29.8295116Z   TRIAL_START: 1796787460605
+2026-12-09T03:50:29.8295249Z   STEPS:  3
+2026-12-09T03:50:29.8295357Z ##[endgroup]
+2026-12-09T03:50:29.8346225Z step skipped
+2026-12-09T03:50:29.8365838Z ##[group]Run echo \" $STEPS \" | grep -q ' 5 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T03:50:29.8366125Z [36;1mecho \" $STEPS \" | grep -q ' 5 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T03:50:29.8366338Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:50:29.8366510Z [36;1m$O control '{"action":"start","minutes":6}'[0m
+2026-12-09T03:50:29.8366804Z [36;1mfor i in $(seq 1 9); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; echo "$S" | grep -q '"beat":true' && break; done[0m
+2026-12-09T03:50:29.8367122Z [36;1m$O control '{"action":"drill","kind":"cap","minutes":3}'[0m
+2026-12-09T03:50:29.8367493Z [36;1mfor i in $(seq 1 9); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if echo "$S" | grep -q '"session":null' && echo "$S" | grep -q '"state":"stopped"'; then break; fi; done[0m
+2026-12-09T03:50:29.8367846Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T03:50:29.8368372Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT cap drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='cap-reached').slice(-1)),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"[0m
+2026-12-09T03:50:29.8391278Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:50:29.8391414Z env:
+2026-12-09T03:50:29.8391632Z   ORCH_KEY: ***
+2026-12-09T03:50:29.8393300Z   FLY_API_TOKEN: ***
+2026-12-09T03:50:29.8393471Z   BY: trial
+2026-12-09T03:50:29.8394985Z   FLY_TOKEN: ***
+2026-12-09T03:50:29.8395106Z   TRIAL_START: 1796787460605
+2026-12-09T03:50:29.8395236Z   STEPS:  3
+2026-12-09T03:50:29.8395346Z ##[endgroup]
+2026-12-09T03:50:29.8441162Z step skipped
+2026-12-09T03:50:29.8459666Z ##[group]Run O=sc-orchestrator/tools/orch.sh
+2026-12-09T03:50:29.8459866Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T03:50:29.8460406Z [36;1mID=$(curl -s -m 20 -H "Authorization: $FLY_TOKEN" https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write((l.find(x=>x.config?.metadata?.role==='sc-monitor')||l[0]).id)")[0m
+2026-12-09T03:50:29.8461079Z [36;1mcurl -s -m 20 -H "Authorization: $FLY_TOKEN" "https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines/$ID" > /tmp/m.json[0m
+2026-12-09T03:50:29.8461373Z [36;1m$O status > /tmp/after.json[0m
+2026-12-09T03:50:29.8461517Z [36;1mnode -e "[0m
+2026-12-09T03:50:29.8461902Z [36;1mconst m=JSON.parse(require('fs').readFileSync('/tmp/m.json','utf8')), b=JSON.parse(require('fs').readFileSync('/tmp/before.json','utf8')), a=JSON.parse(require('fs').readFileSync('/tmp/after.json','utf8'));[0m
+2026-12-09T03:50:29.8462583Z [36;1mconst t0=+process.env.TRIAL_START; const ev=(m.events||[]).filter(e=>e.timestamp>=t0-60000).sort((x,y)=>x.timestamp-y.timestamp);[0m
+2026-12-09T03:50:29.8463437Z [36;1mfor(const e of ev)console.log(new Date(e.timestamp).toISOString(),e.type,e.status,JSON.stringify(e.request?.exit_event?{code:e.request.exit_event.exit_code,requested:e.request.exit_event.requested_stop,oom:e.request.exit_event.oom_killed}:null));[0m
+2026-12-09T03:50:29.8464145Z [36;1mlet run=0,since=null;for(const e of ev){if(e.type==='start'&&e.status==='started'&&since==null)since=e.timestamp;if(e.type==='exit'&&since!=null){run+=e.timestamp-since;since=null}}[0m
+2026-12-09T03:50:29.8464676Z [36;1mconsole.log('FLY machine running during trial (from its event log, '+ev.length+' events, list may be truncated):',(run/60000).toFixed(2),'min');[0m
+2026-12-09T03:50:29.8465304Z [36;1mconsole.log('ORCH meter during trial:',(a.runtimeMonthMin-b.runtimeMonthMin).toFixed(2),'min; month',a.runtimeMonthMin,'min, \$'+a.costMonthUsd,'of \$'+a.capUsd,'available h',a.availableHours,'reserved h',a.reservedHours);[0m
+2026-12-09T03:50:29.8465952Z [36;1mconsole.log('final state',a.state,'enabled',a.enabled,'machine',a.machine.state,'breaker',JSON.stringify(a.breaker),'pendingStop',JSON.stringify(a.pendingStop));[0m
+2026-12-09T03:50:29.8466333Z [36;1mconsole.log('DAILY',JSON.stringify(a.daily));"[0m
+2026-12-09T03:50:29.8466610Z [36;1mflyctl version >/dev/null 2>&1 || { curl -fsSL https://fly.io/install.sh | sh >/dev/null 2>&1; }[0m
+2026-12-09T03:50:29.8467073Z [36;1mFLY_API_TOKEN="$FLY_TOKEN" $HOME/.fly/bin/flyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "DRILL|SIGNAL|END|NO_SESSION|HARD_STOP|DEADLINE|CRASH" | tail -40 || true[0m
+2026-12-09T03:50:29.8489438Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:50:29.8489573Z env:
+2026-12-09T03:50:29.8489783Z   ORCH_KEY: ***
+2026-12-09T03:50:29.8491345Z   FLY_API_TOKEN: ***
+2026-12-09T03:50:29.8491465Z   BY: trial
+2026-12-09T03:50:29.8493002Z   FLY_TOKEN: ***
+2026-12-09T03:50:29.8493123Z   TRIAL_START: 1796787460605
+2026-12-09T03:50:29.8493405Z   STEPS:  3
+2026-12-09T03:50:29.8493549Z ##[endgroup]
+2026-12-09T03:50:30.8626300Z 2026-12-09T03:41:33.289Z exit stopped {"code":143,"requested":true,"oom":false}
+2026-12-09T03:50:30.8627156Z 2026-12-09T03:42:25.745Z start starting null
+2026-12-09T03:50:30.8627690Z 2026-12-09T03:42:26.408Z start started null
+2026-12-09T03:50:30.8628051Z 2026-12-09T03:49:25.849Z stop stopping null
+2026-12-09T03:50:30.8628370Z 2026-12-09T03:49:32.541Z exit stopped {"code":143,"requested":true,"oom":false}
+2026-12-09T03:50:30.8628848Z FLY machine running during trial (from its event log, 5 events, list may be truncated): 7.10 min
+2026-12-09T03:50:30.8633743Z ORCH meter during trial: 12.70 min; month 37.6 min, $0.311 of $4.5 available h 219.01 reserved h 10
+2026-12-09T03:50:30.8638755Z final state disabled enabled false machine stopped breaker null pendingStop null
+2026-12-09T03:50:30.8640036Z DAILY [{"date":"2026-12-08","uptimePct":null,"windowMin":0,"coveredMin":0,"catalogAccuracyPct":100,"catalogCompared":23,"reads":26,"okReads":26,"p50Ms":2026,"p95Ms":4424,"maxMs":4424,"runtimeMin":29.8,"costUsd":0.0091,"sessions":6,"sweeps":0,"signals":{"delivered":1,"retries":0,"undelivered":0},"errors":8,"warnings":0,"denials":0,"restarts":4}]
+2026-12-09T03:50:33.2685723Z [2m2026-12-09T03:21:16Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"silent","note":"no beats, no page reads until stopped"}
+2026-12-09T03:50:33.2686584Z [2m2026-12-09T03:26:21Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"denial-exit","exit":3,"note":"simulated; no page was read"}
+2026-12-09T03:50:33.2687664Z [2m2026-12-09T03:30:26Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]END {"stopReason":"orchestrator stop","blocked":null,"checks":15,"signals":0,"discovered":0,"errors":0,"delivered":0,"retries":0,"pending":0,"undelivered":0}
+2026-12-09T03:50:33.2688949Z [2m2026-12-09T03:38:17Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"silent","note":"no beats, no page reads until stopped"}
+2026-12-09T03:50:33.2689454Z [2m2026-12-09T03:43:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"silent","note":"no beats, no page reads until stopped"}
+2026-12-09T03:50:33.2766127Z Post job cleanup.
+2026-12-09T03:50:33.3271662Z [command]/usr/bin/git version
+2026-12-09T03:50:33.3333756Z git version 2.56.1
+2026-12-09T03:50:33.3356437Z Temporarily overriding HOME='/home/runner/work/_temp/1f50d131-cff3-49d2-992f-c76fc43f45ea' before making global git config changes
+2026-12-09T03:50:33.3357075Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T03:50:33.3360175Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T03:50:33.3390080Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T03:50:33.3417396Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T03:50:33.3654181Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T03:50:33.3677242Z http.https://github.com/.extraheader
+2026-12-09T03:50:33.3699541Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-09T03:50:33.3730931Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T03:50:33.3965297Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T03:50:33.3992852Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T03:50:33.4307777Z Cleaning up orphan processes
+2026-12-09T03:50:33.4583500Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
