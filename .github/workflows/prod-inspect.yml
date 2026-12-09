@@ -39,6 +39,10 @@ jobs:
               discordCheck:{ok:!!d.bot, mode:d.mode||null, channels:Object.fromEntries(Object.entries(d.channels||{}).map(([k,v])=>[k,typeof v==="object"?{ok:v.ok??null,status:v.status??null}:v])), warnings:d.warnings||null, error:d.error||null},
               monitor:{enabled:cb.enabled??null,connected:cb.connected??null,signalsConfigured:cb.signalsConfigured??null,heartbeatAgeS:cb.heartbeatAgeS??null,stale:cb.stale??null,state:hb.state??null,
                 costMonthUsd:hb.costMonthUsd??null,capUsd:hb.capUsd??null,breakerOpen:hb.breaker?hb.breaker.open:null,warnings:cb.warnings??null,signatureVersion:cb.signatureVersion??null},
+              releases:(cb.releases||[]).slice(0,10), signals:(cb.signals||[]).slice(0,10).map(x=>({at:x.at||x.receivedAt||null,level:x.level||null,source:x.source||null,test:!!x.test,stale:!!x.stale,recordOnly:!!x.recordOnly})), wakes:(cb.wakes||[]).slice(0,5),
+              journal:(h.journal||[]).slice(0,10).map(j=>({id:j.id,kind:j.kind,observed:j.observed||null,created:j.created||null,counts:j.counts||null,resent:j.resent||0,firstAcceptMs:j.firstAcceptMs??null})),
+              outcomes:h.outcomes||null, scheduling:h.scheduling||null,
+              channels:Object.fromEntries(Object.entries(h.channels||{}).map(([k,v])=>[k,{ok:v&&v.ok,lastOk:v&&v.lastOk||null,error:v&&v.error?String(v.error).slice(0,80):null,newestAgeS:v&&v.newestAt?Math.round((Date.now()-v.newestAt)/1000):null}])),
               devices:h.devices||null, deliveryInForce:u.deliveryInForce||null, feedDelivery:f.delivery||null, feedHasNtfy:("ntfy" in f),
               accounts:{total:us.length,approved:us.filter(x=>x.status==="approved").length,vault:us.filter(x=>x.vault).length,alertStatus:us.filter(x=>x.status==="approved").map(st).sort()},
               errors:[h.error,c.error,u.error,f.error].filter(Boolean)};
