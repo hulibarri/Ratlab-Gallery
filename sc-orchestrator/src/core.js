@@ -6,14 +6,17 @@
 // (these stop a running machine and close the session, and nothing below them may start the machine), and only then
 // recovery, the schedule, manual sessions and sweeps. Every path that starts the machine goes through start(), which
 // checks the same gates again.
-import { decide, discordWake, proposeWiden, shouldRun, nextWindows, windowEndAt, pt, validWindow } from './schedule.mjs';
+import { decide, discordWake, proposeWiden, shouldRun, nextWindows, windowEndAt, pt, validWindow, weeklyAt } from './schedule.mjs';
 
-const MT = ['06:00', '15:00'];
+const MT = ['06:00', '15:00'], MJ = ['06:00', '13:00'];
 export const DEFAULT_CFG = {
-  version: 3,                // bump to replace a stored weekly schedule on the next load (owner skip/extra dates are kept)
+  version: 4,                // bump to replace a stored weekly schedule on the next load (owner skip/extra dates are kept)
   // Vincent, Dec 8, 2026: first Mon-Thu 8:15-10:15 PT; then "max it out" within $4.50/month. Fly test showed 2 GB is enough,
   // so: Mon-Fri 6:00 AM-3:00 PM Pacific (9 AM-6 PM Eastern), 5 min lead and grace, Discord wake outside. ~211 h, ~$4.20.
   weekly: { 1: MT, 2: MT, 3: MT, 4: MT, 5: MT },
+  // Vincent, Dec 9, 2026 (cost check): from Jan 1, 2027 Mon-Fri 6:00 AM-1:00 PM PT (9 AM-4 PM ET); December unchanged.
+  // Every drop seen (8:32-9:34 PT) stays covered; about $3.70-4.01 a month at the lax price.
+  weeklyFrom: [{ from: '2027-01-01', weekly: { 1: MJ, 2: MJ, 3: MJ, 4: MJ, 5: MJ } }],
   skip: [],                 // PT dates with no monitoring (holidays), owner-editable
   extra: {},                // PT date -> [start, end] for special releases (e.g. a weekend drop), owner-editable
   leadMin: 5, graceMin: 5,
@@ -480,7 +483,7 @@ export class Core {
       case 'approve-widen': {
         const p = s.proposals.find(x => x.at === proposal); if (!p) return { ok: false, error: 'no such proposal' };
         if (!validWindow(p.to)) return { ok: false, error: 'proposal has an invalid window' };
-        s.cfg.weekly[p.dow] = p.to; s.proposals = s.proposals.filter(x => x !== p); return { ok: true, cfg: s.cfg };
+        { const d = pt(p.at).date, e = [...(s.cfg.weeklyFrom ?? [])].filter(x => x.from <= d).sort((a, b) => a.from < b.from ? 1 : -1)[0]; (e ? e.weekly : s.cfg.weekly)[p.dow] = p.to; } s.proposals = s.proposals.filter(x => x !== p); return { ok: true, cfg: s.cfg };
       }
       case 'drill': {
         // Owner drill on staging: exercise a REAL failure path end to end, without touching the website's access controls.
@@ -518,6 +521,6 @@ export class Core {
       errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, pushed: a.pushed ?? null, tries: a.tries, test: !!a.test })),
       lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
       daily: this.report14(t), wakeLog: (s.wakeLog ?? []).slice(-5), drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
-      schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };
+      schedule: { weekly: s.cfg.weekly, weeklyFrom: s.cfg.weeklyFrom ?? [], weeklyNow: weeklyAt(pt(t).date, s.cfg), skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };
   }
 }

@@ -5,7 +5,7 @@ import { verify, signedHeaders } from '../src/index.js';
 
 // Most tests pin the original Mon-Thu 8:15-10:15 PT window and a $2 cap to exercise the logic; the last test checks the live defaults.
 const T = ['08:15', '10:15'];
-const TEST_CFG = { ...structuredClone(DEFAULT_CFG), weekly: { 1: T, 2: T, 3: T, 4: T }, sweepEveryMin: 0 };   // sweeps tested on their own
+const TEST_CFG = { ...structuredClone(DEFAULT_CFG), weekly: { 1: T, 2: T, 3: T, 4: T }, weeklyFrom: [], sweepEveryMin: 0 };   // sweeps tested on their own
 const at = s => Date.parse(s);
 function rig({ start = '2026-12-15T16:00:00Z', enabled = true, env = {}, cfg = TEST_CFG } = {}) {
   let t = at(start);
@@ -185,12 +185,12 @@ await ok('sweeps pause near a window; none while disabled, killed or blocked', a
   const k = rig({ start: '2026-12-19T08:00:00Z', cfg: DEFAULT_CFG }); k.s.killed = { at: 1 }; await k.run('2026-12-19T12:00:00Z'); assert.equal(k.fly.calls.length, 0);
   const b = rig({ start: '2026-12-19T08:00:00Z', cfg: DEFAULT_CFG }); b.s.breaker = { at: 1 }; await b.run('2026-12-19T12:00:00Z'); assert.equal(b.fly.calls.length, 0);
 });
-await ok('live defaults (Vincent, $4.50): Mon-Fri 6:00-15:00 PT, Friday runs, a long month stays under the cap at the 2 GB rate', async () => {
-  const r = rig({ start: '2027-01-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });
+await ok('live defaults (Vincent, $4.50): from Jan 1, 2027 Mon-Fri 6:00-13:00 PT, Friday runs, a long month stays under the cap at the lax 2 GB rate', async () => {
+  const r = rig({ start: '2027-01-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50', RATE_USD_HOUR: '0.02232', IDLE_USD_MONTH: '0.15' } });
   await r.run('2027-01-02T08:00:00Z', beating(r));      // Fri Jan 1, PST
   const hm = r.fly.calls.map(c => c[0] + ' ' + new Date(c[1]).toISOString().slice(11, 16));
-  assert.ok(hm.includes('start 13:55') && hm.includes('stop 23:05'), hm.join(', '));   // window 5:55 AM-3:05 PM PST; the rest are sweeps
-  const m = rig({ start: '2027-03-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50' } });   // 23 weekdays, DST change, with sweeps
+  assert.ok(hm.includes('start 13:55') && hm.includes('stop 21:05'), hm.join(', '));   // window 5:55 AM-1:05 PM PST; the rest are sweeps
+  const m = rig({ start: '2027-03-01T08:00:00Z', cfg: DEFAULT_CFG, env: { CAP_USD: '4.50', RATE_USD_HOUR: '0.02232', IDLE_USD_MONTH: '0.15' } });   // 23 weekdays, DST change, with sweeps
   const both = async () => { await beating(m)(); const ses = m.s.session; if (ses?.sweep && m.fly.state === 'started' && m.t - ses.startedAt >= 2 * 60000) { await m.core.beat({ session: ses.id, state: 'stopping' }); m.fly.state = 'stopped'; } };
   await m.run('2027-04-01T07:00:00Z', both);
   console.log(`   Mar 2027 defaults incl. sweeps: ${(m.s.month.runtimeMin / 60).toFixed(1)} h, ${m.s.month.starts} starts, $${m.core.cost()}`);

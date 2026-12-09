@@ -24,9 +24,10 @@ FLY_APP = "ratlab-sc-monitor"
 SIGNAL_URL = "https://staging-api.ratlabgolf.com/signal"
 HEARTBEAT_URL = "https://staging-api.ratlabgolf.com/signal/heartbeat"
 CAP_USD = "4.50"
-# Fly shared-cpu-2x, 2 GB (Dec 8, 2026 list price $13.39/730 h). Updated to the 4 GB rate if the connectivity test needs it.
-RATE_USD_HOUR = "0.01834"
-IDLE_USD_MONTH = "0.30"
+# Fly shared-cpu-2x, 2 GB in lax: iad $0.000005167/s x lax markup 1.1995 = $0.02231/h (Fly price list, Dec 9, 2026).
+# Was 0.01834 (iad price over 730 h), 18% low. Idle = stopped rootfs, about 0.9 GB at $0.15/GB-month, rounded up to 1 GB.
+RATE_USD_HOUR = "0.02232"
+IDLE_USD_MONTH = "0.15"
 # Signatures: the monitor and the workflows sign v2 (method and path bound). Drop Watch staging still sends and accepts v1;
 # ALLOW_V1_SIG lets its /wake, /control and /status calls in until it moves to v2, then this becomes "0".
 ALLOW_V1_SIG = "0"

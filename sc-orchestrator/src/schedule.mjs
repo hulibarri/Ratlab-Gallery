@@ -25,10 +25,16 @@ const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 //   leadMin: 5, graceMin: 5                             // boot early, stay a little after the window
 //   monthlyCapHours: 40                                 // hard spend fuse
 // }
+// cfg.weeklyFrom: [{ from: 'YYYY-MM-DD', weekly: {...} }] replaces cfg.weekly from that PT date on (latest from wins).
+export function weeklyAt(date, cfg) {
+  let w = cfg.weekly, at = '';
+  for (const e of cfg.weeklyFrom ?? []) if (e?.from && e.from <= date && e.from >= at && e.weekly) { w = e.weekly; at = e.from; }
+  return w;
+}
 export function windowFor(date, dow, cfg) {
   if (cfg.extra?.[date]) return cfg.extra[date].map(hm);
   if (cfg.skip?.includes(date)) return null;
-  const w = cfg.weekly?.[dow];
+  const w = weeklyAt(date, cfg)?.[dow];
   return w ? w.map(hm) : null;
 }
 
@@ -64,7 +70,7 @@ export function discordWake(t, cfg, state) {
 // Never applied silently: returns a proposal the owner approves (or the orchestrator applies within maxWidenMin).
 export function proposeWiden(t, cfg) {
   const { dow, mins } = pt(t);
-  const cur = cfg.weekly?.[dow]?.map(hm);
+  const cur = weeklyAt(pt(t).date, cfg)?.[dow]?.map(hm);
   const pad = 15;
   // Clamp to the same PT day (00:00-23:59): a drop just after midnight never yields a negative or 24:xx time.
   const start = Math.max(0, cur ? Math.min(cur[0], mins - pad) : mins - pad);
