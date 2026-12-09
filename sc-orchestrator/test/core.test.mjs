@@ -9,8 +9,8 @@ const TEST_CFG = { ...structuredClone(DEFAULT_CFG), weekly: { 1: T, 2: T, 3: T, 
 const at = s => Date.parse(s);
 function rig({ start = '2026-12-15T16:00:00Z', enabled = true, env = {}, cfg = TEST_CFG } = {}) {
   let t = at(start);
-  const fly = { state: 'stopped', calls: [], fail: false,
-    async get() { if (this.fail) throw new Error('down'); return { id: 'm1', region: 'lax', state: this.state }; },
+  const fly = { state: 'stopped', calls: [], fail: false, exit: null,
+    async get() { if (this.fail) throw new Error('down'); return { id: 'm1', region: 'lax', state: this.state, exit: this.exit }; },
     async start() { this.calls.push(['start', t]); this.state = 'started'; },
     async stop() { this.calls.push(['stop', t]); this.state = 'stopped'; } };
   const reports = [];
@@ -54,7 +54,7 @@ await ok('watchdog: no heartbeat for 3 min -> one restart; still silent at 6 min
 await ok('recovery: machine dies mid-window -> restarted, at most twice per session', async () => {
   const r = rig();
   await r.run('2026-12-15T16:30:00Z', beating(r));
-  for (let i = 0; i < 4; i++) { r.fly.state = 'stopped'; await r.run(new Date(r.t + 5 * 60000).toISOString(), beating(r)); }
+  for (let i = 0; i < 4; i++) { r.fly.state = 'stopped'; r.fly.exit = { code: 1 }; await r.run(new Date(r.t + 5 * 60000).toISOString(), beating(r)); }
   const starts = r.fly.calls.filter(c => c[0] === 'start').length;
   assert.equal(starts, 3); assert.ok(r.s.errors.some(e => /gave up/.test(e.msg)));
 });
@@ -66,7 +66,7 @@ await ok('denial: blocked beat opens breaker, monitor told to stop, no starts on
   await r.run('2026-12-17T19:00:00Z');                    // Wed and Thu windows pass
   assert.equal(r.fly.calls.filter(c => c[0] === 'start').length, 1);
   assert.equal(r.core.summary().state, 'blocked');
-  await r.core.control({ action: 'reset-breaker' });
+  await r.core.control({ action: 'reset-breaker', confirm: 'reset' });
   r.set('2026-12-21T16:00:00Z'); await r.run('2026-12-21T16:15:00Z', beating(r));   // Monday
   assert.equal(r.fly.calls.filter(c => c[0] === 'start').length, 2);
 });

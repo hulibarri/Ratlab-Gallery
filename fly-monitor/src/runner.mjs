@@ -7,6 +7,12 @@
 //   available    a product became buyable (Add To Cart / Select Size|Weight). Goes through the release merger.
 //   unavailable  a product that was buyable is not any more (sold out or gone). Record-only; closes the release.
 // Each signal carries products[] with id, name, url, price, category and current state.
+// Delivery (GPT round 4): every signal gets a stable eventId and goes through an outbox. It counts as delivered only when
+// Drop Watch acknowledges it (2xx and ok !== false). Undelivered signals are retried with the same eventId and the original
+// observedAt (5 s, 15 s, 30 s, 60 s, then every 2 min) for at most 15 minutes, then reported as undelivered. Products
+// with an undelivered signal are left out of the snapshot sent to the orchestrator, so the stored baseline never moves
+// past them: after a crash the next session sees them again and signals again.
+import { createHash } from 'node:crypto';
 import { InventoryWatch } from './lib/inventory-watch.mjs';
 import { parseTilesAuto } from './lib/parse.mjs';
 
@@ -14,11 +20,21 @@ export const ACC = '/store/accessories/';
 // /store/ is the store landing page ("New Releases"); it is where an unexpected product is most likely to show first.
 export const OTHERS = ['/store/', '/store/gallery-putters/', '/store/apparel/'];
 export const PAGES = [ACC, ...OTHERS];
+export const RETRY_MS = [5000, 15000, 30000, 60000, 120000], RETRY_FOR_MS = 15 * 60000;
+export const isAck = r => r === undefined || (!!r && typeof r === 'object' && !r.error && r.ok !== false);
+export const eventId = b => createHash('sha256').update([b.monitor?.session, b.path, b.level, [...b.productIds].sort().join(','), b.observedAt].join('|')).digest('hex').slice(0, 32);
+// The monitor's own hard stop: the session deadline plus a margin, never more than 12 h away. Replaces the fixed 170 min.
+export const HARD_STOP_MARGIN_MS = 10 * 60000;
+export const hardStopIn = (endAt, now) => Math.max(60000, Math.min(endAt - now + HARD_STOP_MARGIN_MS, 12 * 3600000));
 
 // fetchPage(path) -> {status, html, ms}; orch.beat(body) -> {stop?:bool}; signal(body) -> any; sleep(ms); now()
-export async function runSession({ fetchPage, orch, signal, sleep, now = () => Date.now(), session, log = () => {} }) {
-  const { sessionId, endAt, baseline = {}, pollMs = 20000, otherMs = 60000, beatMs = 60000, sweep = false } = session;
-  const stats = { checks: 0, errors: [], loadMs: [], signals: 0, lastCheckAt: null, discovered: 0 };
+export async function runSession({ fetchPage, orch, signal, sleep, now = () => Date.now(), session, log = () => {}, onDeadline = () => {} }) {
+  const { sessionId, baseline = {}, pollMs = 20000, otherMs = 60000, beatMs = 60000, sweep = false } = session;
+  let { endAt } = session;
+  const stats = { checks: 0, errors: [], loadMs: [], signals: 0, lastCheckAt: null, discovered: 0, delivered: 0, retries: 0, undelivered: 0 };
+  const outbox = new Map();                 // eventId -> { body, attempts, firstAt, nextAt, keys }
+  const held = new Map();                   // 'path|id' -> number of undelivered signals about it (expired ones stay held)
+  const committed = Object.fromEntries(PAGES.map(p => [p, { ...(baseline[p] ?? {}) }]));
   const snapshot = {}, details = {};
   let blocked = null, stopReason = null;
   const watchers = {};
@@ -47,10 +63,40 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
   }
 
   const product = (id, state) => ({ ...(details[id] ?? { id: String(id) }), state: state ?? details[id]?.state ?? 'unknown' });
+  const deliver = async ev => {
+    if (ev.attempts > 0 && now() - ev.firstAt >= RETRY_FOR_MS) {        // retry window over: give up, report, keep it held
+      outbox.delete(ev.body.eventId); stats.undelivered++;
+      stats.errors.push({ at: now(), msg: `signal ${ev.body.level} ${ev.body.productIds.join(',')} undelivered after ${ev.attempts} tries (${ev.lastError})`, path: ev.body.path });
+      return;
+    }
+    ev.attempts++; if (ev.attempts > 1) stats.retries++;
+    let r; try { r = await signal({ ...ev.body, attempt: ev.attempts }); } catch (e) { r = { error: String(e) }; }
+    if (isAck(r)) { outbox.delete(ev.body.eventId); stats.delivered++; for (const k of ev.keys) { const n = held.get(k) - 1; n > 0 ? held.set(k, n) : held.delete(k); } return; }
+    ev.lastError = r?.error ?? 'not acknowledged';
+    ev.nextAt = now() + RETRY_MS[Math.min(ev.attempts - 1, RETRY_MS.length - 1)];
+  };
+  const flush = async () => { for (const ev of [...outbox.values()]) if (now() >= ev.nextAt) await deliver(ev); };
   const send = async (p, level, ids, first, states = {}) => {
     stats.signals++; if (level === 'discovered') stats.discovered += ids.length;
-    await signal({ v: 1, source: 'direct', level, productIds: ids.map(String), products: ids.map(id => product(id, states[id])),
-      path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId } });
+    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: ids.map(id => product(id, states[id])),
+      path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId } };
+    body.eventId = eventId(body);
+    const keys = body.productIds.map(id => `${p}|${id}`); for (const k of keys) held.set(k, (held.get(k) ?? 0) + 1);
+    const ev = { body, attempts: 0, firstAt: now(), nextAt: 0, keys };
+    outbox.set(body.eventId, ev);
+    await deliver(ev);
+  };
+  // Snapshot for the orchestrator's baseline: what was read, except products with undelivered signals keep their last
+  // committed state (or stay absent).
+  const committedSnapshot = () => {
+    const out = {};
+    for (const [p, snap] of Object.entries(snapshot)) {
+      const prev = committed[p] ?? {}, o = {};
+      for (const [id, st] of Object.entries(snap)) { if (held.has(`${p}|${id}`)) { if (id in prev) o[id] = prev[id]; } else o[id] = st; }
+      for (const id of Object.keys(prev)) if (!(id in snap) && held.has(`${p}|${id}`)) o[id] = prev[id];
+      committed[p] = o; out[p] = o;
+    }
+    return out;
   };
 
   const tick = async p => {
@@ -75,12 +121,14 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
   const beat = async state => {
     const ms = [...stats.loadMs].sort((a, b) => a - b);
     return orch.beat({ session: sessionId, state, sweep, lastCheckAt: stats.lastCheckAt, checks: stats.checks, discovered: stats.discovered,
-      errors: stats.errors.slice(-10), loadMsP50: ms[Math.floor(ms.length / 2)] ?? null, snapshot, breaker: blocked }).catch(e => ({ error: String(e) }));
+      errors: stats.errors.slice(-10), loadMsP50: ms[Math.floor(ms.length / 2)] ?? null, snapshot: committedSnapshot(), breaker: blocked,
+      outbox: { pending: outbox.size, delivered: stats.delivered, retries: stats.retries, undelivered: stats.undelivered } }).catch(e => ({ error: String(e) }));
   };
+  const extend = reply => { if (reply?.endAt && reply.endAt > endAt) { endAt = reply.endAt; onDeadline(endAt); } };
 
   if (sweep) {
     // Outside the windows: read every page once, report, and end. Pages 5 s apart.
-    for (const p of PAGES) { await tick(p); if (blocked) break; await sleep(5000); }
+    for (const p of PAGES) { await tick(p); if (blocked) break; await flush(); await sleep(5000); }
     stopReason = blocked ? 'blocked' : 'sweep done';
   } else {
     let lastOther = -Infinity, otherIdx = 0, lastBeat = -Infinity;
@@ -90,15 +138,22 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
       await tick(ACC);
       if (!blocked && t - lastOther >= otherMs) { await tick(OTHERS[otherIdx++ % OTHERS.length]); lastOther = t; }
       if (blocked) { stopReason = 'blocked'; break; }
+      await flush();
       if (now() - lastBeat >= beatMs) {
         lastBeat = now();
         const reply = await beat('running');
+        extend(reply);
         if (reply?.stop) { stopReason = 'orchestrator stop'; break; }
       }
       await sleep(Math.max(0, pollMs - (now() - t)));
     }
   }
-  await beat(blocked ? 'blocked' : 'stopping');
-  log('END', { stopReason, blocked, checks: stats.checks, signals: stats.signals, discovered: stats.discovered, errors: stats.errors.length });
+  // Last chance for pending signals (no page reads here), then the final beat. A blocked report is retried: the
+  // orchestrator must learn about a denial (the process also exits with the denial code, which Fly records).
+  if (!blocked) for (let i = 0; i < 3 && outbox.size; i++) { for (const ev of [...outbox.values()]) await deliver(ev); if (outbox.size) await sleep(5000); }
+  stats.pendingAtEnd = outbox.size;
+  for (let i = 0; i < (blocked ? 5 : 2); i++) { const r = await beat(blocked ? 'blocked' : 'stopping'); if (r && !r.error) break; await sleep(5000); }
+  log('END', { stopReason, blocked, checks: stats.checks, signals: stats.signals, discovered: stats.discovered, errors: stats.errors.length,
+    delivered: stats.delivered, retries: stats.retries, pending: outbox.size, undelivered: stats.undelivered });
   return { stopReason, blocked, stats, snapshot };
 }

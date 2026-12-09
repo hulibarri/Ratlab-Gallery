@@ -20,7 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: node sc-orchestrator/test/core.test.mjs
+      - run: node sc-orchestrator/test/safety.test.mjs
+      - run: node sc-orchestrator/test/index.test.mjs
+      - run: ROOT=$PWD node sc-orchestrator/test/gpt-round4.mjs
       - run: node fly-monitor/test/runner.test.mjs
+      - run: node fly-monitor/test/monitor-lifetime.test.mjs
       - run: node round2/poc/test.mjs
   deploy:
     needs: test
@@ -30,15 +34,19 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      STAGING_SIGNAL_KEY: ${{ secrets.STAGING_SIGNAL_KEY }}
+      STAGING_ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: Derive staging keys (same derivation as Drop Watch staging; never printed)
+      - name: Staging keys (independent repo secrets when set, shared with Drop Watch staging; else the old derivation; never printed)
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN missing"; exit 1; }
+          if [ -n "$STAGING_SIGNAL_KEY" ] && [ -n "$STAGING_ORCH_KEY" ]; then SK="$STAGING_SIGNAL_KEY"; OK="$STAGING_ORCH_KEY"; echo "keys: independent secrets"
+          else
           SK=$(printf '%s' "ratlab/staging/signal-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
-          OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
+          OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}'); echo "keys: derived (transition)"; fi
           echo "::add-mask::$SK"; echo "::add-mask::$OK"
           echo "SIGNAL_KEY=$SK" >> "$GITHUB_ENV"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"
           # The token was piped in from Windows PowerShell: strip the UTF-8 BOM, CR/LF and stray spaces (value never printed).
@@ -70,14 +78,11 @@ jobs:
       - name: Orchestrator status (no secrets in output)
         run: |
           sleep 20
-          TS=$(($(date +%s%3N)))
-          SIG=$(printf '%s.' "$TS" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
-          for u in https://sc-orch-staging.ratlabgolf.com; do curl -s -m 20 "$u/health"; echo; curl -s -m 20 -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" "$u/status" | head -c 4000; echo; done
+          curl -s -m 20 https://sc-orch-staging.ratlabgolf.com/health; echo
+          sc-orchestrator/tools/orch.sh status | head -c 5000; echo
       - name: Enable or disable the schedule (sc-orchestrator/SCHEDULE.txt holds "enabled" or "disabled")
         run: |
           WANT=$(tr -d '[:space:]' < sc-orchestrator/SCHEDULE.txt 2>/dev/null || echo disabled)
           ACTION=$([ "$WANT" = "enabled" ] && echo enable || echo disable)
-          BODY="{\"action\":\"$ACTION\",\"by\":\"workflow\",\"nonce\":\"wf-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"}"
-          TS=$(date +%s%3N)
-          SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
-          curl -s -m 20 -X POST -H "content-type: application/json" -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" --data "$BODY" https://sc-orch-staging.ratlabgolf.com/control; echo
+          sc-orchestrator/tools/orch.sh control "{\"action\":\"$ACTION\"}"
+          sleep 5; sc-orchestrator/tools/orch.sh status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('state',s.state,'enabled',s.enabled,'machine',JSON.stringify(s.machine),'pendingStop',JSON.stringify(s.pendingStop),'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'available h',s.availableHours,'reserved h',s.reservedHours)"

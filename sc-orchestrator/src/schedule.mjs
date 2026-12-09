@@ -14,6 +14,8 @@ export function pt(t) {
   return { date: `${p.year}-${p.month}-${p.day}`, dow: DOW[p.weekday], mins: (Number(p.hour) % 24) * 60 + Number(p.minute) };
 }
 
+// Owner-entered window ['HH:MM','HH:MM'], start before end, same day.
+export const validWindow = w => Array.isArray(w) && w.length === 2 && w.every(x => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x)) && w[0] < w[1];
 const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 
 // cfg = {
@@ -64,8 +66,9 @@ export function proposeWiden(t, cfg) {
   const { dow, mins } = pt(t);
   const cur = cfg.weekly?.[dow]?.map(hm);
   const pad = 15;
-  const start = cur ? Math.min(cur[0], mins - pad) : mins - pad;
-  const end = cur ? Math.max(cur[1], mins + pad) : mins + pad;
+  // Clamp to the same PT day (00:00-23:59): a drop just after midnight never yields a negative or 24:xx time.
+  const start = Math.max(0, cur ? Math.min(cur[0], mins - pad) : mins - pad);
+  const end = Math.min(1439, cur ? Math.max(cur[1], mins + pad) : mins + pad);
   const f = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   if (cur && mins >= cur[0] && mins < cur[1]) return null;
   return { dow, from: cur ? cur.map(f) : null, to: [f(start), f(end)], addedMinutesPerWeek: (end - start) - (cur ? cur[1] - cur[0] : 0) };

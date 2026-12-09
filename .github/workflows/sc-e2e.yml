@@ -1,6 +1,8 @@
-# Live orchestrator test (owner-approved plan, Dec 8, 2026): manual 5-minute start of the Fly monitor through the
-# orchestrator, then watch status until it stops by itself. Unmodified headed browser, stops at any denial; signals go
-# to Drop Watch staging (owner-only) or are only logged. Triggered by changing sc-orchestrator/E2E.txt. No secrets printed.
+# Live orchestrator test (owner-approved plan, Dec 8, 2026; GPT round 4 checks Dec 9). Owner-only staging: a real discovery
+# sweep, a short manual session that is then killed (stop verified on Fly), cap and breaker refusals checked through the
+# live API with simulated state only (no deliberate denial of the website), and the Fly exit-event log. Unmodified headed
+# browser, stops at any denial; signals go to Drop Watch staging (owner-only). Triggered by changing sc-orchestrator/E2E.txt.
+# No secrets printed.
 name: sc-e2e
 on:
   push:
@@ -12,48 +14,59 @@ concurrency: { group: sc-e2e, cancel-in-progress: false }
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      STAGING_ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
+      BY: e2e
     steps:
       - uses: actions/checkout@v4
       - name: Keys and helpers
         run: |
-          OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
+          if [ -n "$STAGING_ORCH_KEY" ]; then OK="$STAGING_ORCH_KEY"; else OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}'); fi
           echo "::add-mask::$OK"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"
           FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"
-          cat > /tmp/orch.sh <<'SH'
-          #!/bin/bash
-          # usage: orch.sh status | orch.sh control '{"action":"start","minutes":5}'
-          U=https://sc-orch-staging.ratlabgolf.com; TS=$(date +%s%3N)
-          if [ "$1" = status ]; then SIG=$(printf '%s.' "$TS" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}'); curl -s -m 20 -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" $U/status
-          else B=$(echo "$2" | sed "s/}\$/,\"by\":\"e2e\",\"nonce\":\"e2e-$TS\"}/"); SIG=$(printf '%s.%s' "$TS" "$B" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}'); curl -s -m 20 -X POST -H 'content-type: application/json' -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" --data "$B" $U/control; fi
-          echo
-          SH
-          chmod +x /tmp/orch.sh
+          cp sc-orchestrator/tools/orch.sh /tmp/orch.sh
+          cat > /tmp/show.js <<'JS'
+          const s=JSON.parse(require('fs').readFileSync(0,'utf8'));
+          console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'exit',JSON.stringify(s.machine?.exit),'session',s.session?.reason||null,'checks',s.session?.checks,'p50',s.session?.loadMsP50,'outbox',JSON.stringify(s.session?.outbox),'pendingStop',JSON.stringify(s.pendingStop),'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'availH',s.availableHours,'resH',s.reservedHours,'errors',JSON.stringify((s.errors||[]).slice(-3).map(e=>e.msg)),'alerts',JSON.stringify(s.alerts?.slice(-3)),'hist',JSON.stringify((s.history||[]).slice(-2)));
+          JS
       - name: Status before
-        run: /tmp/orch.sh status | head -c 3000
-      - name: Drop Watch staging link (signed heartbeat, record-only listed, one owner-only TEST discovery alert)
+        run: /tmp/orch.sh status | node /tmp/show.js
+      - name: Security checks against the live orchestrator (expect 401, 401, 400)
+        run: |
+          U=https://sc-orch-staging.ratlabgolf.com; TS=$(date +%s%3N); B='{"action":"enable","nonce":"x1234567"}'
+          V1=$(printf '%s.%s' "$TS" "$B" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
+          echo "unsigned: $(curl -s -o /dev/null -w '%{http_code}' -X POST --data "$B" $U/control)"
+          WRONG=$(printf '%s' "$TS.POST./wake.$B" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
+          echo "path-swapped v2 signature: $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-RL-V: 2' -H "X-RL-Ts: $TS" -H "X-RL-Sig: $WRONG" --data "$B" $U/control)"
+          NB='{"action":"status-noop"}'; NS=$(printf '%s' "$TS.POST./control.$NB" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')
+          echo "no nonce: $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-RL-V: 2' -H "X-RL-Ts: $TS" -H "X-RL-Sig: $NS" --data "$NB" $U/control)"
+      - name: Drop Watch staging link (signed heartbeat, record-only listed signal)
         run: |
           /tmp/orch.sh control '{"action":"test-heartbeat"}'
           /tmp/orch.sh control '{"action":"test-signal"}'
-          /tmp/orch.sh control '{"action":"test-signal","level":"discovered"}'
-          /tmp/orch.sh status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('lastReport',JSON.stringify(s.lastReport),'machine',JSON.stringify(s.machine),'cfg',JSON.stringify(s.schedule))"
-      - name: Real discovery sweep (4 pages once), then a 3-minute manual session
+      - name: Real discovery sweep (4 pages once), then a manual session that is killed and verified stopped
         run: |
-          watch() { for i in $(seq 1 $1); do
-            S=$(/tmp/orch.sh status)
-            echo "$S" | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'session',s.session?.reason||null,'beat',s.session?.lastBeat?new Date(s.session.lastBeat).toISOString().slice(11,19):null,'checks',s.session?.checks,'p50',s.session?.loadMsP50,'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'errors',JSON.stringify((s.errors||[]).slice(-3).map(e=>e.msg)),'hist',JSON.stringify((s.history||[]).slice(-2)))"
-            if [ $i -gt 3 ] && echo "$S" | grep -q '"session":null'; then break; fi
-            sleep 30; done; }
+          watch() { for i in $(seq 1 $1); do S=$(/tmp/orch.sh status); echo "$S" | node /tmp/show.js
+            if [ $i -gt 3 ] && echo "$S" | grep -q '"session":null'; then break; fi; sleep 30; done; }
           /tmp/orch.sh control '{"action":"sweep-now"}'
           watch 12
-          /tmp/orch.sh control "{\"action\":\"start\",\"minutes\":3}"
-          watch 16
-          /tmp/orch.sh status | head -c 3000
-      - name: Monitor log from Fly (no secrets in it)
+          /tmp/orch.sh control '{"action":"start","minutes":6}'
+          for i in $(seq 1 8); do sleep 30; S=$(/tmp/orch.sh status); echo "$S" | node /tmp/show.js; echo "$S" | grep -q '"lastBeat":[0-9]' && break; done
+          sleep 60
+          echo "KILL:"; /tmp/orch.sh control '{"action":"kill"}'
+          for i in 1 2 3; do sleep 20; /tmp/orch.sh status | node /tmp/show.js; done
+          echo "start while killed (expect refusal):"; /tmp/orch.sh control '{"action":"start","minutes":3}'
+          echo "sweep while killed (expect refusal):"; /tmp/orch.sh control '{"action":"sweep-now"}'
+          /tmp/orch.sh control '{"action":"unkill"}'
+          /tmp/orch.sh status | node /tmp/show.js
+      - name: Monitor log and Fly exit events (no secrets in them)
         run: |
           curl -fsSL https://fly.io/install.sh | sh; export PATH="$HOME/.fly/bin:$PATH"; export FLY_API_TOKEN="$FLY_TOKEN"
           flyctl machine list --app ratlab-sc-monitor
-          flyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "ENV|SIGNAL|END|NO_SESSION|HARD_STOP|CONFIG|Error|error" | tail -40 || true
+          ID=$(flyctl machine list --app ratlab-sc-monitor --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write((l.find(x=>x.config?.metadata?.role==='sc-monitor')||l[0]).id)")
+          curl -s -m 20 -H "Authorization: $FLY_TOKEN" "https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines/$ID" | node -e "const m=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('state',m.state);for(const e of (m.events||[]).slice(0,12))console.log(new Date(e.timestamp).toISOString(),e.type,e.status,e.source,JSON.stringify(e.request?.exit_event||null))"
+          flyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "ENV|SIGNAL|END|NO_SESSION|HARD_STOP|DEADLINE|CRASH|CONFIG|Error|error" | tail -40 || true
+          /tmp/orch.sh status | node /tmp/show.js
