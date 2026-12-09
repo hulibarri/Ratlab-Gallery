@@ -1,13 +1,14 @@
 // Staging/production routing for the direct monitor: TARGET.txt, wrangler.toml and the workflows must agree.
 // Run: node sc-orchestrator/test/target.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const target = read('../TARGET.txt').trim();
 const toml = read('../wrangler.toml');
 const v = k => toml.match(new RegExp(`^${k} = "([^"]*)"`, 'm'))?.[1];
-const deploy = read('../../.github/workflows/sc-orchestrator.yml');
+const wf = ['../../.github/workflows/sc-orchestrator.yml', '../../workflows/sc-orchestrator.yml'].find(p => existsSync(new URL(p, import.meta.url)));   // repo or review-ZIP layout
+const deploy = read(wf);
 const orch = read('../tools/orch.sh');
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('ok', name); };
