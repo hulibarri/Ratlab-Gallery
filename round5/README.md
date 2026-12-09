@@ -63,7 +63,7 @@ Owner-only staging. No customer notifications, no production change, holdout unt
      - the test heartbeat got 200 `{ok:true, pushed:false}`;
      - all 8 simulated warnings got 200 and were accepted (`sent: true`);
      - Drop Watch replied `pushed: true` (TEST push).
-   * Vincent confirms on his iPhone that the 8 pushes marked TEST arrived. Nothing was wrong, and no state or history changed.
+   * **Vincent confirmed at 01:53 UTC that all 8 TEST pushes reached his iPhone ("They arrived!").** Nothing was wrong, and no state or history changed.
    * The Drop Watch staging health check at 01:47 UTC confirmed all 8 were pushed. The push service accepted each one for the 1 owner device (journal `warn:test:denial` through `warn:test:cap-reached`).
    * Nothing from the run entered real state or history:
      - the warning log is empty;
@@ -138,13 +138,12 @@ The `fly-monitor` package.json `test` script now runs real files. All outputs ar
 | Direct monitor safety fixes | Done, deployed to staging, schedule paused |
 | Independent keys | Done, both sides redeployed |
 | Drop Watch dedupe, stale handling, v2, extra warning kinds | Deployed to staging (89ad066) |
-| Real iPhone warning run (simulated failures) | Sent and accepted, 8 of 8; Vincent confirms on his phone |
+| Real iPhone warning run (simulated failures) | Passed: 8 of 8 pushed, all received on Vincent's iPhone |
 | Re-enable the schedule | After the warning run passes; Vincent's call (edit SCHEDULE.txt) |
 | Dec 15 window | Reserved (10 h); 6:00–15:00 PT covers the ~8:32 AM drop |
 | Discord Drop Watch | Independent, 24/7 |
 
 ## Still open
 
-* Vincent's confirmation of the 8 TEST pushes on his phone.
 * GPT's acceptance asks for a sustained live schedule run. That restarts only when Vincent re-enables the schedule.
 * A real release has not been observed by the direct monitor yet. Dec 15 is the first planned one.
