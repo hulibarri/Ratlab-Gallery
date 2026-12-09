@@ -2,7 +2,7 @@
 
 Owner-only staging. No customer notifications. No production change. The holdout, the detector and the polling rate are unchanged: accessories every 20 s, the other three pages rotating every 60 s. The independent keys, the $4.50 cap, the Mon–Fri 6:00–15:00 PT schedule (9 AM–6 PM ET), the 2-hourly sweeps and the 10 h Dec 15 reserve are all unchanged.
 
-The automatic schedule was paused again at 03:00 UTC when GPT's round 5 review arrived. It stays paused until Vincent re-enables it after these results.
+The automatic schedule was paused at 03:00 UTC when GPT's round 5 review arrived. It was **re-enabled at about 03:55 UTC** under Vincent's conditional approval ("re-enabling automatic monitoring once all four Round 5 regression fixes have passed"): all four pass and so did the live trial.
 
 ## GPT round 5 regressions: 4 of 4 pass
 
@@ -51,7 +51,7 @@ Drop Watch's own push journal (staging, 03:33 UTC) shows these, each accepted fo
 * 03:26:25: denial.
 * 03:30:25: cap-reached.
 
-Nothing reached Drop Watch's real warning log or the permanent product history (0); the drill product went to the throwaway test history.
+Nothing reached Drop Watch's real warning log or the permanent product history (0); the drill product went to the throwaway test history. The silent re-run's `monitor-silent` push (03:49:25) was confirmed the same way at 03:51 UTC, and the warning log was still empty.
 
 **Push text bug.** Vincent's screenshot of the crash-drill push showed "· [object Object]" at the end. Drop Watch appended `String(b.session)`, and `session` is an object in the heartbeat. It was fixed in Drop Watch staging f966cd5 at 03:25 UTC: the push body is now only `warningMsg`, every text field goes through a strings-only filter, and a test uses the exact heartbeat shape. The denial-drill push at 03:26 arrived without it, and Vincent sent a screenshot of it.
 
@@ -77,7 +77,7 @@ Fly's event log for the restarted run shows 7.10 running minutes (03:42:26–03:
 
 * Vincent's **live** Discord monitoring is the production Drop Watch (v3). It runs 24/7, independently of everything here.
 * The **staging** combined system uses a **scripted (synthetic) Discord source**, not the real bot. Connecting the real bot in staging needs Vincent to create and invite it, plus his "start observation" approval. That is not done.
-* The early-wake path (Discord release → merger → signed v2 `/wake` → orchestrator) can be proven with the synthetic source: one "Run test release" tap by Vincent on the staging dashboard. The orchestrator now logs every wake call (`wakeLog` in status). Result: WAKE_PLACEHOLDER
+* The early-wake path (Discord release → merger → signed v2 `/wake` → orchestrator) can be proven with the synthetic source: one "Run test release" tap by Vincent on the staging dashboard. The orchestrator now logs every wake call (`wakeLog` in status). Result: pending Vincent's tap (requested Dec 9, 03:55 UTC).
 
 ## Tests
 
@@ -110,8 +110,8 @@ Every live check runs from a GitHub workflow on this branch. Nothing needs a PC 
 |---|---|
 | GPT round 4 (7) and round 5 (4) regressions | Pass |
 | Live trial (delivery, shutdown, crash, denial, cap) | Pass; one bug found and fixed (silent re-run above) |
-| Real-path warnings on the iPhone | Received (crash, denial; the others shown in Drop Watch's push journal) |
+| Real-path warnings on the iPhone | All 4 drill kinds pushed (Drop Watch journal); crash and denial pushes also confirmed by Vincent's screenshots |
 | Daily record | Live |
-| Schedule | Paused; re-enable is Vincent's call |
+| Schedule | Re-enabled Dec 9 ~03:55 UTC (Mon–Fri 6:00–15:00 PT, sweeps every 2 h, $4.50 cap, 10 h Dec 15 reserve) |
 | Real Discord bot in staging | Not connected (production Drop Watch v3 covers Discord) |
 | Fly invoice read automatically | Not possible with the app token |

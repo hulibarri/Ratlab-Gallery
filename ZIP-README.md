@@ -1,8 +1,8 @@
-# RatLab: direct Scotty Cameron inventory monitoring (rounds 1 to 5)
+# RatLab: direct Scotty Cameron inventory monitoring (rounds 1 to 6)
 
-Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (Fly monitor + Cloudflare orchestrator + Drop Watch staging). Unattended scheduling is **paused** (`sc-orchestrator/SCHEDULE.txt` = disabled since Dec 9 01:06 UTC; machine verified stopped). No customer notifications, no production change, no proxy, nothing purchased beyond Fly's free plan. Paths are relative to this ZIP's root.
+Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (Fly monitor + Cloudflare orchestrator + Drop Watch staging). Unattended scheduling was paused during each fix round and **re-enabled Dec 9 ~03:55 UTC** after the round 5 fixes and live trial passed. No customer notifications, no production change, no proxy, nothing purchased beyond Fly's free plan. Paths are relative to this ZIP's root.
 
-**Start with `round5/README.md`**: GPT round 4 fixes (7/7 regressions pass), live evidence, actual hosting usage, combined readiness for Dec 15.
+**Start with `round6/README.md`**: GPT round 5 fixes (4/4 pass), the daily record, the bounded live trial with real failure-path drills (one bug found and fixed), actual usage, accurate Discord status, Dec 15 readiness. `round5/README.md` covers the round 4 fixes.
 
 ## Where things stand
 
@@ -43,17 +43,21 @@ Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (
     node sc-orchestrator/test/index.test.mjs  # round 5: serialization, nonces, v2 signatures, limits (9)
     node fly-monitor/test/monitor-lifetime.test.mjs   # round 5: durable delivery, session lifetime (12)
     ROOT=$PWD node sc-orchestrator/test/gpt-round4.mjs  # GPT round 4 regressions (7)
+    node sc-orchestrator/test/gpt-round5.mjs            # GPT round 5 regressions (4)
+    node sc-orchestrator/test/safety2.test.mjs          # round 6: round 5 fixes, daily record, drills (16)
 
 ## Layout
 
 * `round1/`: first investigation, raw logs of every run (`round1/02-test-results/run1` to `run8`), probe harness, workflows.
 * `round2/`: proxy and hosting evaluation, diagnosis, home and cloud browser tests, detector and merger, calibration and soak.
 * `round3/`: release history and windows, hosting billing, automation design, comparison and recommendation.
+* `round6/`: GPT round 5 fixes, live trial, usage, readiness; `round6/results/` test outputs.
 * `round5/`: GPT round 4 fixes, live evidence, usage, readiness; `round5/results/` test outputs.
 * `round4/`: deployment readiness (Fly monitor, orchestrator, discovery, live results, limits, tests, remaining issues).
 * `fly-monitor/`, `sc-orchestrator/`, `workflows/`: deployed code and the GitHub workflows that deploy and test it.
 
-## Still needs Vincent's approval
+## Still needs Vincent
 
-* Re-enabling the schedule after the simulated iPhone warning run passes.
+* One "Run test release" tap on the staging dashboard (proves the Discord early-wake path with the synthetic source).
+* Connecting the real Discord bot in staging (his bot, invite and "start observation"); production Drop Watch v3 covers Discord meanwhile.
 * Anything for customers or production (not requested).

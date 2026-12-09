@@ -1,0 +1,11 @@
+ok v2 signature binds the path: a /control signature replayed on /wake is rejected
+ok v2 binds the method; v1 refused on monitor paths always, on owner paths unless ALLOW_V1_SIG=1
+ok nonce required on POST; replay refused, also by a fresh object on the same storage
+ok timestamps: non-numeric, non-finite and stale are rejected
+ok request bodies over 64 KB are refused; replies are read with a cap
+ok concurrency: a kill arriving while a tick waits on Fly is applied after it, never overwritten
+ok concurrency: a denial beat racing a tick keeps the breaker
+ok Fly exit events: newest exit read with code, out-of-memory and requested-stop flags
+ok heartbeat report returns false on a non-2xx and true on {ok:true}
+
+9 durable-object hardening tests passed
