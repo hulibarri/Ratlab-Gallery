@@ -1,7 +1,8 @@
 name: Production Drop Watch - read-only inspection
-# READ-ONLY look at the live production watcher (V3, api.ratlabgolf.com) before the V4.3.2 upgrade: how many accounts and
-# devices exist and whether the watcher is running. It changes nothing except one sign-in session, which it signs out.
-# Saved: counts and timestamps only (no names, emails, endpoints, keys or topics). Started by a push to branch prod-inspect.
+# READ-ONLY look at the live production watcher (V4, api.ratlabgolf.com) after the Dec 9 cutover: health, configuration,
+# kill/held state, Discord read check, store monitor link, delivery and per-account alert status. Changes nothing except
+# one sign-in session, which it signs out. Saved: states, counts and timestamps only (no names, emails, endpoints, keys,
+# topics or tokens). Started by a push to branch prod-inspect.
 on:
   push:
     branches: [prod-inspect]
@@ -12,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Read production (counts only)
+      - name: Read production (states and counts only)
         env:
           PW: ${{ secrets.OWNER_PASSWORD }}
         run: |
@@ -23,22 +24,26 @@ jobs:
           TOKEN=$(node -pe 'JSON.parse(require("fs").readFileSync("session.json","utf8")).token||""'); rm -f session.json
           [ -n "$TOKEN" ] || { echo "login failed"; exit 1; }
           echo "::add-mask::$TOKEN"
-          curl -sS -H "Authorization: Bearer $TOKEN" "$API/admin/users" -o users.json
-          curl -sS -H "Authorization: Bearer $TOKEN" "$API/feed" -o feed.json
-          curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"test":true}' "$API/admin/notify" -o owner.json
+          for x in admin/health admin/config admin/users feed admin/discord-check; do curl -sS -H "Authorization: Bearer $TOKEN" "$API/$x" -o "$(echo $x | tr / _).json"; done
           curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}' "$API/auth/logout" -o /dev/null || true
           node -e '
             const fs=require("fs"), rd=f=>{try{return JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){return {error:String(fs.readFileSync(f,"utf8")).slice(0,200)}}};
-            const u=rd("users.json"), f=rd("feed.json"), o=rd("owner.json"), us=u.users||[];
-            const out={at:new Date().toISOString(),
-              accounts:{total:us.length,approved:us.filter(x=>x.status==="approved").length,pending:us.filter(x=>x.status!=="approved").length,vault:us.filter(x=>x.vault).length,
-                activeLast30d:us.filter(x=>x.last&&Date.now()-x.last<30*864e5).length},
-              devices:{total:f.devices??null,owner:o.ownerDevices??null,members:(f.devices!=null&&o.ownerDevices!=null)?f.devices-o.ownerDevices:null},
-              status:f.status?{state:f.status.state,at:f.status.at||f.status.checkedAt||null,error:f.status.error?String(f.status.error).slice(0,120):null}:null,
-              alerts:{count:(f.alerts||[]).length,latest:(f.alerts||[]).slice(0,3).map(a=>({title:a.title,at:a.at||a.t||null}))},
-              ntfyConfigured:!!f.ntfy, errors:[u.error,f.error,o.error].filter(Boolean)};
+            const h=rd("admin_health.json"), c=rd("admin_config.json"), u=rd("admin_users.json"), f=rd("feed.json"), d=rd("admin_discord-check.json");
+            const us=u.users||[], cb=h.combined||{}, hb=cb.heartbeat||{};
+            const st=x=>{ if(!x.vault) return "no-vault"; const dv=x.devices||[], rc=dv.filter(y=>y.receives).length, ob=x.onboarding||{}, rp=x.reports||[];
+              if(ob.state==="opted-out"&&!dv.length) return "opted-out"; if(rc) return "connected:"+rc+(ob.confirmedAt?":test-confirmed":""); if(dv.length) return "registered-not-receiving";
+              if(rp.some(r=>r.permission==="denied")) return "blocked"; if(ob.state==="skipped") return "skipped"; if(rp.length) return "setup-incomplete"; return "unknown"; };
+            const out={at:new Date().toISOString(), version:h.version||null, verdict:h.verdict||null, reasons:h.reasons||null, warnings:h.warnings||null,
+              config:{deployEnv:c.deployEnv,deliveryMode:c.deliveryMode,requestedMode:c.requestedMode,dispatch:c.dispatch,source:c.source,candidate:c.candidate,commit:c.commit,ok:c.ok,errors:c.errors,warnings:c.warnings,ntfyField:("ntfy" in c)},
+              kill:h.kill||null, liveness:h.liveness||null, auth:h.auth?{mode:h.auth.mode,allowed:h.auth.allowed}:null,
+              discordCheck:{ok:!!d.bot, mode:d.mode||null, channels:Object.fromEntries(Object.entries(d.channels||{}).map(([k,v])=>[k,typeof v==="object"?{ok:v.ok??null,status:v.status??null}:v])), warnings:d.warnings||null, error:d.error||null},
+              monitor:{enabled:cb.enabled??null,connected:cb.connected??null,signalsConfigured:cb.signalsConfigured??null,heartbeatAgeS:cb.heartbeatAgeS??null,stale:cb.stale??null,state:hb.state??null,
+                costMonthUsd:hb.costMonthUsd??null,capUsd:hb.capUsd??null,breakerOpen:hb.breaker?hb.breaker.open:null,warnings:cb.warnings??null,signatureVersion:cb.signatureVersion??null},
+              devices:h.devices||null, deliveryInForce:u.deliveryInForce||null, feedDelivery:f.delivery||null, feedHasNtfy:("ntfy" in f),
+              accounts:{total:us.length,approved:us.filter(x=>x.status==="approved").length,vault:us.filter(x=>x.vault).length,alertStatus:us.filter(x=>x.status==="approved").map(st).sort()},
+              errors:[h.error,c.error,u.error,f.error].filter(Boolean)};
             fs.writeFileSync("inspect.json",JSON.stringify(out,null,1)); console.log(JSON.stringify(out,null,1));'
-          rm -f users.json feed.json owner.json
+          rm -f admin_*.json feed.json
       - name: Save to branch prod-inspect-results
         run: |
           set -euo pipefail
