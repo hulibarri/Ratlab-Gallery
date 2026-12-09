@@ -175,7 +175,8 @@ async function orch(w, path, payload) {
   try {
     const r = await w.egress(u.href, { method: payload ? 'POST' : 'GET', headers: await signedHeaders(key, body, Date.now(), { method: payload ? 'POST' : 'GET', path: u.pathname }), body: payload ? body : undefined, signal: ctl.signal });
     const j = await r.json().catch(() => null);
-    return { ok: r.ok, status: r.status, data: j };
+    const refused = !!(j && j.ok === false);                       // 2xx with ok:false (e.g. wake declined) is a failure too
+    return { ok: r.ok && !refused, status: r.status, data: j, why: refused ? String(j.why || j.reason || j.error || 'refused').slice(0, 120) : undefined };
   } catch (e) { return { ok: false, why: ctl.signal.aborted ? 'timed out' : 'network error' }; }
   finally { clearTimeout(tm); }
 }
