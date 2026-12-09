@@ -1,0 +1,1085 @@
+{
+ "at": "2026-12-09T19:57:12.172Z",
+ "products": {
+  "total": 1,
+  "products": [
+   {
+    "id": "23130",
+    "name": "Bavarian Beanie",
+    "url": "https://www.scottycameron.com/store/bavarian-beanie",
+    "price": "$35.00",
+    "category": "apparel",
+    "path": "/store/apparel/",
+    "firstSeenAt": 1796827386860,
+    "firstAvailableAt": null,
+    "state": "unavailable",
+    "stateAt": 1796827386860,
+    "changes": [
+     {
+      "at": 1796827386860,
+      "state": "unavailable",
+      "price": "$35.00"
+     }
+    ],
+    "lastSeenAt": 1796827386860
+   }
+  ]
+ },
+ "monitor": {
+  "heartbeat": {
+   "state": "running",
+   "errors": [
+    {
+     "at": 1796788165456,
+     "msg": "DRILL: Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering."
+    },
+    {
+     "at": 1796791906658,
+     "msg": "TEST: simulated monitor-exited warning (nothing is wrong)"
+    },
+    {
+     "at": 1796802565762,
+     "msg": "TEST: simulated monitor-exited warning (nothing is wrong)"
+    },
+    {
+     "at": 1796802925400,
+     "msg": "machine stopped unexpectedly (exit 1); recovery start 1"
+    },
+    {
+     "at": 1796802985587,
+     "msg": "machine stopped unexpectedly (exit 1); recovery start 2"
+    },
+    {
+     "at": 1796803045663,
+     "msg": "DRILL: Direct monitor keeps stopping; gave up for this session. Discord Drop Watch is still covering."
+    },
+    {
+     "at": 1796833745896,
+     "msg": "status 0"
+    },
+    {
+     "at": 1796833790902,
+     "msg": "status 0"
+    },
+    {
+     "at": 1796833872059,
+     "msg": "page turned over; held for review"
+    },
+    {
+     "at": 1796837335380,
+     "msg": "status 0"
+    }
+   ],
+   "history": [
+    {
+     "id": "ses-1796786787511",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796786787511,
+     "endedAt": 1796787085610,
+     "stopReason": "monthly cap reached",
+     "checks": 15
+    },
+    {
+     "id": "ses-1796787461088",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796787461088,
+     "endedAt": 1796788225690,
+     "stopReason": "monitor silent",
+     "checks": 0
+    },
+    {
+     "id": "ses-1796788405449",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796788405449,
+     "endedAt": 1796788525653,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796792020633",
+     "reason": "discord wake",
+     "discovered": 0,
+     "startedAt": 1796792020633,
+     "endedAt": 1796793265428,
+     "stopReason": "ended",
+     "checks": 79
+    },
+    {
+     "id": "ses-1796795665281",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796795665281,
+     "endedAt": 1796795785503,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796802624968",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796802624968,
+     "endedAt": 1796802865544,
+     "stopReason": "breaker: access denial seen, owner reset needed",
+     "checks": 11
+    },
+    {
+     "id": "ses-1796802869366",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796802869366,
+     "endedAt": 1796803045792,
+     "stopReason": "gave up",
+     "checks": 0
+    },
+    {
+     "id": "ses-1796803225525",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796803225525,
+     "endedAt": 1796803345410,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796810485352",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796810485352,
+     "endedAt": 1796810605460,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796817745514",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796817745514,
+     "endedAt": 1796817865565,
+     "stopReason": "sweep done",
+     "checks": 4
+    }
+   ],
+   "receivedAt": 1796846185669
+  },
+  "orchestrator": {
+   "state": "running",
+   "errors": [
+    {
+     "at": 1796788165456,
+     "msg": "DRILL: Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering."
+    },
+    {
+     "at": 1796791906658,
+     "msg": "TEST: simulated monitor-exited warning (nothing is wrong)"
+    },
+    {
+     "at": 1796802565762,
+     "msg": "TEST: simulated monitor-exited warning (nothing is wrong)"
+    },
+    {
+     "at": 1796802925400,
+     "msg": "machine stopped unexpectedly (exit 1); recovery start 1"
+    },
+    {
+     "at": 1796802985587,
+     "msg": "machine stopped unexpectedly (exit 1); recovery start 2"
+    },
+    {
+     "at": 1796803045663,
+     "msg": "DRILL: Direct monitor keeps stopping; gave up for this session. Discord Drop Watch is still covering."
+    },
+    {
+     "at": 1796833745896,
+     "msg": "status 0",
+     "path": "/store/accessories/"
+    },
+    {
+     "at": 1796833790902,
+     "msg": "status 0",
+     "path": "/store/"
+    },
+    {
+     "at": 1796833872059,
+     "msg": "page turned over; held for review",
+     "path": "/store/gallery-putters/"
+    },
+    {
+     "at": 1796837335380,
+     "msg": "status 0",
+     "path": "/store/accessories/"
+    }
+   ],
+   "history": [
+    {
+     "id": "ses-1796786787511",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796786787511,
+     "endedAt": 1796787085610,
+     "stopReason": "monthly cap reached",
+     "checks": 15
+    },
+    {
+     "id": "ses-1796787461088",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796787461088,
+     "endedAt": 1796788225690,
+     "stopReason": "monitor silent",
+     "checks": 0
+    },
+    {
+     "id": "ses-1796788405449",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796788405449,
+     "endedAt": 1796788525653,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796792020633",
+     "reason": "discord wake",
+     "discovered": 0,
+     "startedAt": 1796792020633,
+     "endedAt": 1796793265428,
+     "stopReason": "ended",
+     "checks": 79
+    },
+    {
+     "id": "ses-1796795665281",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796795665281,
+     "endedAt": 1796795785503,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796802624968",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796802624968,
+     "endedAt": 1796802865544,
+     "stopReason": "breaker: access denial seen, owner reset needed",
+     "checks": 11
+    },
+    {
+     "id": "ses-1796802869366",
+     "reason": "manual",
+     "discovered": 0,
+     "startedAt": 1796802869366,
+     "endedAt": 1796803045792,
+     "stopReason": "gave up",
+     "checks": 0
+    },
+    {
+     "id": "ses-1796803225525",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796803225525,
+     "endedAt": 1796803345410,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796810485352",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796810485352,
+     "endedAt": 1796810605460,
+     "stopReason": "sweep done",
+     "checks": 4
+    },
+    {
+     "id": "ses-1796817745514",
+     "reason": "sweep",
+     "discovered": 0,
+     "startedAt": 1796817745514,
+     "endedAt": 1796817865565,
+     "stopReason": "sweep done",
+     "checks": 4
+    }
+   ],
+   "daily": [
+    {
+     "date": "2026-12-09",
+     "uptimePct": 100,
+     "enabledUptimePct": 100,
+     "windowMin": 183,
+     "enabledMin": 183,
+     "pausedMin": 0,
+     "unknownMin": 0,
+     "coveredMin": 183,
+     "loadMsP50": 2000,
+     "loadMsP95": 2500,
+     "percentileMethod": "daily histogram of every page load (bucket upper bound)",
+     "catalogAccuracyPct": 100,
+     "catalogCompared": 1322,
+     "reads": 1447,
+     "okReads": 1444,
+     "beatP50MedianMs": 1877,
+     "beatP95MaxMs": 2591,
+     "maxMs": 45027,
+     "runtimeMin": 367,
+     "costUsd": 0.1365,
+     "sessions": 0,
+     "sweeps": 3,
+     "signals": {
+      "delivered": 0,
+      "retries": 0,
+      "undelivered": 0
+     },
+     "errors": 4,
+     "warnings": 0,
+     "denials": 0,
+     "restarts": 0
+    },
+    {
+     "date": "2026-12-08",
+     "uptimePct": null,
+     "enabledUptimePct": null,
+     "windowMin": 0,
+     "enabledMin": 0,
+     "pausedMin": 0,
+     "unknownMin": 0,
+     "coveredMin": 0,
+     "loadMsP50": 2000,
+     "loadMsP95": 4000,
+     "percentileMethod": "daily histogram of every page load (bucket upper bound)",
+     "catalogAccuracyPct": 100,
+     "catalogCompared": 111,
+     "reads": 124,
+     "okReads": 124,
+     "beatP50MedianMs": 1908,
+     "beatP95MaxMs": 4008,
+     "maxMs": 4424,
+     "runtimeMin": 61.4,
+     "costUsd": 0.0228,
+     "sessions": 9,
+     "sweeps": 2,
+     "signals": {
+      "delivered": 2,
+      "retries": 0,
+      "undelivered": 0
+     },
+     "errors": 13,
+     "warnings": 0,
+     "denials": 0,
+     "restarts": 6
+    }
+   ],
+   "lastSweepAt": 1796817744942,
+   "wakeLog": [
+    {
+     "at": 1796792020285,
+     "reason": "discord-heads",
+     "sentAt": 1796792016165,
+     "woke": true,
+     "why": null,
+     "enabled": true,
+     "inWindow": false
+    }
+   ],
+   "alerts": [
+    {
+     "id": "fly-unreachable-1796780712675",
+     "kind": "fly-unreachable",
+     "at": 1796780712675,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "cap-80-1796780732963",
+     "kind": "cap-80",
+     "at": 1796780732963,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "cap-reached-1796780753258",
+     "kind": "cap-reached",
+     "at": 1796780753258,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "monitor-crashing-1796786425606",
+     "kind": "monitor-crashing",
+     "at": 1796786425606,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "denial-1796786785316",
+     "kind": "denial",
+     "at": 1796786785316,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "cap-reached-1796787025530",
+     "kind": "cap-reached",
+     "at": 1796787025530,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "monitor-silent-1796788165456",
+     "kind": "monitor-silent",
+     "at": 1796788165456,
+     "sent": true,
+     "pushed": null,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "monitor-exited-1796791906658",
+     "kind": "monitor-exited",
+     "at": 1796791906658,
+     "sent": true,
+     "pushed": true,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "monitor-exited-1796802565762",
+     "kind": "monitor-exited",
+     "at": 1796802565762,
+     "sent": true,
+     "pushed": true,
+     "held": false,
+     "tries": 1,
+     "test": true
+    },
+    {
+     "id": "monitor-crashing-1796803045663",
+     "kind": "monitor-crashing",
+     "at": 1796803045663,
+     "sent": true,
+     "pushed": true,
+     "held": false,
+     "tries": 1,
+     "test": true
+    }
+   ],
+   "breakerLog": [
+    {
+     "at": 1796786784976,
+     "reason": "monitor exited with the denial code",
+     "path": null,
+     "exit": "3|1796786782822|0",
+     "resetAt": 1796786787278,
+     "by": "trial"
+    }
+   ],
+   "session": {
+    "id": "ses-1796824525521",
+    "reason": "window",
+    "startedAt": 1796824525521,
+    "endAt": 1796857500000,
+    "lastBeat": 1796846181875,
+    "checks": 1435,
+    "loadMsP50": 1842,
+    "mem": {
+     "rssMB": 1600,
+     "cpuPct": 10.2,
+     "totalMB": 1971,
+     "freeMB": 1231
+    },
+    "outbox": {
+     "pending": 0,
+     "delivered": 1,
+     "retries": 0,
+     "undelivered": 0
+    }
+   }
+  },
+  "releases": [],
+  "signals": [
+   {
+    "at": 1796827386958,
+    "observedAt": 1796827386860,
+    "level": "unavailable",
+    "ids": [
+     "23130"
+    ],
+    "atStart": false,
+    "path": "/store/apparel/",
+    "pageStatus": null,
+    "loadMs": null,
+    "session": "ses-1796824525521",
+    "eventId": "fe47e4faac497b5bc2e4b58705ec6b9d",
+    "attempt": 1,
+    "result": {
+     "notify": false,
+     "recordOnly": true,
+     "cleared": [
+      "23130"
+     ],
+     "discovery": true
+    }
+   },
+   {
+    "at": 1796802661714,
+    "observedAt": 1796802661620,
+    "level": "discovered",
+    "ids": [
+     "drill-ses-1796802624968"
+    ],
+    "atStart": false,
+    "path": "/drill",
+    "pageStatus": null,
+    "loadMs": null,
+    "session": "ses-1796802624968",
+    "eventId": "4e75fa1fd86388e695099098566e3530",
+    "attempt": 1,
+    "test": true,
+    "result": {
+     "notify": false,
+     "recordOnly": true,
+     "ownerOnly": true,
+     "test": true,
+     "discovery": true
+    }
+   }
+  ],
+  "wakes": [],
+  "warnings": []
+ },
+ "merge": {
+  "releases": [],
+  "log": [
+   {
+    "at": 1796827386958,
+    "t": 1796827386860,
+    "source": "direct",
+    "level": "unavailable",
+    "recordOnly": true,
+    "cleared": [
+     "23130"
+    ]
+   }
+  ],
+  "seq": 0
+ },
+ "decisions": [
+  {
+   "at": 1796845757427,
+   "ch": "the-vault",
+   "msg": "1580310388757758073",
+   "cls": "link",
+   "d": "link: off-topic: link"
+  },
+  {
+   "at": 1796845375111,
+   "ch": "the-vault",
+   "msg": "1580308785207971993",
+   "cls": "lottery",
+   "d": "lottery: off-topic: lottery"
+  },
+  {
+   "at": 1796844216481,
+   "ch": "the-vault",
+   "msg": "1580303925561790644",
+   "cls": "gif",
+   "d": "gif: gif"
+  },
+  {
+   "at": 1796844017334,
+   "ch": "the-vault",
+   "msg": "1580303090278469839",
+   "cls": "negative",
+   "d": "negative: failed or negated purchase"
+  },
+  {
+   "at": 1796842774716,
+   "ch": "the-vault",
+   "msg": "1580297878360952924",
+   "cls": "lottery",
+   "d": "lottery: off-topic: lottery"
+  },
+  {
+   "at": 1796842491977,
+   "ch": "the-vault",
+   "msg": "1580296692467630111",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796842460912,
+   "ch": "the-vault",
+   "msg": "1580296562171445350",
+   "cls": "link",
+   "d": "link: off-topic: link"
+  },
+  {
+   "at": 1796842384866,
+   "ch": "the-vault",
+   "msg": "1580296243211669656",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796842361559,
+   "ch": "the-vault",
+   "msg": "1580296145455030393",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796842088171,
+   "ch": "the-vault",
+   "msg": "1580294998782378198",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796839333593,
+   "ch": "the-vault",
+   "msg": "1580283445244854404",
+   "cls": "link",
+   "d": "link: off-topic: link"
+  },
+  {
+   "at": 1796838259322,
+   "ch": "the-vault",
+   "msg": "1580278939425837189",
+   "cls": "lottery",
+   "d": "lottery: off-topic: lottery"
+  },
+  {
+   "at": 1796838238826,
+   "ch": "the-vault",
+   "msg": "1580278853459255408",
+   "cls": "lottery",
+   "d": "lottery: off-topic: lottery"
+  },
+  {
+   "at": 1796837439553,
+   "ch": "general",
+   "msg": "1580275501065441476",
+   "cls": "lottery",
+   "d": "lottery: off-topic: lottery"
+  },
+  {
+   "at": 1796837360084,
+   "ch": "general",
+   "msg": "1580275167748300925",
+   "cls": "slow",
+   "d": "candidate Cmxgekkb8 opened (suspected)"
+  },
+  {
+   "at": 1796835675183,
+   "ch": "general",
+   "msg": "1580268100761296926",
+   "cls": "gif",
+   "d": "gif: gif"
+  },
+  {
+   "at": 1796834250995,
+   "ch": "the-vault",
+   "msg": "1580262127283732571",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796834046618,
+   "ch": "the-vault",
+   "msg": "1580261270064595046",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796833748282,
+   "ch": "the-vault",
+   "msg": "1580260018752593921",
+   "cls": "slow",
+   "d": ""
+  },
+  {
+   "at": 1796833627868,
+   "ch": "the-vault",
+   "msg": "1580259513699664037",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796833536751,
+   "ch": "the-vault",
+   "msg": "1580259131527270514",
+   "cls": "purchase",
+   "d": ""
+  },
+  {
+   "at": 1796833487570,
+   "ch": "the-vault",
+   "msg": "1580258925247340655",
+   "cls": "link",
+   "d": "link: off-topic: link"
+  },
+  {
+   "at": 1796833293008,
+   "ch": "the-vault",
+   "msg": "1580258109195165777",
+   "cls": "past",
+   "d": "past: about an earlier release"
+  },
+  {
+   "at": 1796833264676,
+   "ch": "the-vault",
+   "msg": "1580257990362013899",
+   "cls": "gif",
+   "d": "gif: gif"
+  },
+  {
+   "at": 1796833144399,
+   "ch": "the-vault",
+   "msg": "1580257485883703399",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796833131568,
+   "ch": "the-vault",
+   "msg": "1580257432066592916",
+   "cls": "purchase",
+   "d": "candidate Cmxgc1xkg opened (suspected)"
+  },
+  {
+   "at": 1796833091986,
+   "ch": "the-vault",
+   "msg": "1580257266047787239",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796832256390,
+   "ch": "the-vault",
+   "msg": "1580253761304137741",
+   "cls": "past",
+   "d": "past: about an earlier release"
+  },
+  {
+   "at": 1796830134484,
+   "ch": "the-vault",
+   "msg": "1580244861385187370",
+   "cls": "link",
+   "d": "link: off-topic: link"
+  },
+  {
+   "at": 1796830045803,
+   "ch": "the-vault",
+   "msg": "1580244489430241383",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796830039699,
+   "ch": "the-vault",
+   "msg": "1580244463828209886",
+   "cls": "gif",
+   "d": "gif: gif"
+  },
+  {
+   "at": 1796830019815,
+   "ch": "the-vault",
+   "msg": "1580244380428800062",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796829735475,
+   "ch": "the-vault",
+   "msg": "1580243187820404747",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796828925986,
+   "ch": "the-vault",
+   "msg": "1580239792577445929",
+   "cls": "future",
+   "d": "future: about a future release"
+  },
+  {
+   "at": 1796828564293,
+   "ch": "the-vault",
+   "msg": "1580238275526926399",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796828369282,
+   "ch": "the-vault",
+   "msg": "1580237457591640125",
+   "cls": "negative",
+   "d": "negative: failed or negated purchase"
+  },
+  {
+   "at": 1796826973767,
+   "ch": "the-vault",
+   "msg": "1580231604377231412",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796826569002,
+   "ch": "the-vault",
+   "msg": "1580229906669772892",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796826517723,
+   "ch": "the-vault",
+   "msg": "1580229691590054102",
+   "cls": "gif",
+   "d": "gif: gif"
+  },
+  {
+   "at": 1796826196258,
+   "ch": "the-vault",
+   "msg": "1580228343268114483",
+   "cls": "question",
+   "d": "question: question"
+  },
+  {
+   "at": 1796825879969,
+   "ch": "the-vault",
+   "msg": "1580227016656027761",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  },
+  {
+   "at": 1796824978758,
+   "ch": "the-vault",
+   "msg": "1580223236703260673",
+   "cls": "resale",
+   "d": "resale: off-topic: resale"
+  }
+ ],
+ "alerts": [],
+ "journal": [
+  {
+   "id": "disc:1796827386958:23130",
+   "kind": "info",
+   "observed": 1796827386860,
+   "created": 1796827386958,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "test:1796804236544",
+   "kind": "test",
+   "observed": 1796804236544,
+   "created": 1796804236544,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "test:1796804231832",
+   "kind": "test",
+   "observed": 1796804231832,
+   "created": 1796804231832,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "disc:1796802661714:drill-ses-1796802624968",
+   "kind": "info",
+   "observed": 1796802661620,
+   "created": 1796802661714,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "test:1796803767949",
+   "kind": "test",
+   "observed": 1796803767949,
+   "created": 1796803767949,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "warn:test:monitor-crashing:1796803045709",
+   "kind": "info",
+   "observed": 1796803045709,
+   "created": 1796803045709,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "test:1796802733058",
+   "kind": "test",
+   "observed": 1796802733058,
+   "created": 1796802733058,
+   "counts": {
+    "accepted": 2
+   }
+  },
+  {
+   "id": "warn:test:monitor-exited:1796802565818",
+   "kind": "info",
+   "observed": 1796802565818,
+   "created": 1796802565818,
+   "counts": {
+    "accepted": 1
+   }
+  }
+ ],
+ "outboxTitles": [],
+ "live": {
+  "alarmAt": 1796846206400,
+  "alarms": 2115,
+  "pollStartAt": 1796846206400,
+  "pollAt": 1796846206400,
+  "pollOkAt": 1796846206400,
+  "newestMsgAt": 1796846080111,
+  "newestMsgId": "1580311742192550090",
+  "processed": 218,
+  "backlog": false,
+  "removedChannels": [],
+  "pollGaps": [
+   46613,
+   48479,
+   51807,
+   47508,
+   53705,
+   44698,
+   47754,
+   45771,
+   60372,
+   60182,
+   55027,
+   43499,
+   53793,
+   60382,
+   42051,
+   59719,
+   54828,
+   49129,
+   44709,
+   45119,
+   55949,
+   47159,
+   41909,
+   60009,
+   60517,
+   58980,
+   48116,
+   51463,
+   43878,
+   52686,
+   50476,
+   45463,
+   47216,
+   48547,
+   59457,
+   52234,
+   49630,
+   42686,
+   41528,
+   57371,
+   41594,
+   52843,
+   56410,
+   59825,
+   42870,
+   49931,
+   49687,
+   48123,
+   42912,
+   50211,
+   54328,
+   52019,
+   47559,
+   48481,
+   57509,
+   57899,
+   57080,
+   54566,
+   51746,
+   44671,
+   45689,
+   43468,
+   58448,
+   53330,
+   52737,
+   52090,
+   53363,
+   52320,
+   52207,
+   56053,
+   59916,
+   41314,
+   48994,
+   56812,
+   50302,
+   53625,
+   54140,
+   51421,
+   54662,
+   53653,
+   40842,
+   55909,
+   47150,
+   42012,
+   49555,
+   50989,
+   58940,
+   57184,
+   51096,
+   59842,
+   46115,
+   41891,
+   46724,
+   50394,
+   49154,
+   46716,
+   49019,
+   59983,
+   47174,
+   58873
+  ],
+  "alarmLateMs": 1,
+  "alarmLateMaxMs": 5,
+  "queueAgeLastMs": 55,
+  "queueAgeMaxMs": 1360428,
+  "dispatchAt": 1796827387133,
+  "dispatchSent": 2,
+  "dispatchHeld": 0,
+  "slices": 292,
+  "sliceMaxMs": 233
+ },
+ "errors": []
+}
