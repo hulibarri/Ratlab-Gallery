@@ -28,7 +28,7 @@ on:
         description: 'held (nothing sends except your owner test button; first deploy) or on'
         required: true
         type: choice
-        options: [held, on]
+        options: [held, 'on']
       rollback:
         description: 'Rollback: deploy an EARLIER V4 commit of main instead of the tip (default rollback; keeps kill switch and routing)'
         required: false

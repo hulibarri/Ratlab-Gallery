@@ -66,7 +66,9 @@ await test('R4-8 production workflow: manual only, exact commit from main, appro
   // Dec 2026: delivery and Discord source are explicit choices; members needs the written approval; the personal-token
   // option keeps the token already stored in the worker and never reads it from GitHub.
   assert.match(w, /options: \[owner, members\]/); assert.match(w, /options: \[personal, followed, none\]/); assert.match(w, /members needs your written approval/);
-  assert.match(w, /options: \[held, on\]/, 'first deploy can hold sending'); assert.match(w, /is-ancestor "\$WANT" "\$GITHUB_SHA"/, 'rollback only to an earlier commit of main');
+  assert.match(w, /options: \[held, 'on'\]/, 'first deploy can hold sending; "on" quoted so YAML keeps it a string');
+  // Dec 9 08:0x: a bare on in a choice list is YAML boolean true, so GitHub refused sending=on. Every choice must be a plain string.
+  for (const m of w.matchAll(/options: \[([^\]]*)\]/g)) for (const o of m[1].split(',').map(x => x.trim())) assert.ok(!/^(on|off|yes|no|true|false|y|n)$/i.test(o), 'unquoted YAML boolean in choices: ' + o); assert.match(w, /is-ancestor "\$WANT" "\$GITHUB_SHA"/, 'rollback only to an earlier commit of main');
   assert.match(w, /is not a V4 build/, 'default rollback never deploys V3');
   const v3 = read('.github/workflows/rollback-v3.yml'); assert.match(v3, /LAST RESORT/); assert.match(v3, /environment: production/); assert.ok(!/\bpush:/.test(v3));
   // Dec 9 2026 (Vincent): ntfy retired. No ntfy input or setting; the deploy deletes the old topic secret, after the
