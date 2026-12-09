@@ -1,0 +1,67 @@
+name: Production investigation (Dec 9 missed Gallery release) - read-only
+# READ-ONLY. Pulls the production Drop Watch product history, direct-signal log, merger releases, Discord decision log
+# (message ids and classes only, never message text or authors), the store orchestrator status (via Drop Watch), and the
+# Fly monitor's recent log lines. Saves only allowlisted fields: no accounts, devices, endpoints, emails, keys or tokens.
+# Started by a push to branch prod-investigate. Results: branch prod-inspect-results, folder investigate/<stamp>/.
+on:
+  push:
+    branches: [prod-investigate]
+permissions:
+  contents: write
+jobs:
+  investigate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read Drop Watch (allowlisted)
+        env:
+          PW: ${{ secrets.OWNER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          API=https://api.ratlabgolf.com
+          node -e 'process.stdout.write(JSON.stringify({username:"RatLab",password:process.env.PW}))' > login.json
+          curl -sS -X POST -H 'Content-Type: application/json' --data @login.json "$API/auth/login" -o session.json; rm -f login.json
+          TOKEN=$(node -pe 'JSON.parse(require("fs").readFileSync("session.json","utf8")).token||""'); rm -f session.json
+          [ -n "$TOKEN" ] || { echo "login failed"; exit 1; }
+          echo "::add-mask::$TOKEN"
+          for x in admin/products admin/monitor admin/snapshot; do curl -sS -m 60 -H "Authorization: Bearer $TOKEN" "$API/$x" -o "$(echo $x | tr / _).json"; done
+          curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}' "$API/auth/logout" -o /dev/null || true
+          node -e '
+            const fs=require("fs"), rd=f=>{try{return JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){return {error:String(fs.readFileSync(f,"utf8")).slice(0,200)}}};
+            const P=rd("admin_products.json"), M=rd("admin_monitor.json"), S=rd("admin_snapshot.json"), D=(S.data||{});
+            const g=n=>D["v41:"+n];
+            const out={at:new Date().toISOString(),
+              products:P,
+              monitor:{heartbeat:M.heartbeat?{state:M.heartbeat.state,errors:M.heartbeat.errors,history:M.heartbeat.history,receivedAt:M.heartbeat.receivedAt}:null,
+                orchestrator:M.orchestrator?{state:M.orchestrator.state,errors:M.orchestrator.errors,history:M.orchestrator.history,daily:(M.orchestrator.daily||[]).slice(0,2),lastSweepAt:M.orchestrator.lastSweepAt,wakeLog:M.orchestrator.wakeLog,alerts:M.orchestrator.alerts,breakerLog:M.orchestrator.breakerLog,session:M.orchestrator.session,error:M.orchestrator.error}:null,
+                releases:M.releases, signals:g("signals")||M.signals, wakes:M.wakes, warnings:M.warnings},
+              merge:g("merge")||null,
+              decisions:(g("decisions")||[]).filter(d=>d.at>Date.parse("2026-12-08T12:00:00Z")),
+              alerts:(g("alerts")||[]).map(a=>({id:a.id,rule:a.rule,level:a.level,title:a.title,reason:a.reason,channel:a.channel,at:a.at,observed:a.observed})),
+              journal:(g("journal")||[]).map(j=>({id:j.id,kind:j.kind,observed:j.observed,created:j.created,counts:j.counts})),
+              outboxTitles:(g("outbox")||[]).map(o=>({id:o.id,kind:o.kind,title:o.title,body:o.body,created:o.created,audience:o.audience,source:o.source})),
+              live:g("live")||null, errors:[P.error,M.error,S.error].filter(Boolean)};
+            fs.writeFileSync("dropwatch.json",JSON.stringify(out,null,1));
+            console.log("products",(P.products||[]).length,"signals",(out.monitor.signals||[]).length,"decisions",out.decisions.length);'
+          rm -f admin_*.json
+      - name: Fly monitor recent logs (no tokens printed)
+        env:
+          FLY_API_TOKEN_RAW: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          set +e
+          FT=$(printf '%s' "$FLY_API_TOKEN_RAW" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"
+          curl -fsSL https://fly.io/install.sh | sh >/dev/null 2>&1; export PATH="$HOME/.fly/bin:$PATH"; export FLY_API_TOKEN="$FT"
+          timeout 90 flyctl logs --app ratlab-sc-monitor --no-tail > fly.log 2>&1
+          wc -l fly.log; grep -E 'SIGNAL|END|ENV|DRILL|CRASH|turned over|held|DEADLINE|NO_SESSION|HARD_STOP' fly.log | tail -400 > fly-filtered.log; wc -l fly-filtered.log
+          true
+      - name: Save to branch prod-inspect-results
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          git init -q out && cd out
+          git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin prod-inspect-results && git checkout -q -b prod-inspect-results FETCH_HEAD
+          mkdir -p "investigate/$stamp"; mv ../dropwatch.json "investigate/$stamp/"; mv ../fly-filtered.log "investigate/$stamp/fly-filtered.log" 2>/dev/null || true
+          git add investigate && git commit -q -m "Investigation $stamp [skip ci]"
+          for i in 1 2 3; do git push -q origin prod-inspect-results && break; git pull -q --rebase origin prod-inspect-results; done
