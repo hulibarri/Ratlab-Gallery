@@ -78,7 +78,8 @@ await test('V4.3.2 staging workflow: manual or staging-deploy branch only, stagi
   const w = read('.github/workflows/staging.yml'), on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:'));
   assert.ok(!/pull_request|schedule:|workflow_run/.test(on)); assert.ok(stagingPushOnly(on), 'push only to staging-deploy branches'); assert.match(w, /environment: staging/);
   assert.match(w, /Staging never deploys from main/); const send = (w.match(/SENDING: \$\{\{([^\n]+)\}\}/) || [])[1] || '', src = (w.match(/WANT_SOURCE: \$\{\{([^\n]+)\}\}/) || [])[1] || '';
-  assert.ok(!/discord-observe/.test(send), 'the observe branch never turns alerts on'); assert.match(send, /'test-only'/);
+  const obs = (w.match(/OBSERVE: \$\{\{([^\n]+)\}\}/) || [])[1] || '';
+  assert.match(obs, /'staging-deploy-discord-observe' && '1'/, 'observe branch: Discord sends nothing (DISCORD_OBSERVE=1)'); assert.match(w, /--var DISCORD_OBSERVE:\$\{\{ steps\.cfg\.outputs\.observe \}\}/); assert.match(send, /'test-only'/);
   assert.match(src, /'synthetic'/); for (const b of src.match(/staging-deploy[a-z-]*/g) || []) assert.match(b, /^staging-deploy-discord-/, 'live Discord only from discord-* branches');
   assert.match(w, /deploy --env staging/); assert.ok(!/deploy --env (production|shadow)|wrangler@4 deploy\s*$/m.test(w));
   assert.ok(w.indexOf('run-all.mjs --with-load') > 0 && w.indexOf('run-all.mjs --with-load') < w.indexOf('wrangler@4 deploy'), 'full suite before deploying');

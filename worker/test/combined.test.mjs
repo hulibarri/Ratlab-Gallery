@@ -184,7 +184,7 @@ await test('heartbeat warning -> one private owner push (6 h dedupe); test:true 
     const t = await post(r, '/signal/heartbeat', { state: 'blocked', test: true, warning: 'denial', session: 'sim' });
     assert.equal(t.j.pushed, true); assert.match(outbox(r).at(-1).title, /^🧪 TEST · ⚠️ Browser monitor: store denied access/); assert.equal(outbox(r).at(-1).audience, 'owner');
     let mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.heartbeat.state, 'running', 'test did not touch state'); assert.equal(mon.warnings.length, 0);
-    for (const w of ['start-failed', 'stop-failed', 'cap-80', 'cap-reached', 'monitor-silent', 'monitor-crashing', 'fly-unreachable']) assert.equal((await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: w })).j.pushed, true, w);
+    for (const w of ['start-failed', 'stop-failed', 'cap-80', 'cap-reached', 'monitor-silent', 'monitor-crashing', 'fly-unreachable', 'monitor-exited']) assert.equal((await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: w })).j.pushed, true, w);
     const real = await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80', warningMsg: '$3.60 of $4.50' }); assert.equal(real.j.pushed, true);
     assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80' })).j.pushed, false, 'same warning within 6 h');
     assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'nope' })).st, 400); assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'orchestrator-silent' })).st, 400);
@@ -226,6 +226,33 @@ await test('warning push text is strings only: object session/drill/daily fields
     await post(r, '/signal/heartbeat', { state: 'running', session: { id: 'sess-9' }, warningMsg: { a: 1 } });
     const mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.heartbeat.session, 'sess-9');
     assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80', warningMsg: { x: 1 } })).j.pushed, true); assert.equal(outbox(r).at(-1).body, 'Discord is still covering.');
+  } finally { r.restore(); }
+});
+await test('warningId: the same warning re-sent (lost reply) answers ok, duplicate, pushed:false, and echoes warning; no second push', async () => {
+  const r = await crig();
+  try {
+    const a = await post(r, '/signal/heartbeat', { state: 'error', warning: 'fly-unreachable', warningId: 'wid-1' }); assert.deepEqual([a.j.ok, a.j.warning, a.j.pushed, a.j.warningId], [true, 'fly-unreachable', true, 'wid-1']);
+    const n = outbox(r).length;
+    const b = await post(r, '/signal/heartbeat', { state: 'error', warning: 'fly-unreachable', warningId: 'wid-1' }); assert.deepEqual([b.j.ok, b.j.duplicate, b.j.pushed, b.j.warning], [true, true, false, 'fly-unreachable']);
+    assert.equal(outbox(r).length, n);
+  } finally { r.restore(); }
+});
+await test('silent synthetic incoming (CI early-wake test): signed v2 /wake sent and logged, nothing queued', async () => {
+  const r = await crig();
+  try {
+    const x = await http(r)('/admin/synthetic', { run: true, incoming: true }, 'tok-owner'); assert.equal(x.st, 200, JSON.stringify(x.j));
+    const wakes = r.orch.filter(o => o.url === ORCH + '/wake'); assert.ok(wakes.length >= 1, 'wake sent: ' + JSON.stringify(x.j));
+    assert.equal(wakes[0].init.headers['X-RL-V'], '2'); assert.match(JSON.parse(wakes[0].init.body).reason, /^discord-(incoming|heads|live)$/);
+    assert.equal(outbox(r).length, 0, 'silent: nothing queued'); assert.equal(x.j.wakes[0].ok, true);
+    assert.equal((await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j.releases.length, 0, 'never entered the merger');
+  } finally { r.restore(); }
+});
+await test('DISCORD_OBSERVE=1: a Discord release queues nothing and never suppresses a direct alert; the wake still goes out', async () => {
+  const r = await crig({ DISCORD_OBSERVE: '1' });
+  try {
+    await discordRelease(r); assert.equal(outbox(r).length, 0); assert.ok(r.orch.some(o => o.url === ORCH + '/wake'));
+    r.setNow(T0 + 20000); const a = await signal(r, { level: 'available', productIds: ['OB1'] }); assert.equal(a.j.sent, true, 'direct alert still sent');
+    assert.equal(outbox(r).length, 1);
   } finally { r.restore(); }
 });
 done();

@@ -836,7 +836,9 @@ export class Watcher {
         trusted: this.authorized(m, chan), fresh: now - t <= FRESH_MS && t <= now + 60000, now }, cfg);
       const d = r.decisions.slice();
       for (const a of r.alerts) {
-        if (a.kind === 'incoming' || a.kind === 'live') wakeIntents.push({ kind: a.kind, id: a.id, t: a.t });   // combined: Discord can wake the browser monitor
+        // combined: Discord wakes the browser monitor. Candidate A never emits 'incoming' (B only), so its earliest signal,
+        // the store-lag heads-up, is the early wake; LIVE wakes too. Detection itself is unchanged.
+        if (a.kind === 'heads' || a.kind === 'incoming' || a.kind === 'live') wakeIntents.push({ kind: a.kind, id: a.id, t: a.t });
         if (a.kind === 'incoming' && this.env.INCOMING_ALERTS !== '1') { d.push('incoming alert off (INCOMING_ALERTS)'); continue; }
         const L = LEVELS[a.kind], expires = a.t + TTL_MS[a.kind];
         if (expires <= now) { d.push(`not queued: ${a.kind} expired ${Math.round((now - expires) / 1000)} s before it was read`); continue; }
@@ -855,8 +857,12 @@ export class Watcher {
       let queued = 0;
       // Combined detection: a Discord LIVE for a release the direct monitor already alerted is recorded, not queued again.
       const fresh = newItems.filter(item => !(outbox.some(o => o.id === item.id) || alerts.some(x => x.id === item.id)));
-      const mg = await mergeDiscord(this, tx, fresh);
-      await recordDiscordIncoming(this, tx, wakeIntents.filter(x => x.kind === 'incoming'));
+      // Discord observe (staging, DISCORD_OBSERVE=1, or a silent synthetic wake test): Discord is read, logged and still wakes
+      // the browser monitor, but queues nothing and never enters the merger (so it can never mark a direct alert a duplicate).
+      const observe = this.env.DISCORD_OBSERVE === '1' || this._silentRun;
+      if (observe) for (const item of fresh) { notes.push({ at: item.at, ch: 'observe', msg: item.id, cls: 'observed', d: `observe: ${item.kind} detected, not sent (Discord observe mode)` }); alerts.unshift({ ...newAlerts.find(x => x.id === item.id), observed: true }); }
+      const mg = observe ? { keep: [], notes: [] } : await mergeDiscord(this, tx, fresh);
+      if (!observe) await recordDiscordIncoming(this, tx, wakeIntents.filter(x => x.kind === 'incoming'));
       for (const n of mg.notes) notes.push(n);
       for (const item of mg.keep) {
         if (outbox.some(o => o.id === item.id) || alerts.some(x => x.id === item.id)) continue;   // idempotent
@@ -1168,6 +1174,10 @@ export class Watcher {
     if (req.method !== 'POST') return json({ runs: syn.runs, lastAt: syn.lastAt || null, nextAllowedAt: Math.max(nextAt, now), scheduledAt: sched ? sched.at : null, kill: await this.killState() });
     const b = await req.json().catch(() => ({}));
     if (b.run !== true) return json({ error: 'POST {"run":true}' }, 400);
+    if (b.incoming === true) {          // silent early-wake test (CI): store-lag chatter + first "go" -> wake the browser monitor, no alert
+      if (now < nextAt) return json({ error: `Test releases need ${Math.round(SYN_GAP_MS / 1000)} s between them.`, nextAllowedAt: nextAt }, 409);
+      return json({ ok: true, ...(await this.syntheticPost(now, { incoming: true })), wakes: ((await this.s.get(this.k('wakes'))) || []).slice(0, 3), kill: await this.killState() });
+    }
     if (sched) return json({ error: 'A test release is already scheduled.', scheduledAt: sched.at }, 409);
     // V4.3.2 phase 2: a DELAYED test release, so the phone can be locked with Safari and the app closed when it fires.
     const at = b.delayS == null ? now : now + Number(b.delayS) * 1000;
@@ -1186,11 +1196,13 @@ export class Watcher {
     if (!((await this.s.get(this.k('cursors'))) || {})[SYN_CHAN]) { await this.migrate(); await this.poll(); }   // set the read position first
     if (!opts.keepState && this.synthetic()) await this.s.put(this.k('eng'), newState());
     const run = syn.runs + 1, base = BigInt(now) << 22n;
-    const script = [['drop live', 'a', -8000], ['got it 8444', 'b', -6000], ['drop is live', 'c', -4000], ['got the cover', 'd', -2000]];
+    const script = opts.incoming ? [['site is so slow', 'a', -8000], ['store is slowww', 'b', -6000], ['scotty site slow', 'c', -4000], ['go go go', 'd', -2000]]
+      : [['drop live', 'a', -8000], ['got it 8444', 'b', -6000], ['drop is live', 'c', -4000], ['got the cover', 'd', -2000]];
     const msgs = script.map(([c, a, dt], i) => ({ id: String(base + BigInt(i + 1)), timestamp: new Date(now + dt).toISOString(), content: c,
       author: { id: `synthetic-${run}-${a}`, username: `synthetic ${a}` } }));
     await this.s.put(this.k('syn'), { ...syn, msgs: [...syn.msgs, ...msgs].slice(-40), runs: run, lastAt: now });
-    const r = await this.poll().catch(e => String(e && e.message || e));
+    if (opts.incoming) this._silentRun = true;
+    const r = await this.poll().catch(e => String(e && e.message || e)).finally(() => { this._silentRun = false; });
     await this.wake(Date.now() + 100);
     const detected = ((await this.s.get(this.k('alerts'))) || []).filter(a => a.channel === 'SYNTHETIC-TEST' && a.at >= now - 10000).map(a => ({ id: a.id, rule: a.rule, at: a.at }));
     const kill = await this.killState(), s2 = (await this.s.get(this.k('syn'))) || {};

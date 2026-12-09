@@ -17,7 +17,7 @@ name: Staging - deploy Drop Watch (owner only)
 # The production/personal DISCORD_TOKEN is never used here.
 on:
   push:
-    branches: [staging-deploy, staging-deploy-owner-alerts, staging-deploy-discord-observe, staging-deploy-discord-owner-alerts]   # discord-* = live Discord bot; -observe sends NO alerts; each needs Vincent's approval to push
+    branches: [staging-deploy, staging-deploy-owner-alerts, staging-deploy-discord-observe, staging-deploy-discord-owner-alerts]   # discord-* = live Discord bot; -observe: Discord sends NO alerts (browser-monitor owner alerts stay on); each needs Vincent's approval to push
   workflow_dispatch:
     inputs:
       sending:
@@ -64,7 +64,10 @@ jobs:
       - name: Choose staging settings
         id: cfg
         env:
-          SENDING: ${{ github.event_name == 'push' && ((github.ref_name == 'staging-deploy-owner-alerts' || github.ref_name == 'staging-deploy-discord-owner-alerts') && 'owner-alerts' || 'test-only') || inputs.sending }}
+          SENDING: ${{ github.event_name == 'push' && ((github.ref_name == 'staging-deploy-owner-alerts' || github.ref_name == 'staging-deploy-discord-owner-alerts' || github.ref_name == 'staging-deploy-discord-observe') && 'owner-alerts' || 'test-only') || inputs.sending }}
+          # discord-observe: real Discord is read and wakes the browser monitor, but Discord itself sends NOTHING (DISCORD_OBSERVE=1);
+          # the owner still gets the already-approved browser-monitor alerts and warnings.
+          OBSERVE: ${{ github.event_name == 'push' && github.ref_name == 'staging-deploy-discord-observe' && '1' || '0' }}
           WANT_SOURCE: ${{ github.event_name == 'push' && ((github.ref_name == 'staging-deploy-discord-observe' || github.ref_name == 'staging-deploy-discord-owner-alerts') && 'discord' || 'synthetic') || inputs.source }}
           HAS_BOT: ${{ secrets.STAGING_DISCORD_TOKEN != '' && secrets.STAGING_DISCORD_CHANNEL_ID != '' }}
           HAS_PW: ${{ secrets.STAGING_OWNER_PASSWORD != '' || secrets.OWNER_PASSWORD != '' }}
@@ -75,7 +78,8 @@ jobs:
             [ "$HAS_BOT" = "true" ] || { echo "::error::source=discord needs STAGING_DISCORD_TOKEN and STAGING_DISCORD_CHANNEL_ID"; exit 1; }
             echo "source=discord" >> "$GITHUB_OUTPUT"
           else echo "source=synthetic" >> "$GITHUB_OUTPUT"; fi
-          echo "sending=$SENDING source=$WANT_SOURCE"
+          echo "observe=$OBSERVE" >> "$GITHUB_OUTPUT"
+          echo "sending=$SENDING source=$WANT_SOURCE discord-observe=$OBSERVE"
 
       - name: Deploy the staging watcher
         working-directory: worker
@@ -87,6 +91,7 @@ jobs:
           --var BUILD_COMMIT:${{ github.sha }}
           --var DISPATCH_ENABLED:${{ steps.cfg.outputs.dispatch }}
           --var DISCORD_SOURCE:${{ steps.cfg.outputs.source }}
+          --var DISCORD_OBSERVE:${{ steps.cfg.outputs.observe }}
 
       - name: Store the staging secrets (never printed, never written to the repository)
         working-directory: worker

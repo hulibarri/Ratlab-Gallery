@@ -12,7 +12,7 @@ import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STAT
 export const STALE_SIGNAL_MS = 15 * 60000, SILENT_MS = 20 * 60000, WARN_REPEAT_MS = 6 * 3600000, KEEP_EVENT_IDS = 1000;
 export const WARNINGS = { 'denial': 'store denied access, monitor stopped', 'start-failed': 'could not start', 'stop-failed': 'could not stop (it may keep billing)',
   'cap-80': '80% of the monthly cost cap used', 'cap-reached': 'monthly cost cap reached, monitor stopped', 'monitor-silent': 'browser stopped reporting and a restart failed',
-  'monitor-crashing': 'browser crashed twice this session, gave up', 'fly-unreachable': 'Fly.io unreachable for 5 min (cannot see or stop the machine)',
+  'monitor-crashing': 'browser crashed twice this session, gave up', 'monitor-exited': 'browser stopped early this session (not restarted)', 'fly-unreachable': 'Fly.io unreachable for 5 min (cannot see or stop the machine)',
   'orchestrator-silent': 'monitor went silent' };      // orchestrator-silent is Drop Watch's own 20 min check, never sent by the orchestrator
 const HB_WARNINGS = Object.keys(WARNINGS).filter(x => x !== 'orchestrator-silent');
 export const SIGNAL_SKEW_MS = 120000, KEEP_NONCES = 500, KEEP_SIGNALS = 100, KEEP_WAKES = 50, HEARTBEAT_STALE_MS = 3 * 60000, ORCH_TIMEOUT_MS = 4000;
@@ -81,9 +81,14 @@ export async function signalHttp(w, req, p) {
     if (warning && !HB_WARNINGS.includes(warning)) return w.json({ error: 'warning: ' + HB_WARNINGS.join(' | ') }, 400);
     const warningId = txt(b.warningId, 80) || null;
     const test = b.test === true;
+    if (warning && warningId) {                                         // a lost reply re-sent: same answer, no second push
+      const dup = await w.tx(async t => { const seen = (await t.get(w.k('warnIds'))) || []; if (seen.some(x => x.id === warningId)) return true;
+        await t.put(w.k('warnIds'), [{ id: warningId, at: now }, ...seen.filter(x => now - x.at < 24 * 3600000)].slice(0, 500)); return false; });
+      if (dup) return w.json({ ok: true, test, warning, warningId, pushed: false, duplicate: true });
+    }
     if (!test) await w.s.put(w.k('monitor'), { ...hb, warning, receivedAt: now });     // a test heartbeat never touches the real monitor state
     const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: txt(b.warningMsg, 160), session: sessionId(b.session), warningId }) : false;
-    return w.json({ ok: true, test, warning, pushed });
+    return w.json({ ok: true, test, warning, warningId, pushed });
   }
   // /signal
   if (b.v !== 1 || b.source !== 'direct' || !LEVELS.has(b.level)) return w.json({ error: 'v:1, source "direct", level available|listed|unavailable|discovered' }, 400);
