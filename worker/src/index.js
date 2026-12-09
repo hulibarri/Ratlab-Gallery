@@ -2,7 +2,7 @@
 // Runs on Cloudflare Workers. All state lives in one Durable Object ("Watcher").
 //
 // Secrets (set by the GitHub Action, never in this repo):
-//   DISCORD_TOKEN       your Discord login token
+//   DISCORD_TOKEN       the authorized RatLab bot's token (V3 rollback: never a personal login token)
 //   DISCORD_CHANNEL_ID  the main chat channel to watch (more channels: WATCH_CHANNELS in wrangler.toml)
 //   OWNER_PASSWORD      your own password: sign in as "RatLab" with it for the owner tools (approving accounts, tests, history)
 // Vault access is by account: people sign up with a username + password and the owner approves them.
@@ -361,7 +361,9 @@ export class Watcher {
   // ---------- Discord ----------
   async discord(path) {
     return fetch('https://discord.com/api/v9' + path, {
-      headers: { Authorization: this.env.DISCORD_TOKEN, 'User-Agent': UA, Accept: 'application/json' } });
+      // V3 rollback (Dec 2026): reads Discord ONLY as the server-authorized bot. DISCORD_TOKEN holds the bot token (the same
+      // secret V4 uses); a personal account token is never sent. Bot tokens need the "Bot " prefix and a DiscordBot user agent.
+      headers: { Authorization: 'Bot ' + String(this.env.DISCORD_TOKEN || '').replace(/^Bot\s+/i, ''), 'User-Agent': 'DiscordBot (https://gallery.ratlabgolf.com, 3-rollback)', Accept: 'application/json' } });
   }
 
   // Watched channels: DISCORD_CHANNEL_ID (chat), plus WATCH_CHANNELS — comma-separated names in the same server (or IDs);
