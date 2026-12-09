@@ -15,6 +15,7 @@ jobs:
     env:
       ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
       PROD_ORCH_KEY: ${{ secrets.PROD_ORCH_KEY }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       BY: watch
     steps:
       - uses: actions/checkout@v4
@@ -29,3 +30,11 @@ jobs:
             sleep 30
           done
           $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('FINAL wakeLog',JSON.stringify(s.wakeLog),'history',JSON.stringify(s.history.slice(-3)),'alerts',JSON.stringify(s.alerts.slice(-3)),'DAILY',JSON.stringify(s.daily.slice(0,2)),'cost',s.costMonthUsd,'runtimeMin',s.runtimeMonthMin,'availableHours',s.availableHours,'reservedHours',s.reservedHours);console.log('TARGETCHECK',JSON.stringify({state:s.state,enabled:s.enabled,lastReport:s.lastReport,machine:s.machine,costMonthUsd:s.costMonthUsd,costAccruedUsd:s.costAccruedUsd,breaker:s.breaker,killed:s.killed,lastSweepAt:s.lastSweepAt,availableHours:s.availableHours,reservedHours:s.reservedHours,lastSession:s.history.at(-1)}));console.log('SCHEDULE',JSON.stringify(s.schedule),'NEXT',JSON.stringify(s.nextWindows))"
+      - name: Read-only detail (history, errors, Fly signal log lines)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('HISTORY',JSON.stringify(s.history));console.log('ERRORS',JSON.stringify(s.errors));console.log('BASELINE',JSON.stringify(s.baselineSummary??null))"
+          FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"
+          curl -fsSL https://fly.io/install.sh | sh >/dev/null 2>&1
+          FLY_API_TOKEN="$FT" $HOME/.fly/bin/flyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "SIGNAL|signal|discover|Quarter|ENV|END|START" | tail -120 || true
+
