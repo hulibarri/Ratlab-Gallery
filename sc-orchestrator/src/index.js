@@ -163,7 +163,7 @@ export class Orch {
       case '/status': out = c.summary('status'); break;
     }
     await this.save(c);
-    return Response.json(out);
+    return Response.json(out, { status: out?.status === 400 ? 400 : 200 });
   }
 }
 

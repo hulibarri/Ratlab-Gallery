@@ -28,6 +28,7 @@ const CAP_MARGIN_MIN = 2;                 // stop this many minutes before the c
 const MAX_GAP_MS = 12 * 3600000;          // one gap is billed up to 12 h: the monitor's own longest possible lifetime
 const STOP_FAST_TRIES = 10, STOP_SLOW_MS = 10 * 60000;
 export const EXIT_DENIED = 3;
+export const WAKE_REASONS = ['discord-heads', 'discord-incoming', 'discord-live'];
 // Page-load histogram bucket upper edges (ms), shared with the monitor; mergeable across beats and sessions.
 export const HIST_EDGES = [250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000, 10000, 15000, 20000, 30000, 45000, 60000, 1e9];
 export function histPct(h, q) {
@@ -420,21 +421,25 @@ export class Core {
   }
 
   // ---- calls from Drop Watch (signed with ORCH_KEY) ----
+  // Discord early wake from Drop Watch. Candidate A (the default engine) never emits "incoming"; its earliest signal is the
+  // store-lag heads-up, so heads, incoming and LIVE all wake the browser outside the window (20 min, 2 a day, every gate
+  // applies). LIVE outside the window also records a widening proposal for the owner. Unknown reasons are refused (400).
   async wake({ reason, at }) {
     const t = this.now(), s = this.s, cfg = s.cfg;
+    if (!WAKE_REASONS.includes(reason)) { s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason: String(reason).slice(0, 40), refused: true }].slice(-20); return { ok: false, error: 'unknown reason', status: 400 }; }
+    let proposal = null;
     if (reason === 'discord-live') {
-      const p = proposeWiden(at ?? t, cfg);
-      if (p) { s.outOfWindow.push({ at: at ?? t }); s.outOfWindow = s.outOfWindow.slice(-20); s.proposals.push({ at: t, ...p }); s.proposals = s.proposals.slice(-10); }
-      return { ok: true, proposal: p };
+      proposal = proposeWiden(at ?? t, cfg);
+      if (proposal) { s.outOfWindow.push({ at: at ?? t }); s.outOfWindow = s.outOfWindow.slice(-20); s.proposals.push({ at: t, ...proposal }); s.proposals = s.proposals.slice(-10); }
     }
-    if (reason !== 'discord-incoming') return { ok: false, error: 'unknown reason' };
     this.ensureMonth(t);
     const st = discordWake(t, cfg, { breaker: !!this.gate(t) || !s.enabled, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count });
     const woke = st.wakeUntil && st.wakeUntil !== s.wake.until;
     s.wake = { until: st.wakeUntil, on: st.wakesOn, count: st.wakesToday };
-    s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason, sentAt: at ?? null, woke: !!woke, enabled: s.enabled, inWindow: shouldRun(t, cfg) }].slice(-20);
+    const why = woke ? null : shouldRun(t, cfg) ? 'in window (already monitoring)' : this.gate(t) || (!s.enabled ? 'schedule disabled' : s.wake.until > t ? 'already awake' : 'daily wake limit reached');
+    s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason, sentAt: at ?? null, woke: !!woke, why, enabled: s.enabled, inWindow: shouldRun(t, cfg) }].slice(-20);
     if (woke) { s.month.wakes = (s.month?.wakes ?? 0) + 1; await this.tick(); }
-    return { ok: true, woke: !!woke, inWindow: shouldRun(t, cfg) };
+    return { ok: true, woke: !!woke, why, inWindow: shouldRun(t, cfg), proposal };
   }
   async control({ action, minutes, skip, extra, reserves, proposal, kind, by, confirm }) {
     const s = this.s, t = this.now();

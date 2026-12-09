@@ -132,6 +132,17 @@ await ok('GPT round 6: early clean exit, external stop and unknown exit each war
   await p.core.beat({ session: p.s.session.id, state: 'stopping' }); p.fly.state = 'stopped'; p.fly.exit = { code: 0, at: p.t };
   await p.run('2026-12-15T16:10:00Z'); assert.equal(p.reports.filter(x => x.a?.kind === 'monitor-exited').length, 0);
 });
+await ok('Discord heads-up, incoming and LIVE each wake the browser outside the window (candidate A only sends heads); unknown refused', async () => {
+  for (const reason of ['discord-heads', 'discord-incoming', 'discord-live']) {
+    const r = rig({ start: '2026-12-18T04:45:00Z' });            // Thu 20:45 PT, outside the window
+    const w = await r.core.wake({ reason, at: r.t });
+    assert.equal(w.woke, true, reason); assert.equal(r.fly.state, 'started', reason); assert.equal(r.s.session.reason, 'discord wake');
+  }
+  const r = rig({ start: '2026-12-18T04:45:00Z' });
+  assert.equal((await r.core.wake({ reason: 'discord-whatever' })).status, 400); assert.equal(r.fly.state, 'stopped');
+  const live = await rig({ start: '2026-12-18T04:45:00Z' }).core.wake({ reason: 'discord-live', at: Date.parse('2026-12-18T04:45:00Z') });
+  assert.ok(live.proposal);
+});
 // ---- owner drills: real failure paths, warnings sent as TEST ----
 const monitorSim = r => async () => {          // a fake Fly monitor that obeys the drill handed out with its session
   if (r.fly.state !== 'started' || !r.s.session) return;
