@@ -79,7 +79,7 @@ There is one orchestrator and one Fly machine (the budget allows one). Cutover m
 
 The monitor's `ORCH_URL` and every owner tool follow `TARGET.txt`. The e2e workflow refuses to run unless the target is staging. `sc-orchestrator/test/target.test.mjs` (6) checks that TARGET, wrangler URLs, routes, keys and the Fly `ORCH_URL` agree. It passes for both targets.
 
-**Cutover branch:** `sc-monitor-production-cutover` (6f702ef, on top of b4e3856). The diff is 3 files:
+**Cutover branch:** `sc-monitor-production-cutover` (167f7f3, on top of d53907f). The diff is 3 files:
 * `TARGET.txt`;
 * wrangler routes and URLs;
 * `SCHEDULE.txt` = disabled.
@@ -99,7 +99,7 @@ Merging it into `sc-monitor-tests` deploys production in a **held** state. The o
    The Durable Object (ledger, cap meter, breaker) carries over.
 4. **Held-phase checks**, with Drop Watch still held:
    * signed `/status` on the production host shows `target production` and `enabled:false`;
-   * one `test-warning` reaches only Vincent (echo `warning`, `pushed:true`);
+   * one `test-warning` reaches only Vincent (echo `warning`, `pushed:true`). A real warning while Drop Watch is held is answered `pushed:false, held:true`; it still counts as acknowledged and `held` is recorded per alert;
    * one test:true signal is answered record-only, or owner-only;
    * one 3-min manual session: real page reads, signals use eventId, and an automatic stop is confirmed by Fly;
    * one owner drill (crash).
