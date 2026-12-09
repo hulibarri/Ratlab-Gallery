@@ -57,6 +57,9 @@ async function verify(w, req) {
   return { ok: true, body, now, v };
 }
 
+// Text fields from the monitor: strings only (a nested object must never become "[object Object]"); session may be {id}.
+const txt = (x, n) => typeof x === 'string' ? x.slice(0, n) : typeof x === 'number' ? String(x).slice(0, n) : '';
+const sessionId = x => txt(x && typeof x === 'object' ? x.id : x, 40);
 const cleanIds = a => (Array.isArray(a) ? a : []).map(x => String(x)).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x)).slice(0, 100);
 const cleanUrl = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' && /(^|\.)scottycameron\.com$/.test(x.hostname) ? x.href.slice(0, 300) : null; } catch (_) { return null; } };
 
@@ -68,6 +71,7 @@ export async function signalHttp(w, req, p) {
   if (p === '/signal/heartbeat') {
     const keep = ['state', 'session', 'since', 'lastCheckAt', 'checks', 'costMonthUsd', 'runtimeMonthMin', 'capUsd', 'wakesToday', 'nextWindows', 'machine', 'breaker', 'errors', 'history', 'proposals', 'enabled', 'killed', 'schedule'];
     const hb = Object.fromEntries(keep.filter(k => b[k] !== undefined).map(k => [k, b[k]]));
+    if (hb.session !== undefined) hb.session = sessionId(hb.session);
     hb.errors = (Array.isArray(hb.errors) ? hb.errors : []).slice(0, 10).map(e => ({ at: Number(e && e.at) || null, msg: String(e && e.msg || '').slice(0, 200) }));
     hb.nextWindows = (Array.isArray(hb.nextWindows) ? hb.nextWindows : []).slice(0, 10).map(x => ({ start: Number(x.start) || null, end: Number(x.end) || null, date: String(x.date || '').slice(0, 10), reason: String(x.reason || '').slice(0, 60) }));
     const flat = x => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)).slice(0, 10).map(([k, v]) => [k.slice(0, 24), typeof v === 'string' ? v.slice(0, 120) : v]));
@@ -75,10 +79,10 @@ export async function signalHttp(w, req, p) {
     hb.proposals = (Array.isArray(hb.proposals) ? hb.proposals : []).slice(0, 5).map(x => ({ at: Number(x && x.at) || null, text: String(x && (x.text || x.reason) || '').slice(0, 160), window: x && x.window ? String(JSON.stringify(x.window)).slice(0, 80) : null }));
     const warning = b.warning == null ? null : String(b.warning);
     if (warning && !HB_WARNINGS.includes(warning)) return w.json({ error: 'warning: ' + HB_WARNINGS.join(' | ') }, 400);
-    const warningId = b.warningId == null ? null : String(b.warningId).slice(0, 80);
+    const warningId = txt(b.warningId, 80) || null;
     const test = b.test === true;
     if (!test) await w.s.put(w.k('monitor'), { ...hb, warning, receivedAt: now });     // a test heartbeat never touches the real monitor state
-    const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: String(b.warningMsg || '').slice(0, 160), session: String(b.session || '').slice(0, 40), warningId }) : false;
+    const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: txt(b.warningMsg, 160), session: sessionId(b.session), warningId }) : false;
     return w.json({ ok: true, test, warning, pushed });
   }
   // /signal
@@ -108,7 +112,7 @@ export async function signalHttp(w, req, p) {
     const puts = state ? { [w.k('merge')]: state } : {};
     const log = (await t.get(w.k('signals'))) || [];
     puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path: String(b.path || '').slice(0, 80), pageStatus: Number(b.pageStatus) || null, loadMs: Number(b.loadMs) || null,
-      session: String((b.monitor && b.monitor.session) || '').slice(0, 40), eventId, attempt: Number(b.attempt) || null, test: isTest || undefined, result }, ...log].slice(0, KEEP_SIGNALS);
+      session: sessionId(b.monitor && b.monitor.session), eventId, attempt: Number(b.attempt) || null, test: isTest || undefined, result }, ...log].slice(0, KEEP_SIGNALS);
     if (result.notify) {
       const outbox = (await t.get(w.k('outbox'))) || [], id = 'direct:' + result.releaseId + ':live';
       const names = products.map(x => x.name).filter(Boolean), link = (products.find(x => x.url) || {}).url || 'https://www.scottycameron.com/store/';
@@ -223,7 +227,7 @@ export async function monitorWarning(w, warning, { test = false, now = Date.now(
     else { if (sent[warning] && now - sent[warning] < WARN_REPEAT_MS) return false; sent[warning] = now; }
     const outbox = (await t.get(w.k('outbox'))) || [];
     outbox.push({ id: `warn:${test ? 'test:' : ''}${warning}:${now}`, kind: 'info', level: 'info', del: {}, created: now, at: now, source: 'monitor',
-      title: (test ? '🧪 TEST · ' : '') + '⚠️ Browser monitor: ' + WARNINGS[warning], body: (detail || 'Discord is still covering.') + (session ? ' · ' + session : ''),
+      title: (test ? '🧪 TEST · ' : '') + '⚠️ Browser monitor: ' + WARNINGS[warning], body: detail || 'Discord is still covering.',
       link: null, url: '/#watch', expires: now + 30 * 60000, audience: 'owner' });
     const puts = { [w.k(test ? 'warnTest' : 'warnSent')]: sent, [w.k('outbox')]: outbox };
     if (!test) { const log = (await t.get(w.k('warnLog'))) || []; puts[w.k('warnLog')] = [{ at: now, warning, warningId, detail, session }, ...log].slice(0, 50); }

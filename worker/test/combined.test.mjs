@@ -217,4 +217,15 @@ await test('Discord alert is sent while the orchestrator wake is still hanging (
     assert.equal((r.data.get(K('wakes')) || [])[0].why, 'timed out');
   } finally { r.restore(); }
 });
+await test('warning push text is strings only: object session/drill/daily fields never become "[object Object]"', async () => {
+  const r = await crig();
+  try {
+    const x = await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: 'monitor-crashing', warningMsg: 'DRILL: Direct monitor keeps stopping.', session: { id: 'sess-9', startedAt: 1 }, drill: { kind: 'crash', log: [] }, daily: [{}], wakeLog: [{}], machine: { id: 'm' } });
+    assert.equal(x.j.pushed, true); const o = outbox(r).at(-1);
+    assert.equal(o.body, 'DRILL: Direct monitor keeps stopping.'); assert.ok(!/object Object/.test(o.title + o.body));
+    await post(r, '/signal/heartbeat', { state: 'running', session: { id: 'sess-9' }, warningMsg: { a: 1 } });
+    const mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.heartbeat.session, 'sess-9');
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80', warningMsg: { x: 1 } })).j.pushed, true); assert.equal(outbox(r).at(-1).body, 'Discord is still covering.');
+  } finally { r.restore(); }
+});
 done();
