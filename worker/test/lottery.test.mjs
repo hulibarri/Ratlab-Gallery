@@ -252,7 +252,7 @@ await test('Discord: Wednesday drawing chatter stays off-topic for engine A (unc
 // ---- v4.4.1: GPT lottery review (ordering, absolute deadlines, closed drawings never send) ----
 const closeSig = (ids, extra = {}) => ({ source: 'direct', level: 'drawing-closed', path: G, observedAt: Date.now(), productIds: ids,
   products: PUTTERS.filter(p => ids.includes(p.id)).map(p => ({ ...p, state: 'drawing-closed' })), drawing: { pageCount: 0 }, ...extra });
-await test('deadline revised earlier while queued -> the queued alert expires at the new deadline; a later deadline never extends it', async () => {
+await test('deadline revised while queued -> the queued alert expires at the newest verified deadline (earlier or later); older observations never revise it', async () => {
   const r = await lrig();
   try {
     const t = Date.now();
@@ -263,7 +263,8 @@ await test('deadline revised earlier while queued -> the queued alert expires at
     await post(r, '/signal', drawing(['23301'], { observedAt: t + 500, drawing: { pageCount: 1, closes: { at: t + 900e3, source: 'catalog' } } }));
     assert.equal((await feed(r)).releases[0].closesAt, t + 1800e3, 'older observation does not revise the deadline');
     await post(r, '/signal', drawing(['23301'], { observedAt: t + 2000, drawing: { pageCount: 1, closes: { at: t + 7200e3, source: 'catalog' } } }));
-    assert.equal(lastItem(r).expires, t + 1800e3, 'never extended past the deadline the alert was queued with');
+    assert.equal(lastItem(r).expires, t + 7200e3, 'v4.4.2: expiry is the latest verified deadline, the one the text states');
+    assert.equal(lastItem(r).body, lotteryBody(1, t + 7200e3));
   } finally { r.restore(); }
 });
 await test('a closure retried after 15 min (stale) still closes the drawing and cancels a queued alert', async () => {
@@ -345,6 +346,70 @@ await test('week rollover: last week closed, this week new putters -> new drawin
     await post(r, '/signal', { ...drawing([]), productIds: [nx.id], products: [{ ...nx, state: 'drawing' }], drawing: { pageCount: 1, closes: null } });
     await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
     const L = (await feed(r)).releases.filter(x => x.category === 'wednesday-lottery'); assert.deepEqual(L.map(x => x.status), ['open', 'closed']);
+  } finally { r.restore(); }
+});
+// ---- v4.4.2: GPT rev 2 review (queued text follows the deadline; cold-start drawings) ----
+const revision = (ids, at, closes, pageCount = ids.length) => drawing(ids, { observedAt: at, products: PUTTERS.filter(p => ids.includes(p.id)).map(p => ({ ...p, state: 'drawing', prevState: 'drawing' })),
+  drawing: { pageCount, pageIds: ids, closes, revision: true } });
+await test('revised deadline (earlier, then later) rewrites the queued text and absolute expiry; still ONE alert, sent with the newest text', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now(), a = t + 3600e3, b = t + 1800e3, c = t + 2400e3;
+    await post(r, '/signal', drawing(['23301', '23302'], { observedAt: t, drawing: { pageCount: 2, closes: { at: a, source: 'catalog' } } }));
+    assert.equal(lastItem(r).body, lotteryBody(2, a));
+    await post(r, '/signal', revision(['23301', '23302'], t + 1000, { at: b, source: 'catalog' }));
+    assert.equal(lastItem(r).body, lotteryBody(2, b)); assert.equal(lastItem(r).expires, b);
+    await post(r, '/signal', revision(['23301', '23302'], t + 2000, { at: c, source: 'catalog' }));
+    assert.equal(lastItem(r).body, lotteryBody(2, c)); assert.equal(lastItem(r).expires, c);
+    assert.equal(r.outbox().filter(o => o.cat === 'lottery').length, 1);
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
+    for (const p of r.payloads.slice(-3)) { assert.equal(p.title, LOTTERY_TITLE); assert.ok(p.body.startsWith(lotteryBody(2, c)), p.body); }
+    assert.equal((await feed(r)).releases.find(x => x.category === 'wednesday-lottery').closesAt, c);
+  } finally { r.restore(); }
+});
+await test('an older deadline observation arriving late never rewrites the text; a count revision does', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now() - 10000, a = t + 3600e3, b = t + 1800e3;
+    await post(r, '/signal', drawing(['23301'], { observedAt: t + 5000, drawing: { pageCount: 1, closes: { at: a, source: 'catalog' } } }));
+    await post(r, '/signal', revision(['23301'], t + 1000, { at: b, source: 'catalog' }));
+    assert.equal(lastItem(r).body, lotteryBody(1, a)); assert.equal(lastItem(r).expires, a);
+    await post(r, '/signal', drawing(['23302'], { observedAt: t + 6000, drawing: { pageCount: 2, closes: { at: a, source: 'catalog' } } }));
+    assert.equal(lastItem(r).body, lotteryBody(2, a)); assert.equal(r.outbox().filter(o => o.cat === 'lottery').length, 1);
+  } finally { r.restore(); }
+});
+await test('a deadline revision after the alert was sent: no second alert, history shows the new deadline', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now();
+    await post(r, '/signal', drawing(['23301'], { observedAt: t, drawing: { pageCount: 1, closes: { at: t + 3600e3, source: 'catalog' } } }));
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
+    await post(r, '/signal', revision(['23301'], t + 1000, { at: t + 1800e3, source: 'catalog' }));
+    await r.w.dispatch(); assert.deepEqual(r.who(), {});
+    assert.equal((await feed(r)).releases.find(x => x.category === 'wednesday-lottery').closesAt, t + 1800e3);
+  } finally { r.restore(); }
+});
+await test('a revision for a closed drawing never revives or rewrites its cancelled alert', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now();
+    await post(r, '/signal', drawing(['23301'], { observedAt: t, drawing: { pageCount: 1, closes: { at: t + 3600e3, source: 'catalog' } } }));
+    const body = lastItem(r).body;
+    await post(r, '/signal', closeSig(['23301'], { observedAt: t + 2000 }));
+    await post(r, '/signal', revision(['23301'], t + 1000, { at: t + 1800e3, source: 'catalog' }));
+    assert.equal(lastItem(r).superseded, 'drawing-closed'); assert.equal(lastItem(r).body, body);
+    await r.w.dispatch(); assert.deepEqual(r.who(), {});
+  } finally { r.restore(); }
+});
+await test('cold start: a drawing first seen open with no stored page (prevState null, not atStart) alerts members once; repeated sweeps never alert again', async () => {
+  const r = await lrig();
+  try {
+    const cold = (at, sweep) => drawing(['23301', '23302', '23303'], { observedAt: at, sweep, drawing: { pageCount: 3, closes: null } });
+    const a = await post(r, '/signal', cold(Date.now(), false)); assert.equal(a.st, 200);
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
+    for (let k = 1; k <= 3; k++) { r.setNow(T0 + k * 2 * 3600e3); await post(r, '/signal', cold(Date.now(), true)); await r.w.dispatch(); }
+    assert.deepEqual(r.who(), {});
+    const L = (await feed(r)).releases.filter(x => x.category === 'wednesday-lottery'); assert.equal(L.length, 1); assert.equal(L[0].count, 3);
   } finally { r.restore(); }
 });
 done();

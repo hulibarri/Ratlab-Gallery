@@ -1,11 +1,16 @@
 name: Drop watcher tests
 # Runs every offline test (no secrets, no network beyond npm) on Drop Watch branches and pull requests. Never deploys.
+# v4.4.2: also the full Wednesday lottery release check (store monitor branch, orchestrator, both end-to-end replays and
+# the site's Vault checks in Chrome), so a release candidate is verified automatically before any deploy.
 on:
   push:
-    branches: ['dropwatch-*']
-    paths: ['worker/**', 'sw.js', '.github/workflows/**']
+    branches: ['dropwatch-*', 'wednesday-lottery']
+    paths: ['worker/**', 'sw.js', 'index.html', '.github/workflows/**']
   pull_request:
     paths: ['worker/**', 'sw.js', '.github/workflows/**']
+  workflow_dispatch:
+    inputs:
+      monitor_ref: { description: 'Store monitor branch or commit to verify with', default: 'sc-monitor-wednesday-lottery' }
 permissions:
   contents: read
 jobs:
@@ -20,3 +25,42 @@ jobs:
         run: |
           npm ci
           node test/run-all.mjs --with-load
+  release:
+    # Lottery release check: Drop Watch from this commit + the store monitor branch, end to end, plus the site in Chrome.
+    if: github.ref_name == 'wednesday-lottery' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.monitor_ref || 'sc-monitor-wednesday-lottery' }}", path: mon }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Store monitor (runner, lifetime, drawings, merchandise turnover, cold start + deadline, GPT rev 2)
+        working-directory: mon/fly-monitor
+        run: npm test 2>&1 | tee ../../monitor.txt
+      - name: Orchestrator and round-2 regressions (unchanged)
+        working-directory: mon
+        run: |
+          set -o pipefail
+          for f in sc-orchestrator/test/*.mjs round2/poc/test.mjs round2/poc/gpt-regression.mjs round2/poc/alert-merge.mjs; do echo "== $f"; node "$f" | tail -3; done 2>&1 | tee ../orchestrator.txt
+      - name: End to end (real monitor session into real Drop Watch /signal, fake devices)
+        working-directory: worker
+        run: |
+          set -o pipefail
+          npm ci
+          node --import ./test/test-env.mjs test/release/e2e-dec9.mjs ../mon . 2>&1 | tee ../e2e.txt
+          node --import ./test/test-env.mjs test/release/e2e-rev2.mjs ../mon . 2>&1 | tee -a ../e2e.txt
+      - name: Site Vault checks (Chrome, iPhone size, mocked API)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/pw && (cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core@1 >/dev/null)
+          cp worker/test/release/site-vault-ui.mjs /tmp/pw/
+          CHROME_PATH=$(which google-chrome) node /tmp/pw/site-vault-ui.mjs "$PWD" 2>&1 | tee site.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo "## Lottery release check"; echo "Drop Watch ${GITHUB_SHA::7}, monitor $(git -C mon rev-parse --short HEAD)"; echo '```';
+            grep -hE "tests passed|passed,|PASS$|E2E" monitor.txt e2e.txt site.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lottery-release-check, path: '*.txt' }

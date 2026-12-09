@@ -35,7 +35,7 @@ export const PREF_CATS = ['merch', 'lottery'];
 export const prefsOf = u => { const a = (u && u.alertPrefs) || {}; return { merch: a.merch !== false, lottery: a.lottery !== false }; };
 export const wantsCategory = (u, cat) => !PREF_CATS.includes(cat) || prefsOf(u)[cat];
 export { isDropWindow, loadConfig };
-export const VERSION = '4.4.1';
+export const VERSION = '4.4.2';
 export const LEVELS = {
   heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   incoming: { level: 'heads', title: '🟠 Drop starting?', note: 'Store lagging and people calling it (not confirmed)' },

@@ -102,12 +102,21 @@ export async function recordLottery(w, t, sig, now) {
   else { lot.status = 'upcoming'; if (!lot.upcomingAt) lot.upcomingAt = sig.at; }
   lot.openedAt = opens.length ? Math.min(...opens) : null;
   if (prevStatus === 'closed' && lot.status === 'open') lot.reopenedAt = sig.at;
-  // 6) Queued alert: cancel on close; follow a revised deadline (never later than the deadline).
+  // 6) Queued alert: cancel on close; follow the latest verified deadline and count (text and absolute expiry).
   const outbox = (await t.get(w.k('outbox'))) || [];
   const queued = lot.notified ? outbox.find(o => o.id === lot.notified.itemId) : null;
   let outboxChanged = false;
   if (queued && lot.status === 'closed' && !queued.superseded) { queued.superseded = 'drawing-closed'; outboxChanged = true; }
-  if (queued && lot.closesAt && queued.expires > lot.closesAt) { queued.expires = lot.closesAt; outboxChanged = true; }
+  // v4.4.2 (GPT rev 2 review): the queued alert follows the LATEST verified deadline, text and expiry together, so the
+  // notification never shows an old time and never outlives (or dies before) the deadline it states. Expiry is that
+  // absolute deadline, earlier or later. Same alert (same id), no second notification; devices it already reached
+  // keep the text they got.
+  if (queued && !queued.superseded && lot.closesAt && queued.expires !== lot.closesAt) { queued.expires = lot.closesAt; outboxChanged = true; }
+  if (queued && !queued.superseded && lot.status === 'open') {
+    const count = lot.pageCount ?? lot.products.filter(p => p.state === 'drawing').length;
+    const body = lotteryBody(count, lot.closesAt);
+    if (queued.body !== body) { queued.body = body; queued.revisedAt = now; lot.notified.count = count; lot.notified.deadline = lot.closesAt || null; outboxChanged = true; }
+  }
   let item = null;
   // 7) ONE notification per drawing: an in-order observation that opened it, not stale, deadline at least 1 s away.
   if (sig.level === 'drawing' && applied.length && lot.status === 'open' && !lot.notified && !sig.stale && !(lot.closesAt && lot.closesAt - now < 1000)) {
