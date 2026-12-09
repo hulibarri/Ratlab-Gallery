@@ -5,7 +5,7 @@ name = "ratlab-sc-orchestrator"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
-routes = [{ pattern = "sc-orch-staging.ratlabgolf.com", custom_domain = true }]
+routes = [{ pattern = "sc-orch.ratlabgolf.com", custom_domain = true }]
 
 [triggers]
 crons = ["* * * * *"]
@@ -20,9 +20,10 @@ new_sqlite_classes = ["Orch"]
 
 [vars]
 FLY_APP = "ratlab-sc-monitor"
-# Drop Watch staging signal endpoint; empty = log-only (the monitor logs signals but sends nothing)
-SIGNAL_URL = "https://staging-api.ratlabgolf.com/signal"
-HEARTBEAT_URL = "https://staging-api.ratlabgolf.com/signal/heartbeat"
+# PRODUCTION Drop Watch (cutover, only after Vincent's "push"). Routing to members/owner is decided by Drop Watch:
+# genuine releases to the eligible Vault subscribers; test, drill and warning traffic to the owner only.
+SIGNAL_URL = "https://api.ratlabgolf.com/signal"
+HEARTBEAT_URL = "https://api.ratlabgolf.com/signal/heartbeat"
 CAP_USD = "4.50"
 # Fly shared-cpu-2x, 2 GB in lax: iad $0.000005167/s x lax markup 1.1995 = $0.02231/h (Fly price list, Dec 9, 2026).
 # Was 0.01834 (iad price over 730 h), 18% low. Idle = stopped rootfs, about 0.9 GB at $0.15/GB-month, rounded up to 1 GB.
