@@ -1,0 +1,328 @@
+﻿2026-12-09T07:50:23.0118781Z Current runner version: '2.338.2'
+2026-12-09T07:50:23.0141571Z ##[group]Runner Image Provisioner
+2026-12-09T07:50:23.0142179Z Hosted Compute Agent
+2026-12-09T07:50:23.0142626Z Version: 20261111.635
+2026-12-09T07:50:23.0143049Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T07:50:23.0143526Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T07:50:23.0143975Z Worker ID: {28a4b6cf-26b6-4a3b-b2a4-d8ecb3ee1405}
+2026-12-09T07:50:23.0144444Z Region: westus2
+2026-12-09T07:50:23.0145074Z Cloud: Azure
+2026-12-09T07:50:23.0145423Z ##[endgroup]
+2026-12-09T07:50:23.0146230Z ##[group]Operating System
+2026-12-09T07:50:23.0146683Z Ubuntu
+2026-12-09T07:50:23.0147005Z 26.04.1
+2026-12-09T07:50:23.0147377Z LTS
+2026-12-09T07:50:23.0147738Z ##[endgroup]
+2026-12-09T07:50:23.0148124Z ##[group]Runner Image
+2026-12-09T07:50:23.0148547Z Image: ubuntu-26.04
+2026-12-09T07:50:23.0148965Z Version: 20261129.15.1
+2026-12-09T07:50:23.0149749Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-09T07:50:23.0150869Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-09T07:50:23.0151440Z ##[endgroup]
+2026-12-09T07:50:23.0152173Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T07:50:23.0153572Z Contents: read
+2026-12-09T07:50:23.0154010Z Metadata: read
+2026-12-09T07:50:23.0154361Z ##[endgroup]
+2026-12-09T07:50:23.0155745Z Secret source: Actions
+2026-12-09T07:50:23.0156333Z Cache mode: write
+2026-12-09T07:50:23.0156915Z Prepare workflow directory
+2026-12-09T07:50:23.0554124Z Prepare all required actions
+2026-12-09T07:50:23.0599689Z Getting action download info
+2026-12-09T07:50:23.4715916Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-09T07:50:23.6010634Z Complete job name: trial
+2026-12-09T07:50:23.6542598Z ##[group]Run actions/checkout@v4
+2026-12-09T07:50:23.6543327Z with:
+2026-12-09T07:50:23.6543625Z   repository: hulibarri/Ratlab-Gallery
+2026-12-09T07:50:23.6545992Z   token: ***
+2026-12-09T07:50:23.6546264Z   ssh-strict: true
+2026-12-09T07:50:23.6546548Z   ssh-user: git
+2026-12-09T07:50:23.6546833Z   persist-credentials: true
+2026-12-09T07:50:23.6547138Z   clean: true
+2026-12-09T07:50:23.6547431Z   sparse-checkout-cone-mode: true
+2026-12-09T07:50:23.6547757Z   fetch-depth: 1
+2026-12-09T07:50:23.6548034Z   fetch-tags: false
+2026-12-09T07:50:23.6548323Z   show-progress: true
+2026-12-09T07:50:23.6548621Z   lfs: false
+2026-12-09T07:50:23.6548892Z   submodules: false
+2026-12-09T07:50:23.6549180Z   set-safe-directory: true
+2026-12-09T07:50:23.6549532Z   allow-unsafe-pr-checkout: false
+2026-12-09T07:50:23.6550237Z env:
+2026-12-09T07:50:23.6550994Z   ORCH_KEY: ***
+2026-12-09T07:50:23.6551508Z   PROD_ORCH_KEY: ***
+2026-12-09T07:50:23.6554616Z   FLY_API_TOKEN: ***
+2026-12-09T07:50:23.6554940Z   BY: trial
+2026-12-09T07:50:23.6555214Z ##[endgroup]
+2026-12-09T07:50:23.8828074Z Syncing repository: hulibarri/Ratlab-Gallery
+2026-12-09T07:50:23.8829556Z ##[group]Getting Git version info
+2026-12-09T07:50:23.8830091Z Working directory is '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T07:50:23.8831170Z [command]/usr/bin/git version
+2026-12-09T07:50:23.8835039Z git version 2.56.1
+2026-12-09T07:50:23.8847724Z ##[endgroup]
+2026-12-09T07:50:23.8859266Z Temporarily overriding HOME='/home/runner/work/_temp/617c9fe2-b38f-47ff-b8a0-19b4ffb305bf' before making global git config changes
+2026-12-09T07:50:23.8860856Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T07:50:23.8863343Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T07:50:23.8924029Z Deleting the contents of '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T07:50:23.8927767Z ##[group]Initializing the repository
+2026-12-09T07:50:23.8931039Z [command]/usr/bin/git init /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T07:50:23.9022919Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T07:50:23.9023942Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T07:50:23.9024523Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T07:50:23.9024981Z hint: call:
+2026-12-09T07:50:23.9025241Z hint:
+2026-12-09T07:50:23.9025577Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T07:50:23.9026110Z hint:
+2026-12-09T07:50:23.9026649Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T07:50:23.9027218Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T07:50:23.9027677Z hint:
+2026-12-09T07:50:23.9027942Z hint: 	git branch -m <name>
+2026-12-09T07:50:23.9028241Z hint:
+2026-12-09T07:50:23.9028667Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T07:50:23.9041084Z Initialized empty Git repository in /home/runner/work/Ratlab-Gallery/Ratlab-Gallery/.git/
+2026-12-09T07:50:23.9049989Z [command]/usr/bin/git remote add origin https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T07:50:23.9115798Z ##[endgroup]
+2026-12-09T07:50:23.9116610Z ##[group]Disabling automatic garbage collection
+2026-12-09T07:50:23.9118747Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T07:50:23.9148662Z ##[endgroup]
+2026-12-09T07:50:23.9149428Z ##[group]Setting up auth
+2026-12-09T07:50:23.9154518Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T07:50:23.9186001Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T07:50:23.9585675Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T07:50:23.9614635Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T07:50:23.9836394Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T07:50:23.9863311Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T07:50:24.0088368Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T07:50:24.0121555Z ##[endgroup]
+2026-12-09T07:50:24.0122177Z ##[group]Fetching the repository
+2026-12-09T07:50:24.0128016Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d435f4c22d024fb3e89ce53d3a314b0f178e3e6f:refs/remotes/origin/sc-monitor-tests
+2026-12-09T07:50:24.3147031Z From https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T07:50:24.3147788Z  * [new ref]         d435f4c22d024fb3e89ce53d3a314b0f178e3e6f -> origin/sc-monitor-tests
+2026-12-09T07:50:24.3150668Z ##[endgroup]
+2026-12-09T07:50:24.3151207Z ##[group]Determining the checkout info
+2026-12-09T07:50:24.3153687Z ##[endgroup]
+2026-12-09T07:50:24.3159006Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T07:50:24.3206211Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T07:50:24.3234713Z ##[group]Checking out the ref
+2026-12-09T07:50:24.3237220Z [command]/usr/bin/git checkout --progress --force -B sc-monitor-tests refs/remotes/origin/sc-monitor-tests
+2026-12-09T07:50:24.3433079Z Switched to a new branch 'sc-monitor-tests'
+2026-12-09T07:50:24.3437384Z branch 'sc-monitor-tests' set up to track 'origin/sc-monitor-tests'.
+2026-12-09T07:50:24.3443394Z ##[endgroup]
+2026-12-09T07:50:24.3481466Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T07:50:24.3502096Z d435f4c22d024fb3e89ce53d3a314b0f178e3e6f
+2026-12-09T07:50:24.3677837Z ##[group]Run FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"
+2026-12-09T07:50:24.3679023Z [36;1mFT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"[0m
+2026-12-09T07:50:24.3679666Z [36;1mcat > /tmp/show.js <<'JS'[0m
+2026-12-09T07:50:24.3680077Z [36;1mconst s=JSON.parse(require('fs').readFileSync(0,'utf8'));[0m
+2026-12-09T07:50:24.3682387Z [36;1mconsole.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'exit',JSON.stringify(s.machine?.exit),'session',s.session?JSON.stringify({r:s.session.reason,beat:!!s.session.lastBeat,checks:s.session.checks,p50:s.session.loadMsP50,outbox:s.session.outbox}):null,'pendingStop',JSON.stringify(s.pendingStop),'breaker',JSON.stringify(s.breaker),'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'drill',JSON.stringify(s.drill),'alerts',JSON.stringify((s.alerts||[]).slice(-2)),'errors',JSON.stringify((s.errors||[]).slice(-2).map(e=>e.msg)));[0m
+2026-12-09T07:50:24.3684430Z [36;1mJS[0m
+2026-12-09T07:50:24.3684774Z [36;1mecho "TRIAL_START=$(date +%s%3N)" >> "$GITHUB_ENV"[0m
+2026-12-09T07:50:24.3685327Z [36;1m# TRIAL.txt may hold a line "steps: 1 2 3 4 5" to run only some drills (default: all)[0m
+2026-12-09T07:50:24.3686056Z [36;1mST=$(grep -E '^steps:' sc-orchestrator/TRIAL.txt | cut -d: -f2); echo "STEPS=${ST:-1 2 3 4 5}" >> "$GITHUB_ENV"[0m
+2026-12-09T07:50:24.3715915Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:50:24.3716235Z env:
+2026-12-09T07:50:24.3716736Z   ORCH_KEY: ***
+2026-12-09T07:50:24.3717168Z   PROD_ORCH_KEY: ***
+2026-12-09T07:50:24.3720267Z   FLY_API_TOKEN: ***
+2026-12-09T07:50:24.3720667Z   BY: trial
+2026-12-09T07:50:24.3720929Z ##[endgroup]
+2026-12-09T07:50:24.3922726Z ##[group]Run O=sc-orchestrator/tools/orch.sh
+2026-12-09T07:50:24.3923154Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:50:24.3923579Z [36;1m$O status | tee /tmp/before.json | node /tmp/show.js[0m
+2026-12-09T07:50:24.3924434Z [36;1mnode -e "const s=JSON.parse(require('fs').readFileSync('/tmp/before.json','utf8'));if(s.enabled){console.log('schedule is enabled; trial refuses to run');process.exit(1)}"[0m
+2026-12-09T07:50:24.3949634Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:50:24.3949948Z env:
+2026-12-09T07:50:24.3950594Z   ORCH_KEY: ***
+2026-12-09T07:50:24.3951038Z   PROD_ORCH_KEY: ***
+2026-12-09T07:50:24.3954183Z   FLY_API_TOKEN: ***
+2026-12-09T07:50:24.3954469Z   BY: trial
+2026-12-09T07:50:24.3957496Z   FLY_TOKEN: ***
+2026-12-09T07:50:24.3957778Z   TRIAL_START: 1796802624385
+2026-12-09T07:50:24.3958091Z   STEPS:  1 2
+2026-12-09T07:50:24.3958364Z ##[endgroup]
+2026-12-09T07:50:24.6490748Z 07:50:24 disabled machine stopped exit null session null pendingStop null breaker null runtimeMin 62.3 cost 0.173 drill {"kind":"silent","on":false,"until":1796788229656,"handouts":0,"log":[{"at":1796787497487,"handout":"silent"},{"at":1796787781381,"handout":"silent"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:50:24.6954851Z ##[group]Run echo \" $STEPS \" | grep -q ' 1 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T07:50:24.6955481Z [36;1mecho \" $STEPS \" | grep -q ' 1 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T07:50:24.6955954Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:50:24.6956392Z [36;1m$O control '{"action":"drill","kind":"signal","minutes":8}'[0m
+2026-12-09T07:50:24.6956857Z [36;1m$O control '{"action":"start","minutes":3}'[0m
+2026-12-09T07:50:24.6957556Z [36;1mfor i in $(seq 1 18); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done[0m
+2026-12-09T07:50:24.6958229Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T07:50:24.6959448Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT signal drill',JSON.stringify(s.drill?.result),'last session',JSON.stringify(s.history.at(-1)),'machine',s.machine.state,JSON.stringify(s.machine.exit))"[0m
+2026-12-09T07:50:24.6988472Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:50:24.6988795Z env:
+2026-12-09T07:50:24.6989295Z   ORCH_KEY: ***
+2026-12-09T07:50:24.6989729Z   PROD_ORCH_KEY: ***
+2026-12-09T07:50:24.6993124Z   FLY_API_TOKEN: ***
+2026-12-09T07:50:24.6993414Z   BY: trial
+2026-12-09T07:50:24.6996584Z   FLY_TOKEN: ***
+2026-12-09T07:50:24.6996871Z   TRIAL_START: 1796802624385
+2026-12-09T07:50:24.6997187Z   STEPS:  1 2
+2026-12-09T07:50:24.6997458Z ##[endgroup]
+2026-12-09T07:50:24.8736283Z {"ok":true,"drill":{"kind":"signal","at":1796802624798,"until":1796803104798,"handouts":1,"armed":false,"log":[],"warned":{},"result":null}}
+2026-12-09T07:50:26.8439134Z {"ok":true}
+2026-12-09T07:50:46.9923734Z 07:50:46 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 62.3 cost 0.173 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":1,"log":[],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:51:07.1587057Z 07:51:07 disabled machine started exit null session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 62.3 cost 0.173 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:51:27.3271180Z 07:51:27 disabled machine started exit null session {"r":"manual","beat":true,"checks":2,"p50":3735,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop null breaker null runtimeMin 63.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:51:47.4983724Z 07:51:47 disabled machine started exit null session {"r":"manual","beat":true,"checks":2,"p50":3735,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop null breaker null runtimeMin 63.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:52:07.6680062Z 07:52:07 disabled machine started exit null session {"r":"manual","beat":true,"checks":2,"p50":3735,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop null breaker null runtimeMin 63.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:52:27.8301286Z 07:52:27 disabled machine started exit null session {"r":"manual","beat":true,"checks":7,"p50":2043,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop null breaker null runtimeMin 64.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:52:47.9885768Z 07:52:47 disabled machine started exit null session {"r":"manual","beat":true,"checks":7,"p50":2043,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop null breaker null runtimeMin 64.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:53:08.1621547Z 07:53:08 disabled machine started exit null session {"r":"manual","beat":true,"checks":7,"p50":2043,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop null breaker null runtimeMin 64.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:53:28.3301388Z 07:53:28 stopping machine started exit null session {"r":"manual","beat":true,"checks":11,"p50":2003,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop {"reason":"breaker: access denial seen, owner reset needed","since":1796802805632,"attempts":1,"lastTry":1796802805632,"lastError":"state stopping"} breaker null runtimeMin 65.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:53:48.4923749Z 07:53:48 stopping machine started exit null session {"r":"manual","beat":true,"checks":11,"p50":2003,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop {"reason":"breaker: access denial seen, owner reset needed","since":1796802805632,"attempts":1,"lastTry":1796802805632,"lastError":"state stopping"} breaker null runtimeMin 65.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:54:08.6478430Z 07:54:08 stopping machine started exit null session {"r":"manual","beat":true,"checks":11,"p50":2003,"outbox":{"pending":0,"delivered":1,"retries":0,"undelivered":0}} pendingStop {"reason":"breaker: access denial seen, owner reset needed","since":1796802805632,"attempts":1,"lastTry":1796802805632,"lastError":"state stopping"} breaker null runtimeMin 65.3 cost 0.174 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:54:28.8004056Z 07:54:28 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796802813393} session null pendingStop null breaker null runtimeMin 66.3 cost 0.175 drill {"kind":"signal","on":true,"until":1796803104798,"handouts":0,"log":[{"at":1796802661541,"handout":"signal"}],"result":{"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:54:28.9730738Z {"ok":true}
+2026-12-09T07:54:29.1056970Z RESULT signal drill {"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true} last session {"id":"ses-1796802624968","reason":"manual","discovered":0,"startedAt":1796802624968,"endedAt":1796802865544,"stopReason":"breaker: access denial seen, owner reset needed","checks":11} machine stopped {"code":143,"oom":false,"requested":true,"at":1796802813393}
+2026-12-09T07:54:29.1136936Z ##[group]Run echo \" $STEPS \" | grep -q ' 2 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T07:54:29.1137276Z [36;1mecho \" $STEPS \" | grep -q ' 2 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T07:54:29.1137507Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:54:29.1137713Z [36;1m$O control '{"action":"drill","kind":"crash","minutes":12}'[0m
+2026-12-09T07:54:29.1137936Z [36;1m$O control '{"action":"start","minutes":10}'[0m
+2026-12-09T07:54:29.1138285Z [36;1mfor i in $(seq 1 24); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done[0m
+2026-12-09T07:54:29.1138612Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T07:54:29.1138915Z [36;1m$O control '{"action":"stop"}'[0m
+2026-12-09T07:54:29.1139482Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT crash drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='monitor-crashing')),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"[0m
+2026-12-09T07:54:29.1167868Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:54:29.1168019Z env:
+2026-12-09T07:54:29.1168424Z   ORCH_KEY: ***
+2026-12-09T07:54:29.1168661Z   PROD_ORCH_KEY: ***
+2026-12-09T07:54:29.1170442Z   FLY_API_TOKEN: ***
+2026-12-09T07:54:29.1170617Z   BY: trial
+2026-12-09T07:54:29.1172235Z   FLY_TOKEN: ***
+2026-12-09T07:54:29.1172372Z   TRIAL_START: 1796802624385
+2026-12-09T07:54:29.1172516Z   STEPS:  1 2
+2026-12-09T07:54:29.1172643Z ##[endgroup]
+2026-12-09T07:54:29.2852378Z {"ok":true,"drill":{"kind":"crash","at":1796802869213,"until":1796803589213,"handouts":3,"armed":false,"log":[],"warned":{},"result":null}}
+2026-12-09T07:54:30.9682764Z {"ok":true}
+2026-12-09T07:54:51.1346453Z 07:54:51 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796802813393} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 66.3 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":3,"log":[],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:55:11.2925662Z 07:55:11 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796802813393} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 66.3 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":2,"log":[{"at":1796802905676,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","TEST: simulated monitor-exited warning (nothing is wrong)"]
+2026-12-09T07:55:31.4980801Z 07:55:31 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796802907358} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 67.2 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":2,"log":[{"at":1796802905676,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","machine stopped unexpectedly (exit 1); recovery start 1"]
+2026-12-09T07:55:51.6536808Z 07:55:51 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796802907358} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 67.2 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":2,"log":[{"at":1796802905676,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","machine stopped unexpectedly (exit 1); recovery start 1"]
+2026-12-09T07:56:11.8089852Z 07:56:11 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796802907358} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 67.2 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":1,"log":[{"at":1796802905676,"handout":"crash"},{"at":1796802961202,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["TEST: simulated monitor-exited warning (nothing is wrong)","machine stopped unexpectedly (exit 1); recovery start 1"]
+2026-12-09T07:56:31.9701284Z 07:56:31 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796802962862} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 68.2 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":1,"log":[{"at":1796802905676,"handout":"crash"},{"at":1796802961202,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["machine stopped unexpectedly (exit 1); recovery start 1","machine stopped unexpectedly (exit 1); recovery start 2"]
+2026-12-09T07:56:52.1366284Z 07:56:52 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796802962862} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 68.2 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":1,"log":[{"at":1796802905676,"handout":"crash"},{"at":1796802961202,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["machine stopped unexpectedly (exit 1); recovery start 1","machine stopped unexpectedly (exit 1); recovery start 2"]
+2026-12-09T07:57:12.2874678Z 07:57:12 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796802962862} session {"r":"manual","beat":false,"checks":0,"outbox":null} pendingStop null breaker null runtimeMin 68.2 cost 0.175 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":0,"log":[{"at":1796802905676,"handout":"crash"},{"at":1796802961202,"handout":"crash"},{"at":1796803021478,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["machine stopped unexpectedly (exit 1); recovery start 1","machine stopped unexpectedly (exit 1); recovery start 2"]
+2026-12-09T07:57:32.4536206Z 07:57:32 disabled machine stopped exit {"code":1,"oom":false,"requested":false,"at":1796803023124} session null pendingStop null breaker null runtimeMin 69.2 cost 0.176 drill {"kind":"crash","on":true,"until":1796803589213,"handouts":0,"log":[{"at":1796802905676,"handout":"crash"},{"at":1796802961202,"handout":"crash"},{"at":1796803021478,"handout":"crash"}],"result":null} alerts [{"id":"monitor-exited-1796802565762","kind":"monitor-exited","at":1796802565762,"sent":true,"pushed":true,"held":false,"tries":1,"test":true},{"id":"monitor-crashing-1796803045663","kind":"monitor-crashing","at":1796803045663,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] errors ["machine stopped unexpectedly (exit 1); recovery start 2","DRILL: Direct monitor keeps stopping; gave up for this session. Discord Drop Watch is still covering."]
+2026-12-09T07:57:32.6246387Z {"ok":true}
+2026-12-09T07:57:33.7020122Z {"ok":true,"stopped":true,"pending":false,"pausedUntil":null}
+2026-12-09T07:57:33.8345548Z RESULT crash drill alerts [{"id":"monitor-crashing-1796786425606","kind":"monitor-crashing","at":1796786425606,"sent":true,"pushed":null,"held":false,"tries":1,"test":true},{"id":"monitor-crashing-1796803045663","kind":"monitor-crashing","at":1796803045663,"sent":true,"pushed":true,"held":false,"tries":1,"test":true}] machine stopped last {"id":"ses-1796802869366","reason":"manual","discovered":0,"startedAt":1796802869366,"endedAt":1796803045792,"stopReason":"gave up","checks":0}
+2026-12-09T07:57:33.8417039Z ##[group]Run echo \" $STEPS \" | grep -q ' 3 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T07:57:33.8417376Z [36;1mecho \" $STEPS \" | grep -q ' 3 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T07:57:33.8417596Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:57:33.8417803Z [36;1m$O control '{"action":"drill","kind":"silent","minutes":16}'[0m
+2026-12-09T07:57:33.8418020Z [36;1m$O control '{"action":"start","minutes":14}'[0m
+2026-12-09T07:57:33.8418363Z [36;1mfor i in $(seq 1 45); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done[0m
+2026-12-09T07:57:33.8418687Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T07:57:33.8419222Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT silent drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='monitor-silent')),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"[0m
+2026-12-09T07:57:33.8445866Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:57:33.8446014Z env:
+2026-12-09T07:57:33.8446275Z   ORCH_KEY: ***
+2026-12-09T07:57:33.8446480Z   PROD_ORCH_KEY: ***
+2026-12-09T07:57:33.8448151Z   FLY_API_TOKEN: ***
+2026-12-09T07:57:33.8448278Z   BY: trial
+2026-12-09T07:57:33.8449849Z   FLY_TOKEN: ***
+2026-12-09T07:57:33.8449975Z   TRIAL_START: 1796802624385
+2026-12-09T07:57:33.8450115Z   STEPS:  1 2
+2026-12-09T07:57:33.8450238Z ##[endgroup]
+2026-12-09T07:57:33.8501751Z step skipped
+2026-12-09T07:57:33.8520926Z ##[group]Run echo \" $STEPS \" | grep -q ' 4 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T07:57:33.8521222Z [36;1mecho \" $STEPS \" | grep -q ' 4 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T07:57:33.8521449Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:57:33.8521662Z [36;1m$O control '{"action":"drill","kind":"denial-exit","minutes":8}'[0m
+2026-12-09T07:57:33.8521888Z [36;1m$O control '{"action":"start","minutes":5}'[0m
+2026-12-09T07:57:33.8522207Z [36;1mfor i in $(seq 1 12); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if echo "$S" | grep -q '"breaker":{'; then break; fi; done[0m
+2026-12-09T07:57:33.8522605Z [36;1mecho "start while blocked (expect refusal): $($O control '{"action":"start","minutes":3}')"[0m
+2026-12-09T07:57:33.8522940Z [36;1mecho "reset without confirm (expect refusal): $($O control '{"action":"reset-breaker"}')"[0m
+2026-12-09T07:57:33.8523194Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T07:57:33.8523452Z [36;1mecho "owner reset: $($O control '{"action":"reset-breaker","confirm":"reset"}')"[0m
+2026-12-09T07:57:33.8524081Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT denial drill breakerLog',JSON.stringify(s.breakerLog),'alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='denial').slice(-1)),'machine',s.machine.state,JSON.stringify(s.machine.exit))"[0m
+2026-12-09T07:57:33.8546188Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:57:33.8546334Z env:
+2026-12-09T07:57:33.8546562Z   ORCH_KEY: ***
+2026-12-09T07:57:33.8546771Z   PROD_ORCH_KEY: ***
+2026-12-09T07:57:33.8548535Z   FLY_API_TOKEN: ***
+2026-12-09T07:57:33.8548661Z   BY: trial
+2026-12-09T07:57:33.8550229Z   FLY_TOKEN: ***
+2026-12-09T07:57:33.8550488Z   TRIAL_START: 1796802624385
+2026-12-09T07:57:33.8550667Z   STEPS:  1 2
+2026-12-09T07:57:33.8550794Z ##[endgroup]
+2026-12-09T07:57:33.8596352Z step skipped
+2026-12-09T07:57:33.8615087Z ##[group]Run echo \" $STEPS \" | grep -q ' 5 ' || { echo 'step skipped'; exit 0; }
+2026-12-09T07:57:33.8615372Z [36;1mecho \" $STEPS \" | grep -q ' 5 ' || { echo 'step skipped'; exit 0; }[0m
+2026-12-09T07:57:33.8615598Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:57:33.8615781Z [36;1m$O control '{"action":"start","minutes":6}'[0m
+2026-12-09T07:57:33.8616090Z [36;1mfor i in $(seq 1 9); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; echo "$S" | grep -q '"beat":true' && break; done[0m
+2026-12-09T07:57:33.8616405Z [36;1m$O control '{"action":"drill","kind":"cap","minutes":3}'[0m
+2026-12-09T07:57:33.8616795Z [36;1mfor i in $(seq 1 9); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if echo "$S" | grep -q '"session":null' && echo "$S" | grep -q '"state":"stopped"'; then break; fi; done[0m
+2026-12-09T07:57:33.8617160Z [36;1m$O control '{"action":"drill-end"}'[0m
+2026-12-09T07:57:33.8617691Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT cap drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='cap-reached').slice(-1)),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"[0m
+2026-12-09T07:57:33.8640008Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:57:33.8640166Z env:
+2026-12-09T07:57:33.8640733Z   ORCH_KEY: ***
+2026-12-09T07:57:33.8641037Z   PROD_ORCH_KEY: ***
+2026-12-09T07:57:33.8642733Z   FLY_API_TOKEN: ***
+2026-12-09T07:57:33.8642865Z   BY: trial
+2026-12-09T07:57:33.8644516Z   FLY_TOKEN: ***
+2026-12-09T07:57:33.8644645Z   TRIAL_START: 1796802624385
+2026-12-09T07:57:33.8659304Z   STEPS:  1 2
+2026-12-09T07:57:33.8659448Z ##[endgroup]
+2026-12-09T07:57:33.8706305Z step skipped
+2026-12-09T07:57:33.8725435Z ##[group]Run O=sc-orchestrator/tools/orch.sh
+2026-12-09T07:57:33.8725654Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T07:57:33.8726208Z [36;1mID=$(curl -s -m 20 -H "Authorization: $FLY_TOKEN" https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write((l.find(x=>x.config?.metadata?.role==='sc-monitor')||l[0]).id)")[0m
+2026-12-09T07:57:33.8726949Z [36;1mcurl -s -m 20 -H "Authorization: $FLY_TOKEN" "https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines/$ID" > /tmp/m.json[0m
+2026-12-09T07:57:33.8727284Z [36;1m$O status > /tmp/after.json[0m
+2026-12-09T07:57:33.8727440Z [36;1mnode -e "[0m
+2026-12-09T07:57:33.8727836Z [36;1mconst m=JSON.parse(require('fs').readFileSync('/tmp/m.json','utf8')), b=JSON.parse(require('fs').readFileSync('/tmp/before.json','utf8')), a=JSON.parse(require('fs').readFileSync('/tmp/after.json','utf8'));[0m
+2026-12-09T07:57:33.8728506Z [36;1mconst t0=+process.env.TRIAL_START; const ev=(m.events||[]).filter(e=>e.timestamp>=t0-60000).sort((x,y)=>x.timestamp-y.timestamp);[0m
+2026-12-09T07:57:33.8729167Z [36;1mfor(const e of ev)console.log(new Date(e.timestamp).toISOString(),e.type,e.status,JSON.stringify(e.request?.exit_event?{code:e.request.exit_event.exit_code,requested:e.request.exit_event.requested_stop,oom:e.request.exit_event.oom_killed}:null));[0m
+2026-12-09T07:57:33.8729902Z [36;1mlet run=0,since=null;for(const e of ev){if(e.type==='start'&&e.status==='started'&&since==null)since=e.timestamp;if(e.type==='exit'&&since!=null){run+=e.timestamp-since;since=null}}[0m
+2026-12-09T07:57:33.8730614Z [36;1mconsole.log('FLY machine running during trial (from its event log, '+ev.length+' events, list may be truncated):',(run/60000).toFixed(2),'min');[0m
+2026-12-09T07:57:33.8731260Z [36;1mconsole.log('ORCH meter during trial:',(a.runtimeMonthMin-b.runtimeMonthMin).toFixed(2),'min; month',a.runtimeMonthMin,'min, \$'+a.costMonthUsd,'of \$'+a.capUsd,'available h',a.availableHours,'reserved h',a.reservedHours);[0m
+2026-12-09T07:57:33.8732038Z [36;1mconsole.log('final state',a.state,'enabled',a.enabled,'machine',a.machine.state,'breaker',JSON.stringify(a.breaker),'pendingStop',JSON.stringify(a.pendingStop));[0m
+2026-12-09T07:57:33.8732431Z [36;1mconsole.log('DAILY',JSON.stringify(a.daily));"[0m
+2026-12-09T07:57:33.8732729Z [36;1mflyctl version >/dev/null 2>&1 || { curl -fsSL https://fly.io/install.sh | sh >/dev/null 2>&1; }[0m
+2026-12-09T07:57:33.8733208Z [36;1mFLY_API_TOKEN="$FLY_TOKEN" $HOME/.fly/bin/flyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "DRILL|SIGNAL|END|NO_SESSION|HARD_STOP|DEADLINE|CRASH" | tail -40 || true[0m
+2026-12-09T07:57:33.8755043Z shell: /usr/bin/bash -e {0}
+2026-12-09T07:57:33.8755192Z env:
+2026-12-09T07:57:33.8755418Z   ORCH_KEY: ***
+2026-12-09T07:57:33.8755627Z   PROD_ORCH_KEY: ***
+2026-12-09T07:57:33.8757308Z   FLY_API_TOKEN: ***
+2026-12-09T07:57:33.8757440Z   BY: trial
+2026-12-09T07:57:33.8759090Z   FLY_TOKEN: ***
+2026-12-09T07:57:33.8759223Z   TRIAL_START: 1796802624385
+2026-12-09T07:57:33.8759360Z   STEPS:  1 2
+2026-12-09T07:57:33.8759479Z ##[endgroup]
+2026-12-09T07:57:34.4696215Z 2026-12-09T07:55:26.247Z start started null
+2026-12-09T07:57:34.4696804Z 2026-12-09T07:56:02.862Z exit stopped {"code":1,"requested":false,"oom":false}
+2026-12-09T07:57:34.4697283Z 2026-12-09T07:56:25.838Z start starting null
+2026-12-09T07:57:34.4697619Z 2026-12-09T07:56:26.514Z start started null
+2026-12-09T07:57:34.4698008Z 2026-12-09T07:57:03.124Z exit stopped {"code":1,"requested":false,"oom":false}
+2026-12-09T07:57:34.4698553Z FLY machine running during trial (from its event log, 5 events, list may be truncated): 1.22 min
+2026-12-09T07:57:34.4699126Z ORCH meter during trial: 6.90 min; month 69.2 min, $0.176 of $4.5 available h 184.89 reserved h 10
+2026-12-09T07:57:34.4699667Z final state disabled enabled false machine stopped breaker null pendingStop null
+2026-12-09T07:57:34.4701910Z DAILY [{"date":"2026-12-08","uptimePct":null,"enabledUptimePct":null,"windowMin":0,"enabledMin":0,"pausedMin":0,"unknownMin":0,"coveredMin":0,"loadMsP50":2000,"loadMsP95":4000,"percentileMethod":"daily histogram of every page load (bucket upper bound)","catalogAccuracyPct":100,"catalogCompared":111,"reads":124,"okReads":124,"beatP50MedianMs":1908,"beatP95MaxMs":4008,"maxMs":4424,"runtimeMin":61.4,"costUsd":0.0228,"sessions":9,"sweeps":2,"signals":{"delivered":2,"retries":0,"undelivered":0},"errors":13,"warnings":0,"denials":0,"restarts":6}]
+2026-12-09T07:57:45.6507471Z [2m2026-12-09T07:51:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]SIGNAL {"eventId":"4e75fa1fd86388e695099098566e3530","attempt":1,"level":"discovered","ids":["drill-ses-1796802624968"],"path":"/drill"}
+2026-12-09T07:57:45.6509210Z [2m2026-12-09T07:51:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]SIGNAL_REPLY {"eventId":"4e75fa1fd86388e695099098566e3530","ack":true,"r":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null}}
+2026-12-09T07:57:45.6510936Z [2m2026-12-09T07:51:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]SIGNAL {"eventId":"4e75fa1fd86388e695099098566e3530","attempt":2,"level":"discovered","ids":["drill-ses-1796802624968"],"path":"/drill"}
+2026-12-09T07:57:45.6512153Z [2m2026-12-09T07:51:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]SIGNAL_REPLY {"eventId":"4e75fa1fd86388e695099098566e3530","ack":true,"r":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"}}
+2026-12-09T07:57:45.6513729Z [2m2026-12-09T07:51:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"signal","eventId":"4e75fa1fd86388e695099098566e3530","delivered":true,"firstReply":{"ok":true,"releaseId":null,"sent":false,"discovery":true,"events":[{"type":"new-product","id":"drill-ses-1796802624968"}],"duplicateOf":null,"lagMs":null,"recordOnly":true,"stale":false,"rejected":null},"duplicateReply":{"ok":true,"duplicate":true,"eventId":"4e75fa1fd86388e695099098566e3530"},"duplicateAck":true}
+2026-12-09T07:57:45.6515725Z [2m2026-12-09T07:55:05Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"crash","exit":1}
+2026-12-09T07:57:45.6516131Z [2m2026-12-09T07:56:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"crash","exit":1}
+2026-12-09T07:57:45.6516513Z [2m2026-12-09T07:57:01Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]DRILL {"kind":"crash","exit":1}
+2026-12-09T07:57:45.6619680Z Post job cleanup.
+2026-12-09T07:57:45.7189868Z [command]/usr/bin/git version
+2026-12-09T07:57:45.7224858Z git version 2.56.1
+2026-12-09T07:57:45.7249810Z Temporarily overriding HOME='/home/runner/work/_temp/efa8db9a-2beb-4f9d-9956-6fbb0ca53209' before making global git config changes
+2026-12-09T07:57:45.7250723Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T07:57:45.7252298Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T07:57:45.7287911Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T07:57:45.7318101Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T07:57:45.7603589Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T07:57:45.7628100Z http.https://github.com/.extraheader
+2026-12-09T07:57:45.7636503Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-09T07:57:45.7670538Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T07:57:45.7922079Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T07:57:45.7950828Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T07:57:45.8294438Z Cleaning up orphan processes
+2026-12-09T07:57:45.8528149Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
