@@ -1,0 +1,641 @@
+{
+ "at": 1796780850232,
+ "version": "4.3.2",
+ "commit": "89ad066d01598caf8f8175b3b4e26bbb4b8495c6",
+ "verdict": "amber",
+ "reasons": [],
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796769019087
+ },
+ "config": {
+  "deployEnv": "staging",
+  "deliveryMode": "owner",
+  "dispatch": "on",
+  "source": "synthetic",
+  "ok": true
+ },
+ "displayReceipts": {
+  "count": 53,
+  "alerts": 43,
+  "tests": 10,
+  "clockSuspect": 0,
+  "firstAlertDisplays": 15,
+  "medianSendToDisplayS": 0.9,
+  "medianSendToDisplayTestS": 0.9,
+  "reminderDisplays": 10,
+  "medianReminderSendToDisplayS": 0.7,
+  "blocked": 4,
+  "note": "A receipt means the phone displayed the alert. It is not evidence that a person saw it.",
+  "recent": [
+   {
+    "eid": "warn:test:cap-reached:1796780753351",
+    "rid": "LPZsfty4mn4_eF8i",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780753401,
+    "shownAt": 1796780754014,
+    "offsetMs": 18,
+    "shownAtServer": 1796780754032,
+    "clockSuspect": false,
+    "receivedAt": 1796780754748,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:cap-80:1796780733022",
+    "rid": "Jjy7gdFXyZcKQq9n",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780733072,
+    "shownAt": 1796780734017,
+    "offsetMs": 18,
+    "shownAtServer": 1796780734035,
+    "clockSuspect": false,
+    "receivedAt": 1796780734357,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:fly-unreachable:1796780712744",
+    "rid": "di8HI5TXHhf_OMGC",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780712794,
+    "shownAt": 1796780713396,
+    "offsetMs": 18,
+    "shownAtServer": 1796780713414,
+    "clockSuspect": false,
+    "receivedAt": 1796780713718,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:monitor-crashing:1796780692427",
+    "rid": "yUNG8MEtxeVc37mU",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780692477,
+    "shownAt": 1796780693080,
+    "offsetMs": 18,
+    "shownAtServer": 1796780693098,
+    "clockSuspect": false,
+    "receivedAt": 1796780693354,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:monitor-silent:1796780672127",
+    "rid": "uSkkuzqO90kzk-hy",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780672177,
+    "shownAt": 1796780672797,
+    "offsetMs": 18,
+    "shownAtServer": 1796780672815,
+    "clockSuspect": false,
+    "receivedAt": 1796780673161,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:stop-failed:1796780651830",
+    "rid": "Un6ZjTEj5EwxIfgn",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780651880,
+    "shownAt": 1796780652379,
+    "offsetMs": 18,
+    "shownAtServer": 1796780652397,
+    "clockSuspect": false,
+    "receivedAt": 1796780652678,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:start-failed:1796780631540",
+    "rid": "gnO2fhsi1ePgXev-",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780631590,
+    "shownAt": 1796780632167,
+    "offsetMs": 18,
+    "shownAtServer": 1796780632185,
+    "clockSuspect": false,
+    "receivedAt": 1796780632522,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "warn:test:denial:1796780611180",
+    "rid": "64ZTNAHRMnAM9EqR",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796780611230,
+    "shownAt": 1796780612555,
+    "offsetMs": 18,
+    "shownAtServer": 1796780612573,
+    "clockSuspect": false,
+    "receivedAt": 1796780612694,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "disc:1796779454817:0",
+    "rid": "06iE34ePdEpw1y4K",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796779454867,
+    "shownAt": 1796780612168,
+    "offsetMs": 18,
+    "shownAtServer": 1796780612186,
+    "clockSuspect": false,
+    "receivedAt": 1796780612461,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   },
+   {
+    "eid": "disc:1796771353092:0",
+    "rid": "xYd1QnfKNZKS4rud",
+    "kind": "info",
+    "test": false,
+    "probe": null,
+    "sentAt": 1796771353142,
+    "shownAt": 1796771355003,
+    "offsetMs": 18,
+    "shownAtServer": 1796771355021,
+    "clockSuspect": false,
+    "receivedAt": 1796771355444,
+    "rep": 1,
+    "outcome": "shown",
+    "listed": true,
+    "open": 1,
+    "dev": "dev-4469f26c",
+    "sentRep": 1,
+    "sw": "sw-4.3.2c"
+   }
+  ]
+ },
+ "outcomes": {
+  "accepted": 35,
+  "expired": 5
+ },
+ "devices": {
+  "owner": 1,
+  "members": 0
+ },
+ "scheduling": {
+  "alarms": 846,
+  "alarmLateMs": 0,
+  "alarmLateMaxMs": 2,
+  "pollGapMedianS": 49,
+  "pollGapMaxS": 60,
+  "queueAgeLastMs": 50,
+  "queueAgeMaxMs": 100,
+  "deliverySlices": 142,
+  "sliceMaxMs": 227,
+  "lastSliceSent": 1,
+  "lastSliceHeld": 0,
+  "expiryLosses": 5
+ },
+ "combined": {
+  "email": {
+   "configured": false,
+   "binding": true,
+   "from": "alerts@ratlabgolf.com",
+   "queued": 1,
+   "log": [
+    {
+     "at": 1796779857706,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "TEST RatLab: New product: RatLab connection test (record-only)",
+     "try": 3
+    },
+    {
+     "at": 1796779557000,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "TEST RatLab: New product: RatLab connection test (record-only)",
+     "try": 2
+    },
+    {
+     "at": 1796779454817,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "TEST RatLab: New product: RatLab connection test (record-only)",
+     "try": 1
+    },
+    {
+     "at": 1796773256949,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab TEST discovery (not a real product)",
+     "try": 4
+    },
+    {
+     "at": 1796773256949,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab connection test (record-only)",
+     "try": 4
+    },
+    {
+     "at": 1796772057020,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab TEST discovery (not a real product)",
+     "try": 3
+    },
+    {
+     "at": 1796772057020,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab connection test (record-only)",
+     "try": 3
+    },
+    {
+     "at": 1796771456926,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab TEST discovery (not a real product)",
+     "try": 2
+    },
+    {
+     "at": 1796771456926,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab connection test (record-only)",
+     "try": 2
+    },
+    {
+     "at": 1796771353414,
+     "ok": false,
+     "code": "NOT_CONFIGURED: no owner email address saved yet",
+     "messageId": null,
+     "subject": "RatLab: New product: RatLab TEST discovery (not a real product)",
+     "try": 1
+    }
+   ]
+  },
+  "products": {
+   "total": 0
+  },
+  "heartbeat": {
+   "state": "disabled",
+   "warning": null,
+   "receivedAt": 1796780725685
+  },
+  "warnings": [],
+  "signatureVersion": {
+   "v": 2,
+   "at": 1796780753351
+  }
+ },
+ "journal": [
+  {
+   "id": "warn:test:cap-reached:1796780753351",
+   "kind": "info",
+   "created": 1796780753351,
+   "observed": 1796780753351,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:cap-80:1796780733022",
+   "kind": "info",
+   "created": 1796780733022,
+   "observed": 1796780733022,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:fly-unreachable:1796780712744",
+   "kind": "info",
+   "created": 1796780712744,
+   "observed": 1796780712744,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:monitor-crashing:1796780692427",
+   "kind": "info",
+   "created": 1796780692427,
+   "observed": 1796780692427,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:monitor-silent:1796780672127",
+   "kind": "info",
+   "created": 1796780672127,
+   "observed": 1796780672127,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:stop-failed:1796780651830",
+   "kind": "info",
+   "created": 1796780651830,
+   "observed": 1796780651830,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:start-failed:1796780631540",
+   "kind": "info",
+   "created": 1796780631540,
+   "observed": 1796780631540,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "warn:test:denial:1796780611180",
+   "kind": "info",
+   "created": 1796780611180,
+   "observed": 1796780611180,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "disc:1796779454817:0",
+   "kind": "info",
+   "created": 1796779454817,
+   "observed": 1796779454753,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "disc:1796771353414:test-1796771353390",
+   "kind": "info",
+   "created": 1796771353414,
+   "observed": 1796771353390,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "disc:1796771353092:0",
+   "kind": "info",
+   "created": 1796771353092,
+   "observed": 1796771353046,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf9wrii:live",
+   "kind": "live",
+   "created": 1796769069034,
+   "observed": 1796769065034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-exp:1796768719034",
+   "kind": "test",
+   "created": 1796769039034,
+   "observed": 1796769039034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf9rigy:live",
+   "kind": "live",
+   "created": 1796768824034,
+   "observed": 1796768820034,
+   "counts": {
+    "expired": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796768719034:again",
+   "kind": "test",
+   "created": 1796768783034,
+   "observed": 1796768783034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796768719034",
+   "kind": "test",
+   "created": 1796768779047,
+   "observed": 1796768779047,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf9p9ga:live",
+   "kind": "live",
+   "created": 1796768719034,
+   "observed": 1796768715034,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf7xeh5:live",
+   "kind": "live",
+   "created": 1796765739561,
+   "observed": 1796765735561,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-exp:1796765389517",
+   "kind": "test",
+   "created": 1796765709517,
+   "observed": 1796765709517,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf7s5ed:live",
+   "kind": "live",
+   "created": 1796765494517,
+   "observed": 1796765490517,
+   "counts": {
+    "expired": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796765389517:again",
+   "kind": "test",
+   "created": 1796765453517,
+   "observed": 1796765453517,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "probe-dup:1796765389517",
+   "kind": "test",
+   "created": 1796765449540,
+   "observed": 1796765449540,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf7pwdp:live",
+   "kind": "live",
+   "created": 1796765389517,
+   "observed": 1796765385517,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0
+  },
+  {
+   "id": "Rmxf6nij8:live",
+   "kind": "live",
+   "created": 1796763598644,
+   "observed": 1796763594644,
+   "counts": {
+    "expired": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763569896",
+   "kind": "test",
+   "created": 1796763569896,
+   "observed": 1796763569896,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763566708",
+   "kind": "test",
+   "created": 1796763566708,
+   "observed": 1796763566708,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763559819",
+   "kind": "test",
+   "created": 1796763559819,
+   "observed": 1796763559819,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  },
+  {
+   "id": "test:1796763350905",
+   "kind": "test",
+   "created": 1796763350905,
+   "observed": 1796763350905,
+   "counts": {
+    "accepted": 1
+   },
+   "resent": 0
+  }
+ ]
+}
