@@ -29,6 +29,7 @@ jobs:
       - run: node sc-orchestrator/test/cost-schedule.test.mjs
       - run: node sc-orchestrator/test/wake-ledger.test.mjs
       - run: node sc-orchestrator/test/gpt-round7.mjs
+      - run: node sc-orchestrator/test/target.test.mjs
       - run: node fly-monitor/test/runner.test.mjs
       - run: node fly-monitor/test/monitor-lifetime.test.mjs
       - run: node round2/poc/test.mjs
@@ -42,6 +43,8 @@ jobs:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       STAGING_SIGNAL_KEY: ${{ secrets.STAGING_SIGNAL_KEY }}
       STAGING_ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
+      PROD_SIGNAL_KEY: ${{ secrets.PROD_SIGNAL_KEY }}
+      PROD_ORCH_KEY: ${{ secrets.PROD_ORCH_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,7 +52,15 @@ jobs:
       - name: Staging keys (independent repo secrets when set, shared with Drop Watch staging; else the old derivation; never printed)
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN missing"; exit 1; }
-          if [ -n "$STAGING_SIGNAL_KEY" ] && [ -n "$STAGING_ORCH_KEY" ]; then SK="$STAGING_SIGNAL_KEY"; OK="$STAGING_ORCH_KEY"; echo "keys: independent secrets"
+          TARGET=$(tr -d '[:space:]' < sc-orchestrator/TARGET.txt); echo "TARGET=$TARGET" >> "$GITHUB_ENV"; echo "target: $TARGET"
+          if [ "$TARGET" = production ]; then echo "ORCH_URL=https://sc-orch.ratlabgolf.com" >> "$GITHUB_ENV"; else echo "ORCH_URL=https://sc-orch-staging.ratlabgolf.com" >> "$GITHUB_ENV"; fi
+          if [ "$TARGET" = production ]; then
+            # Production: independent random keys only (no derivation, no staging key). Missing -> stop before deploying.
+            [ -n "$PROD_SIGNAL_KEY" ] && [ -n "$PROD_ORCH_KEY" ] || { echo "PROD_SIGNAL_KEY / PROD_ORCH_KEY missing: not deploying production"; exit 1; }
+            [ "$PROD_SIGNAL_KEY" != "$STAGING_SIGNAL_KEY" ] && [ "$PROD_ORCH_KEY" != "$STAGING_ORCH_KEY" ] && [ "$PROD_SIGNAL_KEY" != "$PROD_ORCH_KEY" ] || { echo "production keys must differ from staging and from each other"; exit 1; }
+            SK="$PROD_SIGNAL_KEY"; OK="$PROD_ORCH_KEY"; echo "keys: production secrets"
+          elif [ "$TARGET" != staging ]; then echo "TARGET must be staging or production"; exit 1
+          elif [ -n "$STAGING_SIGNAL_KEY" ] && [ -n "$STAGING_ORCH_KEY" ]; then SK="$STAGING_SIGNAL_KEY"; OK="$STAGING_ORCH_KEY"; echo "keys: independent secrets"
           else
           SK=$(printf '%s' "ratlab/staging/signal-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}')
           OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}'); echo "keys: derived (transition)"; fi
@@ -78,13 +89,13 @@ jobs:
           flyctl deploy --app $APP --build-only --push --image-label $TAG --remote-only
           IMG=registry.fly.io/$APP:$TAG
           ID=$(flyctl machine list --app $APP --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const m=l.find(x=>x.config?.metadata?.role==='sc-monitor');process.stdout.write(m?m.id:'')")
-          COMMON="--app $APP --vm-cpu-kind shared --vm-cpus 2 --vm-memory ${MONITOR_MEM:-2048} --restart no --env MODE=monitor --env ORCH_URL=https://sc-orch-staging.ratlabgolf.com --metadata role=sc-monitor"
+          COMMON="--app $APP --vm-cpu-kind shared --vm-cpus 2 --vm-memory ${MONITOR_MEM:-2048} --restart no --env MODE=monitor --env ORCH_URL=$ORCH_URL --metadata role=sc-monitor"
           if [ -z "$ID" ]; then flyctl machine create $IMG $COMMON --region lax; else flyctl machine update $ID --image $IMG $COMMON --skip-start --yes; fi
           flyctl machine list --app $APP
       - name: Orchestrator status (no secrets in output)
         run: |
           sleep 20
-          curl -s -m 20 https://sc-orch-staging.ratlabgolf.com/health; echo
+          curl -s -m 20 $ORCH_URL/health; echo
           sc-orchestrator/tools/orch.sh status | head -c 5000; echo
       - name: Enable or disable the schedule (sc-orchestrator/SCHEDULE.txt holds "enabled" or "disabled")
         run: |

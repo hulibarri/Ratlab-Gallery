@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 10
     env:
       ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
+      PROD_ORCH_KEY: ${{ secrets.PROD_ORCH_KEY }}
       BY: warn-test
     steps:
       - uses: actions/checkout@v4
