@@ -11,7 +11,10 @@ import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STAT
 
 export const STALE_SIGNAL_MS = 15 * 60000, SILENT_MS = 20 * 60000, WARN_REPEAT_MS = 6 * 3600000, KEEP_EVENT_IDS = 1000;
 export const WARNINGS = { 'denial': 'store denied access, monitor stopped', 'start-failed': 'could not start', 'stop-failed': 'could not stop (it may keep billing)',
-  'cap-80': '80% of the monthly cost cap used', 'cap-reached': 'monthly cost cap reached, monitor stopped', 'monitor-silent': 'monitor went silent' };
+  'cap-80': '80% of the monthly cost cap used', 'cap-reached': 'monthly cost cap reached, monitor stopped', 'monitor-silent': 'browser stopped reporting and a restart failed',
+  'monitor-crashing': 'browser crashed twice this session, gave up', 'fly-unreachable': 'Fly.io unreachable for 5 min (cannot see or stop the machine)',
+  'orchestrator-silent': 'monitor went silent' };      // orchestrator-silent is Drop Watch's own 20 min check, never sent by the orchestrator
+const HB_WARNINGS = Object.keys(WARNINGS).filter(x => x !== 'orchestrator-silent');
 export const SIGNAL_SKEW_MS = 120000, KEEP_NONCES = 500, KEEP_SIGNALS = 100, KEEP_WAKES = 50, HEARTBEAT_STALE_MS = 3 * 60000, ORCH_TIMEOUT_MS = 4000;
 const LEVELS = new Set(['available', 'listed', 'unavailable', 'discovered']);
 const enc = new TextEncoder();
@@ -71,10 +74,11 @@ export async function signalHttp(w, req, p) {
     hb.history = (Array.isArray(hb.history) ? hb.history : []).slice(0, 20).map(flat);
     hb.proposals = (Array.isArray(hb.proposals) ? hb.proposals : []).slice(0, 5).map(x => ({ at: Number(x && x.at) || null, text: String(x && (x.text || x.reason) || '').slice(0, 160), window: x && x.window ? String(JSON.stringify(x.window)).slice(0, 80) : null }));
     const warning = b.warning == null ? null : String(b.warning);
-    if (warning && !WARNINGS[warning]) return w.json({ error: 'warning: ' + Object.keys(WARNINGS).join(' | ') }, 400);
+    if (warning && !HB_WARNINGS.includes(warning)) return w.json({ error: 'warning: ' + HB_WARNINGS.join(' | ') }, 400);
+    const warningId = b.warningId == null ? null : String(b.warningId).slice(0, 80);
     const test = b.test === true;
     if (!test) await w.s.put(w.k('monitor'), { ...hb, warning, receivedAt: now });     // a test heartbeat never touches the real monitor state
-    const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: String(b.warningMsg || '').slice(0, 160), session: String(b.session || '').slice(0, 40) }) : false;
+    const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: String(b.warningMsg || '').slice(0, 160), session: String(b.session || '').slice(0, 40), warningId }) : false;
     return w.json({ ok: true, test, warning, pushed });
   }
   // /signal
@@ -212,7 +216,7 @@ export async function monitorReport(w, live) {
 
 // Monitor warnings -> one private owner push. Same real warning again within 6 h: no second push. test:true: marked TEST,
 // at most 10 an hour, never stored as the monitor's state or in its warning history.
-export async function monitorWarning(w, warning, { test = false, now = Date.now(), detail = '', session = '' } = {}) {
+export async function monitorWarning(w, warning, { test = false, now = Date.now(), detail = '', session = '', warningId = null } = {}) {
   const r = await w.tx(async t => {
     const sent = (await t.get(w.k(test ? 'warnTest' : 'warnSent'))) || {};
     if (test) { const recent = (sent.list || []).filter(x => now - x < 3600000); if (recent.length >= 10) return false; sent.list = [now, ...recent]; }
@@ -222,7 +226,7 @@ export async function monitorWarning(w, warning, { test = false, now = Date.now(
       title: (test ? '🧪 TEST · ' : '') + '⚠️ Browser monitor: ' + WARNINGS[warning], body: (detail || 'Discord is still covering.') + (session ? ' · ' + session : ''),
       link: null, url: '/#watch', expires: now + 30 * 60000, audience: 'owner' });
     const puts = { [w.k(test ? 'warnTest' : 'warnSent')]: sent, [w.k('outbox')]: outbox };
-    if (!test) { const log = (await t.get(w.k('warnLog'))) || []; puts[w.k('warnLog')] = [{ at: now, warning, detail, session }, ...log].slice(0, 50); }
+    if (!test) { const log = (await t.get(w.k('warnLog'))) || []; puts[w.k('warnLog')] = [{ at: now, warning, warningId, detail, session }, ...log].slice(0, 50); }
     await t.put(puts);
     return true;
   });
@@ -238,6 +242,6 @@ export async function silenceCheck(w, now = Date.now()) {
   const done = await w.s.get(w.k('silentFor'));
   if (done === hb.receivedAt) return null;
   await w.s.put(w.k('silentFor'), hb.receivedAt);
-  await monitorWarning(w, 'monitor-silent', { now, detail: `No report for ${Math.round((now - hb.receivedAt) / 60000)} min. Discord is still covering.` });
+  await monitorWarning(w, 'orchestrator-silent', { now, detail: `No report for ${Math.round((now - hb.receivedAt) / 60000)} min. Discord is still covering.` });
   return null;
 }

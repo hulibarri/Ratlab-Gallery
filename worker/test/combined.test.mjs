@@ -184,11 +184,12 @@ await test('heartbeat warning -> one private owner push (6 h dedupe); test:true 
     const t = await post(r, '/signal/heartbeat', { state: 'blocked', test: true, warning: 'denial', session: 'sim' });
     assert.equal(t.j.pushed, true); assert.match(outbox(r).at(-1).title, /^🧪 TEST · ⚠️ Browser monitor: store denied access/); assert.equal(outbox(r).at(-1).audience, 'owner');
     let mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.heartbeat.state, 'running', 'test did not touch state'); assert.equal(mon.warnings.length, 0);
-    for (const w of ['start-failed', 'stop-failed', 'cap-80', 'cap-reached', 'monitor-silent']) assert.equal((await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: w })).j.pushed, true, w);
+    for (const w of ['start-failed', 'stop-failed', 'cap-80', 'cap-reached', 'monitor-silent', 'monitor-crashing', 'fly-unreachable']) assert.equal((await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: w })).j.pushed, true, w);
     const real = await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80', warningMsg: '$3.60 of $4.50' }); assert.equal(real.j.pushed, true);
     assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80' })).j.pushed, false, 'same warning within 6 h');
-    assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'nope' })).st, 400);
-    mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.warnings.length, 1); assert.equal(mon.heartbeat.warning, 'cap-80');
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'nope' })).st, 400); assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'orchestrator-silent' })).st, 400);
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'monitor-silent', warningId: 'w-1' })).j.pushed, true, 'browser-silent is a real warning, separate from our own silence check');
+    mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.warnings.length, 2); assert.equal(mon.warnings[0].warningId, 'w-1'); assert.equal(mon.heartbeat.warning, 'monitor-silent');
     await r.w.dispatch(); assert.ok(r.pushes.length >= 1);
   } finally { r.restore(); }
 });
