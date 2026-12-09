@@ -1,0 +1,189 @@
+== deployments status
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+ ⛅️ wrangler 4.172.1
+────────────────────
+Created:     2026-12-09T08:08:40.657Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (deployment)
+Message:     -
+Version(s):  (100%) d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+                 Created:  2026-12-09T08:08:40.224Z
+                     Tag:  -
+                 Message:  -
+== deployments list
+Version(s):  (100%) 069129f0-60c1-4dbc-87c6-bac1c17312c2
+                 Created:  2026-12-08T16:45:14.911Z
+                     Tag:  -
+                 Message:  -
+
+Created:     2026-12-09T07:42:44.784Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (deployment)
+Message:     -
+Version(s):  (100%) 9266b105-1873-4526-a36a-244a251bf1ae
+                 Created:  2026-12-09T07:42:44.115Z
+                     Tag:  -
+                 Message:  -
+
+Created:     2026-12-09T07:42:48.095Z
+Author:      hulibarri@icloud.com
+Source:      Secret Change
+Message:     -
+Version(s):  (100%) ec4c9f62-a8e0-4249-a983-0fe4a23fe1b5
+                 Created:  2026-12-09T07:42:48.095Z
+                     Tag:  -
+                 Message:  -
+
+Created:     2026-12-09T07:42:51.182Z
+Author:      hulibarri@icloud.com
+Source:      Secret Change
+Message:     -
+Version(s):  (100%) 0cde6bd4-45b6-4c49-8258-852d8d8beb33
+                 Created:  2026-12-09T07:42:51.182Z
+                     Tag:  -
+                 Message:  -
+
+Created:     2026-12-09T08:08:40.657Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (deployment)
+Message:     -
+Version(s):  (100%) d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+                 Created:  2026-12-09T08:08:40.224Z
+                     Tag:  -
+                 Message:  -
+== versions list
+Author:      hulibarri@icloud.com
+Source:      Upload
+Tag:         -
+Message:     -
+
+Version ID:  069129f0-60c1-4dbc-87c6-bac1c17312c2
+Created:     2026-12-08T16:45:14.911Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (version_upload)
+Tag:         -
+Message:     -
+
+Version ID:  9266b105-1873-4526-a36a-244a251bf1ae
+Created:     2026-12-09T07:42:44.115Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (version_upload)
+Tag:         -
+Message:     -
+
+Version ID:  ec4c9f62-a8e0-4249-a983-0fe4a23fe1b5
+Created:     2026-12-09T07:42:48.095Z
+Author:      hulibarri@icloud.com
+Source:      Secret Change
+Tag:         -
+Message:     -
+
+Version ID:  0cde6bd4-45b6-4c49-8258-852d8d8beb33
+Created:     2026-12-09T07:42:51.182Z
+Author:      hulibarri@icloud.com
+Source:      Secret Change
+Tag:         -
+Message:     -
+
+Version ID:  d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+Created:     2026-12-09T08:08:40.224Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (version_upload)
+Tag:         -
+Message:     -
+
+== version d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+
+ ⛅️ wrangler 4.172.1
+────────────────────
+Version ID:  d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+Created:     2026-12-09T08:08:40.224Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (version_upload)
+Tag:         -
+Message:     -
+
+Handlers:            fetch, scheduled
+Compatibility Date:  2025-11-01
+Secrets:
+Secret Name:  BACKUP_KEY
+Secret Name:  DISCORD_CHANNEL_ID
+Secret Name:  DISCORD_TOKEN
+Secret Name:  ORCH_KEY
+Secret Name:  OWNER_PASSWORD
+Secret Name:  SIGNAL_KEY
+Secret Name:  VAULT_KEY
+Your Worker has access to the following bindings:
+Binding                                                                        Resource                  
+env.WATCHER (Watcher)                                                          Durable Object            
+env.EMAIL (unrestricted)                                                       Send Email                
+env.ALLOW_PERSONAL_TOKEN ("1")                                                 Environment Variable      
+env.ALLOW_RESTORE ("0")                                                        Environment Variable      
+env.AUTHORIZED_SOURCES ("")                                                    Environment Variable      
+env.BUILD_COMMIT ("b431a6f587d4515b363e5fca0b5da3a967536...")                  Environment Variable      
+env.COMBINED_ALERTS ("1")                                                      Environment Variable      
+env.DELIVERY_MODE ("owner")                                                    Environment Variable      
+env.DEPLOY_ENV ("production")                                                  Environment Variable      
+env.DISCORD_AUTH_MODE ("user")                                                 Environment Variable      
+env.DISCORD_SOURCE ("discord")                                                 Environment Variable      
+env.DISPATCH_ENABLED ("1")                                                     Environment Variable      
+env.EMAIL_FROM ("alerts@ratlabgolf.com")                                       Environment Variable      
+env.ENGINE_CANDIDATE ("A")                                                     Environment Variable      
+env.HISTORY_ENABLED ("0")                                                      Environment Variable      
+env.INCOMING_ALERTS ("0")                                                      Environment Variable      
+env.MEMBER_DELIVERY_APPROVED ("")                                              Environment Variable      
+env.MEMBER_DEVICE_CAP ("100")                                                  Environment Variable      
+env.ORCH_URL ("https://sc-orch.ratlabgolf.com")                                Environment Variable      
+env.OWNER_REPEATS ("off")                                                      Environment Variable      
+env.PUBLIC_API_ORIGIN ("https://api.ratlabgolf.com")                           Environment Variable      
+env.SITE_ORIGINS ("https://gallery.ratlabgolf.com, https...")                  Environment Variable      
+env.WATCH_CHANNELS ("general, new-release-alert:announce")                     Environment Variable      
+
+== version d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+
+ ⛅️ wrangler 4.172.1
+────────────────────
+Version ID:  d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e
+Created:     2026-12-09T08:08:40.224Z
+Author:      hulibarri@icloud.com
+Source:      Unknown (version_upload)
+Tag:         -
+Message:     -
+
+Handlers:            fetch, scheduled
+Compatibility Date:  2025-11-01
+Secrets:
+Secret Name:  BACKUP_KEY
+Secret Name:  DISCORD_CHANNEL_ID
+Secret Name:  DISCORD_TOKEN
+Secret Name:  ORCH_KEY
+Secret Name:  OWNER_PASSWORD
+Secret Name:  SIGNAL_KEY
+Secret Name:  VAULT_KEY
+Your Worker has access to the following bindings:
+Binding                                                                        Resource                  
+env.WATCHER (Watcher)                                                          Durable Object            
+env.EMAIL (unrestricted)                                                       Send Email                
+env.ALLOW_PERSONAL_TOKEN ("1")                                                 Environment Variable      
+env.ALLOW_RESTORE ("0")                                                        Environment Variable      
+env.AUTHORIZED_SOURCES ("")                                                    Environment Variable      
+env.BUILD_COMMIT ("b431a6f587d4515b363e5fca0b5da3a967536...")                  Environment Variable      
+env.COMBINED_ALERTS ("1")                                                      Environment Variable      
+env.DELIVERY_MODE ("owner")                                                    Environment Variable      
+env.DEPLOY_ENV ("production")                                                  Environment Variable      
+env.DISCORD_AUTH_MODE ("user")                                                 Environment Variable      
+env.DISCORD_SOURCE ("discord")                                                 Environment Variable      
+env.DISPATCH_ENABLED ("1")                                                     Environment Variable      
+env.EMAIL_FROM ("alerts@ratlabgolf.com")                                       Environment Variable      
+env.ENGINE_CANDIDATE ("A")                                                     Environment Variable      
+env.HISTORY_ENABLED ("0")                                                      Environment Variable      
+env.INCOMING_ALERTS ("0")                                                      Environment Variable      
+env.MEMBER_DELIVERY_APPROVED ("")                                              Environment Variable      
+env.MEMBER_DEVICE_CAP ("100")                                                  Environment Variable      
+env.ORCH_URL ("https://sc-orch.ratlabgolf.com")                                Environment Variable      
+env.OWNER_REPEATS ("off")                                                      Environment Variable      
+env.PUBLIC_API_ORIGIN ("https://api.ratlabgolf.com")                           Environment Variable      
+env.SITE_ORIGINS ("https://gallery.ratlabgolf.com, https...")                  Environment Variable      
+env.WATCH_CHANNELS ("general, new-release-alert:announce")                     Environment Variable      
+
