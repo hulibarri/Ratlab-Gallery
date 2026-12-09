@@ -1,0 +1,113 @@
+{
+ "at": "2026-12-09T07:44:07.707Z",
+ "version": "4.3.2",
+ "verdict": "amber",
+ "reasons": [
+  "test-only mode (DISPATCH_ENABLED=0): only owner tests send"
+ ],
+ "warnings": [
+  "Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.",
+  "Owner email is not ready: save your email address in Drop monitors. Push alerts still work.",
+  "Kill switch is ON: alerts are queued and expire without being sent."
+ ],
+ "config": {
+  "deployEnv": "production",
+  "deliveryMode": "owner",
+  "requestedMode": "owner",
+  "dispatch": "off",
+  "source": "discord",
+  "candidate": "A",
+  "commit": "00155c37311194839ae8174fa35b958aacf557e3",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "ntfyField": false
+ },
+ "kill": {
+  "on": true,
+  "source": "DISPATCH_ENABLED=0"
+ },
+ "liveness": {
+  "pollAgeS": 25,
+  "lastPollOk": 1796802221286,
+  "lastPollError": null,
+  "alarmAgeS": 25,
+  "newestMessageAgeS": null,
+  "newestMessageId": null,
+  "processed": 0,
+  "backlog": false,
+  "lastDispatch": null,
+  "lastDispatchError": null,
+  "stalls": 0,
+  "lastStall": null,
+  "removedChannels": []
+ },
+ "auth": {
+  "mode": "user",
+  "allowed": true
+ },
+ "discordCheck": {
+  "ok": true,
+  "mode": "user",
+  "channels": {
+   "1445787703387099337": {
+    "ok": null,
+    "status": null
+   },
+   "1201795947085189131": {
+    "ok": null,
+    "status": null
+   },
+   "1202012737585029150": {
+    "ok": null,
+    "status": null
+   }
+  },
+  "warnings": [
+   "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+  ],
+  "error": null
+ },
+ "monitor": {
+  "enabled": true,
+  "connected": true,
+  "signalsConfigured": true,
+  "heartbeatAgeS": null,
+  "stale": false,
+  "state": null,
+  "costMonthUsd": null,
+  "capUsd": null,
+  "breakerOpen": null,
+  "warnings": [],
+  "signatureVersion": null
+ },
+ "devices": {
+  "total": 1,
+  "owner": 1,
+  "members": 0,
+  "membersRegistered": 0,
+  "memberDevicesEligible": 0,
+  "memberCap": 100,
+  "modeInForce": "owner",
+  "legacyNeedsReenable": 0,
+  "invalidEndpoint": 0
+ },
+ "deliveryInForce": "owner",
+ "feedDelivery": {
+  "mode": "owner",
+  "live": false,
+  "stopped": true
+ },
+ "feedHasNtfy": false,
+ "accounts": {
+  "total": 4,
+  "approved": 3,
+  "vault": 1,
+  "alertStatus": [
+   "no-vault",
+   "no-vault",
+   "unknown"
+  ]
+ },
+ "errors": []
+}
