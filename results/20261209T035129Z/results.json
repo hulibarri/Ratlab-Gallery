@@ -1,0 +1,1942 @@
+{
+ "at": 1796788289498,
+ "version": "4.3.2",
+ "commit": "f966cd59aac9ae7df43b0e581f4a21d46f633417",
+ "deployEnv": "staging",
+ "mode": "owner",
+ "dispatch": "on",
+ "repeat": {
+  "everyS": 10,
+  "max": "until tapped or expired"
+ },
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796769019087
+ },
+ "plan": {
+  "id": "plan-1796768719034",
+  "start": 1796768719034,
+  "steps": [
+   {
+    "at": 1796768719034,
+    "k": "release",
+    "label": "R1: detected release reaches the locked phone; reminders follow",
+    "done": true,
+    "ranAt": 1796768719034,
+    "result": {
+     "detected": [
+      "Rmxf9p9ga:live"
+     ],
+     "killOn": false
+    }
+   },
+   {
+    "at": 1796768754034,
+    "k": "ack",
+    "label": "simulated tap on R1: reminders must stop",
+    "done": true,
+    "ranAt": 1796768754034,
+    "result": {
+     "acked": true,
+     "by": "plan",
+     "event": "Rmxf9p9ga:live",
+     "remindersBeforeAck": 3
+    }
+   },
+   {
+    "at": 1796768779034,
+    "k": "dupFirst",
+    "label": "duplicate check, first copy: shown",
+    "done": true,
+    "ranAt": 1796768779047,
+    "result": {
+     "eid": "probe-dup:1796768719034"
+    }
+   },
+   {
+    "at": 1796768783034,
+    "k": "dupSecond",
+    "label": "duplicate check, second copy under the same event id: the phone must block it",
+    "done": true,
+    "ranAt": 1796768783034,
+    "result": {
+     "eid": "probe-dup:1796768719034"
+    }
+   },
+   {
+    "at": 1796768799034,
+    "k": "replay",
+    "label": "the same Discord messages read twice: the server must not alert again",
+    "done": true,
+    "ranAt": 1796768799034,
+    "result": {
+     "replayed": 4,
+     "newAlerts": 0
+    }
+   },
+   {
+    "at": 1796768819034,
+    "k": "killOn",
+    "label": "kill switch on",
+    "done": true,
+    "ranAt": 1796768819034,
+    "result": {
+     "kill": true
+    }
+   },
+   {
+    "at": 1796768824034,
+    "k": "release",
+    "label": "R2 while the kill switch is on: detected, never sent",
+    "done": true,
+    "ranAt": 1796768824034,
+    "result": {
+     "detected": [
+      "Rmxf9rigy:live"
+     ],
+     "killOn": true
+    }
+   },
+   {
+    "at": 1796769019034,
+    "k": "killOff",
+    "label": "kill switch off after R2 expired: R2 must stay unsent",
+    "done": true,
+    "ranAt": 1796769019087,
+    "result": {
+     "kill": false
+    }
+   },
+   {
+    "at": 1796769039034,
+    "k": "expiredProbe",
+    "label": "an already-expired alert: the phone must block it",
+    "done": true,
+    "ranAt": 1796769039034,
+    "result": {
+     "eid": "probe-exp:1796768719034"
+    }
+   },
+   {
+    "at": 1796769069034,
+    "k": "release",
+    "label": "R3: final release reaches the phone",
+    "done": true,
+    "ranAt": 1796769069034,
+    "result": {
+     "detected": [
+      "Rmxf9wrii:live"
+     ],
+     "killOn": false
+    }
+   },
+   {
+    "at": 1796769159034,
+    "k": "ackFallback",
+    "label": "R3 is for YOUR real tap; if it is still repeating now, the plan taps it (recorded as not tapped)",
+    "done": true,
+    "ranAt": 1796769159034,
+    "result": {
+     "acked": true,
+     "by": "plan (no real tap)",
+     "event": "Rmxf9wrii:live",
+     "remindersBeforeAck": 9
+    }
+   },
+   {
+    "at": 1796769184034,
+    "k": "pruneStale",
+    "label": "remove an owner registration that Apple accepted 3+ times in this run but that never reported back, if another device did",
+    "done": true,
+    "ranAt": 1796769184034,
+    "result": {
+     "removed": [
+      "dev-e2441d78"
+     ],
+     "active": [
+      "dev-4469f26c"
+     ],
+     "stats": {
+      "dev-4469f26c": {
+       "accepted": 12,
+       "receipts": 15
+      },
+      "dev-e2441d78": {
+       "accepted": 13,
+       "receipts": 0
+      }
+     }
+    }
+   },
+   {
+    "at": 1796769189034,
+    "k": "end",
+    "label": "done",
+    "done": true,
+    "ranAt": 1796769189034,
+    "result": {
+     "ok": true
+    }
+   }
+  ],
+  "done": true,
+  "notes": [],
+  "finishedAt": 1796769189034,
+  "outcome": "completed"
+ },
+ "checks": {
+  "passed": 9,
+  "failed": [
+   "R1 one banner on screen at a time",
+   "R3 stopped by YOUR real tap",
+   "R3 one banner on screen at a time"
+  ],
+  "unknown": [],
+  "list": [
+   {
+    "name": "R1 detected and displayed once",
+    "pass": true
+   },
+   {
+    "name": "R1 reminders stopped after the simulated tap (no reminder send started after it)",
+    "pass": true
+   },
+   {
+    "name": "R1 one banner on screen at a time",
+    "pass": false
+   },
+   {
+    "name": "duplicate: first copy shown once, second blocked by the phone",
+    "pass": true
+   },
+   {
+    "name": "replay: no new alert",
+    "pass": true
+   },
+   {
+    "name": "R2 (kill switch on): detected, never sent, never shown",
+    "pass": true
+   },
+   {
+    "name": "expired probe: blocked by the phone, not shown",
+    "pass": true
+   },
+   {
+    "name": "R3 detected and displayed once",
+    "pass": true
+   },
+   {
+    "name": "R3 stopped by YOUR real tap",
+    "pass": false
+   },
+   {
+    "name": "R3 no reminder send started after the tap",
+    "pass": true
+   },
+   {
+    "name": "R3 one banner on screen at a time",
+    "pass": false
+   },
+   {
+    "name": "plan finished and its own kill switch was restored",
+    "pass": true
+   }
+  ]
+ },
+ "syntheticRuns": [
+  {
+   "run": 2,
+   "postedAt": 1796765389517,
+   "detectedAt": 1796765389517,
+   "detected": [
+    "Rmxf7pwdp:live"
+   ],
+   "killOn": false
+  },
+  {
+   "run": 3,
+   "postedAt": 1796765494517,
+   "detectedAt": 1796765494517,
+   "detected": [
+    "Rmxf7s5ed:live"
+   ],
+   "killOn": true
+  },
+  {
+   "run": 4,
+   "postedAt": 1796765739561,
+   "detectedAt": 1796765739561,
+   "detected": [
+    "Rmxf7xeh5:live"
+   ],
+   "killOn": false
+  },
+  {
+   "run": 5,
+   "postedAt": 1796768719034,
+   "detectedAt": 1796768719034,
+   "detected": [
+    "Rmxf9p9ga:live"
+   ],
+   "killOn": false
+  },
+  {
+   "run": 6,
+   "postedAt": 1796768824034,
+   "detectedAt": 1796768824034,
+   "detected": [
+    "Rmxf9rigy:live"
+   ],
+   "killOn": true
+  },
+  {
+   "run": 7,
+   "postedAt": 1796769069034,
+   "detectedAt": 1796769069034,
+   "detected": [
+    "Rmxf9wrii:live"
+   ],
+   "killOn": false
+  }
+ ],
+ "events": [
+  {
+   "eid": "test:1796763350905",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763350905,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763351005,
+   "firstShownAt": 1796763351854,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 849,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "test:1796763559819",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763559819,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763559819,
+   "firstShownAt": 1796763561070,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1251,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "test:1796763566708",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763566708,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763566708,
+   "firstShownAt": 1796763567582,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 874,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "test:1796763569896",
+   "kind": "test",
+   "test": true,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763569896,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796763569896,
+   "firstShownAt": 1796763570765,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 869,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "Rmxf6nij8:live",
+   "kind": null,
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796763598644,
+   "killOnAtDetection": null,
+   "providerRequests": 0,
+   "providerAccepted": 0,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": true,
+   "swReceipts": 0,
+   "swBlocked": [],
+   "firstSentAt": null,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {}
+  },
+  {
+   "eid": "Rmxf7pwdp:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796765389517,
+   "detectedAt": 1796765389517,
+   "killOnAtDetection": false,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 2,
+   "swBlocked": [],
+   "firstSentAt": 1796765389517,
+   "firstShownAt": 1796765390924,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2",
+   "detectToShownMs": 1407,
+   "postToShownMs": 1407,
+   "sendToShownMs": 1407,
+   "firstDisplays": 1,
+   "reminderDisplays": [
+    2
+   ],
+   "reminderTimings": [
+    {
+     "rep": 2,
+     "dev": null,
+     "sendToShownMs": null
+    }
+   ],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 2
+    }
+   }
+  },
+  {
+   "eid": "probe-dup:1796765389517",
+   "kind": "test",
+   "test": true,
+   "probe": "duplicate",
+   "postedAt": null,
+   "detectedAt": 1796765449540,
+   "killOnAtDetection": null,
+   "providerRequests": 4,
+   "providerAccepted": 2,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 2,
+   "swBlocked": [
+    "duplicate"
+   ],
+   "firstSentAt": 1796765449540,
+   "firstShownAt": 1796765450368,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 828,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 2
+    }
+   }
+  },
+  {
+   "eid": "Rmxf7s5ed:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796765494517,
+   "detectedAt": 1796765494517,
+   "killOnAtDetection": true,
+   "providerRequests": 0,
+   "providerAccepted": 0,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": true,
+   "swReceipts": 0,
+   "swBlocked": [],
+   "firstSentAt": null,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {}
+  },
+  {
+   "eid": "probe-exp:1796765389517",
+   "kind": "test",
+   "test": true,
+   "probe": "expired",
+   "postedAt": null,
+   "detectedAt": 1796765709517,
+   "killOnAtDetection": null,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [
+    "expired"
+   ],
+   "firstSentAt": 1796765709517,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "Rmxf7xeh5:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796765739561,
+   "detectedAt": 1796765739561,
+   "killOnAtDetection": false,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 18,
+   "swBlocked": [],
+   "firstSentAt": 1796765739561,
+   "firstShownAt": 1796765740533,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2",
+   "detectToShownMs": 972,
+   "postToShownMs": 972,
+   "sendToShownMs": 972,
+   "firstDisplays": 1,
+   "reminderDisplays": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "reminderTimings": [
+    {
+     "rep": 2,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 3,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 4,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 5,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 6,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 7,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 8,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 9,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 10,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 11,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 12,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 13,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 14,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 15,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 16,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 17,
+     "dev": null,
+     "sendToShownMs": null
+    },
+    {
+     "rep": 18,
+     "dev": null,
+     "sendToShownMs": null
+    }
+   ],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "unknown": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 18
+    }
+   }
+  },
+  {
+   "eid": "Rmxf9p9ga:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796768719034,
+   "detectedAt": 1796768719034,
+   "killOnAtDetection": false,
+   "providerRequests": 5,
+   "providerAccepted": 5,
+   "firstSends": {
+    "requests": 1,
+    "accepted": 1
+   },
+   "reminderSends": {
+    "requests": 4,
+    "accepted": 4
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 3,
+   "swBlocked": [],
+   "firstSentAt": 1796768719034,
+   "firstShownAt": 1796768719957,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 2,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": 923,
+   "postToShownMs": 923,
+   "sendToShownMs": 923,
+   "firstDisplays": 1,
+   "reminderDisplays": [
+    2,
+    3
+   ],
+   "reminderTimings": [
+    {
+     "rep": 2,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 956
+    },
+    {
+     "rep": 3,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 901
+    }
+   ],
+   "medianReminderSendToShownMs": 956,
+   "ack": {
+    "by": "plan",
+    "at": 1796768754034,
+    "remindersBeforeAck": 3,
+    "reminderSendsStartedAfterAck": 0
+   },
+   "byDevice": {
+    "dev-e2441d78": {
+     "sent": 2,
+     "accepted": 2,
+     "other": {}
+    },
+    "dev-4469f26c": {
+     "sent": 3,
+     "accepted": 3,
+     "other": {},
+     "receipts": 3
+    }
+   }
+  },
+  {
+   "eid": "probe-dup:1796768719034",
+   "kind": "test",
+   "test": true,
+   "probe": "duplicate",
+   "postedAt": null,
+   "detectedAt": 1796768779047,
+   "killOnAtDetection": null,
+   "providerRequests": 2,
+   "providerAccepted": 2,
+   "firstSends": {
+    "requests": 2,
+    "accepted": 2
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 2,
+   "swBlocked": [
+    "duplicate"
+   ],
+   "firstSentAt": 1796768779047,
+   "firstShownAt": 1796768779837,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 790,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-e2441d78": {
+     "sent": 2,
+     "accepted": 2,
+     "other": {}
+    },
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 2
+    }
+   }
+  },
+  {
+   "eid": "Rmxf9rigy:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796768824034,
+   "detectedAt": 1796768824034,
+   "killOnAtDetection": true,
+   "providerRequests": 0,
+   "providerAccepted": 0,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": true,
+   "swReceipts": 0,
+   "swBlocked": [],
+   "firstSentAt": null,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {}
+  },
+  {
+   "eid": "probe-exp:1796768719034",
+   "kind": "test",
+   "test": true,
+   "probe": "expired",
+   "postedAt": null,
+   "detectedAt": 1796769039034,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 1,
+    "accepted": 1
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [
+    "expired"
+   ],
+   "firstSentAt": 1796769039034,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 1,
+     "accepted": 1,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "Rmxf9wrii:live",
+   "kind": "live",
+   "test": false,
+   "probe": null,
+   "postedAt": 1796769069034,
+   "detectedAt": 1796769069034,
+   "killOnAtDetection": false,
+   "providerRequests": 17,
+   "providerAccepted": 17,
+   "firstSends": {
+    "requests": 1,
+    "accepted": 1
+   },
+   "reminderSends": {
+    "requests": 16,
+    "accepted": 16
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 9,
+   "swBlocked": [],
+   "firstSentAt": 1796769069034,
+   "firstShownAt": 1796769069792,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 4,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": 758,
+   "postToShownMs": 758,
+   "sendToShownMs": 758,
+   "firstDisplays": 1,
+   "reminderDisplays": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "reminderTimings": [
+    {
+     "rep": 2,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 717
+    },
+    {
+     "rep": 3,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 714
+    },
+    {
+     "rep": 4,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 877
+    },
+    {
+     "rep": 5,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 672
+    },
+    {
+     "rep": 6,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 749
+    },
+    {
+     "rep": 7,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 689
+    },
+    {
+     "rep": 8,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 766
+    },
+    {
+     "rep": 9,
+     "dev": "dev-4469f26c",
+     "sendToShownMs": 746
+    }
+   ],
+   "medianReminderSendToShownMs": 746,
+   "ack": {
+    "by": "plan",
+    "at": 1796769159034,
+    "remindersBeforeAck": 9,
+    "reminderSendsStartedAfterAck": 0
+   },
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 8,
+     "accepted": 8,
+     "other": {},
+     "receipts": 9
+    },
+    "dev-e2441d78": {
+     "sent": 9,
+     "accepted": 9,
+     "other": {}
+    }
+   }
+  },
+  {
+   "eid": "disc:1796771353092:0",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796771353092,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796771353142,
+   "firstShownAt": 1796771355021,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1879,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "disc:1796771353414:test-1796771353390",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796771353414,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796771353464,
+   "firstShownAt": 1796771355038,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1574,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "disc:1796779454817:0",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796779454817,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796779454867,
+   "firstShownAt": 1796780612186,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1157319,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:denial:1796780611180",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780611180,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780611230,
+   "firstShownAt": 1796780612573,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1343,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:start-failed:1796780631540",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780631540,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780631590,
+   "firstShownAt": 1796780632185,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 595,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:stop-failed:1796780651830",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780651830,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780651880,
+   "firstShownAt": 1796780652397,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 517,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:monitor-silent:1796780672127",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780672127,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780672177,
+   "firstShownAt": 1796780672815,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 638,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:monitor-crashing:1796780692427",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780692427,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780692477,
+   "firstShownAt": 1796780693098,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 621,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:fly-unreachable:1796780712744",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780712744,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780712794,
+   "firstShownAt": 1796780713414,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 620,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:cap-80:1796780733022",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780733022,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780733072,
+   "firstShownAt": 1796780734035,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 963,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:cap-reached:1796780753351",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796780753351,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796780753401,
+   "firstShownAt": 1796780754032,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 631,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "disc:1796786048697:drill-ses-1796786011854",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796786048697,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796786048747,
+   "firstShownAt": 1796786426661,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 377914,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:monitor-crashing:1796786425658",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796786425658,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796786425708,
+   "firstShownAt": 1796786427615,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 1907,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:denial:1796786785366",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796786785366,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796786785416,
+   "firstShownAt": 1796786786257,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 841,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:cap-reached:1796787025584",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796787025584,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 1,
+   "swBlocked": [],
+   "firstSentAt": 1796787025634,
+   "firstShownAt": 1796787026450,
+   "listedInNotificationCenter": true,
+   "maxOpenBanners": 1,
+   "clockSuspect": false,
+   "sw": "sw-4.3.2c",
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": 816,
+   "firstDisplays": 1,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {
+    "dev-4469f26c": {
+     "sent": 0,
+     "accepted": 0,
+     "other": {},
+     "receipts": 1
+    }
+   }
+  },
+  {
+   "eid": "warn:test:monitor-silent:1796788165516",
+   "kind": "info",
+   "test": false,
+   "probe": null,
+   "postedAt": null,
+   "detectedAt": 1796788165516,
+   "killOnAtDetection": null,
+   "providerRequests": 1,
+   "providerAccepted": 1,
+   "firstSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "reminderSends": {
+    "requests": 0,
+    "accepted": 0
+   },
+   "notAccepted": [],
+   "expiredUnsent": false,
+   "swReceipts": 0,
+   "swBlocked": [],
+   "firstSentAt": 1796788165566,
+   "firstShownAt": null,
+   "listedInNotificationCenter": null,
+   "maxOpenBanners": null,
+   "clockSuspect": false,
+   "sw": null,
+   "detectToShownMs": null,
+   "postToShownMs": null,
+   "sendToShownMs": null,
+   "firstDisplays": 0,
+   "reminderDisplays": [],
+   "reminderTimings": [],
+   "medianReminderSendToShownMs": null,
+   "ack": null,
+   "byDevice": {}
+  }
+ ],
+ "devices": [
+  {
+   "dev": "dev-4469f26c",
+   "registered": true,
+   "added": 1796765141963,
+   "name": "iPhone",
+   "service": "apple",
+   "sends": 12,
+   "accepted": 12,
+   "lastSendAt": 1796769158862,
+   "receipts": 30,
+   "lastReceiptAt": 1796787026730,
+   "likelyStale": false
+  },
+  {
+   "dev": "dev-e2441d78",
+   "registered": false,
+   "sends": 13,
+   "accepted": 13,
+   "lastSendAt": 1796769158862,
+   "receipts": 0,
+   "likelyStale": false
+  }
+ ],
+ "acks": [
+  {
+   "event": "Rmxf9wrii:live",
+   "at": 1796769159034,
+   "by": "plan",
+   "reminders": 9
+  },
+  {
+   "event": "Rmxf9p9ga:live",
+   "at": 1796768754034,
+   "by": "plan",
+   "reminders": 3
+  }
+ ],
+ "taps": [],
+ "timing": {
+  "firstDisplayDetectToShownMs": [
+   {
+    "eid": "Rmxf7pwdp:live",
+    "ms": 1407
+   },
+   {
+    "eid": "Rmxf7xeh5:live",
+    "ms": 972
+   },
+   {
+    "eid": "Rmxf9p9ga:live",
+    "ms": 923
+   },
+   {
+    "eid": "Rmxf9wrii:live",
+    "ms": 758
+   }
+  ],
+  "reminderSendToShownMedianMs": 749
+ },
+ "duplicates": [],
+ "definitions": {
+  "providerAccepted": "Apple push service returned 201 (queued for the phone); counted per send, first and reminders separately",
+  "swReceipts": "the phone's service worker reported back (shown, or blocked as duplicate/expired, or superseded by a newer reminder)",
+  "firstShownAt": "the service worker displayed it (clock-corrected)",
+  "listedInNotificationCenter": "after displaying, the service worker found it in Notification Center",
+  "maxOpenBanners": "most banners of this event on screen at once, as counted by the service worker after each display (1 = replaced, not stacked)",
+  "visible": "only the owner can confirm a person saw it"
+ }
+}
