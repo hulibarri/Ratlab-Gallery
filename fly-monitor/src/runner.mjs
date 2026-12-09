@@ -158,6 +158,13 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
       }
       if (e.level === 'drawing-closed') { await send(p, 'drawing-closed', e.productIds, first, e.states, { fields: { drawing: { pageCount: e.pageDrawing.length, pageIds: e.pageDrawing.map(String) } } }); continue; }
       if (e.level === 'listed') { await send(p, 'discovered', e.productIds, first, e.states); continue; }
+      if (e.level === 'available' && e.turnover) {
+        // A confirmed whole-page turnover: products already showing as available on another monitored page are not a new
+        // release here (e.g. the store served a different catalog for this address twice). Reported only by that page.
+        const elsewhere = new Set(PAGES.filter(q => q !== p).flatMap(q => Object.entries(watchers[q].w.snap[q] ?? {}).filter(([, st]) => st === 'available').map(([id]) => id)));
+        e.productIds = e.productIds.filter(id => !elsewhere.has(String(id)));
+        if (!e.productIds.length) { stats.errors.push({ at: e.at, msg: 'page turned over to products already available on another page; not a new release', path: p }); continue; }
+      }
       if (e.level === 'available') {
         const fresh = e.productIds.filter(id => !prevIds.has(String(id)));
         if (fresh.length) await send(p, 'discovered', fresh, first);
