@@ -78,7 +78,7 @@ const SHADOW_EGRESS = /^https:\/\/discord\.com\/api\//;
 const FINAL = new Set(['accepted', 'gone', 'failed', 'expired', 'refused', 'removed', 'superseded', 'uncertain-final']);
 const REPEATABLE = new Set(['live', 'heads', 'incoming']);
 // Validated configuration, cached by the values it reads (tests may change env between calls).
-const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE', 'DISCORD_SOURCE'];
+const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE', 'DISCORD_SOURCE', 'COMBINED_ALERTS'];
 const cfgCache = new Map();
 const cfgOf = env => {
   const k = JSON.stringify(CFG_KEYS.map(n => env[n] === undefined ? null : [typeof env[n], env[n]])) + '\u0002' + (globalThis.DROPWATCH_TEST_ENV ? JSON.stringify(globalThis.DROPWATCH_TEST_ENV) : '');
@@ -480,7 +480,8 @@ export class Watcher {
   // Measured for the health report: how late each alarm fired, gaps between poll starts, queue age and expiry losses.
   async alarm() {
     const now = Date.now();
-    const nextPoll = (await this.s.get(this.k('nextPoll'))) || 0, due = now >= nextPoll;
+    const noDiscord = this.cfg().source === 'none';                                            // store-monitor-only deployment
+    const nextPoll = noDiscord ? now + 60000 : (await this.s.get(this.k('nextPoll'))) || 0, due = !noDiscord && now >= nextPoll;
     const late = this._alarmFor ? Math.max(0, now - this._alarmFor) : null;
     await this.wake(due ? now + this.pollBudget() + 1000 : nextPoll);                        // step 1: before any other I/O
     await this.tx(async t => {
@@ -1014,7 +1015,8 @@ export class Watcher {
     for (const w of (v.authcheck && v.authcheck.warnings) || []) warnings.push(w);
     const reasons = [];
     let verdict = 'green';
-    if (liveness.pollAgeS == null || liveness.pollAgeS * 1000 > DEAD_POLL_MS) { verdict = 'red'; reasons.push(liveness.pollAgeS == null ? 'no successful poll yet' : `last successful poll ${liveness.pollAgeS} s ago`); }
+    if (this.cfg().source === 'none') { if (!combined || !combined.heartbeat || combined.heartbeatAgeS * 1000 > SILENT_MS) { verdict = 'red'; reasons.push('no Discord source and no recent store-monitor report'); } }
+    else if (liveness.pollAgeS == null || liveness.pollAgeS * 1000 > DEAD_POLL_MS) { verdict = 'red'; reasons.push(liveness.pollAgeS == null ? 'no successful poll yet' : `last successful poll ${liveness.pollAgeS} s ago`); }
     else if (liveness.pollAgeS * 1000 > STALE_POLL_MS) { verdict = 'amber'; reasons.push(`last successful poll ${liveness.pollAgeS} s ago (stale)`); }
     if (v.status && v.status.state === 'error') { verdict = 'red'; reasons.push(v.status.error); }
     // A deliberate test-only deploy (DISPATCH_ENABLED="0" with valid config) is amber, not red: only scoped owner tests send.

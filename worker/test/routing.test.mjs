@@ -78,4 +78,21 @@ await test('kill switch holds genuine releases for everyone', async () => {
     release(r, T0, 4001); await r.w.poll(); await r.w.dispatch(); assert.deepEqual(r.who(), {});
   } finally { r.restore(); }
 });
+await test('DISCORD_SOURCE "none" (store monitor only): no Discord calls; store releases reach all three; health red without monitor reports', async () => {
+  const { loadConfig } = await import('../src/config.js').catch(() => ({}));
+  const r = rig({ env: { ...PROD, DISCORD_SOURCE: 'none' } });
+  try {
+    await r.w.s.put('sess:' + await sha('tok-owner'), { u: 'ratlab', name: 'RatLab', owner: true, exp: T0 + 1e9 });
+    await users(r, [['ratlab', true], ['m1', true], ['m2', true]]);
+    const dev = {}; for (const [u, o] of [['ratlab', true], ['m1', false], ['m2', false]]) dev[(await addSub(r, u, o)).endpoint] = u;
+    await r.w.alarm(); assert.equal(r.calls.length, 0, 'no Discord request: ' + r.calls.join(','));
+    let h = (await http(r)('/admin/health', null, 'tok-owner', 'GET')).j; assert.equal(h.verdict, 'red'); assert.ok(h.reasons.some(x => /no recent store-monitor report/.test(x)));
+    await post(r, '/signal/heartbeat', { state: 'running' });
+    h = (await http(r)('/admin/health', null, 'tok-owner', 'GET')).j; assert.ok(!h.reasons.some(x => /store-monitor|poll/.test(x)), JSON.stringify(h.reasons));
+    const a = await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['Z1'], products: [{ id: 'Z1', name: 'Z', state: 'available' }] }); assert.equal(a.j.sent, true);
+    await r.w.dispatch(); const c = {}; for (const p of r.pushes) c[dev[p.url]] = (c[dev[p.url]] || 0) + 1; assert.deepEqual(c, { ratlab: 1, m1: 1, m2: 1 });
+  } finally { r.restore(); }
+  const bad = rig({ env: { ...PROD, DISCORD_SOURCE: 'none', COMBINED_ALERTS: '' } });
+  try { const e = bad.w.cfg().errors; assert.ok(e.some(x => /no release source/.test(x)), JSON.stringify(bad.w.cfg())); } finally { bad.restore(); }
+});
 done();

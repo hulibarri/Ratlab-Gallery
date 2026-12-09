@@ -61,6 +61,17 @@ ALLOW_RESTORE = "0"
 # V4.3.1 capacity gate: members mode is held at owner-only while more member devices than this are registered, and
 # new member devices are refused at the cap. It cannot be set above 100 (one-row outbox limit; see SCALING.md).
 MEMBER_DEVICE_CAP = "100"
+# Dec 2026 production readiness: one notifier for Discord + the direct store monitor (signed /signal, merger, no double
+# alerts). Release source and delivery are chosen per deploy by the production workflow (inputs), not here.
+COMBINED_ALERTS = "1"
+# Production orchestrator of the direct store monitor (separate Worker, Scotty Cameron thread). Empty = not connected:
+# signals still arrive, Discord wakes are logged as "not connected".
+ORCH_URL = ""
+EMAIL_FROM = "alerts@ratlabgolf.com"
+
+# Owner-only product-discovery emails (Cloudflare Email Service; the sender domain must be onboarded in the dashboard).
+[[send_email]]
+name = "EMAIL"
 
 # ---------- Shadow: no-send comparison deployment ----------
 # Its own worker name => its own Durable Object namespace and storage. No routes: reachable only on workers.dev.

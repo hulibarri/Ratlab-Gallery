@@ -187,7 +187,7 @@ async function orch(w, path, payload) {
 // Discord incoming / LIVE -> wake the browser monitor (the orchestrator applies windows and limits). Bounded, logged, never blocks.
 export async function wakeMonitor(w, intents) {
   if (!combinedOn(w.env) || !intents.length) return;
-  const xs = intents.slice(0, 3), rs = await Promise.all(xs.map(x => orch(w, '/wake', { reason: 'discord-' + x.kind, eid: x.id, at: x.t })));   // in parallel: at most one 4 s timeout
+  const xs = intents.slice(0, 3), rs = await Promise.all(xs.map(x => orch(w, '/wake', { reason: 'discord-' + x.kind, eid: x.id, eventId: x.id, at: x.t })));   // in parallel: at most one 4 s timeout
   const log = (await w.s.get(w.k('wakes'))) || [];
   await w.s.put(w.k('wakes'), [...xs.map((x, i) => ({ at: Date.now(), reason: 'discord-' + x.kind, eid: x.id, ok: !!rs[i].ok, status: rs[i].status || null, why: rs[i].why || null })).reverse(), ...log].slice(0, KEEP_WAKES));
 }

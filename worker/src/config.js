@@ -92,8 +92,11 @@ export function loadConfig(env0 = {}) {
   // Discord source (V4.3.2): "discord" (default, the authorized bot) or "synthetic", a staging-only test fixture that
   // feeds scripted release messages through the real ingest -> engine -> delivery path without any Discord access.
   const sv = env.DISCORD_SOURCE == null || env.DISCORD_SOURCE === '' ? 'discord' : String(env.DISCORD_SOURCE);
-  const source = sv === 'synthetic' ? 'synthetic' : 'discord';
-  if (sv !== 'discord' && sv !== 'synthetic') errors.push(`DISCORD_SOURCE must be "discord" or "synthetic" (got "${sv}")`);
+  // "none" (Dec 2026): no Discord reading at all; releases come only from the direct store monitor (/signal), so it
+  // needs COMBINED_ALERTS="1".
+  const source = sv === 'synthetic' ? 'synthetic' : sv === 'none' ? 'none' : 'discord';
+  if (!['discord', 'synthetic', 'none'].includes(sv)) errors.push(`DISCORD_SOURCE must be "discord", "synthetic" or "none" (got "${sv}")`);
+  if (source === 'none' && env.COMBINED_ALERTS !== '1') errors.push('DISCORD_SOURCE "none" leaves no release source: it needs COMBINED_ALERTS="1" (direct store monitor)');
   if (source === 'synthetic' && !['staging', 'test'].includes(deployEnv)) errors.push('DISCORD_SOURCE "synthetic" is allowed only in staging');
   return { deployEnv, shadow, mode, requested, dispatch, memberCap, source, allowRestore: env.ALLOW_RESTORE === '1', apiOrigin, siteOrigins, candidate: ['A', 'B', 'C'].includes(cand) ? cand : 'A', errors, warnings, ok: errors.length === 0,
     ackUrl: apiOrigin ? apiOrigin + '/ack' : null, receiptUrl: apiOrigin ? apiOrigin + '/receipt' : null };

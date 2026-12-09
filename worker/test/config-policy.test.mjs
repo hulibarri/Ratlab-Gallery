@@ -50,7 +50,10 @@ await test('every [vars] table names only known settings (no secrets in the file
   const known = new Set(['EMAIL_FROM', 'COMBINED_ALERTS', 'ORCH_URL', 'OWNER_REPEAT_S', 'OWNER_REPEAT_MAX', 'DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
     'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'NTFY_ENABLED', 'NTFY_SHARE_WITH_MEMBERS', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'DISCORD_SOURCE', 'SHADOW']);
   for (const [n, v] of Object.entries(vars)) for (const k of Object.keys(v)) assert.ok(known.has(k), `${n}: unexpected var ${k}`);
-  for (const [n, v] of Object.entries(vars)) if (n !== 'staging') assert.notEqual(v.COMBINED_ALERTS, '1', `${n}: combined alerts are staging-only until approved`);
+  // Dec 2026: combined alerts in staging and production (Vincent's production readiness request), never in shadow; a
+  // production orchestrator URL is never the staging one.
+  assert.notEqual((vars.shadow || {}).COMBINED_ALERTS, '1', 'shadow never sends');
+  assert.ok(!/staging/.test((vars.production || {}).ORCH_URL || ''), 'production never wakes the staging orchestrator');
   assert.ok(!/^\s*(DISCORD_TOKEN|DISCORD_BOT_TOKEN|OWNER_PASSWORD|BACKUP_KEY|NTFY_TOPIC|SHADOW_READ_TOKEN|DISCORD_CHANNEL_ID)\s*=/m.test(toml), 'no secret assignments');
 });
 await test('R4-8 production workflow: manual only, exact commit from main, approval environment, tests before deploy', async () => {
@@ -58,8 +61,11 @@ await test('R4-8 production workflow: manual only, exact commit from main, appro
   const on = w.slice(w.indexOf('\non:'), w.indexOf('\npermissions:'));
   assert.ok(!/\bpush:|pull_request|schedule:|workflow_run/.test(on), 'no automatic trigger'); assert.match(on, /workflow_dispatch:/);
   assert.match(w, /environment: production/); assert.match(w, /"\$WANT" = "\$GITHUB_SHA"/); assert.match(w, /refs\/heads\/main/); assert.match(w, /deploy production/);
-  assert.ok(w.indexOf('node test/run-all.mjs') > 0 && w.indexOf('node test/run-all.mjs') < w.indexOf('cloudflare/wrangler-action'), 'tests run before the deploy step');
-  assert.match(w, /BUILD_COMMIT:\$\{\{ inputs\.commit \}\}/);
+  assert.ok(w.indexOf('node test/run-all.mjs') > 0 && w.indexOf('node test/run-all.mjs') < w.indexOf('wrangler@4 deploy'), 'tests run before the deploy step');
+  assert.match(w, /COMMIT: \$\{\{ inputs\.commit \}\}/); assert.match(w, /BUILD_COMMIT:"\$COMMIT"/);
+  // Dec 2026: delivery and Discord source are explicit choices; members needs the written approval; the personal-token
+  // option keeps the token already stored in the worker and never reads it from GitHub.
+  assert.match(w, /options: \[owner, members\]/); assert.match(w, /options: \[personal, followed, none\]/); assert.match(w, /members needs your written approval/);
   assert.ok(!/secrets\.DISCORD_TOKEN\b/.test(w), 'never the old repo-level DISCORD_TOKEN (the personal token)'); assert.ok(!/--env (staging|shadow)/.test(w));
 });
 await test('staging and shadow workflows: manual only, own approval environment, own secret names, never production', async () => {
