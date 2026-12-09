@@ -1,2 +1,2 @@
-monitor-exited echo check 2026-12-09T04:51:37Z
+production held-phase check: first heartbeat + one test warning 2026-12-09T07:52Z
 kinds:monitor-exited
