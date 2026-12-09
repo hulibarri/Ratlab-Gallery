@@ -115,4 +115,13 @@ await ok('a page that parses to zero products raises a health warning, not a sig
   assert.equal(res.stopReason, 'window end'); assert.equal(r.signals.length, 0);
   assert.ok(res.stats.errors.some(e => /0 products/.test(e.msg)));
 });
+await ok('prevState is found in another page\'s baseline (a known product featured on /store/ is not new)', async () => {
+  const P = '/store/gallery-putters/';
+  const ids = LIVE[P].map(a => a.match(/productTile-(\d+)/)[1]);
+  const baseline = { '/store/apparel/': { [ids[0]]: 'sold-out' }, [P]: Object.fromEntries(ids.slice(1).map(i => [i, 'sold-out'])) };
+  const r = rig({ baseline, scripts: { [P]: () => ({ status: 200, html: page([toAvailable(LIVE[P][0]), ...LIVE[P].slice(1)]) }) } });
+  await r.run();
+  const s = r.signals.find(x => x.productIds.includes(ids[0]));
+  assert.ok(s); assert.equal(s.products[0].prevState, 'sold-out');
+});
 console.log(`\n${n} runner tests passed`);

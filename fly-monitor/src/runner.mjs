@@ -90,9 +90,12 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
     ev.nextAt = now() + RETRY_MS[Math.min(ev.attempts - 1, RETRY_MS.length - 1)];
   };
   const flush = async () => { for (const ev of [...outbox.values()]) if (now() >= ev.nextAt) await deliver(ev); };
+  // Last stored state of a product: this page's baseline first, else any page's (a product moving to /store/ is still known).
+  const knownState = (p, id) => { const k = String(id); if (baseline[p]?.[k] != null) return baseline[p][k];
+    for (const q of PAGES) if (baseline[q]?.[k] != null) return baseline[q][k]; return null; };
   const send = async (p, level, ids, first, states = {}, extra = null) => {
     stats.signals++; if (level === 'discovered' && !extra) stats.discovered += ids.length;
-    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => ({ ...product(id, states[id]), prevState: baseline[p]?.[String(id)] ?? baseline[p]?.[id] ?? null })),   // prevState: last stored state, so Drop Watch can verify a transition
+    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => ({ ...product(id, states[id]), prevState: knownState(p, id) })),   // prevState: last stored state, so Drop Watch can verify a transition
       path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId }, ...(extra?.test ? { test: true } : {}) };
     body.eventId = eventId(body);
     const keys = body.productIds.map(id => `${p}|${id}`); for (const k of keys) held.set(k, (held.get(k) ?? 0) + 1);
