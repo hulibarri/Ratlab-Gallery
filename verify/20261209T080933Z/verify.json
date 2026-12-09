@@ -1,0 +1,67 @@
+{
+ "at": "2026-12-09T08:09:33.080Z",
+ "checks": {
+  "startsWithSendingOn": false,
+  "killOnTakesEffect": false,
+  "unscopedTestRefusedWhileKilled": true,
+  "scopedOwnerTestPassesKill": true,
+  "killOffRestores": false,
+  "ownerTestAfterRestore": false,
+  "deliveryModeOwner": true,
+  "membersNotReceivingInOwnerMode": true,
+  "noNtfyAnywhere": true,
+  "pendingTestsCleared": true
+ },
+ "pass": false,
+ "accepted": {
+  "scopedOwnerTest": 2,
+  "ownerTest": null
+ },
+ "cleared": 0,
+ "config": {
+  "deliveryMode": "owner",
+  "dispatch": "off",
+  "commit": "00155c37311194839ae8174fa35b958aacf557e3"
+ },
+ "verdict": "amber",
+ "reasons": [
+  "test-only mode (DISPATCH_ENABLED=0): only owner tests send"
+ ],
+ "warnings": [
+  "Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.",
+  "Browser monitor: no heartbeat for 8 min while it should be running. Discord is still covering.",
+  "Owner email is not ready: save your email address in Drop monitors. Push alerts still work.",
+  "Owner email failed: NOT_CONFIGURED: no owner email address saved yet (1 waiting to retry).",
+  "Kill switch is ON: alerts are queued and expire without being sent.",
+  "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+ ],
+ "devices": {
+  "total": 2,
+  "owner": 2,
+  "members": 0,
+  "membersRegistered": 0,
+  "memberDevicesEligible": 0,
+  "memberCap": 100,
+  "modeInForce": "owner",
+  "legacyNeedsReenable": 0,
+  "invalidEndpoint": 0
+ },
+ "deliveryInForce": "owner",
+ "members": {
+  "approved": 4,
+  "vault": 1,
+  "devicesReceiving": 0
+ },
+ "monitor": {
+  "connected": true,
+  "heartbeatAgeS": 484,
+  "state": "starting",
+  "costMonthUsd": 0.176,
+  "capUsd": 4.5
+ },
+ "liveness": {
+  "pollAgeS": 22,
+  "lastPollError": null,
+  "lastDispatchError": null
+ }
+}
