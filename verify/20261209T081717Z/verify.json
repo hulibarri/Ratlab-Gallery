@@ -1,0 +1,63 @@
+{
+ "at": "2026-12-09T08:17:17.196Z",
+ "checks": {
+  "startsWithSendingOn": true,
+  "killOnTakesEffect": true,
+  "unscopedTestRefusedWhileKilled": true,
+  "scopedOwnerTestPassesKill": true,
+  "killOffRestores": true,
+  "ownerTestAfterRestore": true,
+  "deliveryModeOwner": true,
+  "membersNotReceivingInOwnerMode": true,
+  "noNtfyAnywhere": true,
+  "pendingTestsCleared": true
+ },
+ "pass": true,
+ "accepted": {
+  "scopedOwnerTest": 2,
+  "ownerTest": 2
+ },
+ "cleared": 0,
+ "config": {
+  "deliveryMode": "owner",
+  "dispatch": "on",
+  "commit": "b431a6f587d4515b363e5fca0b5da3a967536bdf"
+ },
+ "verdict": "amber",
+ "reasons": [],
+ "warnings": [
+  "Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.",
+  "Owner email is not ready: save your email address in Drop monitors. Push alerts still work.",
+  "Owner email failed: NOT_CONFIGURED: no owner email address saved yet (1 waiting to retry).",
+  "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+ ],
+ "devices": {
+  "total": 2,
+  "owner": 2,
+  "members": 0,
+  "membersRegistered": 0,
+  "memberDevicesEligible": 0,
+  "memberCap": 100,
+  "modeInForce": "owner",
+  "legacyNeedsReenable": 0,
+  "invalidEndpoint": 0
+ },
+ "deliveryInForce": "owner",
+ "members": {
+  "approved": 4,
+  "vault": 1,
+  "devicesReceiving": 0
+ },
+ "monitor": {
+  "connected": true,
+  "heartbeatAgeS": 108,
+  "state": "idle",
+  "costMonthUsd": 0.176,
+  "capUsd": 4.5
+ },
+ "liveness": {
+  "pollAgeS": 32,
+  "lastPollError": null,
+  "lastDispatchError": null
+ }
+}
