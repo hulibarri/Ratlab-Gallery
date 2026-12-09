@@ -246,7 +246,15 @@ export class Watcher {
         await this.tx(t => t.put(this.k('kill'), { on: !!b.on, at: Date.now(), by: 'owner' }));
         return json({ ok: true, kill: await this.killState() });
       }
-      if (p === '/admin/users') { const users = (await this.s.get('users')) || {}; return json({ users: Object.values(users).map(u => ({ name: u.name, email: u.email || '', status: u.status, vault: hasVault(u), created: u.created, approved: u.approved || null, last: u.last || null })) }); }
+      if (p === '/admin/users') {
+        const [users, subs] = await Promise.all([this.s.get('users'), this.s.get('subs')]), all = subs || [], live = this.modeNow(all, users || {});
+        // Owner dashboard (Dec 2026 onboarding): each account's registered devices and its own onboarding answer. Device
+        // names and dates only, never endpoints or keys.
+        return json({ deliveryInForce: live, users: Object.entries(users || {}).map(([key, u]) => { const mine = all.filter(x => x.user === key);
+          return { name: u.name, email: u.email || '', status: u.status, vault: hasVault(u), created: u.created, approved: u.approved || null, last: u.last || null,
+            devices: mine.map(x => ({ name: x.name, added: x.added || null, valid: validEndpoint(x.endpoint), receives: this.allowed(x, users || {}, 'members', undefined, live) })),
+            onboarding: u.onboard || null, reports: (u.deviceReports || []).map(r => ({ ...r, id: r.id.slice(0, 4) + '…' })) }; }) });
+      }
       const ab = await req.json().catch(() => ({})), key = String(ab.name || '').toLowerCase(), vault = ab.vault;
       if (p === '/admin/approve' && req.method === 'POST') return json(await this.tx(async t => { const users = (await t.get('users')) || {}, u = users[key]; if (!u) return { error: 'no such account' }; u.status = 'approved'; u.approved = Date.now(); u.vault = !!vault; await t.put('users', users); return { ok: true }; }));
       if (p === '/admin/vault' && req.method === 'POST') {
@@ -277,7 +285,12 @@ export class Watcher {
       return json({ status: st || { state: 'starting' }, version: VERSION, serverNow: Date.now(),
         alerts: (alerts || []).map(a => ({ id: a.id, rule: a.rule, level: a.level, title: a.title, reason: a.reason || '', channel: a.channel || '', at: a.at, link: a.link })),
         devices: mine.length, endpoints: mine.map(x => x.endpoint.slice(-24)),
+        onboarding: await (async () => { const u = ((await this.s.get('users')) || {})[sess.u]; return u && u.onboard ? { state: u.onboard.state || null, confirmedAt: u.onboard.confirmedAt || null } : null; })(),
         migration: { schema: schema ? schema.v : null, reenable: mine.length === 0 },
+        // Onboarding (Dec 2026): whether genuine alerts can reach this account right now, so the app never says "you're
+        // set" while member delivery is off or held, or the kill switch is on.
+        delivery: await (async () => { const users = (await this.s.get('users')) || {}, mode = this.modeNow(subs || [], users), kill = await this.killState();
+          return { mode, live: !kill.on && (sess.owner ? mode !== 'off' : mode === 'members'), stopped: !!kill.on }; })(),
         ntfy: showNtfy && this.ntfyEnabled() ? this.env.NTFY_TOPIC || '' : '', rules: Object.values(LEVELS).map(l => l.title) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
@@ -307,6 +320,46 @@ export class Watcher {
         const subs = ((await t.get('subs')) || []).filter(x => !(x.endpoint === endpoint && (x.user === sess.u || !x.user || sess.owner)));
         await t.put('subs', subs); return { ok: true, devices: subs.filter(x => x.user === sess.u).length };
       }));
+    }
+    // Onboarding answer for this account (done | skipped), shown to the owner. Never changes Vault or subscriptions.
+    if (p === '/onboarding' && req.method === 'POST') {
+      const { state } = await req.json().catch(() => ({}));
+      if (!['done', 'skipped', 'opted-out', 'confirmed'].includes(state)) return json({ error: 'state: done | skipped | opted-out | confirmed' }, 400);
+      return json(await this.tx(async t => { const users = (await t.get('users')) || {}; if (!users[sess.u]) return { ok: false };
+        const prev = users[sess.u].onboard || {};
+        // "confirmed" = the member said the test alert arrived on the device: kept separately from server registration.
+        users[sess.u].onboard = state === 'confirmed' ? { ...prev, confirmedAt: Date.now() } : { ...prev, state, at: Date.now() };
+        await t.put('users', users); return { ok: true }; }));
+    }
+    // Device self-report (onboarding): what THIS browser can see about itself. A random per-install id, never the push
+    // endpoint. The owner view shows "unknown" for devices that never reported; nothing is inferred.
+    if (p === '/device-report' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      const id = String(b.id || ''); if (!/^[a-z0-9]{8,24}$/.test(id)) return json({ error: 'id' }, 400);
+      const rep = { id, at: Date.now(), platform: ['ios', 'android', 'desktop'].includes(b.platform) ? b.platform : 'other', installed: b.installed === true,
+        permission: ['granted', 'denied', 'default', 'unsupported'].includes(b.permission) ? b.permission : 'unknown', subscribed: b.subscribed === true, registered: b.registered === true,
+        inApp: b.inApp === true, os: String(b.os || '').slice(0, 12) };
+      return json(await this.tx(async t => { const users = (await t.get('users')) || {}; if (!users[sess.u]) return { ok: false };
+        const list = (users[sess.u].deviceReports || []).filter(x => x.id !== id); users[sess.u].deviceReports = [rep, ...list].slice(0, 5);
+        await t.put('users', users); return { ok: true }; }));
+    }
+    // Self-test: a member sends ONE test alert to THIS device only (never other members, never ntfy), 3 an hour. It obeys
+    // the same delivery ceiling and kill switch as real alerts, so a success means real alerts can reach this phone.
+    if (p === '/device-test' && req.method === 'POST') {
+      const { endpoint } = await req.json().catch(() => ({}));
+      const subs = (await this.s.get('subs')) || [], users = (await this.s.get('users')) || {};
+      const sub = subs.find(x => x.endpoint === endpoint && (x.user === sess.u || (sess.owner && x.owner)));
+      if (!sub) return json({ ok: false, why: 'not-registered' }, 404);
+      if ((await this.killState()).on) return json({ ok: false, why: 'stopped' }, 409);
+      if (!this.allowed(sub, users, sub.owner ? 'owner' : 'members', undefined, this.modeNow(subs, users))) return json({ ok: false, why: 'not-live' }, 409);
+      const now = Date.now(), lim = await this.tx(async t => { const m = (await t.get(this.k('selfTests'))) || {}, mine = (m[sess.u] || []).filter(x => now - x < 3600000);
+        if (mine.length >= 3) return false; m[sess.u] = [now, ...mine]; await t.put(this.k('selfTests'), m); return true; });
+      if (!lim) return json({ ok: false, why: 'rate-limited' }, 429);
+      const id = 'self:' + now + ':' + this.subKey(sub).slice(-8);
+      await this.enqueue({ id, kind: 'test', level: 'test', title: '🧪 Your RatLab test alert', body: 'This phone is set up for Vault drop alerts.', url: '/#watch',
+        audience: sub.owner ? 'owner' : 'members', only: this.subKey(sub), selfTest: true, expires: now + 60000 });
+      await this.dispatch();
+      return json({ ok: true, accepted: (await this.acceptedCount(id)) > 0 });
     }
     if (p === '/owner/check') return json({ owner: await this.isOwner(req) });
     if (p === '/test' && req.method === 'POST') {
@@ -1441,9 +1494,10 @@ export class Watcher {
     for (const s of subs) {
       if (!this.allowed(s, users, item.audience, item.killExempt, mode)) continue;
       if (item.killExempt === 'owner-test' && !s.owner) continue;
+      if (item.only && this.subKey(s) !== item.only) continue;                                 // self-test: this one device
       (validEndpoint(s.endpoint) ? ok : invalid).push({ key: this.subKey(s), sub: s });
     }
-    if (this.ntfyEnabled(mode) && item.audience === 'members' && !item.killExempt && LEVELS[item.kind]) ok.push({ key: 'ntfy', ntfy: true });
+    if (this.ntfyEnabled(mode) && item.audience === 'members' && !item.killExempt && !item.only && LEVELS[item.kind]) ok.push({ key: 'ntfy', ntfy: true });
     return { ok, invalid };
   }
   enqueue(item) {
@@ -1564,7 +1618,9 @@ export class Watcher {
         sub = subs.find(s => this.subKey(s) === j.key);
         if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt, this.modeNow(subs, users))) return null;   // identity + permission + mode + capacity at send time
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
-      } else {                                                                                // ntfy: same mode/capacity/audience gate at send time
+        if (item.only && j.key !== item.only) return null;
+      } else {
+        if (item.only) return null;                                                                                // ntfy: same mode/capacity/audience gate at send time
         const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
         if (!this.ntfyEnabled(this.modeNow(subs, users)) || item.audience !== 'members' || item.killExempt) return null;
       }

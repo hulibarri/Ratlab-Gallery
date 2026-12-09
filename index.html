@@ -971,6 +971,35 @@
     nav.tabs.rail-ready .rail-active,nav.tabs.rail-ready button,nav.tabs.rail-ready button.on,nav.tabs.rail-ready .rl-content{transition:none}
     nav.tabs button:active .rl-content{transform:none}
   }
+  /* ---------- Vault alerts onboarding (Dec 2026) ---------- */
+  .onb .sheet{max-width:460px;max-height:calc(100vh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+  .onb-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .onb-top img{width:36px;height:36px;border-radius:8px}
+  .onb-top b{font-family:Archivo,"Arial Black",sans-serif;font-weight:400;font-size:20px;line-height:1.1}
+  .onb-warn{background:var(--red-soft);border-left:4px solid var(--red);padding:12px 14px;margin:0 0 14px;font-weight:600;line-height:1.35}
+  .onb-prog{display:flex;gap:6px;margin:0 0 14px}
+  .onb-prog i{flex:1;height:4px;padding:0;border:0;background:var(--line)}
+  .onb-prog i.p-on{background:var(--red)}
+  .onb-prog i.p-ok{background:var(--green)}
+  .onb ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  .onb ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+  .onb ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .onb .glyph{display:inline-flex;vertical-align:-5px;width:22px;height:22px;margin:0 2px}
+  .onb .glyph svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .onb .shot{display:block;max-width:100%;margin-top:8px;border:1px solid var(--line-2);border-radius:10px}
+  .onb .tabs{display:flex;gap:6px;margin:0 0 10px}
+  .onb .tabs button{flex:1;min-height:44px;border:1px solid var(--line-2);font-weight:600}
+  .onb .tabs button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+  .onb .big{display:block;width:100%;min-height:52px;font-size:17px;margin-top:14px}
+  .onb .ghost{display:block;width:100%;min-height:44px;margin-top:8px;color:var(--muted);text-decoration:underline}
+  .onb .ok{background:var(--green-soft);border-left:4px solid var(--green);padding:12px 14px;font-weight:600}
+  .onb .note2{color:var(--muted);font-size:14px;line-height:1.45;margin:10px 0 0}
+  .onb details{margin-top:12px;background:var(--panel);padding:10px 12px}
+  .onb details summary{cursor:pointer;font-weight:600;min-height:28px}
+  .dw-alertwarn{margin-top:14px;background:var(--red-soft);border-left:4px solid var(--red);padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .dw-alertwarn b{display:block}
+  .acct .onbst{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .acct .onbst.good{color:var(--green)} .acct .onbst.bad{color:var(--red-ink)}
 </style>
 </head>
 <body>
@@ -2147,7 +2176,7 @@ async function dwAlertsOn(){
   }catch(e){ toast(e.message || 'Couldn’t turn on alerts'); }
 }
 async function dwAlertsOff(){
-  try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } toast('Alerts off on this phone'); dwRefresh(); }
+  try{ const sub = await dwSub(); if(sub){ await dwCall('/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } dwCall('/onboarding', { state: 'opted-out' }).catch(() => {}); toast('Alerts off on this phone'); dwRefresh(); }
   catch(e){ toast(e.message); }
 }
 async function dwTest(delayS){
@@ -2190,7 +2219,7 @@ function dwAcctsPanel(){
   const list = Array.isArray(a) ? a : [];
   const pend = list.filter(u => u.status === 'pending').sort((x,y) => x.created - y.created);
   const ok = list.filter(u => u.status === 'approved').sort((x,y) => x.name.localeCompare(y.name));
-  const row = (u, btns) => `<div class="acct"><div class="n"><b>${esc(u.name)}</b><span>${u.email ? esc(u.email) + ' · ' : ''}${u.status === 'pending' ? 'Asked ' + esc(dwAgo(u.created)) : u.last ? 'Last in ' + esc(dwAgo(u.last)) : 'Not signed in yet'}</span></div><div class="acts">${btns}</div></div>`;
+  const row = (u, btns) => `<div class="acct"><div class="n"><b>${esc(u.name)}</b><span>${u.email ? esc(u.email) + ' · ' : ''}${u.status === 'pending' ? 'Asked ' + esc(dwAgo(u.created)) : u.last ? 'Last in ' + esc(dwAgo(u.last)) : 'Not signed in yet'}</span>${u.status === 'approved' ? (o => `<span class="onbst ${o.c}">Alerts: ${esc(o.t)}</span>`)(onbOwnerStatus(u)) : ''}</div><div class="acts">${btns}</div></div>`;
   const q = n => esc(JSON.stringify(n));
   return `<details class="dw-accts" style="margin-top:10px;background:var(--panel);padding:12px 14px" ${pend.length ? 'open' : ''}>
     <summary style="cursor:pointer;font-weight:600">Accounts (Head Rat)${pend.length ? ` · <span style="color:var(--red)">${pend.length} waiting</span>` : ''}</summary>
@@ -2378,6 +2407,174 @@ function dwHealthPanel(){
     <p class="note" style="margin-top:6px">“Accepted” means Apple or Google took the alert. It can't prove the phone showed it.</p>
   </details>`;
 }
+/* ---------- Vault alerts onboarding (Dec 2026) ----------
+   Membership alone is not an alert subscription. This guides each eligible member through the setup THIS device still
+   needs (detected, never assumed), lets them send a test alert to this device only, and keeps a warning in Drop Watch
+   while alerts are not connected. Skipping is allowed with a clear warning; an intentional opt-out is respected and the
+   setup is never shown automatically again on that account. It never changes Vault access or subscribes anyone silently:
+   the system permission prompt appears only after the member taps "Activate my Vault alerts". */
+const ONB_SKIP = 'rlg_onb_skip';
+function dwPlatform(){ const u = navigator.userAgent || '';
+  if(/iPhone|iPod/.test(u) || /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios';
+  if(/Android/i.test(u)) return 'android'; return 'desktop'; }
+function dwIosVer(){ const m = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent || ''); return m ? +m[1] + (+m[2]) / 100 : null; }
+function dwSafariMajor(){ const m = /Version\/(\d+)/.exec(navigator.userAgent || ''); return m ? +m[1] : null; }
+function dwInApp(){ return /FBAN|FBAV|Instagram|Line\/|Discord|Twitter|GSA\/|Snapchat|LinkedInApp|; wv\)/.test(navigator.userAgent || ''); }
+function dwDevId(){ let id = store.get('rlg_dev_id'); if(!id || !/^[a-z0-9]{8,24}$/.test(id)){ id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4); store.set('rlg_dev_id', id); } return id; }
+async function dwOnbStatus(){
+  const sub = await dwSub().catch(() => null), f = dwFeed || {};
+  const registered = !!(sub && Array.isArray(f.endpoints) && f.endpoints.includes(sub.endpoint.slice(-24)));
+  return { platform: dwPlatform(), ios: dwIosVer(), safari: dwSafariMajor(), inApp: dwInApp(), installed: dwStandalone(), supported: dwPushOK(),
+    permission: 'Notification' in window ? Notification.permission : 'unsupported', subscribed: !!sub, registered,
+    live: !!(f.delivery && f.delivery.live), stopped: !!(f.delivery && f.delivery.stopped), onboarding: f.onboarding || null, sub };
+}
+// Pure: which setup step THIS device needs. "done" only when permission is granted AND the server has this device.
+function dwOnbStep(s){
+  if(s.registered && s.permission === 'granted') return 'done';
+  if(s.platform === 'ios'){
+    if(s.inApp) return 'inapp';
+    if(s.ios != null && s.ios < 16.4) return 'update';
+    if(!s.installed) return 'install';
+    if(!s.supported) return 'update';
+  } else if(!s.supported) return 'unsupported';
+  if(s.permission === 'denied') return 'denied';
+  return 'activate';
+}
+let onbState = null, onbTab = null, onbTest = null, onbReported = false;
+const G = {
+  share: '<span class="glyph" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span>',
+  more: '<span class="glyph" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/></svg></span>',
+  add: '<span class="glyph" aria-label="Add to Home Screen"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>',
+  dots: '<span class="glyph" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg></span>' };
+// Real screenshots are loaded from art/onboarding/ when present (captured on a real iPhone); none are drawn or faked.
+const shot = (name, alt) => `<img class="shot" src="art/onboarding/${name}.png" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
+function onbProg(step){ const order = ['install', 'activate', 'test', 'done']; const at = step === 'done' ? 3 : step === 'test' ? 2 : ['install', 'inapp', 'update'].includes(step) ? 0 : 1;
+  return `<div class="onb-prog" aria-hidden="true">${order.map((_, i) => `<i class="${i < at ? 'p-ok' : i === at ? 'p-on' : ''}"></i>`).join('')}</div>`; }
+const onbIosWarn = `<p class="onb-warn">iPhone alerts will not work until RatLab is added to your Home Screen and notifications are enabled.</p>`;
+function onbTroubleshoot(s){
+  const p = s.platform;
+  return `<details><summary>Troubleshooting</summary><ul class="note2" style="padding-left:18px;margin:8px 0 0">
+    ${p === 'ios' ? `<li><b>iOS older than 16.4</b> can’t get web alerts: Settings › General › Software Update.</li>
+    <li><b>Opened inside another app</b> (Instagram, Discord, Gmail): open this page in Safari first.</li>
+    <li><b>No Add to Home Screen</b> in the Share sheet: scroll to the bottom, tap Edit Actions… and add it.</li>
+    <li><b>Turned alerts off</b> or tapped Don’t Allow: Settings › Notifications › RatLab › Allow Notifications, then come back here.</li>
+    <li><b>Focus / Do Not Disturb</b> can hide alerts: allow RatLab in Settings › Focus.</li>
+    <li><b>Deleted the Home Screen icon</b>: alerts stop. Add it again and tap Activate.</li>` : ''}
+    ${p === 'android' ? `<li><b>Blocked</b>: tap the icon left of the address › Permissions › Notifications › Allow (or Android Settings › Apps › Chrome › Notifications).</li>
+    <li><b>Battery saver</b> can delay alerts: set Chrome (or the installed RatLab app) to Unrestricted.</li>` : ''}
+    ${p === 'desktop' ? `<li><b>Blocked</b>: click the icon left of the address › Notifications › Allow, then reload.</li>
+    <li><b>System settings</b>: allow notifications for your browser (macOS System Settings › Notifications; Windows Settings › System › Notifications).</li>
+    <li>Alerts arrive while the browser is running (it can be in the background).</li>` : ''}
+    <li><b>Test didn’t arrive</b>: check the items above, wait a minute and try once more. Still nothing? Tell the Head Rat.</li></ul></details>`;
+}
+function onbBody(s, step){
+  const head = t => `<div class="onb-top"><img src="brand/app-icon-1024.png" alt=""><b id="onbTitle">${t}</b></div>${onbProg(step)}`;
+  const skip = `<button class="ghost" onclick="onbSkip()">Skip for now</button>`;
+  if(step === 'done') return head('Vault alerts are on') + `<p class="ok">This ${s.platform === 'desktop' ? 'computer' : 'phone'} is connected to RatLab drop alerts.</p>
+    ${s.live ? '' : `<p class="note2">${s.stopped ? 'Alerts are paused right now by the Head Rat. They resume automatically.' : 'Member alerts aren’t switched on yet. This device is ready and will get them as soon as they are.'}</p>`}
+    ${onbTest === 'sent' ? `<p class="note2"><b>Test sent.</b> Did it show up on this device? (The server can only see that it was handed to Apple/Google, not that it appeared.)</p>
+      <button class="btn red big" onclick="onbConfirm(true)">Yes, I got it</button><button class="btn big" onclick="onbConfirm(false)">No, nothing arrived</button>`
+    : onbTest === 'confirmed' ? `<p class="ok" style="margin-top:10px">Test received. You’re all set.</p>`
+    : onbTest === 'missing' ? `<p class="note2">Sorry about that. Work through the troubleshooting below, then send another test.</p>`
+    : ''}
+    ${onbTest !== 'confirmed' && onbTest !== 'sent' ? `<button class="btn big" onclick="onbSendTest()">Send a test alert to this device</button>` : ''}
+    ${onbTest && /^why:/.test(onbTest) ? `<p class="note2">${esc(onbTest.slice(4))}</p>` : ''}
+    ${onbTroubleshoot(s)}<button class="btn big" onclick="onbClose()">Done</button>`;
+  if(step === 'inapp') return head('Open RatLab in Safari') + onbIosWarn + `<p>You’re viewing RatLab inside another app. Alerts can only be set up from Safari.</p>
+    <ol class="steps"><li><div>Tap ${G.more} or the share/menu button in this app.</div></li><li><div>Choose <b>Open in Safari</b> (or Open in Browser).</div></li><li><div>Sign in there and this setup continues.</div></li></ol>${onbTroubleshoot(s)}${skip}`;
+  if(step === 'update') return head('Update your iPhone first') + onbIosWarn + `<p>RatLab alerts need iOS 16.4 or later${s.ios ? ` (this iPhone reports iOS ${String(s.ios.toFixed(2)).replace(/\.?0+$/, '')})` : ''}.</p>
+    <ol class="steps"><li><div>Settings › General › Software Update.</div></li><li><div>Install the update, then come back to RatLab in Safari.</div></li></ol>${onbTroubleshoot(s)}${skip}`;
+  if(step === 'unsupported') return head('This browser can’t get alerts') + `<p>${s.platform === 'android' ? 'Open RatLab in <b>Chrome</b> (or Edge, Samsung Internet, Firefox) to turn on alerts.' : 'Use a current Chrome, Edge, Firefox or Safari to turn on alerts on this computer.'}</p>${onbTroubleshoot(s)}${skip}`;
+  if(step === 'install'){
+    const tab = onbTab || (s.safari && s.safari >= 26 ? 'ios26' : 'ios18');
+    const ios26 = `<ol class="steps">
+      <li><div>You’re in <b>Safari</b> on gallery.ratlabgolf.com. Good.${shot('ios26-1-safari', 'Safari with RatLab open')}</div></li>
+      <li><div>Tap ${G.more} next to the address bar, then tap ${G.share} <b>Share</b>. (If you see ${G.share} directly, tap it.)${shot('ios26-2-share', 'Share in the More menu')}</div></li>
+      <li><div>Scroll down and tap ${G.add} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions…</b> and add it.${shot('ios26-3-add', 'Add to Home Screen')}</div></li>
+      <li><div>Leave <b>Open as Web App</b> on, then tap <b>Add</b>.${shot('ios26-4-webapp', 'Open as Web App switch and Add')}</div></li>
+      <li><div>Go to your Home Screen and open <b>RatLab</b> from its icon.${shot('ios-5-icon', 'RatLab icon on the Home Screen')}</div></li>
+      <li><div>Tap <b>Activate my Vault alerts</b>, then <b>Allow</b>.${shot('ios-6-allow', 'Allow notifications prompt')}</div></li></ol>`;
+    const ios18 = `<ol class="steps">
+      <li><div>You’re in <b>Safari</b> on gallery.ratlabgolf.com. Good.${shot('ios18-1-safari', 'Safari with RatLab open')}</div></li>
+      <li><div>Tap ${G.share} <b>Share</b> in the toolbar.${shot('ios18-2-share', 'Share button')}</div></li>
+      <li><div>Scroll down and tap ${G.add} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions…</b> and add it.${shot('ios18-3-add', 'Add to Home Screen')}</div></li>
+      <li><div>Tap <b>Add</b> (top right).${shot('ios18-4-add', 'Add')}</div></li>
+      <li><div>Go to your Home Screen and open <b>RatLab</b> from its icon.${shot('ios-5-icon', 'RatLab icon on the Home Screen')}</div></li>
+      <li><div>Tap <b>Activate my Vault alerts</b>, then <b>Allow</b>.${shot('ios-6-allow', 'Allow notifications prompt')}</div></li></ol>`;
+    return head('Turn on Vault drop alerts') + onbIosWarn + `<p>Drop alerts are included with your Vault access. Set up this iPhone once (about a minute).</p>
+      <div class="tabs" role="group" aria-label="iOS version"><button aria-pressed="${tab === 'ios26'}" onclick="onbTab='ios26';onbRender()">iOS 26</button><button aria-pressed="${tab === 'ios18'}" onclick="onbTab='ios18';onbRender()">iOS 16.4 – 18</button></div>
+      ${tab === 'ios26' ? ios26 : ios18}
+      <p class="note2">Already did this? Open RatLab from your Home Screen icon. Setup continues there.</p>${onbTroubleshoot(s)}${skip}`;
+  }
+  if(step === 'denied') return head('Notifications are blocked') + (s.platform === 'ios' ? onbIosWarn : '') + `<p>This device said <b>Don’t Allow</b> for RatLab. Only you can change that:</p>
+    <ol class="steps">${s.platform === 'ios' ? `<li><div>Open <b>Settings › Notifications › RatLab</b>.</div></li><li><div>Turn on <b>Allow Notifications</b> (Lock Screen and Banners on).</div></li><li><div>Come back to RatLab and tap Activate.</div></li>`
+      : s.platform === 'android' ? `<li><div>Tap the icon left of the address › <b>Permissions › Notifications › Allow</b>.</div></li><li><div>Come back and tap Activate.</div></li>`
+      : `<li><div>Click the icon left of the address › <b>Notifications › Allow</b>.</div></li><li><div>Reload, then tap Activate.</div></li>`}</ol>
+    <button class="btn red big" onclick="onbActivate()">Activate my Vault alerts</button>${onbTroubleshoot(s)}${skip}`;
+  // activate
+  const intro = s.platform === 'ios' ? `<p class="ok">RatLab is on your Home Screen. One step left.</p>`
+    : s.platform === 'android' ? `<p>Tap the button and choose <b>Allow</b>. Tip: menu ${G.dots} › <b>Install app</b> (or Add to Home screen) so alerts open straight into RatLab.</p>`
+    : `<p>Tap the button and choose <b>Allow</b> when your browser asks. Alerts arrive while the browser is running.</p>`;
+  return head('Turn on Vault drop alerts') + (s.platform === 'ios' ? '' : `<p class="note2" style="margin-top:0">Drop alerts are included with your Vault access.</p>`) + intro +
+    `<button class="btn red big" onclick="onbActivate()">Activate my Vault alerts</button>
+    <p class="note2">Your ${s.platform === 'desktop' ? 'browser' : 'phone'} will ask for permission. RatLab only sends drop alerts.</p>${onbTroubleshoot(s)}${skip}`;
+}
+async function onbRender(){
+  if(!onbState) return; const step = dwOnbStep(onbState);
+  $('onbSheet').innerHTML = onbSkipAsk ? `<div class="onb-top"><img src="brand/app-icon-1024.png" alt=""><b id="onbTitle">Skip alert setup?</b></div>
+    <p class="onb-warn">If you skip, this ${onbState.platform === 'desktop' ? 'computer' : 'phone'} will NOT get Vault drop alerts. You could miss a release.</p>
+    <p class="note2">You can finish setup any time from Drop Watch.</p>
+    <button class="btn red big" onclick="onbSkipNo()">Go back and set up alerts</button><button class="btn big" onclick="onbSkipYes()">Skip, I understand I won’t get alerts</button>`
+    : onbBody(onbState, step);
+  $('onbSheet').scrollTop = 0;
+}
+async function onbOpen(force){
+  onbState = await dwOnbStatus(); const step = dwOnbStep(onbState);
+  if(!onbReported){ onbReported = true; dwCall('/device-report', { id: dwDevId(), platform: onbState.platform, installed: onbState.installed, permission: onbState.permission,
+    subscribed: onbState.subscribed, registered: onbState.registered, inApp: onbState.inApp, os: onbState.ios ? String(onbState.ios) : '' }).catch(() => {}); }
+  if(!force && step === 'done') return;
+  onbRender(); $('onbModal').classList.add('show');
+}
+function onbClose(){ $('onbModal').classList.remove('show'); renderWatch(); }
+let onbSkipAsk = false;
+function onbSkip(){ onbSkipAsk = true; onbRender(); }
+function onbSkipYes(){ onbSkipAsk = false; store.set(ONB_SKIP, String(Date.now())); dwCall('/onboarding', { state: 'skipped' }).catch(() => {}); onbClose(); }
+function onbSkipNo(){ onbSkipAsk = false; onbRender(); }
+async function onbActivate(){ await dwAlertsOn(); try{ dwFeed = await dwCall('/feed'); }catch(e){} onbState = await dwOnbStatus(); if(dwOnbStep(onbState) === 'done'){ try{ localStorage.removeItem(ONB_SKIP); }catch(e){} dwCall('/onboarding', { state: 'done' }).catch(() => {}); } onbRender(); }
+async function onbSendTest(){
+  try{
+    const sub = await dwSub(); if(!sub){ onbTest = 'why:This device isn’t registered yet. Tap Activate first.'; return onbRender(); }
+    const r = await fetch(DROP_API + '/device-test', { method: 'POST', cache: 'no-store', headers: Object.assign(dwAuth(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ endpoint: sub.endpoint }) });
+    const j = await r.json().catch(() => ({}));
+    onbTest = j.ok ? 'sent' : 'why:' + ({ 'not-live': 'Your device is registered, but member alerts aren’t switched on yet, so a test can’t be sent. You’ll get alerts automatically once they are.',
+      stopped: 'Alerts are paused right now by the Head Rat, so tests are paused too.', 'rate-limited': 'That’s 3 tests this hour. Try again later.',
+      'not-registered': 'The server doesn’t have this device. Tap Activate again.' }[j.why] || ('Test failed (' + r.status + ').'));
+  }catch(e){ onbTest = 'why:Couldn’t reach RatLab. Check your connection.'; }
+  onbRender();
+}
+function onbConfirm(yes){ onbTest = yes ? 'confirmed' : 'missing'; if(yes) dwCall('/onboarding', { state: 'confirmed' }).catch(() => {}); onbRender(); }
+// Called after each Drop Watch render: open the setup once per visit when this device isn't connected, unless the member
+// skipped on this device or opted out on purpose.
+let onbAutoDone = false;
+async function onbMaybeAuto(){
+  if(onbAutoDone || !vault || !vault.access || !dwFeed) return; onbAutoDone = true;
+  const s = await dwOnbStatus(); if(dwOnbStep(s) === 'done') return;
+  if(store.get(ONB_SKIP) || (s.onboarding && s.onboarding.state === 'opted-out')) return;
+  onbOpen();
+}
+// Owner view: status per member from server registration, the member's own answers and device self-reports.
+function onbOwnerStatus(u){
+  if(!u.vault) return { t: 'No Vault access', c: '' };
+  const devs = u.devices || [], recv = devs.filter(d => d.receives).length, reps = u.reports || [], ob = u.onboarding || {};
+  const conf = ob.confirmedAt ? ' · test confirmed ' + dwAgo(ob.confirmedAt) : '';
+  if(ob.state === 'opted-out' && !devs.length) return { t: 'Opted out', c: '' };
+  if(recv) return { t: `Connected · ${recv} device${recv > 1 ? 's' : ''}${conf}`, c: 'good' };
+  if(devs.length) return { t: 'Registered, not receiving now (member alerts off or paused)' + conf, c: '' };
+  if(reps.some(r => r.permission === 'denied')) return { t: 'Notifications blocked on their device', c: 'bad' };
+  if(ob.state === 'skipped') return { t: 'Skipped setup', c: 'bad' };
+  if(reps.length) return { t: 'Setup incomplete' + (reps[0].platform === 'ios' && !reps[0].installed ? ' (not on Home Screen yet)' : ''), c: 'bad' };
+  return { t: 'Unknown (no device has reported)', c: '' };
+}
 async function renderWatch(){
   if(!vault) return;
   if(!vault.access){
@@ -2403,11 +2600,11 @@ async function renderWatch(){
     <div class="vstat">${down ? '<img src="art/icons/warning.svg" alt="" width="44" height="44">' : ''}<div style="min-width:0"><div class="dw-stat"><span class="dw-dot ${ok ? 'ok' : (dwErr || (f && st.state !== 'starting')) ? 'bad' : ''}"></span><span>${statusLine}</span></div>
       <small>Signed in as <b style="color:var(--text);font-weight:600">${esc(vault.user)}</b>${vault.owner ? ' · Head Rat' : ''}</small></div></div>
     <div class="dw-row">
-      ${sub && !reenable ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="dwAlertsOn()">${reenable ? 'Re-enable alerts' : 'Turn on alerts'}</button>`}
+      ${sub && !reenable ? `<button class="btn" onclick="dwAlertsOff()">Alerts on ✓</button>` : `<button class="btn red" onclick="${reenable ? 'dwAlertsOn()' : 'onbOpen(true)'}">${reenable ? 'Re-enable alerts' : 'Turn on alerts'}</button>`}
       ${store.get('rlg_owner') ? `<button class="btn" onclick="dwTest()">Send test</button><button class="btn" onclick="dwTest(30)">Test in 30 s</button>` : ''}
     </div>
     ${reenable ? `<div class="tip" style="margin-top:12px"><b>Re-enable alerts on this phone</b>Drop alerts were upgraded, or this phone was set up under a different account. Until you tap Re-enable alerts, this phone won't get alerts for ${esc(vault.user)}.</div>` : ''}
-    ${!dwStandalone() && !sub ? `<details class="err" style="margin-top:18px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">Get alerts on your iPhone</summary><p style="margin:8px 0 0">Tap Share → Add to Home Screen, then open RatLab from the Home Screen and come back here.</p></details>` : ''}
+    ${f && !(bound && 'Notification' in window && Notification.permission === 'granted') ? `<div class="dw-alertwarn" role="status"><div><b>Alerts aren’t connected on this ${dwPlatform() === 'desktop' ? 'computer' : 'phone'}</b>You won’t get Vault drop alerts here until setup is finished.</div><button class="btn red" onclick="onbOpen(true)">Set up alerts</button></div>` : ''}
     ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:10px;background:var(--panel);padding:12px 14px">
       <summary style="cursor:pointer;font-weight:600">Get alerts with ntfy</summary>
       <p class="note" style="margin-top:10px">For anyone with Vault access. Works on iPhone and Android, even without adding this site to the Home Screen.</p>
@@ -2427,7 +2624,7 @@ async function renderWatch(){
     ${dwHistPanel()}
     <div class="note dw-types"><span><img src="art/icons/activity.svg" alt=""></span><b>Drop incoming</b><span>60% chance of a drop</span><span><img src="art/icons/spark.svg" alt=""></span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
     ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Head Rat: your alerts repeat every 10 seconds until you tap one, and stop when the alert expires (3 minutes for LIVE).</p>` : ''}
-`;
+`;  if(f) onbMaybeAuto();
 }
 
 /* ---------- Gallery home: in the Gallery now, upcoming, latest drops ---------- */
@@ -2978,5 +3175,6 @@ document.querySelectorAll('.portal[data-portal]').forEach(async p => {
 decorate(); tagReveals(document); navInk(true);
 { const ready = () => document.querySelector('nav.tabs').classList.add('rail-ready'); requestAnimationFrame(() => requestAnimationFrame(ready)); setTimeout(ready, 800); }
 </script>
+<div class="modal onb" id="onbModal" role="dialog" aria-modal="true" aria-labelledby="onbTitle"><div class="sheet" id="onbSheet"></div></div>
 </body>
 </html>
