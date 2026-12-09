@@ -1,10 +1,12 @@
-# RatLab: direct Scotty Cameron inventory monitoring (rounds 1 to 4)
+# RatLab: direct Scotty Cameron inventory monitoring (rounds 1 to 5)
 
-Prepared Dec 8, 2026 for independent review. Nothing was purchased or deployed, and no customer notifications were enabled. No proxy was used. Paths in every document are relative to this ZIP's root.
+Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (Fly monitor + Cloudflare orchestrator + Drop Watch staging). Unattended scheduling is **paused** (`sc-orchestrator/SCHEDULE.txt` = disabled since Dec 9 01:06 UTC; machine verified stopped). No customer notifications, no production change, no proxy, nothing purchased beyond Fly's free plan. Paths are relative to this ZIP's root.
+
+**Start with `round5/README.md`**: GPT round 4 fixes (7/7 regressions pass), live evidence, actual hosting usage, combined readiness for Dec 15.
 
 ## Where things stand
 
-0. **Round 4 (start here: `round4/README.md`):**
+0. **Round 4 (`round4/README.md`; superseded where round 5 differs):**
    * The monitor runs on Fly.io (app `ratlab-sc-monitor`).
    * A Cloudflare orchestrator starts and stops it: Mon to Fri 6:00 AM to 3:00 PM PT, plus 2-hourly discovery sweeps and Discord wake-ups.
    * The monthly cap is $4.50, inside Fly's $5 free plan.
@@ -37,20 +39,22 @@ Prepared Dec 8, 2026 for independent review. Nothing was purchased or deployed, 
     node round3/schedule/cost.mjs      # monthly hours and cost per schedule and host
     node fly-monitor/test/runner.test.mjs     # monitor sessions, sweeps, discovery (13)
     node sc-orchestrator/test/core.test.mjs   # orchestrator (25; takes about 2 minutes)
+    node sc-orchestrator/test/safety.test.mjs # round 5: cap, reserve, breaker, verified stop, warnings (21)
+    node sc-orchestrator/test/index.test.mjs  # round 5: serialization, nonces, v2 signatures, limits (9)
+    node fly-monitor/test/monitor-lifetime.test.mjs   # round 5: durable delivery, session lifetime (12)
+    ROOT=$PWD node sc-orchestrator/test/gpt-round4.mjs  # GPT round 4 regressions (7)
 
 ## Layout
 
 * `round1/`: first investigation, raw logs of every run (`round1/02-test-results/run1` to `run8`), probe harness, workflows.
 * `round2/`: proxy and hosting evaluation, diagnosis, home and cloud browser tests, detector and merger, calibration and soak.
 * `round3/`: release history and windows, hosting billing, automation design, comparison and recommendation.
+* `round5/`: GPT round 4 fixes, live evidence, usage, readiness; `round5/results/` test outputs.
 * `round4/`: deployment readiness (Fly monitor, orchestrator, discovery, live results, limits, tests, remaining issues).
 * `fly-monitor/`, `sc-orchestrator/`, `workflows/`: deployed code and the GitHub workflows that deploy and test it.
 
 ## Still needs Vincent's approval
 
-Nothing below has been done:
-* Opening a Fly.io account.
-* One load from a Fly Machine.
-* Deploying the monitor image or the orchestrator.
-* An owner-only trial.
-* Wiring into Drop Watch.
+* Creating the two independent staging key secrets (then a joint redeploy with Drop Watch staging).
+* Re-enabling the schedule after the simulated iPhone warning run passes.
+* Anything for customers or production (not requested).

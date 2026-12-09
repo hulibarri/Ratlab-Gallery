@@ -1,0 +1,15 @@
+ok quiet session: no signals, beats every minute, ends at the window end
+ok new accessory with Add To Cart mid-session -> discovered, then available, with product details and state
+ok stored baseline: a drop already live when the machine starts is caught (atStart)
+ok denial (403 Access Denied) stops at once: no more requests, blocked beat
+ok challenge page with 200 also stops
+ok 429 rate limit counts as a denial and stops
+ok bare 503 at drop time is transient: keeps polling, then catches the drop
+ok orchestrator can stop the session (kill or manual stop)
+ok sold out after available -> unavailable signal (closes the release)
+ok beats carry the catalog snapshot for the next session baseline
+ok unexpected product on the /store/ landing page in a "coming soon" state -> discovered (not available)
+ok sweep (outside the window): each of the 4 pages read once against the stored baseline, then ends
+ok a page that parses to zero products raises a health warning, not a signal or a stop
+
+13 runner tests passed

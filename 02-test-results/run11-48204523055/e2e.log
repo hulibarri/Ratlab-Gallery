@@ -1,0 +1,287 @@
+﻿2026-12-09T01:24:12.6453035Z Current runner version: '2.338.2'
+2026-12-09T01:24:12.6478675Z ##[group]Runner Image Provisioner
+2026-12-09T01:24:12.6479671Z Hosted Compute Agent
+2026-12-09T01:24:12.6480342Z Version: 20261111.635
+2026-12-09T01:24:12.6481025Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T01:24:12.6481840Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T01:24:12.6482622Z Worker ID: {341dec73-cac0-4ef3-a9b3-715b9c0ad94e}
+2026-12-09T01:24:12.6483349Z Region: eastus
+2026-12-09T01:24:12.6483934Z Cloud: Azure
+2026-12-09T01:24:12.6484878Z ##[endgroup]
+2026-12-09T01:24:12.6486451Z ##[group]Operating System
+2026-12-09T01:24:12.6487219Z Ubuntu
+2026-12-09T01:24:12.6487745Z 26.04.1
+2026-12-09T01:24:12.6488682Z LTS
+2026-12-09T01:24:12.6489324Z ##[endgroup]
+2026-12-09T01:24:12.6489883Z ##[group]Runner Image
+2026-12-09T01:24:12.6490597Z Image: ubuntu-26.04
+2026-12-09T01:24:12.6491198Z Version: 20261129.15.1
+2026-12-09T01:24:12.6492576Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-09T01:24:12.6494614Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-09T01:24:12.6495673Z ##[endgroup]
+2026-12-09T01:24:12.6496846Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T01:24:12.6499052Z Contents: read
+2026-12-09T01:24:12.6499675Z Metadata: read
+2026-12-09T01:24:12.6500359Z ##[endgroup]
+2026-12-09T01:24:12.6502420Z Secret source: Actions
+2026-12-09T01:24:12.6503520Z Cache mode: write
+2026-12-09T01:24:12.6504937Z Prepare workflow directory
+2026-12-09T01:24:12.7016023Z Prepare all required actions
+2026-12-09T01:24:12.7086251Z Getting action download info
+2026-12-09T01:24:12.8744954Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-09T01:24:13.0410017Z Complete job name: e2e
+2026-12-09T01:24:13.1390023Z ##[group]Run actions/checkout@v4
+2026-12-09T01:24:13.1390945Z with:
+2026-12-09T01:24:13.1391434Z   repository: hulibarri/Ratlab-Gallery
+2026-12-09T01:24:13.1395862Z   token: ***
+2026-12-09T01:24:13.1396357Z   ssh-strict: true
+2026-12-09T01:24:13.1396812Z   ssh-user: git
+2026-12-09T01:24:13.1397275Z   persist-credentials: true
+2026-12-09T01:24:13.1397786Z   clean: true
+2026-12-09T01:24:13.1398244Z   sparse-checkout-cone-mode: true
+2026-12-09T01:24:13.1398783Z   fetch-depth: 1
+2026-12-09T01:24:13.1399240Z   fetch-tags: false
+2026-12-09T01:24:13.1399700Z   show-progress: true
+2026-12-09T01:24:13.1400161Z   lfs: false
+2026-12-09T01:24:13.1400591Z   submodules: false
+2026-12-09T01:24:13.1401059Z   set-safe-directory: true
+2026-12-09T01:24:13.1401580Z   allow-unsafe-pr-checkout: false
+2026-12-09T01:24:13.1402363Z env:
+2026-12-09T01:24:13.1403079Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:24:13.1408791Z   FLY_API_TOKEN: ***
+2026-12-09T01:24:13.1409662Z   STAGING_ORCH_KEY: 
+2026-12-09T01:24:13.1410377Z   BY: e2e
+2026-12-09T01:24:13.1410814Z ##[endgroup]
+2026-12-09T01:24:13.3954669Z Syncing repository: hulibarri/Ratlab-Gallery
+2026-12-09T01:24:13.3957761Z ##[group]Getting Git version info
+2026-12-09T01:24:13.3958869Z Working directory is '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T01:24:13.3960595Z [command]/usr/bin/git version
+2026-12-09T01:24:13.3999492Z git version 2.56.1
+2026-12-09T01:24:13.4026348Z ##[endgroup]
+2026-12-09T01:24:13.4041828Z Temporarily overriding HOME='/home/runner/work/_temp/acc39d0d-59ee-4fbb-b3b8-c9ba35e1aa0c' before making global git config changes
+2026-12-09T01:24:13.4047350Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T01:24:13.4050208Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T01:24:13.4110803Z Deleting the contents of '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T01:24:13.4116573Z ##[group]Initializing the repository
+2026-12-09T01:24:13.4121895Z [command]/usr/bin/git init /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T01:24:13.4226745Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T01:24:13.4229265Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T01:24:13.4231497Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T01:24:13.4233307Z hint: call:
+2026-12-09T01:24:13.4234473Z hint:
+2026-12-09T01:24:13.4235702Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T01:24:13.4237405Z hint:
+2026-12-09T01:24:13.4239025Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T01:24:13.4242020Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T01:24:13.4244478Z hint:
+2026-12-09T01:24:13.4245317Z hint: 	git branch -m <name>
+2026-12-09T01:24:13.4246297Z hint:
+2026-12-09T01:24:13.4248293Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T01:24:13.4250800Z Initialized empty Git repository in /home/runner/work/Ratlab-Gallery/Ratlab-Gallery/.git/
+2026-12-09T01:24:13.4254605Z [command]/usr/bin/git remote add origin https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T01:24:13.4314989Z ##[endgroup]
+2026-12-09T01:24:13.4317697Z ##[group]Disabling automatic garbage collection
+2026-12-09T01:24:13.4320202Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T01:24:13.4356723Z ##[endgroup]
+2026-12-09T01:24:13.4358478Z ##[group]Setting up auth
+2026-12-09T01:24:13.4377095Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T01:24:13.4416630Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T01:24:13.4889526Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T01:24:13.4930248Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T01:24:13.5213641Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T01:24:13.5253126Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T01:24:13.5525069Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T01:24:13.5566561Z ##[endgroup]
+2026-12-09T01:24:13.5568680Z ##[group]Fetching the repository
+2026-12-09T01:24:13.5580022Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9230a48330e844a831f7903b854c52c868ba7e9a:refs/remotes/origin/sc-monitor-tests
+2026-12-09T01:24:13.8040567Z From https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T01:24:13.8043317Z  * [new ref]         9230a48330e844a831f7903b854c52c868ba7e9a -> origin/sc-monitor-tests
+2026-12-09T01:24:13.8048589Z ##[endgroup]
+2026-12-09T01:24:13.8050845Z ##[group]Determining the checkout info
+2026-12-09T01:24:13.8053415Z ##[endgroup]
+2026-12-09T01:24:13.8059298Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T01:24:13.8116027Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T01:24:13.8150324Z ##[group]Checking out the ref
+2026-12-09T01:24:13.8154051Z [command]/usr/bin/git checkout --progress --force -B sc-monitor-tests refs/remotes/origin/sc-monitor-tests
+2026-12-09T01:24:13.8282386Z Switched to a new branch 'sc-monitor-tests'
+2026-12-09T01:24:13.8289132Z branch 'sc-monitor-tests' set up to track 'origin/sc-monitor-tests'.
+2026-12-09T01:24:13.8296948Z ##[endgroup]
+2026-12-09T01:24:13.8340803Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T01:24:13.8365362Z 9230a48330e844a831f7903b854c52c868ba7e9a
+2026-12-09T01:24:13.8628862Z ##[group]Run if [ -n "$STAGING_ORCH_KEY" ]; then OK="$STAGING_ORCH_KEY"; else OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}'); fi
+2026-12-09T01:24:13.8635315Z [36;1mif [ -n "$STAGING_ORCH_KEY" ]; then OK="$STAGING_ORCH_KEY"; else OK=$(printf '%s' "ratlab/staging/orch-key/v1" | openssl dgst -sha256 -hmac "$CLOUDFLARE_API_TOKEN" -hex | awk '{print $NF}'); fi[0m
+2026-12-09T01:24:13.8638763Z [36;1mecho "::add-mask::$OK"; echo "ORCH_KEY=$OK" >> "$GITHUB_ENV"[0m
+2026-12-09T01:24:13.8641269Z [36;1mFT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"[0m
+2026-12-09T01:24:13.8643681Z [36;1mcp sc-orchestrator/tools/orch.sh /tmp/orch.sh[0m
+2026-12-09T01:24:13.8645314Z [36;1mcat > /tmp/show.js <<'JS'[0m
+2026-12-09T01:24:13.8646729Z [36;1mconst s=JSON.parse(require('fs').readFileSync(0,'utf8'));[0m
+2026-12-09T01:24:13.8654620Z [36;1mconsole.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'exit',JSON.stringify(s.machine?.exit),'session',s.session?.reason||null,'checks',s.session?.checks,'p50',s.session?.loadMsP50,'outbox',JSON.stringify(s.session?.outbox),'pendingStop',JSON.stringify(s.pendingStop),'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'availH',s.availableHours,'resH',s.reservedHours,'errors',JSON.stringify((s.errors||[]).slice(-3).map(e=>e.msg)),'alerts',JSON.stringify(s.alerts?.slice(-3)),'hist',JSON.stringify((s.history||[]).slice(-2)));[0m
+2026-12-09T01:24:13.8661816Z [36;1mJS[0m
+2026-12-09T01:24:13.8700136Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:24:13.8701191Z env:
+2026-12-09T01:24:13.8702747Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:24:13.8715196Z   FLY_API_TOKEN: ***
+2026-12-09T01:24:13.8716184Z   STAGING_ORCH_KEY: 
+2026-12-09T01:24:13.8717106Z   BY: e2e
+2026-12-09T01:24:13.8717929Z ##[endgroup]
+2026-12-09T01:24:13.9009290Z ##[group]Run /tmp/orch.sh status | node /tmp/show.js
+2026-12-09T01:24:13.9010705Z [36;1m/tmp/orch.sh status | node /tmp/show.js[0m
+2026-12-09T01:24:13.9045127Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:24:13.9046109Z env:
+2026-12-09T01:24:13.9047485Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:24:13.9058922Z   FLY_API_TOKEN: ***
+2026-12-09T01:24:13.9059854Z   STAGING_ORCH_KEY: 
+2026-12-09T01:24:13.9060727Z   BY: e2e
+2026-12-09T01:24:13.9061991Z   ORCH_KEY: ***
+2026-12-09T01:24:13.9073140Z   FLY_TOKEN: ***
+2026-12-09T01:24:13.9074026Z ##[endgroup]
+2026-12-09T01:24:14.0786401Z 01:24:14 disabled machine stopped exit null session null checks undefined p50 undefined outbox undefined pendingStop null runtimeMin 4 cost 0.301 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771353961","reason":"sweep","discovered":0,"startedAt":1796771353961,"endedAt":1796771425087,"stopReason":"sweep done","checks":4},{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11}]
+2026-12-09T01:24:14.0906311Z ##[group]Run U=https://sc-orch-staging.ratlabgolf.com; TS=$(date +%s%3N); B='{"action":"enable","nonce":"x1234567"}'
+2026-12-09T01:24:14.0909013Z [36;1mU=https://sc-orch-staging.ratlabgolf.com; TS=$(date +%s%3N); B='{"action":"enable","nonce":"x1234567"}'[0m
+2026-12-09T01:24:14.0985809Z [36;1mV1=$(printf '%s.%s' "$TS" "$B" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')[0m
+2026-12-09T01:24:14.0988170Z [36;1mecho "unsigned: $(curl -s -o /dev/null -w '%{http_code}' -X POST --data "$B" $U/control)"[0m
+2026-12-09T01:24:14.0990537Z [36;1mWRONG=$(printf '%s' "$TS.POST./wake.$B" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')[0m
+2026-12-09T01:24:14.0993529Z [36;1mecho "path-swapped v2 signature: $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-RL-V: 2' -H "X-RL-Ts: $TS" -H "X-RL-Sig: $WRONG" --data "$B" $U/control)"[0m
+2026-12-09T01:24:14.0997126Z [36;1mNB='{"action":"status-noop"}'; NS=$(printf '%s' "$TS.POST./control.$NB" | openssl dgst -sha256 -hmac "$ORCH_KEY" -hex | awk '{print $NF}')[0m
+2026-12-09T01:24:14.1000226Z [36;1mecho "no nonce: $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-RL-V: 2' -H "X-RL-Ts: $TS" -H "X-RL-Sig: $NS" --data "$NB" $U/control)"[0m
+2026-12-09T01:24:14.1036855Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:24:14.1037830Z env:
+2026-12-09T01:24:14.1039229Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:24:14.1050285Z   FLY_API_TOKEN: ***
+2026-12-09T01:24:14.1051205Z   STAGING_ORCH_KEY: 
+2026-12-09T01:24:14.1052069Z   BY: e2e
+2026-12-09T01:24:14.1053309Z   ORCH_KEY: ***
+2026-12-09T01:24:14.1063865Z   FLY_TOKEN: ***
+2026-12-09T01:24:14.1064809Z ##[endgroup]
+2026-12-09T01:24:14.2105413Z unsigned: 401
+2026-12-09T01:24:14.2926838Z path-swapped v2 signature: 401
+2026-12-09T01:24:14.3727108Z no nonce: 400
+2026-12-09T01:24:14.3806566Z ##[group]Run /tmp/orch.sh control '{"action":"test-heartbeat"}'
+2026-12-09T01:24:14.3808275Z [36;1m/tmp/orch.sh control '{"action":"test-heartbeat"}'[0m
+2026-12-09T01:24:14.3809853Z [36;1m/tmp/orch.sh control '{"action":"test-signal"}'[0m
+2026-12-09T01:24:14.3844871Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:24:14.3845938Z env:
+2026-12-09T01:24:14.3847446Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:24:14.3858250Z   FLY_API_TOKEN: ***
+2026-12-09T01:24:14.3859277Z   STAGING_ORCH_KEY: 
+2026-12-09T01:24:14.3860268Z   BY: e2e
+2026-12-09T01:24:14.3861601Z   ORCH_KEY: ***
+2026-12-09T01:24:14.3872097Z   FLY_TOKEN: ***
+2026-12-09T01:24:14.3873082Z ##[endgroup]
+2026-12-09T01:24:14.6821112Z {"ok":true,"sent":true,"last":{"at":1796779454632,"status":200,"reply":"{\"ok\":true}","warning":null}}
+2026-12-09T01:24:14.9126568Z {"ok":true,"status":200,"reply":"{\"ok\":true,\"releaseId\":null,\"sent\":false,\"discovery\":true,\"events\":[{\"type\":\"new-product\",\"id\":\"0\"}],\"duplicateOf\":null,\"lagMs\":null,\"recordOnly\":true,\"rejected\":null}"}
+2026-12-09T01:24:14.9172414Z ##[group]Run watch() { for i in $(seq 1 $1); do S=$(/tmp/orch.sh status); echo "$S" | node /tmp/show.js
+2026-12-09T01:24:14.9173335Z [36;1mwatch() { for i in $(seq 1 $1); do S=$(/tmp/orch.sh status); echo "$S" | node /tmp/show.js[0m
+2026-12-09T01:24:14.9174474Z [36;1m  if [ $i -gt 3 ] && echo "$S" | grep -q '"session":null'; then break; fi; sleep 30; done; }[0m
+2026-12-09T01:24:14.9175224Z [36;1m/tmp/orch.sh control '{"action":"sweep-now"}'[0m
+2026-12-09T01:24:14.9175742Z [36;1mwatch 12[0m
+2026-12-09T01:24:14.9176234Z [36;1m/tmp/orch.sh control '{"action":"start","minutes":6}'[0m
+2026-12-09T01:24:14.9177116Z [36;1mfor i in $(seq 1 8); do sleep 30; S=$(/tmp/orch.sh status); echo "$S" | node /tmp/show.js; echo "$S" | grep -q '"lastBeat":[0-9]' && break; done[0m
+2026-12-09T01:24:14.9178278Z [36;1msleep 60[0m
+2026-12-09T01:24:14.9178775Z [36;1mecho "KILL:"; /tmp/orch.sh control '{"action":"kill"}'[0m
+2026-12-09T01:24:14.9179486Z [36;1mfor i in 1 2 3; do sleep 20; /tmp/orch.sh status | node /tmp/show.js; done[0m
+2026-12-09T01:24:14.9180320Z [36;1mecho "start while killed (expect refusal):"; /tmp/orch.sh control '{"action":"start","minutes":3}'[0m
+2026-12-09T01:24:14.9181241Z [36;1mecho "sweep while killed (expect refusal):"; /tmp/orch.sh control '{"action":"sweep-now"}'[0m
+2026-12-09T01:24:14.9182225Z [36;1m/tmp/orch.sh control '{"action":"unkill"}'[0m
+2026-12-09T01:24:14.9182810Z [36;1m/tmp/orch.sh status | node /tmp/show.js[0m
+2026-12-09T01:24:14.9218411Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:24:14.9218920Z env:
+2026-12-09T01:24:14.9219666Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:24:14.9223407Z   FLY_API_TOKEN: ***
+2026-12-09T01:24:14.9223816Z   STAGING_ORCH_KEY: 
+2026-12-09T01:24:14.9224423Z   BY: e2e
+2026-12-09T01:24:14.9224984Z   ORCH_KEY: ***
+2026-12-09T01:24:14.9228606Z   FLY_TOKEN: ***
+2026-12-09T01:24:14.9229021Z ##[endgroup]
+2026-12-09T01:24:16.8364690Z {"ok":true}
+2026-12-09T01:24:16.9532612Z 01:24:16 disabled machine stopped exit null session sweep checks 0 p50 undefined outbox null pendingStop null runtimeMin 4 cost 0.301 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771353961","reason":"sweep","discovered":0,"startedAt":1796771353961,"endedAt":1796771425087,"stopReason":"sweep done","checks":4},{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11}]
+2026-12-09T01:24:47.0793468Z 01:24:47 disabled machine started exit null session sweep checks 0 p50 undefined outbox null pendingStop null runtimeMin 4.2 cost 0.301 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771353961","reason":"sweep","discovered":0,"startedAt":1796771353961,"endedAt":1796771425087,"stopReason":"sweep done","checks":4},{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11}]
+2026-12-09T01:25:17.2436230Z 01:25:17 disabled machine started exit null session sweep checks 0 p50 undefined outbox null pendingStop null runtimeMin 4.2 cost 0.301 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771353961","reason":"sweep","discovered":0,"startedAt":1796771353961,"endedAt":1796771425087,"stopReason":"sweep done","checks":4},{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11}]
+2026-12-09T01:25:47.3561339Z 01:25:47 disabled machine stopped exit {"code":0,"oom":false,"requested":false,"at":1796779522357} session null checks undefined p50 undefined outbox undefined pendingStop null runtimeMin 5.2 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11},{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4}]
+2026-12-09T01:25:48.9147577Z {"ok":true}
+2026-12-09T01:26:19.0174969Z 01:26:19 disabled machine stopped exit {"code":0,"oom":false,"requested":false,"at":1796779522357} session manual checks 0 p50 undefined outbox null pendingStop null runtimeMin 5.2 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11},{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4}]
+2026-12-09T01:26:49.1587583Z 01:26:49 disabled machine started exit {"code":0,"oom":false,"requested":false,"at":1796779522357} session manual checks 2 p50 3172 outbox {"pending":0,"delivered":0,"retries":0,"undelivered":0} pendingStop null runtimeMin 5.8 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11},{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4}]
+2026-12-09T01:27:49.1672917Z KILL:
+2026-12-09T01:27:50.5376228Z {"ok":true,"stopped":false,"pending":true}
+2026-12-09T01:28:10.6166495Z 01:28:10 killed machine started exit {"code":0,"oom":false,"requested":false,"at":1796779522357} session manual checks 7 p50 2151 outbox {"pending":0,"delivered":0,"retries":0,"undelivered":0} pendingStop {"reason":"kill switch","since":1796779669236,"attempts":1,"lastTry":1796779669236,"lastError":"state stopping"} runtimeMin 6.8 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796771446239","reason":"manual","discovered":0,"startedAt":1796771446239,"endedAt":1796771665084,"stopReason":"ended","checks":11},{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4}]
+2026-12-09T01:28:30.7236391Z 01:28:30 killed machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796779676491} session null checks undefined p50 undefined outbox undefined pendingStop null runtimeMin 7.8 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4},{"id":"ses-1796779547434","reason":"manual","discovered":0,"startedAt":1796779547434,"endedAt":1796779705495,"stopReason":"kill switch","checks":7}]
+2026-12-09T01:28:50.8138284Z 01:28:50 killed machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796779676491} session null checks undefined p50 undefined outbox undefined pendingStop null runtimeMin 7.8 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4},{"id":"ses-1796779547434","reason":"manual","discovered":0,"startedAt":1796779547434,"endedAt":1796779705495,"stopReason":"kill switch","checks":7}]
+2026-12-09T01:28:50.8171515Z start while killed (expect refusal):
+2026-12-09T01:28:50.9404292Z {"ok":false,"error":"kill switch is on"}
+2026-12-09T01:28:50.9407047Z sweep while killed (expect refusal):
+2026-12-09T01:28:51.0508316Z {"ok":false,"error":"kill switch is on"}
+2026-12-09T01:28:51.1797946Z {"ok":true}
+2026-12-09T01:28:51.2707312Z 01:28:51 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796779676491} session null checks undefined p50 undefined outbox undefined pendingStop null runtimeMin 7.8 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4},{"id":"ses-1796779547434","reason":"manual","discovered":0,"startedAt":1796779547434,"endedAt":1796779705495,"stopReason":"kill switch","checks":7}]
+2026-12-09T01:28:51.2781668Z ##[group]Run curl -fsSL https://fly.io/install.sh | sh; export PATH="$HOME/.fly/bin:$PATH"; export FLY_API_TOKEN="$FLY_TOKEN"
+2026-12-09T01:28:51.2782599Z [36;1mcurl -fsSL https://fly.io/install.sh | sh; export PATH="$HOME/.fly/bin:$PATH"; export FLY_API_TOKEN="$FLY_TOKEN"[0m
+2026-12-09T01:28:51.2783199Z [36;1mflyctl machine list --app ratlab-sc-monitor[0m
+2026-12-09T01:28:51.2784322Z [36;1mID=$(flyctl machine list --app ratlab-sc-monitor --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write((l.find(x=>x.config?.metadata?.role==='sc-monitor')||l[0]).id)")[0m
+2026-12-09T01:28:51.2786529Z [36;1mcurl -s -m 20 -H "Authorization: $FLY_TOKEN" "https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines/$ID" | node -e "const m=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('state',m.state);for(const e of (m.events||[]).slice(0,12))console.log(new Date(e.timestamp).toISOString(),e.type,e.status,e.source,JSON.stringify(e.request?.exit_event||null))"[0m
+2026-12-09T01:28:51.2788296Z [36;1mflyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "ENV|SIGNAL|END|NO_SESSION|HARD_STOP|DEADLINE|CRASH|CONFIG|Error|error" | tail -40 || true[0m
+2026-12-09T01:28:51.2788988Z [36;1m/tmp/orch.sh status | node /tmp/show.js[0m
+2026-12-09T01:28:51.2823380Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:28:51.2823642Z env:
+2026-12-09T01:28:51.2824487Z   CLOUDFLARE_API_TOKEN: ***
+2026-12-09T01:28:51.2827759Z   FLY_API_TOKEN: ***
+2026-12-09T01:28:51.2827992Z   STAGING_ORCH_KEY: 
+2026-12-09T01:28:51.2828197Z   BY: e2e
+2026-12-09T01:28:51.2828533Z   ORCH_KEY: ***
+2026-12-09T01:28:51.2831643Z   FLY_TOKEN: ***
+2026-12-09T01:28:51.2831855Z ##[endgroup]
+2026-12-09T01:28:51.5462885Z 
+2026-12-09T01:28:51.6563869Z #############                                                             19.0%
+2026-12-09T01:28:51.7553117Z #########################################                                 57.0%
+2026-12-09T01:28:51.7554067Z ######################################################################## 100.0%
+2026-12-09T01:28:52.2565401Z set update channel to shell
+2026-12-09T01:28:52.2625998Z flyctl was installed successfully to /home/runner/.fly/bin/flyctl
+2026-12-09T01:28:52.2687053Z Manually add the directory to your ~/.bashrc (or similar)
+2026-12-09T01:28:52.2688010Z   export FLYCTL_INSTALL="/home/runner/.fly"
+2026-12-09T01:28:52.2693107Z   export PATH="$FLYCTL_INSTALL/bin:$PATH"
+2026-12-09T01:28:52.5613129Z 1 machines have been retrieved from app ratlab-sc-monitor.
+2026-12-09T01:28:52.5614709Z View them in the UI here (​https://fly.io/apps/ratlab-sc-monitor/machines/)
+2026-12-09T01:28:52.5615622Z 
+2026-12-09T01:28:52.5615932Z [1mratlab-sc-monitor[0m
+2026-12-09T01:28:52.5617536Z  ID             │ NAME             │ STATE   │ CHECKS │ REGION │ ROLE │ IMAGE                      │ IP ADDRESS                        │ VOLUME │ CREATED              │ LAST UPDATED         │ PROCESS GROUP │ SIZE                 
+2026-12-09T01:28:52.5620448Z  825deeb0975498 │ falling-dew-3440 │ stopped │        │ lax    │      │ ratlab-sc-monitor:g239bc5b │ fdaa:13b:e8e5:a7b:2b4:c8a4:3ac4:2 │        │ 2026-12-08T22:39:08Z │ 2026-12-09T01:27:56Z │               │ shared-cpu-2x:2048MB 
+2026-12-09T01:28:52.5624454Z 
+2026-12-09T01:28:53.3587145Z state stopped
+2026-12-09T01:28:53.3592929Z 2026-12-09T01:27:56.491Z exit stopped flyd {"requested_stop":true,"restarting":false,"guest_exit_code":0,"guest_signal":-1,"guest_error":"","exit_code":143,"signal":-1,"error":"","oom_killed":false,"exited_at":"2026-12-09T01:27:56.331Z"}
+2026-12-09T01:28:53.3595022Z 2026-12-09T01:27:49.853Z stop stopping user null
+2026-12-09T01:28:53.3595741Z 2026-12-09T01:25:48.727Z start started flyd null
+2026-12-09T01:28:53.3596443Z 2026-12-09T01:25:48.040Z start starting user null
+2026-12-09T01:28:53.3598683Z 2026-12-09T01:25:22.357Z exit stopped flyd {"requested_stop":false,"restarting":false,"guest_exit_code":0,"guest_signal":-1,"guest_error":"","exit_code":0,"signal":-1,"error":"","oom_killed":false,"exited_at":"2026-12-09T01:25:22.190Z"}
+2026-12-09T01:28:53.5098954Z [2m2026-12-08T22:49:26Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]ENV {"mode":"monitor","region":"lax","machine":"825deeb0975498","cpus":2,"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","webdriver":true,"mem":{"rssMB":1072,"cpuPct":17.9,"totalMB":1971,"freeMB":1542}}
+2026-12-09T01:28:53.5100980Z [2m2026-12-08T22:54:06Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]END {"stopReason":"window end","blocked":null,"checks":19,"signals":0,"errors":0}
+2026-12-09T01:28:53.5103153Z [2m2026-12-08T22:54:07Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m can't run hallpass: an unhandled IO error occurred: No child process (os error 10)
+2026-12-09T01:28:53.5106327Z [2m2026-12-08T23:09:15Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m could not enable checksum offload 0x15 on eth0: an unhandled error occurred: EOPNOTSUPP: Operation not supported on transport endpoint
+2026-12-09T01:28:53.5108332Z [2m2026-12-08T23:09:49Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]ENV {"mode":"monitor","region":"lax","machine":"825deeb0975498","cpus":2,"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","webdriver":true,"mem":{"rssMB":1074,"cpuPct":17,"totalMB":1971,"freeMB":1545}}
+2026-12-09T01:28:53.5110375Z [2m2026-12-08T23:10:19Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]END {"stopReason":"sweep done","blocked":null,"checks":4,"signals":0,"discovered":0,"errors":0}
+2026-12-09T01:28:53.5111607Z [2m2026-12-08T23:10:20Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m can't run hallpass: an unhandled IO error occurred: No child process (os error 10)
+2026-12-09T01:28:53.5112972Z [2m2026-12-08T23:10:47Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m could not enable checksum offload 0x15 on eth0: an unhandled error occurred: EOPNOTSUPP: Operation not supported on transport endpoint
+2026-12-09T01:28:53.5115743Z [2m2026-12-08T23:11:22Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]ENV {"mode":"monitor","region":"lax","machine":"825deeb0975498","cpus":2,"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","webdriver":true,"mem":{"rssMB":1068,"cpuPct":16.6,"totalMB":1971,"freeMB":1539}}
+2026-12-09T01:28:53.5118446Z [2m2026-12-08T23:14:02Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]END {"stopReason":"window end","blocked":null,"checks":11,"signals":0,"discovered":0,"errors":0}
+2026-12-09T01:28:53.5119857Z [2m2026-12-08T23:14:03Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m can't run hallpass: an unhandled IO error occurred: No child process (os error 10)
+2026-12-09T01:28:53.5121198Z [2m2026-12-09T01:24:16Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m could not enable checksum offload 0x15 on eth0: an unhandled error occurred: EOPNOTSUPP: Operation not supported on transport endpoint
+2026-12-09T01:28:53.5123088Z [2m2026-12-09T01:24:51Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]ENV {"mode":"monitor","region":"lax","machine":"825deeb0975498","cpus":2,"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","webdriver":true,"mem":{"rssMB":1071,"cpuPct":18,"totalMB":1971,"freeMB":1536}}
+2026-12-09T01:28:53.5126585Z [2m2026-12-09T01:25:21Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]END {"stopReason":"sweep done","blocked":null,"checks":4,"signals":0,"discovered":0,"errors":0,"delivered":0,"retries":0,"pending":0,"undelivered":0}
+2026-12-09T01:28:53.5128959Z [2m2026-12-09T01:25:21Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m can't run hallpass: an unhandled IO error occurred: No child process (os error 10)
+2026-12-09T01:28:53.5131713Z [2m2026-12-09T01:25:48Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m could not enable checksum offload 0x15 on eth0: an unhandled error occurred: EOPNOTSUPP: Operation not supported on transport endpoint
+2026-12-09T01:28:53.5134616Z [2m2026-12-09T01:26:23Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m]ENV {"mode":"monitor","region":"lax","machine":"825deeb0975498","cpus":2,"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","webdriver":true,"mem":{"rssMB":1072,"cpuPct":17.2,"totalMB":1971,"freeMB":1541}}
+2026-12-09T01:28:53.5136296Z [2m2026-12-09T01:27:55Z[0m app[825deeb0975498] [32mlax[0m [[34minfo[0m][33m WARN[0m can't run hallpass: an unhandled IO error occurred: No child process (os error 10)
+2026-12-09T01:28:53.5940903Z 01:28:53 disabled machine stopped exit {"code":143,"oom":false,"requested":true,"at":1796779676491} session null checks undefined p50 undefined outbox undefined pendingStop null runtimeMin 7.8 cost 0.302 availH 219.01 resH 10 errors [] alerts [] hist [{"id":"ses-1796779455012","reason":"sweep","discovered":0,"startedAt":1796779455012,"endedAt":1796779525620,"stopReason":"sweep done","checks":4},{"id":"ses-1796779547434","reason":"manual","discovered":0,"startedAt":1796779547434,"endedAt":1796779705495,"stopReason":"kill switch","checks":7}]
+2026-12-09T01:28:53.6098239Z Post job cleanup.
+2026-12-09T01:28:53.6997453Z [command]/usr/bin/git version
+2026-12-09T01:28:53.7045607Z git version 2.56.1
+2026-12-09T01:28:53.7090695Z Temporarily overriding HOME='/home/runner/work/_temp/8f28f3d0-9fae-48d0-a064-86ef4e0831ce' before making global git config changes
+2026-12-09T01:28:53.7091725Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T01:28:53.7096788Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T01:28:53.7139422Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T01:28:53.7177302Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T01:28:53.7495269Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T01:28:53.7520263Z http.https://github.com/.extraheader
+2026-12-09T01:28:53.7532176Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-09T01:28:53.7569584Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T01:28:53.7915006Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T01:28:53.7955130Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T01:28:53.8395229Z Cleaning up orphan processes
+2026-12-09T01:28:53.8773644Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

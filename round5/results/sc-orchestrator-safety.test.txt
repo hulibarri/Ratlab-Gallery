@@ -1,0 +1,23 @@
+ok cap: manual start, sweep-now, schedule, Discord wake and recovery all refuse once the cap is used
+ok cap: a running manual session, sweep or wake is stopped when the cap is reached, and the owner is warned once
+ok cap: 80% warning once a month
+ok elapsed time, not ticks: a 20-minute cron gap while running is billed 20 minutes
+ok Fly API outage while running: time keeps counting (conservative) and the owner is warned after 5 minutes
+ok month rollover resets the meter and the warnings
+ok Christmas reserve: before Dec 15 other activity stops 10 h short of the cap; on Dec 15 the full cap is available
+ok breaker is checked before recovery: machine stopped after a denial is never restarted
+ok exit code 3 (denial) opens the breaker even when the blocked beat never arrived; no restart; owner warned
+ok unknown exit status: no restart (fail closed), paused for the rest of the window
+ok a crash exit (code 1 or out of memory) is restarted, at most twice
+ok breaker reset needs the explicit confirm and is logged
+ok denial warning that fails to send is kept and retried every tick until Drop Watch accepts it; restarts stay blocked
+ok watchdog restart obeys the breaker (no restart once a denial is recorded)
+ok kill with Fly stop failing: session kept, pendingStop retried, owner warned after 3 tries, closed only when Fly shows stopped
+ok stop retries slow down after 10 fast tries (every 10 min), and no start happens while a stop is pending
+ok window close with stop failing does not report the session ended
+ok start failure warns the owner (start-failed)
+ok owner inputs validated: bad times, reversed windows and bad dates are refused
+ok midnight and late-night widening stay inside 00:00-23:59
+ok test-warning: simulated kinds only, marked test, nothing else changes
+
+21 safety tests passed

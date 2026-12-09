@@ -1,0 +1,14 @@
+ok ack rules: only 2xx JSON with ok !== false counts; log-only (no URL) counts
+ok 503 then recovery: same eventId and original observedAt on the retry; baseline moves only after the ack
+ok timeout (throws) is retried like a 503
+ok non-ack (200 with ok:false) is not delivery
+ok retries stop after 15 minutes and are reported as undelivered; product stays out of the baseline
+ok crash before delivery: next session starts from the old baseline and signals the product again (new eventId)
+ok late duplicate: Drop Watch answers duplicate for an eventId it already has -> treated as delivered, no further retry
+ok end of session: pending signals get a last try before the final beat
+ok full weekday window (6:00-15:00 PT + lead/grace = 550 min) in one process: runs to the end, no early hard stop
+ok a Discord-wake session that runs into the window is extended by the orchestrator; the deadline moves with it
+ok hard stop is never more than 12 h away and never under a minute
+ok denial: final blocked beat retried until the orchestrator answers
+
+12 delivery and lifetime tests passed

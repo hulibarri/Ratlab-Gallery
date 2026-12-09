@@ -1,0 +1,8 @@
+PASS manual start honors exhausted monthly cap
+PASS manual sweep honors exhausted monthly cap
+PASS manual running session stops at cap
+PASS recovery never starts after breaker or budget cap
+PASS failed shutdown does not claim session ended
+PASS midnight widening gives valid local times or explicit date-crossing window
+PASS failed signal is not committed as delivered baseline
+7 passed; 0 failed
