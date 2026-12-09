@@ -103,7 +103,7 @@ await ok('sweep (outside the window): each of the 4 pages read once against the 
   r.session = null;
   const res = await runSession({ fetchPage: async p => ({ status: 200, ms: 1000, html: page(p === ACC ? [NEW_ACC, ...LIVE[ACC]] : (LIVE[p] ?? STORE)) }),
     session: { sessionId: 'sw', endAt: Date.now() + 600000, baseline, sweep: true }, now: Date.now, sleep: async () => {},
-    orch: { beat: async b => { r.beats.push(b); return {}; } }, signal: async x => { r.signals.push(x); } });
+    orch: { beat: async b => { r.beats.push(b); return {}; } }, signal: async x => { r.signals.push(x); return { ok: true }; } });
   assert.equal(res.stopReason, 'sweep done'); assert.equal(res.stats.checks, 4);
   assert.deepEqual(r.signals.map(x => [x.level, x.sweep, x.atStart]), [['discovered', true, true], ['available', true, true]]);
   assert.equal(r.beats.at(-1).sweep, true); assert.equal(Object.keys(r.beats.at(-1).snapshot).length, 4);

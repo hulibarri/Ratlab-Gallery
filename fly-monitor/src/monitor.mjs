@@ -69,15 +69,22 @@ if (MODE === 'connectivity') {
   // while its own session is open and every gate is clear (bounded, two restarts at most).
   if (session.error || !session.sessionId || session.run === false) { log('NO_SESSION', session); await browser.close().catch(() => {}); process.exit(2); }
   else {
-    armHardStop(hardStopIn(session.endAt, Date.now()));
+    // Owner drills (staging only, ordered through the signed orchestrator): real failure paths without reading the site.
+    if (session.drill === 'crash') { log('DRILL', { kind: 'crash', exit: 1 }); await browser.close().catch(() => {}); process.exit(1); }
+    if (session.drill === 'denial-exit') { log('DRILL', { kind: 'denial-exit', exit: EXIT_DENIED, note: 'simulated; no page was read' }); await browser.close().catch(() => {}); process.exit(EXIT_DENIED); }
+    if (session.drill === 'silent') { log('DRILL', { kind: 'silent', note: 'no beats, no page reads until stopped' }); armHardStop(hardStopIn(session.endAt, Date.now())); setInterval(() => {}, 60000); await new Promise(() => {}); }
+    // Budget deadline: never past the moment the remaining monthly budget runs out, even if the orchestrator is unreachable.
+    const budgetAt = Number.isFinite(session.budgetEndAt) ? session.budgetEndAt : Infinity;
+    const stopIn = endAt => Math.max(60000, Math.min(hardStopIn(endAt, Date.now()), budgetAt - Date.now()));
+    armHardStop(stopIn(session.endAt));
     const signalUrl = session.signalUrl;    // Drop Watch /signal; null means log-only
     const sigV = +(session.signalSigV ?? 1);
     const res = await runSession({
       fetchPage, now: Date.now, sleep: ms => new Promise(r => setTimeout(r, ms)), log, session,
-      onDeadline: endAt => { armHardStop(hardStopIn(endAt, Date.now())); log('DEADLINE', { endAt }); },
+      onDeadline: endAt => { armHardStop(stopIn(endAt)); log('DEADLINE', { endAt }); },
       orch: { beat: b => post(`${ORCH_URL}/beat`, { ...b, mem: mem() }) },
       signal: async s => { log('SIGNAL', { eventId: s.eventId, attempt: s.attempt, level: s.level, ids: s.productIds, path: s.path });
-        if (!signalUrl) return undefined;
+        if (!signalUrl) return { ok: true, logOnly: true };
         const r = await post(signalUrl, s, sigV); log('SIGNAL_REPLY', { eventId: s.eventId, ack: isAck(r), r }); return r; },
     });
     if (res.blocked) { await browser.close().catch(() => {}); process.exit(EXIT_DENIED); }

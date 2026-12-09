@@ -7,7 +7,7 @@ name: sc-orchestrator
 on:
   push:
     branches: [sc-monitor-tests]
-    paths: ['sc-orchestrator/**', 'fly-monitor/**', '.github/workflows/sc-orchestrator.yml', '!sc-orchestrator/E2E.txt', '!sc-orchestrator/WARN.txt']
+    paths: ['sc-orchestrator/**', 'fly-monitor/**', '.github/workflows/sc-orchestrator.yml', '!sc-orchestrator/E2E.txt', '!sc-orchestrator/WARN.txt', '!sc-orchestrator/TRIAL.txt']
 permissions:
   contents: read
 concurrency: { group: sc-orchestrator, cancel-in-progress: false }
@@ -23,6 +23,8 @@ jobs:
       - run: node sc-orchestrator/test/safety.test.mjs
       - run: node sc-orchestrator/test/index.test.mjs
       - run: ROOT=$PWD node sc-orchestrator/test/gpt-round4.mjs
+      - run: node sc-orchestrator/test/gpt-round5.mjs
+      - run: node sc-orchestrator/test/safety2.test.mjs
       - run: node fly-monitor/test/runner.test.mjs
       - run: node fly-monitor/test/monitor-lifetime.test.mjs
       - run: node round2/poc/test.mjs

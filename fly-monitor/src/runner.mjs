@@ -21,7 +21,10 @@ export const ACC = '/store/accessories/';
 export const OTHERS = ['/store/', '/store/gallery-putters/', '/store/apparel/'];
 export const PAGES = [ACC, ...OTHERS];
 export const RETRY_MS = [5000, 15000, 30000, 60000, 120000], RETRY_FOR_MS = 15 * 60000;
-export const isAck = r => r === undefined || (!!r && typeof r === 'object' && !r.error && r.ok !== false);
+// GPT round 5: delivered only on an explicit positive acknowledgement from Drop Watch ({ok:true}, including its
+// {ok:true, duplicate:true} and {ok:true, stale:true} replies). Empty, invalid or error replies are not delivery.
+// Log-only mode (no signal URL) is separate: monitor.mjs answers {ok:true, logOnly:true} itself.
+export const isAck = r => !!r && typeof r === 'object' && r.ok === true && !r.error;
 export const eventId = b => createHash('sha256').update([b.monitor?.session, b.path, b.level, [...b.productIds].sort().join(','), b.observedAt].join('|')).digest('hex').slice(0, 32);
 // The monitor's own hard stop: the session deadline plus a margin, never more than 12 h away. Replaces the fixed 170 min.
 export const HARD_STOP_MARGIN_MS = 10 * 60000;
@@ -34,6 +37,9 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
   const stats = { checks: 0, errors: [], loadMs: [], signals: 0, lastCheckAt: null, discovered: 0, delivered: 0, retries: 0, undelivered: 0 };
   const outbox = new Map();                 // eventId -> { body, attempts, firstAt, nextAt, keys }
   const held = new Map();                   // 'path|id' -> number of undelivered signals about it (expired ones stay held)
+  // Per-beat metrics for the owner's daily record: reads, response times, and catalog accuracy (parsed tiles vs the
+  // page's own "Showing N results" count). Cleared once a beat is acknowledged.
+  let win = { reads: 0, ok: 0, ms: [], catalog: {} };
   const committed = Object.fromEntries(PAGES.map(p => [p, { ...(baseline[p] ?? {}) }]));
   const snapshot = {}, details = {};
   let blocked = null, stopReason = null;
@@ -44,6 +50,7 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
       fetchPage: async path => {
         const r = await fetchPage(path);
         stats.loadMs.push(r.ms ?? 0); stats.checks++; stats.lastCheckAt = now();
+        win.reads++; win.ms.push(r.ms ?? 0); if (r.status === 200) win.ok++;
         // A bare 502/503/504 with no denial or challenge page is the shop being overloaded (expected at drop time),
         // not an access control: report it as a transient error and keep going. 401/403/406/429 and any denial or
         // challenge page still open the breaker inside InventoryWatch.
@@ -51,6 +58,10 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
           return { status: 0, html: '', error: `overloaded ${r.status}` };
         if (r.status === 200) {
           const tiles = parseTilesAuto(r.html);
+          const showing = Number((r.html.match(/Showing\s+(\d+)\s+results?/i) || [])[1]) || null;
+          const c = win.catalog[path] ??= { reads: 0, compared: 0, matched: 0, tiles: 0, showing: null };
+          c.reads++; c.tiles = tiles.length; c.showing = showing;
+          if (showing != null) { c.compared++; if (tiles.length === showing) c.matched++; }
           if (tiles.length) snapshot[path] = Object.fromEntries(tiles.map(x => [x.id, x.state]));
           for (const x of tiles) details[x.id] = { id: String(x.id), name: x.name ?? null, url: x.slug ? `https://www.scottycameron.com/store/${x.slug}` : null,
             price: x.price ?? null, category: path.split('/')[2] || 'store', state: x.state };
@@ -76,10 +87,10 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
     ev.nextAt = now() + RETRY_MS[Math.min(ev.attempts - 1, RETRY_MS.length - 1)];
   };
   const flush = async () => { for (const ev of [...outbox.values()]) if (now() >= ev.nextAt) await deliver(ev); };
-  const send = async (p, level, ids, first, states = {}) => {
-    stats.signals++; if (level === 'discovered') stats.discovered += ids.length;
-    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: ids.map(id => product(id, states[id])),
-      path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId } };
+  const send = async (p, level, ids, first, states = {}, extra = null) => {
+    stats.signals++; if (level === 'discovered' && !extra) stats.discovered += ids.length;
+    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => product(id, states[id])),
+      path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId }, ...(extra?.test ? { test: true } : {}) };
     body.eventId = eventId(body);
     const keys = body.productIds.map(id => `${p}|${id}`); for (const k of keys) held.set(k, (held.get(k) ?? 0) + 1);
     const ev = { body, attempts: 0, firstAt: now(), nextAt: 0, keys };
@@ -120,12 +131,31 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
 
   const beat = async state => {
     const ms = [...stats.loadMs].sort((a, b) => a - b);
-    return orch.beat({ session: sessionId, state, sweep, lastCheckAt: stats.lastCheckAt, checks: stats.checks, discovered: stats.discovered,
+    const w = win, wms = [...w.ms].sort((a, b) => a - b);
+    const metrics = { reads: w.reads, ok: w.ok, p50: wms[Math.floor(wms.length / 2)] ?? null, p95: wms[Math.min(wms.length - 1, Math.floor(wms.length * 0.95))] ?? null,
+      max: wms.at(-1) ?? null, catalog: w.catalog };
+    const reply = await orch.beat({ metrics, drill: stats.drill ?? null, session: sessionId, state, sweep, lastCheckAt: stats.lastCheckAt, checks: stats.checks, discovered: stats.discovered,
       errors: stats.errors.slice(-10), loadMsP50: ms[Math.floor(ms.length / 2)] ?? null, snapshot: committedSnapshot(), breaker: blocked,
       outbox: { pending: outbox.size, delivered: stats.delivered, retries: stats.retries, undelivered: stats.undelivered } }).catch(e => ({ error: String(e) }));
+    if (reply && !reply.error && win === w) win = { reads: 0, ok: 0, ms: [], catalog: {} };
+    return reply;
   };
-  const extend = reply => { if (reply?.endAt && reply.endAt > endAt) { endAt = reply.endAt; onDeadline(endAt); } };
+  // The orchestrator may move the end later (a wake running into a window) or earlier (the budget deadline).
+  const extend = reply => { if (Number.isFinite(reply?.endAt) && reply.endAt !== endAt) { endAt = reply.endAt; onDeadline(endAt); } };
 
+  // Owner drill (staging): one test signal for a fake product through the real outbox, then the same eventId again to
+  // check Drop Watch's duplicate answer. Marked test:true, so Drop Watch keeps it out of the real history.
+  if (session.drill === 'signal') {
+    const id = `drill-${sessionId}`, products = [{ id, name: 'RatLab DRILL signal (not a real product)', url: null, price: null, category: 'test', state: 'listed' }];
+    let firstSent = null, firstReply = null, dupReply = null;
+    const real = signal; signal = async b => { firstSent = b; return (firstReply = await real(b)); };
+    await send('/drill', 'discovered', [id], false, {}, { test: true, products });
+    signal = real;
+    const delivered = ![...outbox.values()].some(e => e.body.productIds[0] === id);
+    if (delivered && firstSent) { try { dupReply = await signal({ ...firstSent, attempt: 2 }); } catch (e) { dupReply = { error: String(e) }; } }
+    stats.drill = { kind: 'signal', eventId: firstSent?.eventId ?? null, delivered, firstReply, duplicateReply: dupReply, duplicateAck: isAck(dupReply) && dupReply?.duplicate === true };
+    log('DRILL', stats.drill);
+  }
   if (sweep) {
     // Outside the windows: read every page once, report, and end. Pages 5 s apart.
     for (const p of PAGES) { await tick(p); if (blocked) break; await flush(); await sleep(5000); }

@@ -45,10 +45,10 @@ await ok('session handed to the monitor: end time, stored baseline, signal URL',
   assert.equal(ses.run, true); assert.equal(new Date(ses.endAt).toISOString().slice(11, 16), '18:20');
   assert.deepEqual(ses.baseline, r.s.baseline); assert.equal(ses.signalUrl, 'https://x/signal');
 });
-await ok('watchdog: no heartbeat for 3 min -> one restart; still silent at 6 min -> owner error, no restart loop', async () => {
+await ok('watchdog: no heartbeat for 3 min -> one restart; still silent at 6 min -> owner error, machine stopped for the window (round 5)', async () => {
   const r = rig(); await r.run('2026-12-15T16:30:00Z');   // never beats
   const kinds = r.fly.calls.map(c => c[0]);
-  assert.deepEqual(kinds, ['start', 'stop', 'start']);
+  assert.deepEqual(kinds, ['start', 'stop', 'start', 'stop']); assert.equal(r.fly.state, 'stopped');
   assert.ok(r.s.errors.some(e => /not responding/.test(e.msg))); assert.ok(r.reports.includes('error'));
 });
 await ok('recovery: machine dies mid-window -> restarted, at most twice per session', async () => {

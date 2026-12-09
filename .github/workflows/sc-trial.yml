@@ -1,0 +1,103 @@
+# Bounded owner-only live trial (Vincent, Dec 9, after GPT round 5). Staging only; no customer notifications.
+# Runs through the signed orchestrator, in order:
+#   1. a short monitoring session with one test:true drill signal through the real outbox (delivery + duplicate check),
+#      ending by itself at its deadline (automatic shutdown, verified on Fly)
+#   2. drill crash        -> real recovery path, 'monitor-crashing' warning (TEST push)
+#   3. drill silent       -> real watchdog path, 'monitor-silent' warning (TEST push), machine stopped
+#   4. drill denial-exit  -> real breaker path from Fly's exit code, 'denial' warning (TEST push); no page read; reset after
+#   5. drill cap          -> real cap stop of a running session, verified; 'cap-reached' warning (TEST push)
+#   6. Fly's own event log for the trial (start/exit times) against the orchestrator's billing meter
+# Polling frequency unchanged. Never touches the website's access controls. Triggered by changing sc-orchestrator/TRIAL.txt.
+name: sc-trial
+on:
+  push:
+    branches: [sc-monitor-tests]
+    paths: ['sc-orchestrator/TRIAL.txt']
+permissions:
+  contents: read
+concurrency: { group: sc-trial, cancel-in-progress: false }
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ORCH_KEY: ${{ secrets.STAGING_ORCH_KEY }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      BY: trial
+    steps:
+      - uses: actions/checkout@v4
+      - name: Helpers
+        run: |
+          FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"; echo "FLY_TOKEN=$FT" >> "$GITHUB_ENV"
+          cat > /tmp/show.js <<'JS'
+          const s=JSON.parse(require('fs').readFileSync(0,'utf8'));
+          console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'exit',JSON.stringify(s.machine?.exit),'session',s.session?JSON.stringify({r:s.session.reason,beat:!!s.session.lastBeat,checks:s.session.checks,p50:s.session.loadMsP50,outbox:s.session.outbox}):null,'pendingStop',JSON.stringify(s.pendingStop),'breaker',JSON.stringify(s.breaker),'runtimeMin',s.runtimeMonthMin,'cost',s.costMonthUsd,'drill',JSON.stringify(s.drill),'alerts',JSON.stringify((s.alerts||[]).slice(-2)),'errors',JSON.stringify((s.errors||[]).slice(-2).map(e=>e.msg)));
+          JS
+          echo "TRIAL_START=$(date +%s%3N)" >> "$GITHUB_ENV"
+      - name: Status before (schedule must be paused)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O status | tee /tmp/before.json | node /tmp/show.js
+          node -e "const s=JSON.parse(require('fs').readFileSync('/tmp/before.json','utf8'));if(s.enabled){console.log('schedule is enabled; trial refuses to run');process.exit(1)}"
+      - name: 1. Session with a drill signal, ending on its own (automatic shutdown)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O control '{"action":"drill","kind":"signal","minutes":8}'
+          $O control '{"action":"start","minutes":3}'
+          for i in $(seq 1 18); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done
+          $O control '{"action":"drill-end"}'
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT signal drill',JSON.stringify(s.drill?.result),'last session',JSON.stringify(s.history.at(-1)),'machine',s.machine.state,JSON.stringify(s.machine.exit))"
+      - name: 2. Drill crash (real recovery path)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O control '{"action":"drill","kind":"crash","minutes":12}'
+          $O control '{"action":"start","minutes":10}'
+          for i in $(seq 1 24); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done
+          $O control '{"action":"drill-end"}'
+          $O control '{"action":"stop"}'
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT crash drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='monitor-crashing')),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"
+      - name: 3. Drill silent (real watchdog path)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O control '{"action":"drill","kind":"silent","minutes":16}'
+          $O control '{"action":"start","minutes":14}'
+          for i in $(seq 1 45); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if [ $i -gt 4 ] && echo "$S" | grep -q '"session":null'; then break; fi; done
+          $O control '{"action":"drill-end"}'
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT silent drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='monitor-silent')),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"
+      - name: 4. Drill denial exit (real breaker path from Fly's exit code; no page read)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O control '{"action":"drill","kind":"denial-exit","minutes":8}'
+          $O control '{"action":"start","minutes":5}'
+          for i in $(seq 1 12); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if echo "$S" | grep -q '"breaker":{'; then break; fi; done
+          echo "start while blocked (expect refusal): $($O control '{"action":"start","minutes":3}')"
+          echo "reset without confirm (expect refusal): $($O control '{"action":"reset-breaker"}')"
+          $O control '{"action":"drill-end"}'
+          echo "owner reset: $($O control '{"action":"reset-breaker","confirm":"reset"}')"
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT denial drill breakerLog',JSON.stringify(s.breakerLog),'alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='denial').slice(-1)),'machine',s.machine.state,JSON.stringify(s.machine.exit))"
+      - name: 5. Drill cap (real cap stop of a running session)
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          $O control '{"action":"start","minutes":6}'
+          for i in $(seq 1 9); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; echo "$S" | grep -q '"beat":true' && break; done
+          $O control '{"action":"drill","kind":"cap","minutes":3}'
+          for i in $(seq 1 9); do sleep 20; S=$($O status); echo "$S" | node /tmp/show.js; if echo "$S" | grep -q '"session":null' && echo "$S" | grep -q '"state":"stopped"'; then break; fi; done
+          $O control '{"action":"drill-end"}'
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('RESULT cap drill alerts',JSON.stringify(s.alerts.filter(a=>a.kind==='cap-reached').slice(-1)),'machine',s.machine.state,'last',JSON.stringify(s.history.at(-1)))"
+      - name: 6. Fly's own record vs the orchestrator meter; final state
+        run: |
+          O=sc-orchestrator/tools/orch.sh
+          ID=$(curl -s -m 20 -H "Authorization: $FLY_TOKEN" https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write((l.find(x=>x.config?.metadata?.role==='sc-monitor')||l[0]).id)")
+          curl -s -m 20 -H "Authorization: $FLY_TOKEN" "https://api.machines.dev/v1/apps/ratlab-sc-monitor/machines/$ID" > /tmp/m.json
+          $O status > /tmp/after.json
+          node -e "
+          const m=JSON.parse(require('fs').readFileSync('/tmp/m.json','utf8')), b=JSON.parse(require('fs').readFileSync('/tmp/before.json','utf8')), a=JSON.parse(require('fs').readFileSync('/tmp/after.json','utf8'));
+          const t0=+process.env.TRIAL_START; const ev=(m.events||[]).filter(e=>e.timestamp>=t0-60000).sort((x,y)=>x.timestamp-y.timestamp);
+          for(const e of ev)console.log(new Date(e.timestamp).toISOString(),e.type,e.status,JSON.stringify(e.request?.exit_event?{code:e.request.exit_event.exit_code,requested:e.request.exit_event.requested_stop,oom:e.request.exit_event.oom_killed}:null));
+          let run=0,since=null;for(const e of ev){if(e.type==='start'&&e.status==='started'&&since==null)since=e.timestamp;if(e.type==='exit'&&since!=null){run+=e.timestamp-since;since=null}}
+          console.log('FLY machine running during trial (from its event log, '+ev.length+' events, list may be truncated):',(run/60000).toFixed(2),'min');
+          console.log('ORCH meter during trial:',(a.runtimeMonthMin-b.runtimeMonthMin).toFixed(2),'min; month',a.runtimeMonthMin,'min, \$'+a.costMonthUsd,'of \$'+a.capUsd,'available h',a.availableHours,'reserved h',a.reservedHours);
+          console.log('final state',a.state,'enabled',a.enabled,'machine',a.machine.state,'breaker',JSON.stringify(a.breaker),'pendingStop',JSON.stringify(a.pendingStop));
+          console.log('DAILY',JSON.stringify(a.daily));"
+          flyctl version >/dev/null 2>&1 || { curl -fsSL https://fly.io/install.sh | sh >/dev/null 2>&1; }
+          FLY_API_TOKEN="$FLY_TOKEN" $HOME/.fly/bin/flyctl logs --app ratlab-sc-monitor --no-tail 2>&1 | grep -E "DRILL|SIGNAL|END|NO_SESSION|HARD_STOP|DEADLINE|CRASH" | tail -40 || true

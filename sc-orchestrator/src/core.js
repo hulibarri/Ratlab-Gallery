@@ -25,7 +25,7 @@ export const DEFAULT_CFG = {
 };
 const BEAT_GRACE_MS = 3 * 60000, GIVE_UP_MS = 6 * 60000, MAX_RECOVERIES = 2, HISTORY = 40, ERRORS = 30, ALERTS = 30;
 const CAP_MARGIN_MIN = 2;                 // stop this many minutes before the computed cap (one missed tick of slack)
-const MAX_GAP_MS = 6 * 3600000;           // never bill more than 6 h for one gap between observations
+const MAX_GAP_MS = 12 * 3600000;          // one gap is billed up to 12 h: the monitor's own longest possible lifetime
 const STOP_FAST_TRIES = 10, STOP_SLOW_MS = 10 * 60000;
 export const EXIT_DENIED = 3;             // monitor exit code for "access denial or challenge seen"
 const STOPPED = ['stopped', 'suspended', 'destroyed'];
@@ -52,14 +52,45 @@ export class Core {
     return (this.s.cfg.reserves ?? []).filter(r => r.date.slice(0, 7) === key && r.date > date).reduce((a, r) => a + (+r.hours || 0), 0);
   }
   availableHours(t) { return Math.max(0, this.capHours() - this.reservedHours(t)); }
-  overCap(t = this.now()) { return (this.s.month?.runtimeMin ?? 0) + CAP_MARGIN_MIN >= this.availableHours(t) * 60; }
-  err(msg, extra = {}) { this.s.errors.push({ at: this.now(), msg, ...extra }); this.s.errors = this.s.errors.slice(-ERRORS); }
+  drillOn(t = this.now()) { return !!(this.s.drill && t < this.s.drill.until); }
+  overCap(t = this.now()) { if (this.drillOn(t) && this.s.drill.kind === 'cap' && this.s.drill.armed) return true; return (this.s.month?.runtimeMin ?? 0) + CAP_MARGIN_MIN >= this.availableHours(t) * 60; }
+  // ---- daily record (Vincent, Dec 9): uptime, catalog accuracy, failures, response times, hosting cost; 120 days kept ----
+  day(t = this.now()) {
+    const d = pt(t).date, L = (this.s.ledger ??= {});
+    return (L[d] ??= { date: d, windowMin: 0, coveredMin: 0, runtimeMin: 0, sessions: 0, sweeps: 0, reads: 0, okReads: 0, p50s: [], p95s: [], maxMs: null,
+      catalog: {}, signals: { delivered: 0, retries: 0, undelivered: 0 }, errors: 0, warnings: 0, denials: 0, restarts: 0 });
+  }
+  ledgerTick(t) {
+    const s = this.s, dt = Math.min(Math.max(0, t - (s.ledgerAt ?? t)), 10 * 60000) / 60000;
+    s.ledgerAt = t;
+    if (dt && s.enabled && shouldRun(t, s.cfg)) {
+      const d = this.day(t); d.windowMin += dt;
+      if (s.session?.lastBeat && t - s.session.lastBeat <= 150000) d.coveredMin += dt;
+    }
+    const keys = Object.keys(s.ledger ?? {}).sort(); for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete s.ledger[k];
+  }
+  report14(t = this.now()) {
+    const med = a => { const x = [...a].sort((p, q) => p - q); return x.length ? x[Math.floor(x.length / 2)] : null; };
+    return Object.values(this.s.ledger ?? {}).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 14).map(d => {
+      const cmp = Object.values(d.catalog).reduce((a, c) => [a[0] + c.compared, a[1] + c.matched], [0, 0]);
+      return { date: d.date, uptimePct: d.windowMin ? +(100 * d.coveredMin / d.windowMin).toFixed(1) : null, windowMin: Math.round(d.windowMin), coveredMin: Math.round(d.coveredMin),
+        catalogAccuracyPct: cmp[0] ? +(100 * cmp[1] / cmp[0]).toFixed(1) : null, catalogCompared: cmp[0], reads: d.reads, okReads: d.okReads,
+        p50Ms: med(d.p50s), p95Ms: d.p95s.length ? Math.max(...d.p95s.slice().sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(d.p95s.length * 0.95)))) : null, maxMs: d.maxMs,
+        runtimeMin: +d.runtimeMin.toFixed(1), costUsd: +((d.runtimeMin / 60) * this.rate).toFixed(4), sessions: d.sessions, sweeps: d.sweeps,
+        signals: d.signals, errors: d.errors, warnings: d.warnings, denials: d.denials, restarts: d.restarts };
+    });
+  }
+  err(msg, extra = {}) { this.day().errors++; this.s.errors.push({ at: this.now(), msg, ...extra }); this.s.errors = this.s.errors.slice(-ERRORS); }
 
   // Private owner warning (through Drop Watch staging). Kept until Drop Watch accepts it; tick() retries unsent ones.
   async warn(kind, msg, extra = {}) {
     const t = this.now();
+    // During an owner drill the warning comes from the real failure path but is sent as test:true (a TEST push that Drop
+    // Watch keeps out of its warning log), so a drill never suppresses a later real warning of the same kind for 6 h.
+    if (this.drillOn(t) && !extra.test) { extra = { ...extra, test: true, drill: this.s.drill.kind }; msg = `DRILL: ${msg}`; }
     const a = { id: `${kind}-${t}`, kind, msg, at: t, sent: false, tries: 0, ...extra };
     this.s.alerts.push(a); this.s.alerts = this.s.alerts.slice(-ALERTS);
+    if (!extra.test) { const d = this.day(t); d.warnings++; if (kind === 'denial') d.denials++; }
     this.err(msg);
     await this.sendAlert(a);
     return a;
@@ -77,7 +108,7 @@ export class Core {
   // cron tick or an API outage over-counts rather than under-counts.
   accrue(t, running) {
     const o = this.s.obs;
-    if (o && (o.running || running) && t > o.at) this.s.month.runtimeMin += Math.min(t - o.at, MAX_GAP_MS) / 60000;
+    if (o && (o.running || running) && t > o.at) { const m = Math.min(t - o.at, MAX_GAP_MS) / 60000; this.s.month.runtimeMin += m; this.day(t).runtimeMin += m; }
     this.s.obs = { at: t, running };
   }
 
@@ -85,6 +116,7 @@ export class Core {
   async tick() {
     const t = this.now(), s = this.s;
     this.ensureMonth(t);
+    this.ledgerTick(t);
     await this.flushAlerts();
     let m;
     try { m = await this.fly.get(); s.flyFails = 0; }
@@ -93,6 +125,21 @@ export class Core {
       if (s.obs) this.accrue(t, s.obs.running);          // unknown: assume it kept doing what it was last seen doing
       this.err(`fly get failed: ${e.message || e}`);
       if (s.flyFails === 5) await this.warn('fly-unreachable', 'Fly API unreachable for 5 minutes; machine state unknown. Discord Drop Watch is still covering.');
+      // GPT round 5: if the machine must not run (kill, breaker, cap) and it may be running, record a pending stop and try a
+      // blind stop now; it is retried every tick (paced) and confirmed once Fly answers again. The monitor's own budget
+      // deadline (session endAt is capped by the remaining budget) stops it even if Fly never answers.
+      if ((s.killed || s.breaker || this.overCap(t)) && (s.obs?.running || s.session || s.pendingStop)) {
+        const why = s.killed ? 'kill switch' : s.breaker ? 'breaker' : 'monthly cap reached';
+        if (this.overCap(t)) await this.capWarnings(t, true);
+        s.pendingStop ??= { reason: why, since: t, attempts: 0, lastTry: 0, blind: true };
+        const p = s.pendingStop;
+        if (p.attempts < STOP_FAST_TRIES || t - p.lastTry >= STOP_SLOW_MS) {
+          p.attempts++; p.lastTry = t;
+          try { await this.fly.stop(); p.lastError = 'stop sent; not confirmed (Fly API unreachable)'; } catch (e2) { p.lastError = String(e2.message || e2); }
+          if (p.attempts === 3) await this.warn('stop-failed', `Direct monitor stop not confirmed after 3 tries (${p.lastError}). The monitor also stops itself at its budget deadline.`);
+        }
+        if (s.session) { s.session.ending = true; s.session.stopReason ??= why; }
+      }
       return this.summary('fly-unreachable');
     }
     if (!m) { this.err('no Fly Machine found for the app'); return this.summary('no-machine'); }
@@ -100,6 +147,9 @@ export class Core {
     this.accrue(t, running);
     s.machine = { id: m.id, region: m.region, state: m.state, at: t, exit: m.exit ?? null };
     if (s.pausedUntil && t >= s.pausedUntil) s.pausedUntil = null;
+    // 0. A denial exit recorded by Fly wins over everything (cap, kill, pending stop, session end): latch the breaker
+    //    before any branch can close the session. Each exit is processed once, so an owner reset is not undone by an old exit.
+    await this.latchDenialExit(t, m.exit);
 
     // 1. A stop that was not confirmed yet: confirm or retry; nothing else happens until the machine is seen stopped.
     if (s.pendingStop) {
@@ -151,10 +201,15 @@ export class Core {
 
   ensureMonth(t) { if (!this.s.month || this.s.month.key !== this.monthKey(t)) this.s.month = { key: this.monthKey(t), runtimeMin: 0, starts: 0, wakes: 0, warned: {} }; }
   async capWarnings(t, capped) {
-    const m = this.s.month; m.warned ??= {};
+    const m = this.drillOn(t) ? this.s.drill : this.s.month; m.warned ??= {};
     if (capped && !m.warned.cap) { m.warned.cap = t; await this.warn('cap-reached', `Monthly spend limit reached ($${this.cost()} of $${this.cap}, reserves held back). Direct monitor stays off until next month; Discord Drop Watch is still covering.`); }
-    else if (!capped && !m.warned.cap80 && m.runtimeMin >= 0.8 * this.capHours() * 60) { m.warned.cap80 = t; await this.warn('cap-80', `Direct monitor has used 80% of this month's $${this.cap} limit ($${this.cost()}).`); }
+    else if (!capped && !m.warned.cap80 && this.s.month.runtimeMin >= 0.8 * this.capHours() * 60) { m.warned.cap80 = t; await this.warn('cap-80', `Direct monitor has used 80% of this month's $${this.cap} limit ($${this.cost()}).`); }
   }
+  // Independent budget deadline for the monitor itself: the moment the remaining budget (cap minus reserves, minus the
+  // margin) would be used up if the machine kept running. The monitor stops at min(session end, this) even if the
+  // orchestrator or the Fly API is unreachable.
+  budgetEnd(t) { return t + Math.max(0, this.availableHours(t) * 60 - (this.s.month?.runtimeMin ?? 0) - CAP_MARGIN_MIN) * 60000; }
+  sessionEnd(t) { return Math.min(this.s.session?.endAt ?? t, this.budgetEnd(t)); }
   // Why the machine may not start now, or null.
   gate(t = this.now()) {
     const s = this.s;
@@ -181,6 +236,8 @@ export class Core {
   close(ses, reason) {
     const s = this.s;
     ses.endedAt = this.now(); ses.stopReason = ses.stopReason ?? reason;
+    const d = this.day(ses.startedAt ?? this.now()); ses.sweep ? d.sweeps++ : d.sessions++;
+    for (const k of ['delivered', 'retries', 'undelivered']) d.signals[k] += ses.outbox?.[k] ?? 0;
     s.history.push(ses); s.history = s.history.slice(-HISTORY);
     if (s.session === ses) s.session = null;
   }
@@ -218,22 +275,40 @@ export class Core {
   async watchdog(t) {
     const ses = this.s.session;
     const silentFor = t - (ses.lastBeat ?? ses.startedAt);
-    if (silentFor > GIVE_UP_MS && ses.restarted && !ses.gaveUp) { ses.gaveUp = true; await this.warn('monitor-silent', 'Direct monitor not responding after a restart; Discord Drop Watch is still covering.'); }
+    if (silentFor > GIVE_UP_MS && ses.restarted && !ses.gaveUp) {
+      ses.gaveUp = true;
+      await this.warn('monitor-silent', 'Direct monitor not responding after a restart; stopped for the rest of this window. Discord Drop Watch is still covering.');
+      this.s.pausedUntil = windowEndAt(t, this.s.cfg) ?? null;
+      await this.stop('monitor silent');                       // a silent machine is not left running (cost bound)
+    }
     else if (silentFor > BEAT_GRACE_MS && !ses.restarted) {
-      ses.restarted = true; this.err('no heartbeat for 3 minutes; restarting the machine');
+      ses.restarted = true; this.day(t).restarts++; this.err('no heartbeat for 3 minutes; restarting the machine');
       if (!(await this.stop('watchdog restart'))) return;              // only restart after a confirmed stop
       const again = await this.start(ses.reason, { manual: ses.manual, minutes: Math.max(1, Math.round((ses.endAt - t) / 60000)), sweep: ses.sweep });
       if (again) { const n = this.s.session; Object.assign(n, { id: ses.id, startedAt: ses.startedAt, endAt: ses.endAt, restarted: true, lastBeat: t, recoveries: ses.recoveries, checks: ses.checks }); this.s.history = this.s.history.filter(h => h !== ses); }
     }
   }
+  exitKey(ex) { return ex ? `${ex.code}|${ex.at ?? ''}|${ex.requested ? 1 : 0}` : null; }
+  async latchDenialExit(t, ex) {
+    const s = this.s;
+    if (!ex || ex.code !== EXIT_DENIED || ex.requested) return false;
+    const key = this.exitKey(ex);
+    if (s.processedExit === key) return false;
+    s.processedExit = key;
+    if (!s.breaker) {
+      s.breaker = { at: t, reason: 'monitor exited with the denial code', path: null, exit: key };
+      if (s.session) s.session.blocked = true;
+      await this.warn('denial', 'Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.');
+    }
+    return true;
+  }
   // The machine stopped on its own while a session is open. Restart only when Fly reports a crash exit (non-zero, not the
   // denial code) or an out-of-memory kill. A clean exit, a denial exit, or an unknown exit closes the session (fail closed).
   async recover(t, m) {
     const s = this.s, ses = s.session, ex = m?.exit;
-    if (ex?.code === EXIT_DENIED) {
-      s.breaker = s.breaker ?? { at: t, reason: 'monitor exited with the denial code', path: null };
+    if (ex?.code === EXIT_DENIED && !ex.requested) {
+      await this.latchDenialExit(t, ex);
       ses.blocked = true; this.close(ses, 'blocked');
-      await this.warn('denial', 'Direct monitor saw an access denial or challenge and stopped. Monitoring stays off until you reset it.');
       return;
     }
     if (t >= ses.endAt || ses.blocked || ses.ending) { this.close(ses, ses.blocked ? 'blocked' : ses.sweep ? 'sweep done' : 'ended'); return; }
@@ -251,7 +326,7 @@ export class Core {
       s.pausedUntil = windowEndAt(t, s.cfg) ?? null;          // no new start until this window is over
       return;
     }
-    ses.recoveries++; this.err(`machine stopped unexpectedly (exit ${ex.code}${ex.oom ? ', out of memory' : ''}); recovery start ${ses.recoveries}`);
+    ses.recoveries++; this.day(t).restarts++; this.err(`machine stopped unexpectedly (exit ${ex.code}${ex.oom ? ', out of memory' : ''}); recovery start ${ses.recoveries}`);
     await this.start(ses.reason, { manual: ses.manual, sweep: ses.sweep });
   }
 
@@ -260,29 +335,46 @@ export class Core {
     const s = this.s, t = this.now();
     const g = this.gate(t);
     if (g || !s.session || s.session.ending) return { run: false, reason: g || (s.session ? 'session ending' : 'no session') };
-    return { run: true, sessionId: s.session.id, endAt: s.session.endAt, sweep: !!s.session.sweep, baseline: s.baseline, signalUrl: this.env.SIGNAL_URL || null,
+    let drill = null;
+    if (this.drillOn(t) && s.drill.handouts > 0 && ['crash', 'silent', 'denial-exit', 'signal'].includes(s.drill.kind)) { drill = s.drill.kind; s.drill.handouts--; s.drill.log.push({ at: t, handout: drill }); }
+    return { run: true, sessionId: s.session.id, endAt: this.sessionEnd(t), budgetEndAt: this.budgetEnd(t), drill, sweep: !!s.session.sweep, baseline: s.baseline, signalUrl: this.env.SIGNAL_URL || null,
       pollMs: 20000, otherMs: 60000, beatMs: 60000, now: t };
   }
   async beat(b) {
     const s = this.s, t = this.now();
     // The monitor sends only delivered state in snapshot (products with undelivered signals are left out).
-    if (b.snapshot && Object.keys(b.snapshot).length) s.baseline = { ...s.baseline, ...b.snapshot };
+    // GPT round 5: baseline and telemetry only from the current session. A denial report is acted on from any authenticated
+    // sender (fail safe), but never changes the baseline.
+    const current = !!(s.session && b.session && b.session === s.session.id && !s.session.endedAt);
+    if (current && b.snapshot && Object.keys(b.snapshot).length) s.baseline = { ...s.baseline, ...b.snapshot };
+    if (current && b.metrics && typeof b.metrics === 'object') {
+      const m = b.metrics, d = this.day(t);
+      d.reads += +m.reads || 0; d.okReads += +m.ok || 0;
+      if (Number.isFinite(m.p50)) { d.p50s.push(m.p50); d.p50s = d.p50s.slice(-1500); }
+      if (Number.isFinite(m.p95)) { d.p95s.push(m.p95); d.p95s = d.p95s.slice(-1500); }
+      if (Number.isFinite(m.max)) d.maxMs = Math.max(d.maxMs ?? 0, m.max);
+      for (const [p, c] of Object.entries(m.catalog ?? {}).slice(0, 10)) {
+        const x = (d.catalog[p] ??= { reads: 0, compared: 0, matched: 0, tiles: null, showing: null });
+        x.reads += +c.reads || 0; x.compared += +c.compared || 0; x.matched += +c.matched || 0; x.tiles = c.tiles ?? x.tiles; x.showing = c.showing ?? x.showing;
+      }
+    }
     if (b.state === 'blocked') {
       s.breaker = s.breaker ?? { at: t, reason: b.breaker?.reason || 'denial', path: b.breaker?.path };
       if (s.session) s.session.blocked = true;
       await this.warn('denial', `Direct monitor saw an access denial or challenge (${s.breaker.reason}). Monitoring stopped until you reset it.`);
       return { stop: true };
     }
-    if (s.session && (!b.session || b.session === s.session.id)) {
+    if (current) {
       s.session.lastBeat = t; s.session.checks = b.checks ?? s.session.checks; s.session.loadMsP50 = b.loadMsP50 ?? s.session.loadMsP50 ?? null;
       s.session.mem = b.mem ?? s.session.mem ?? null; s.session.outbox = b.outbox ?? s.session.outbox ?? null;
       if (b.state === 'stopping') s.session.ending = true;
       if (b.discovered) s.session.discovered = b.discovered;
+      if (b.drill && s.drill) s.drill.result = b.drill;
       for (const e of b.errors ?? []) if (!s.errors.some(x => x.at === e.at && x.msg === e.msg)) this.err(e.msg, { path: e.path, at: e.at });
     }
-    const stop = !!this.gate(t) || !s.session || (b.session && s.session && b.session !== s.session.id);
-    if (b.state === 'running') await this.report('running');
-    return { stop, endAt: s.session?.endAt ?? null };
+    const stop = !!this.gate(t) || !current;
+    if (b.state === 'running' && current) await this.report('running');
+    return { stop, endAt: current ? this.sessionEnd(t) : null };
   }
   async connectivity(r) {
     this.s.connectivity = { at: this.now(), ...r };
@@ -330,6 +422,7 @@ export class Core {
         if (!s.breaker) return { ok: true, note: 'breaker was not open' };
         if (confirm !== 'reset') return { ok: false, error: "confirm: 'reset' required" };
         s.breakerLog.push({ ...s.breaker, resetAt: t, by: by ?? null }); s.breakerLog = s.breakerLog.slice(-20);
+        if (s.machine?.exit) s.processedExit = this.exitKey(s.machine.exit);
         s.breaker = null; return { ok: true };
       case 'enable': s.enabled = true; return { ok: true };
       case 'disable': { s.enabled = false; let stopped = true; if (s.session && !s.session.manual) stopped = await this.stop('disabled'); return { ok: true, stopped, pending: !stopped }; }
@@ -346,6 +439,21 @@ export class Core {
         if (!validWindow(p.to)) return { ok: false, error: 'proposal has an invalid window' };
         s.cfg.weekly[p.dow] = p.to; s.proposals = s.proposals.filter(x => x !== p); return { ok: true, cfg: s.cfg };
       }
+      case 'drill': {
+        // Owner drill on staging: exercise a REAL failure path end to end, without touching the website's access controls.
+        //  crash        the monitor exits with code 1 on its next 3 starts -> recovery twice, then 'monitor-crashing'
+        //  silent       the monitor stays up but never beats on its next 2 starts -> watchdog restart, then 'monitor-silent'
+        //  denial-exit  the monitor exits with the denial code 3 at once (no page is read) -> breaker, 'denial', owner reset
+        //  signal       one test:true signal through the real outbox, then the same eventId again (duplicate check)
+        //  cap          the spend cap counts as reached -> running machine stopped and verified, 'cap-reached'
+        // A drill lasts at most 20 minutes; its warnings go out as TEST pushes.
+        const kinds = { crash: 3, silent: 2, 'denial-exit': 1, signal: 1, cap: 0 };
+        if (!(kind in kinds)) return { ok: false, error: `kind must be one of ${Object.keys(kinds).join(', ')}` };
+        if (this.drillOn(t)) return { ok: false, error: `drill ${s.drill.kind} still running` };
+        s.drill = { kind, at: t, until: t + Math.min(+minutes || 15, 20) * 60000, handouts: kinds[kind], armed: kind === 'cap', log: [], warned: {}, result: null };
+        return { ok: true, drill: s.drill };
+      }
+      case 'drill-end': { if (s.drill) { s.drill.until = t; s.drillLog = [...(s.drillLog ?? []), s.drill].slice(-20); } return { ok: true }; }
       case 'test-warning': {
         // Simulated failure for the owner's phone. Changes nothing else; marked test so Drop Watch keeps it out of real history.
         const kinds = ['denial', 'start-failed', 'stop-failed', 'monitor-silent', 'cap-80', 'cap-reached', 'fly-unreachable', 'monitor-crashing'];
@@ -366,7 +474,7 @@ export class Core {
       nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
       errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, tries: a.tries, test: !!a.test })),
       lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
-      proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
+      daily: this.report14(t), drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
       schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };
   }
 }

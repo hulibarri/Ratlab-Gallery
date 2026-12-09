@@ -25,8 +25,10 @@ const of = (r, lvl) => r.sends.filter(s => s.level === lvl && s.productIds.inclu
 const inSnap = b => !!b.snapshot[ACC]?.['29999'];
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok', name); };
 
-await ok('ack rules: only 2xx JSON with ok !== false counts; log-only (no URL) counts', () => {
-  assert.equal(isAck({ ok: true }), true); assert.equal(isAck({}), true); assert.equal(isAck(undefined), true);
+await ok('ack rules (GPT round 5): only an explicit ok:true counts, including duplicate and stale replies; empty or invalid does not', () => {
+  assert.equal(isAck({ ok: true }), true); assert.equal(isAck({ ok: true, duplicate: true }), true); assert.equal(isAck({ ok: true, stale: true, sent: false }), true);
+  assert.equal(isAck({}), false); assert.equal(isAck(undefined), false); assert.equal(isAck('ok'), false); assert.equal(isAck({ ok: 'true' }), false);
+  assert.equal(isAck({ ok: true, logOnly: true }), true);
   assert.equal(isAck({ error: 'HTTP 503' }), false); assert.equal(isAck({ ok: false }), false); assert.equal(isAck(null), false);
 });
 await ok('503 then recovery: same eventId and original observedAt on the retry; baseline moves only after the ack', async () => {
@@ -117,5 +119,16 @@ await ok('denial: final blocked beat retried until the orchestrator answers', as
     fetchPage: async () => ({ status: 403, html: '<html>Access Denied</html>', ms: 100 }), signal: async () => ({ ok: true }),
     orch: { beat: async b => { if (b.state === 'blocked') { beatTries++; return beatTries < 3 ? { error: 'HTTP 503' } : { stop: true }; } return {}; } } });
   assert.ok(res.blocked); assert.equal(beatTries, 3);
+});
+await ok('drill signal: one test:true signal through the outbox, then the same eventId again answered as duplicate', async () => {
+  let t = T0; const seen = new Set(), sends = [], beats = [];
+  await runSession({ session: { sessionId: 'd1', endAt: T0 + 60e3, drill: 'signal' }, now: () => t, sleep: async ms => { t += ms; },
+    fetchPage: async p => { t += 1500; return { status: 200, html: page(p === ACC ? LIVE[ACC] : (LIVE[p] ?? STORE)), ms: 1500 }; },
+    signal: async s => { sends.push(s); const dup = seen.has(s.eventId); seen.add(s.eventId); return dup ? { ok: true, duplicate: true } : { ok: true }; },
+    orch: { beat: async b => { beats.push(b); return {}; } } });
+  const d = sends.filter(s => s.path === '/drill');
+  assert.equal(d.length, 2); assert.equal(d[0].test, true); assert.equal(d[0].eventId, d[1].eventId);
+  const res = beats.at(-1).drill; assert.equal(res.delivered, true); assert.equal(res.duplicateAck, true);
+  assert.ok(!Object.keys(beats.at(-1).snapshot).includes('/drill'));
 });
 console.log(`\n${n} delivery and lifetime tests passed`);
