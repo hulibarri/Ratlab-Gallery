@@ -10,7 +10,7 @@ const FLY_API = 'https://api.machines.dev/v1';
 const MAX_BODY = 65536, NONCE_TTL = 10 * 60000;
 // Orchestrator warning kinds -> Drop Watch heartbeat `warning` values. Drop Watch pushes the owner once per value per 6 h.
 export const DW_KINDS = { denial: 'denial', 'start-failed': 'start-failed', 'stop-failed': 'stop-failed', 'cap-80': 'cap-80', 'cap-reached': 'cap-reached',
-  'monitor-silent': 'monitor-silent', 'monitor-crashing': 'monitor-crashing', 'fly-unreachable': 'fly-unreachable' };
+  'monitor-silent': 'monitor-silent', 'monitor-crashing': 'monitor-crashing', 'fly-unreachable': 'fly-unreachable', 'monitor-exited': 'monitor-exited' };
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function hmac(key, msg) {
@@ -94,9 +94,14 @@ export class Orch {
       const r = await fetch(this.env.HEARTBEAT_URL, { method: 'POST', headers: await signedHeaders(this.env.SIGNAL_KEY, body, Date.now(), { v, url: this.env.HEARTBEAT_URL }), body, signal: AbortSignal.timeout(10000) });
       status = r.status; reply = await readCapped(r, 4096);
     } catch (e) { reply = String(e); }
-    s.lastReport = { at: Date.now(), status, reply: reply.slice(0, 200), warning: alert?.kind ?? null };
-    let okBody = true; try { okBody = JSON.parse(reply)?.ok !== false; } catch { okBody = status >= 200 && status < 300; }
-    return status >= 200 && status < 300 && okBody;
+    // GPT round 6: acknowledged only on a 2xx whose body is JSON with ok === true; for a warning, Drop Watch must also echo
+    // the warning kind it accepted. pushed (push service accepted) and duplicate (same warningId seen) are recorded; device
+    // display is confirmed only by the owner. Empty, unparseable or mismatched replies are not acknowledgement.
+    let j = null; try { j = JSON.parse(reply); } catch { j = null; }
+    const ack = status >= 200 && status < 300 && !!j && typeof j === 'object' && j.ok === true && (!alert || j.warning === warning);
+    s.lastReport = { at: Date.now(), status, reply: reply.slice(0, 200), warning: alert?.kind ?? null, ack,
+      pushed: j && typeof j.pushed === 'boolean' ? j.pushed : null, duplicate: j?.duplicate === true };
+    return ack;
   }
   async tick() {
     const c = await this.core(); const sum = await c.tick();

@@ -20,6 +20,9 @@ export const ACC = '/store/accessories/';
 // /store/ is the store landing page ("New Releases"); it is where an unexpected product is most likely to show first.
 export const OTHERS = ['/store/', '/store/gallery-putters/', '/store/apparel/'];
 export const PAGES = [ACC, ...OTHERS];
+// Page-load histogram edges (ms); must match HIST_EDGES in sc-orchestrator/src/core.js (daily percentiles from raw loads).
+export const HIST_EDGES = [250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000, 10000, 15000, 20000, 30000, 45000, 60000, 1e9];
+const hist = ms => { const h = HIST_EDGES.map(() => 0); for (const x of ms) h[HIST_EDGES.findIndex(e => x <= e)]++; return h; };
 export const RETRY_MS = [5000, 15000, 30000, 60000, 120000], RETRY_FOR_MS = 15 * 60000;
 // GPT round 5: delivered only on an explicit positive acknowledgement from Drop Watch ({ok:true}, including its
 // {ok:true, duplicate:true} and {ok:true, stale:true} replies). Empty, invalid or error replies are not delivery.
@@ -133,7 +136,7 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
     const ms = [...stats.loadMs].sort((a, b) => a - b);
     const w = win, wms = [...w.ms].sort((a, b) => a - b);
     const metrics = { reads: w.reads, ok: w.ok, p50: wms[Math.floor(wms.length / 2)] ?? null, p95: wms[Math.min(wms.length - 1, Math.floor(wms.length * 0.95))] ?? null,
-      max: wms.at(-1) ?? null, catalog: w.catalog };
+      max: wms.at(-1) ?? null, hist: hist(w.ms), catalog: w.catalog };
     const reply = await orch.beat({ metrics, drill: stats.drill ?? null, session: sessionId, state, sweep, lastCheckAt: stats.lastCheckAt, checks: stats.checks, discovered: stats.discovered,
       errors: stats.errors.slice(-10), loadMsP50: ms[Math.floor(ms.length / 2)] ?? null, snapshot: committedSnapshot(), breaker: blocked,
       outbox: { pending: outbox.size, delivered: stats.delivered, retries: stats.retries, undelivered: stats.undelivered } }).catch(e => ({ error: String(e) }));

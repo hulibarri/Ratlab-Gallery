@@ -1,7 +1,8 @@
 // GPT round 5 fixes (denial precedence, session identity, outage at cap, budget deadline) and the daily record.
 // Fake Fly API and clock. Run: node sc-orchestrator/test/safety2.test.mjs
 import assert from 'node:assert/strict';
-import { Core, initState, EXIT_DENIED } from '../src/core.js';
+import { Core, initState, EXIT_DENIED, HIST_EDGES } from '../src/core.js';
+import { HIST_EDGES as MON_EDGES } from '../../fly-monitor/src/runner.mjs';
 
 const at = s => Date.parse(s);
 function rig({ start = '2026-12-15T16:00:00Z' } = {}) {
@@ -94,15 +95,42 @@ await ok('budget deadline: the monitor is handed an end no later than the remain
 await ok('daily record: uptime, catalog accuracy, response times, failures, cost per PT day', async () => {
   const r = rig({ start: '2026-12-15T13:50:00Z' });
   const hook = async () => { if (r.fly.state === 'started' && r.s.session) await r.core.beat({ session: r.s.session.id, state: 'running',
-    metrics: { reads: 4, ok: 4, p50: 1800, p95: 3200, max: 4100, catalog: { '/store/accessories/': { reads: 3, compared: 3, matched: 3, tiles: 77, showing: 77 }, '/store/': { reads: 1, compared: 1, matched: 0, tiles: 30, showing: 31 } } } }); };
+    metrics: { reads: 4, ok: 4, p50: 1800, p95: 3200, max: 4100, hist: HIST_EDGES.map(e => (e === 1750 ? 3 : e === 4000 ? 1 : 0)), catalog: { '/store/accessories/': { reads: 3, compared: 3, matched: 3, tiles: 77, showing: 77 }, '/store/': { reads: 1, compared: 1, matched: 0, tiles: 30, showing: 31 } } } }); };
   await r.run('2026-12-15T15:00:00Z', hook);
   r.fly.state = 'stopped'; r.fly.exit = { code: 1, at: r.t };      // one crash: recovery restart counted
   await r.run('2026-12-15T15:10:00Z', hook);
   const d = r.core.summary().daily[0];
   assert.equal(d.date, '2026-12-15');
   assert.ok(d.uptimePct >= 90 && d.uptimePct <= 100, `uptime ${d.uptimePct}`);
-  assert.equal(d.catalogAccuracyPct, 75); assert.equal(d.p50Ms, 1800); assert.equal(d.p95Ms, 3200); assert.equal(d.maxMs, 4100);
+  assert.equal(d.catalogAccuracyPct, 75); assert.equal(d.loadMsP50, 1750); assert.equal(d.loadMsP95, 4000); assert.equal(d.beatP50MedianMs, 1800); assert.equal(d.maxMs, 4100);
+  assert.equal(d.pausedMin, 0); assert.equal(d.enabledMin, d.windowMin);
   assert.ok(d.restarts >= 1); assert.ok(d.errors >= 1); assert.ok(d.runtimeMin > 60); assert.ok(d.costUsd > 0.018 && d.costUsd < 0.03, `cost ${d.costUsd}`);
+});
+await ok('GPT round 6: paused, disabled and capped window minutes stay in the denominator, reported separately', async () => {
+  const r = rig({ start: '2026-12-15T13:55:00Z' }); r.s.enabled = false;
+  await r.run('2026-12-15T14:25:00Z');                         // 30 configured window minutes while disabled
+  r.s.enabled = true; await r.run('2026-12-15T14:55:00Z', beating(r));
+  const d = r.core.summary().daily[0];
+  assert.equal(d.windowMin, d.pausedMin + d.enabledMin); assert.ok(Math.abs(d.pausedMin - 30) <= 1 && Math.abs(d.enabledMin - 30) <= 1, `paused ${d.pausedMin} enabled ${d.enabledMin}`);  // a minute is closed by the next tick
+  assert.ok(d.uptimePct <= 50, `configured uptime ${d.uptimePct}`); assert.ok(d.enabledUptimePct >= 90, `enabled uptime ${d.enabledUptimePct}`);
+});
+await ok('GPT round 6: a 10-minute cron gap across midnight PT is split between the two dates', async () => {
+  const r = rig({ start: '2026-12-16T07:55:00Z' });              // Tue 23:55 PT
+  r.s.cfg.extra = { '2026-12-15': ['23:00', '23:59'], '2026-12-16': ['00:00', '01:00'] }; r.s.cfg.graceMin = 0; r.s.cfg.leadMin = 0;
+  r.s.enabled = false; r.core.ledgerTick(r.t); r.core.ledgerTick(r.t + 10 * 60000);
+  const L = r.s.ledger; assert.equal(L['2026-12-15'].windowMin, 4); assert.equal(L['2026-12-16'].windowMin, 5);
+});
+await ok('monitor and orchestrator use the same histogram edges', () => { assert.deepEqual(MON_EDGES, HIST_EDGES); });
+await ok('GPT round 6: early clean exit, external stop and unknown exit each warn the owner (monitor-exited); no restart', async () => {
+  for (const exit of [{ code: 0 }, { code: 143, requested: true }, null]) {
+    const r = rig(); await r.run('2026-12-15T16:05:00Z', beating(r));
+    r.fly.state = 'stopped'; r.fly.exit = exit && { ...exit, at: r.t }; await r.run('2026-12-15T16:20:00Z');
+    assert.equal(starts(r), 1, JSON.stringify(exit)); assert.equal(r.reports.filter(x => x.a?.kind === 'monitor-exited').length, 1, JSON.stringify(exit));
+  }
+  // planned end (monitor said it is stopping) does not warn
+  const p = rig(); await p.run('2026-12-15T16:05:00Z', beating(p));
+  await p.core.beat({ session: p.s.session.id, state: 'stopping' }); p.fly.state = 'stopped'; p.fly.exit = { code: 0, at: p.t };
+  await p.run('2026-12-15T16:10:00Z'); assert.equal(p.reports.filter(x => x.a?.kind === 'monitor-exited').length, 0);
 });
 // ---- owner drills: real failure paths, warnings sent as TEST ----
 const monitorSim = r => async () => {          // a fake Fly monitor that obeys the drill handed out with its session

@@ -24,6 +24,7 @@ jobs:
       - run: node sc-orchestrator/test/index.test.mjs
       - run: ROOT=$PWD node sc-orchestrator/test/gpt-round4.mjs
       - run: node sc-orchestrator/test/gpt-round5.mjs
+      - run: node sc-orchestrator/test/gpt-round6.mjs
       - run: node sc-orchestrator/test/safety2.test.mjs
       - run: node fly-monitor/test/runner.test.mjs
       - run: node fly-monitor/test/monitor-lifetime.test.mjs

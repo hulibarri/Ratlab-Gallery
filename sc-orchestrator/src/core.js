@@ -27,7 +27,13 @@ const BEAT_GRACE_MS = 3 * 60000, GIVE_UP_MS = 6 * 60000, MAX_RECOVERIES = 2, HIS
 const CAP_MARGIN_MIN = 2;                 // stop this many minutes before the computed cap (one missed tick of slack)
 const MAX_GAP_MS = 12 * 3600000;          // one gap is billed up to 12 h: the monitor's own longest possible lifetime
 const STOP_FAST_TRIES = 10, STOP_SLOW_MS = 10 * 60000;
-export const EXIT_DENIED = 3;             // monitor exit code for "access denial or challenge seen"
+export const EXIT_DENIED = 3;
+// Page-load histogram bucket upper edges (ms), shared with the monitor; mergeable across beats and sessions.
+export const HIST_EDGES = [250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000, 10000, 15000, 20000, 30000, 45000, 60000, 1e9];
+export function histPct(h, q) {
+  if (!Array.isArray(h)) return null; const n = h.reduce((a, b) => a + b, 0); if (!n) return null;
+  let c = 0; for (let i = 0; i < h.length; i++) { c += h[i]; if (c >= q * n) return HIST_EDGES[i] >= 1e9 ? null : HIST_EDGES[i]; } return null;
+}             // monitor exit code for "access denial or challenge seen"
 const STOPPED = ['stopped', 'suspended', 'destroyed'];
 
 export function initState(s = {}) {
@@ -60,22 +66,34 @@ export class Core {
     return (L[d] ??= { date: d, windowMin: 0, coveredMin: 0, runtimeMin: 0, sessions: 0, sweeps: 0, reads: 0, okReads: 0, p50s: [], p95s: [], maxMs: null,
       catalog: {}, signals: { delivered: 0, retries: 0, undelivered: 0 }, errors: 0, warnings: 0, denials: 0, restarts: 0 });
   }
+  // Uptime (GPT round 6): every configured window minute counts in windowMin, whatever the switches say. Minutes the
+  // monitor was not allowed to run (disabled, owner pause, kill, breaker, cap) are pausedMin; the rest are enabledMin.
+  // coveredMin = minutes with a fresh monitor beat. Gaps between ticks are walked minute by minute (up to 10 min), so
+  // window and date boundaries inside a gap are attributed correctly.
   ledgerTick(t) {
-    const s = this.s, dt = Math.min(Math.max(0, t - (s.ledgerAt ?? t)), 10 * 60000) / 60000;
+    const s = this.s, from = s.ledgerAt ?? t;
     s.ledgerAt = t;
-    if (dt && s.enabled && shouldRun(t, s.cfg)) {
-      const d = this.day(t); d.windowMin += dt;
-      if (s.session?.lastBeat && t - s.session.lastBeat <= 150000) d.coveredMin += dt;
+    const fresh = !!(s.session?.lastBeat && t - s.session.lastBeat <= 150000);
+    const allowed = s.enabled && !s.pausedUntil && !s.killed && !s.breaker && !this.overCap(t);
+    for (let u = Math.max(from, t - 10 * 60000); u + 60000 <= t + 1; u += 60000) {
+      if (!shouldRun(u, s.cfg)) continue;
+      const d = this.day(u); d.windowMin += 1;
+      if (allowed) d.enabledMin = (d.enabledMin ?? 0) + 1; else d.pausedMin = (d.pausedMin ?? 0) + 1;
+      if (fresh) d.coveredMin += 1;
     }
     const keys = Object.keys(s.ledger ?? {}).sort(); for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete s.ledger[k];
   }
   report14(t = this.now()) {
     const med = a => { const x = [...a].sort((p, q) => p - q); return x.length ? x[Math.floor(x.length / 2)] : null; };
+    const pct = (a, b) => (b ? +(100 * a / b).toFixed(1) : null);
     return Object.values(this.s.ledger ?? {}).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 14).map(d => {
       const cmp = Object.values(d.catalog).reduce((a, c) => [a[0] + c.compared, a[1] + c.matched], [0, 0]);
-      return { date: d.date, uptimePct: d.windowMin ? +(100 * d.coveredMin / d.windowMin).toFixed(1) : null, windowMin: Math.round(d.windowMin), coveredMin: Math.round(d.coveredMin),
+      const hp = q => histPct(d.hist, q);
+      return { date: d.date, uptimePct: pct(d.coveredMin, d.windowMin), enabledUptimePct: pct(d.coveredMin, d.enabledMin ?? 0),
+        windowMin: Math.round(d.windowMin), enabledMin: Math.round(d.enabledMin ?? 0), pausedMin: Math.round(d.pausedMin ?? 0), coveredMin: Math.round(d.coveredMin),
+        loadMsP50: hp(0.5), loadMsP95: hp(0.95), percentileMethod: d.hist ? 'daily histogram of every page load (bucket upper bound)' : null,
         catalogAccuracyPct: cmp[0] ? +(100 * cmp[1] / cmp[0]).toFixed(1) : null, catalogCompared: cmp[0], reads: d.reads, okReads: d.okReads,
-        p50Ms: med(d.p50s), p95Ms: d.p95s.length ? Math.max(...d.p95s.slice().sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(d.p95s.length * 0.95)))) : null, maxMs: d.maxMs,
+        beatP50MedianMs: med(d.p50s), beatP95MaxMs: d.p95s.length ? Math.max(...d.p95s.slice().sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(d.p95s.length * 0.95)))) : null, maxMs: d.maxMs,
         runtimeMin: +d.runtimeMin.toFixed(1), costUsd: +((d.runtimeMin / 60) * this.rate).toFixed(4), sessions: d.sessions, sweeps: d.sweeps,
         signals: d.signals, errors: d.errors, warnings: d.warnings, denials: d.denials, restarts: d.restarts };
     });
@@ -99,7 +117,7 @@ export class Core {
     a.tries++;
     let ok = false;
     try { ok = (await this.report(a.kind === 'denial' ? 'blocked' : 'error', a)) === true; } catch { ok = false; }
-    a.sent = ok; if (ok) a.sentAt = this.now();
+    a.sent = ok; if (ok) { a.sentAt = this.now(); a.pushed = this.s.lastReport?.pushed ?? null; a.duplicate = !!this.s.lastReport?.duplicate; }
     return ok;
   }
   async flushAlerts() { for (const a of this.s.alerts) if (!a.sent && a.tries < 60) await this.sendAlert(a); }
@@ -326,9 +344,16 @@ export class Core {
     if (!s.enabled && !ses.manual) { this.close(ses, 'disabled'); return; }
     const crashed = ex && (ex.oom || (Number.isFinite(ex.code) && ex.code !== 0)) && !ex.requested;
     if (!crashed) {
-      this.close(ses, ex ? (ex.code === 0 ? 'exited' : 'stopped') : 'stopped (exit unknown)');
+      // GPT round 6: by here the session is open, before its end, not ending (no planned end, sweep done or owner stop,
+      // which close the session elsewhere), not blocked and under the cap. A clean exit, a stop requested from outside the
+      // orchestrator, or an unknown exit is a premature loss of coverage: warn the owner, do not restart (ambiguous), and
+      // hold until the window ends. Discord keeps covering.
+      const why = !ex ? 'exit status unknown' : ex.requested ? `stopped from outside the orchestrator (exit ${ex.code})` : `exited cleanly before its end (exit ${ex.code})`;
+      this.close(ses, ex ? (ex.requested ? 'stopped externally' : 'exited early') : 'stopped (exit unknown)');
       if (!ex) this.err('machine stopped without a readable exit status; not restarting (fail closed)');
       s.pausedUntil = windowEndAt(t, s.cfg) ?? null;
+      const left = Math.max(0, Math.round((ses.endAt - t) / 60000));
+      await this.warn('monitor-exited', `Direct monitor stopped early: ${why}; ${left} min of its session lost. Not restarting automatically; Discord Drop Watch is still covering.`);
       return;
     }
     if (ses.recoveries >= MAX_RECOVERIES) {
@@ -364,6 +389,7 @@ export class Core {
       if (Number.isFinite(m.p50)) { d.p50s.push(m.p50); d.p50s = d.p50s.slice(-1500); }
       if (Number.isFinite(m.p95)) { d.p95s.push(m.p95); d.p95s = d.p95s.slice(-1500); }
       if (Number.isFinite(m.max)) d.maxMs = Math.max(d.maxMs ?? 0, m.max);
+      if (Array.isArray(m.hist) && m.hist.length === HIST_EDGES.length) { d.hist ??= HIST_EDGES.map(() => 0); m.hist.forEach((c, i) => { d.hist[i] += Math.max(0, +c || 0); }); }
       for (const [p, c] of Object.entries(m.catalog ?? {}).slice(0, 10)) {
         const x = (d.catalog[p] ??= { reads: 0, compared: 0, matched: 0, tiles: null, showing: null });
         x.reads += +c.reads || 0; x.compared += +c.compared || 0; x.matched += +c.matched || 0; x.tiles = c.tiles ?? x.tiles; x.showing = c.showing ?? x.showing;
@@ -468,7 +494,7 @@ export class Core {
       case 'drill-end': { if (s.drill) { s.drill.until = t; s.drillLog = [...(s.drillLog ?? []), s.drill].slice(-20); } return { ok: true }; }
       case 'test-warning': {
         // Simulated failure for the owner's phone. Changes nothing else; marked test so Drop Watch keeps it out of real history.
-        const kinds = ['denial', 'start-failed', 'stop-failed', 'monitor-silent', 'cap-80', 'cap-reached', 'fly-unreachable', 'monitor-crashing'];
+        const kinds = ['denial', 'start-failed', 'stop-failed', 'monitor-silent', 'cap-80', 'cap-reached', 'fly-unreachable', 'monitor-crashing', 'monitor-exited'];
         if (!kinds.includes(kind)) return { ok: false, error: `kind must be one of ${kinds.join(', ')}` };
         const a = await this.warn(kind, `TEST: simulated ${kind} warning (nothing is wrong)`, { test: true });
         return { ok: a.sent, alert: a };
@@ -484,7 +510,7 @@ export class Core {
       runtimeMonthMin: +(s.month?.runtimeMin ?? 0).toFixed(1), costMonthUsd: this.cost(), capUsd: this.cap, availableHours: +this.availableHours(t).toFixed(2), reservedHours: this.reservedHours(t),
       starts: s.month?.starts ?? 0, wakesToday: s.wake.on === pt(t).date ? s.wake.count : 0,
       nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
-      errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, tries: a.tries, test: !!a.test })),
+      errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, pushed: a.pushed ?? null, tries: a.tries, test: !!a.test })),
       lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
       daily: this.report14(t), wakeLog: (s.wakeLog ?? []).slice(-5), drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
       schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };

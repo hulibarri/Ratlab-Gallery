@@ -100,4 +100,17 @@ await ok('heartbeat report returns false on a non-2xx and true on {ok:true}', as
   const real = globalThis.fetch; globalThis.fetch = async () => new Response('busy', { status: 503 });
   assert.equal(await o.report(s, 'test'), false); globalThis.fetch = real;
 });
+await ok('GPT round 6: warning acknowledged only by JSON ok:true echoing the warning kind; pushed and duplicate recorded', async () => {
+  const { o } = newOrch(); const s = await o.load(); const real = globalThis.fetch;
+  const with_ = body => { globalThis.fetch = async () => new Response(body, { status: 200 }); };
+  const a = { kind: 'denial', id: 'denial-1', msg: 'x' };
+  try {
+    for (const [body, want] of [['{}', false], ['', false], ['not json', false], ['{"ok":true}', false], ['{"ok":true,"warning":"cap-80"}', false],
+      ['{"ok":"true","warning":"denial"}', false], ['{"ok":true,"warning":"denial","pushed":true}', true], ['{"ok":true,"warning":"denial","pushed":false,"duplicate":true}', true]]) {
+      with_(body); assert.equal(await o.report(s, 'blocked', a), want, body);
+    }
+    assert.equal(s.lastReport.pushed, false); assert.equal(s.lastReport.duplicate, true);
+    with_('{}'); assert.equal(await o.report(s, 'running'), false, 'plain heartbeat with {} counted');
+  } finally { globalThis.fetch = real; }
+});
 console.log(`\n${n} durable-object hardening tests passed`);
