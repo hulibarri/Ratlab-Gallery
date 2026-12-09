@@ -1,0 +1,74 @@
+name: Production Drop Watch - automated kill switch and routing check
+# Vincent (Dec 9 08:02 UTC): automate the kill switch and routing tests. Run against the live V4 watcher after sending is
+# on. Sends ONLY owner test alerts (to Vincent's devices): one scoped owner test while Stop all alerts is on, one normal
+# owner test after it is off. Always leaves the kill switch OFF (as found) and clears pending test items. Saves states and
+# counts only (no names, emails, endpoints, keys or tokens). Started by a push to branch prod-verify.
+on:
+  push:
+    branches: [prod-verify]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Kill switch and routing (owner tests only)
+        env:
+          PW: ${{ secrets.OWNER_PASSWORD }}
+        run: |
+          set -uo pipefail
+          API=https://api.ratlabgolf.com
+          node -e 'process.stdout.write(JSON.stringify({username:"RatLab",password:process.env.PW}))' > login.json
+          curl -sS -X POST -H 'Content-Type: application/json' --data @login.json "$API/auth/login" -o session.json; rm -f login.json
+          TOKEN=$(node -pe 'JSON.parse(require("fs").readFileSync("session.json","utf8")).token||""'); rm -f session.json
+          [ -n "$TOKEN" ] || { echo "login failed"; exit 1; }
+          echo "::add-mask::$TOKEN"
+          A="Authorization: Bearer $TOKEN"; J='Content-Type: application/json'
+          get(){ curl -sS -H "$A" "$API/$1"; }
+          post(){ curl -sS -o "$2" -w '%{http_code}' -X POST -H "$A" -H "$J" -d "$3" "$API/$1"; }
+          get admin/health > h0.json; get feed > f0.json
+          trap 'post admin/kill kz.json "{\"on\":false}" >/dev/null' EXIT
+          c1=$(post admin/kill k1.json '{"on":true}'); sleep 1
+          get admin/health > h1.json; get feed > f1.json
+          c2=$(post test t1.json '{}')
+          c3=$(post test t2.json '{"scope":"owner-test"}')
+          c4=$(post admin/kill k2.json '{"on":false}'); sleep 1
+          get admin/health > h2.json; get feed > f2.json
+          sleep 3; c5=$(post test t3.json '{}')
+          get admin/users > u.json
+          c6=$(post admin/clear-tests ct.json '{}')
+          curl -sS -X POST -H "$A" -H "$J" -d '{}' "$API/auth/logout" -o /dev/null || true
+          C="$c1 $c2 $c3 $c4 $c5 $c6" node -e '
+            const fs=require("fs"), rd=f=>{try{return JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){return {raw:String(fs.readFileSync(f,"utf8")).slice(0,160)}}};
+            const [c1,c2,c3,c4,c5,c6]=process.env.C.split(" ").map(Number), h0=rd("h0.json"),h1=rd("h1.json"),h2=rd("h2.json"),f0=rd("f0.json"),f1=rd("f1.json"),f2=rd("f2.json"),t1=rd("t1.json"),t2=rd("t2.json"),t3=rd("t3.json"),u=rd("u.json"),ct=rd("ct.json");
+            const us=(u.users||[]).filter(x=>x.status==="approved");
+            const checks={
+              startsWithSendingOn: !(h0.kill&&h0.kill.on),
+              killOnTakesEffect: c1===200 && !!(h1.kill&&h1.kill.on) && h1.kill.source==="owner" && !!(f1.delivery&&f1.delivery.stopped),
+              unscopedTestRefusedWhileKilled: c2===409,
+              scopedOwnerTestPassesKill: c3===200 && t2.scoped===true && (t2.sent||0)>=1,
+              killOffRestores: c4===200 && !(h2.kill&&h2.kill.on) && !!(f2.delivery&&!f2.delivery.stopped),
+              ownerTestAfterRestore: c5===200 && (t3.sent||0)>=1,
+              deliveryModeOwner: h2.config ? h2.config.deliveryMode==="owner" || h2.config.deliveryMode==="members" : null,
+              membersNotReceivingInOwnerMode: (h2.config&&h2.config.deliveryMode==="owner") ? us.every(x=>(x.devices||[]).every(d=>!d.receives)) : "n/a (members mode)",
+              noNtfyAnywhere: !("ntfy" in f2) && !("ntfy" in (h2.config||{})),
+              pendingTestsCleared: c6===200 };
+            const out={at:new Date().toISOString(), checks, pass:Object.values(checks).every(v=>v===true||typeof v==="string"),
+              accepted:{scopedOwnerTest:t2.sent??null, ownerTest:t3.sent??null}, cleared:ct.cleared??null,
+              config:h2.config?{deliveryMode:h2.config.deliveryMode,dispatch:h2.config.dispatch,commit:h2.config.commit}:null, verdict:h2.verdict, reasons:h2.reasons, warnings:h2.warnings,
+              devices:h2.devices, deliveryInForce:u.deliveryInForce||null, members:{approved:us.length, vault:us.filter(x=>x.vault).length, devicesReceiving:us.reduce((n,x)=>n+(x.devices||[]).filter(d=>d.receives).length,0)},
+              monitor:h2.combined?{connected:h2.combined.connected,heartbeatAgeS:h2.combined.heartbeatAgeS,state:(h2.combined.heartbeat||{}).state,costMonthUsd:(h2.combined.heartbeat||{}).costMonthUsd,capUsd:(h2.combined.heartbeat||{}).capUsd}:null,
+              liveness:h2.liveness?{pollAgeS:h2.liveness.pollAgeS,lastPollError:h2.liveness.lastPollError,lastDispatchError:h2.liveness.lastDispatchError}:null};
+            fs.writeFileSync("verify.json",JSON.stringify(out,null,1)); console.log(JSON.stringify(out,null,1));'
+          rm -f h?.json f?.json t?.json k?.json kz.json u.json ct.json
+      - name: Save to branch prod-inspect-results
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          git init -q out && cd out
+          git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin prod-inspect-results && git checkout -q -b prod-inspect-results FETCH_HEAD
+          mkdir -p "verify/$stamp"; mv ../verify.json "verify/$stamp/"
+          git add verify && git commit -q -m "Production verification $stamp [skip ci]" && git push -q origin prod-inspect-results
