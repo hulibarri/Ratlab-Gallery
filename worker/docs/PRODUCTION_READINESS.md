@@ -41,8 +41,9 @@ Config fails closed; members mode without approval text holds at owner-only.
    same commit, so the merge itself deploys no worker).
 2. Run the production workflow with `delivery: owner` first; owner test button; check health green.
 3. Give the two members Vault; re-run with `delivery: members` + approval text. Verify with the read-only check.
-4. Store monitor thread points its orchestrator at api.ratlabgolf.com with the production keys (ORCH_URL in
-   wrangler.toml is empty until then: Discord wakes are logged "not connected").
+4. Store monitor cutover (branch sc-monitor-production-cutover, after the same "push"): its one orchestrator and Fly
+   machine move from staging to production (https://sc-orch.ratlabgolf.com, signals to api.ratlabgolf.com). Staging
+   then gets no direct signals. Keys PROD_SIGNAL_KEY / PROD_ORCH_KEY are created once on Vincent's PC (never printed).
 
 ## Kill switch and rollback
 - **Stop all alerts** (owner panel, iPhone): holds every send in seconds; ingestion keeps running.

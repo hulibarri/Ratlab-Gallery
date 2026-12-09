@@ -64,9 +64,9 @@ MEMBER_DEVICE_CAP = "100"
 # Dec 2026 production readiness: one notifier for Discord + the direct store monitor (signed /signal, merger, no double
 # alerts). Release source and delivery are chosen per deploy by the production workflow (inputs), not here.
 COMBINED_ALERTS = "1"
-# Production orchestrator of the direct store monitor (separate Worker, Scotty Cameron thread). Empty = not connected:
-# signals still arrive, Discord wakes are logged as "not connected".
-ORCH_URL = ""
+# Production orchestrator of the direct store monitor (separate Worker, Scotty Cameron thread; cutover branch
+# sc-monitor-production-cutover). Until its cutover, production wakes are logged as failed; nothing else depends on it.
+ORCH_URL = "https://sc-orch.ratlabgolf.com"
 EMAIL_FROM = "alerts@ratlabgolf.com"
 
 # Owner-only product-discovery emails (Cloudflare Email Service; the sender domain must be onboarded in the dashboard).
