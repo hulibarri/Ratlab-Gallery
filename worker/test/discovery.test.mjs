@@ -56,11 +56,29 @@ await test('lifecycle: listed -> available = "Now available"; sold out -> nothin
     assert.deepEqual(p.changes.map(c => c.state), ['available', 'available', 'unavailable', 'available', 'listed']); assert.equal(p.changes[0].price, '$650.00', 'price change recorded, not alerted');
   } finally { r.restore(); }
 });
-await test('new product that is buyable at once: one alert ("New product, available now"), not two', async () => {
+// Dec 9 (GPT lottery rev 3 review): a first available signal with no prior state is no longer called "new product";
+// it is "Now available", still ONE alert, still delivered to members as an ordinary release, with the product link.
+await test('first sighting already buyable (no prior state): one member alert "Now available", not two, not "new product"', async () => {
   const r = await drig();
   try {
     const a = await signal(r, { level: 'available', productIds: [H25.id], products: [{ ...H25, state: 'available' }] });
-    assert.deepEqual(a.j.events, [{ type: 'new-product', id: H25.id }]); assert.equal(outbox(r).length, 1); assert.match(outbox(r)[0].title, /New product, available now/); assert.equal(r.mails.length, 1);
+    assert.deepEqual(a.j.events, [{ type: 'newly-available', id: H25.id }]); assert.equal(a.j.sent, true);
+    assert.equal(outbox(r).length, 1); assert.match(outbox(r)[0].title, /Now available/); assert.doesNotMatch(outbox(r)[0].title, /New product/);
+    assert.equal(outbox(r)[0].audience, 'members'); assert.equal(r.mails.length, 1);
+  } finally { r.restore(); }
+});
+await test('monitor sequence "discovered" then "available" for the same new product: owner discovery, then ONE release alert (no double push)', async () => {
+  const r = await drig();
+  try {
+    await signal(r, { level: 'discovered', productIds: [H25.id], products: [{ ...H25, state: 'listed' }] });
+    assert.equal(outbox(r).length, 1); assert.match(outbox(r)[0].title, /New product spotted/); assert.equal(outbox(r)[0].audience, 'owner');
+    r.setNow(T0 + 60000);
+    const a = await signal(r, { level: 'available', productIds: [H25.id], products: [{ ...H25, state: 'available', prevState: 'listed' }] });
+    assert.deepEqual(a.j.events, [{ type: 'newly-available', id: H25.id }]); assert.equal(outbox(r).length, 2);
+    assert.match(outbox(r)[1].title, /Now available/); assert.equal(outbox(r)[1].audience, 'members');
+    r.setNow(T0 + 80000);
+    const b = await signal(r, { level: 'available', productIds: [H25.id], products: [{ ...H25, state: 'available', prevState: 'available' }] });
+    assert.deepEqual(b.j.events || [], []); assert.equal(outbox(r).length, 2, 'no second release push');
   } finally { r.restore(); }
 });
 await test('Discord already alerted the release: no second push, but the email still carries the product details', async () => {

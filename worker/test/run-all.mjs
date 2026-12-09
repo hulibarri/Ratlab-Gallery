@@ -30,6 +30,8 @@ const suites = [
   { name: 'routing', file: 'routing.test.mjs' },
   { name: 'gpt-production-final', file: 'gpt-production-final.mjs' },
   { name: 'gpt-rev3-held', file: 'gpt-rev3-held-warning.mjs', exitOnly: true },   // GPT's file, unchanged; prints JSON, passes by exit code
+  { name: 'gpt-first-sighting', file: 'gpt-first-sighting.mjs' },   // GPT's file (lottery rev 3 review), unchanged
+  { name: 'seed', file: 'seed.test.mjs' },
   { name: 'held-phase', file: 'held-phase.test.mjs' },
   { name: 'onboarding', file: 'onboarding.test.mjs' },
   { name: 'onboarding-ui', file: 'onboarding-ui.test.mjs' },

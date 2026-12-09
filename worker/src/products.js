@@ -7,6 +7,9 @@
 // Each transition alerts once (push now, owner email with direct links). Price or name changes are recorded, never alerted.
 // One storage key per product ("prod:<id>") so the history can grow without hitting value-size limits.
 export const STATES = new Set(['available', 'listed', 'unavailable', 'unknown']);
+// Monitor wording -> our states (the monitor may say sold-out / coming-soon); anything else is null (no evidence).
+const STATE_ALIASES = { 'sold-out': 'unavailable', soldout: 'unavailable', sold_out: 'unavailable', 'coming-soon': 'listed', comingsoon: 'listed', 'in-stock': 'available', instock: 'available' };
+export function normState(v) { if (typeof v !== 'string') return null; const x = v.trim().toLowerCase(); return STATES.has(x) ? x : STATE_ALIASES[x] || null; }
 export const KEEP_CHANGES = 40, MAX_PRODUCTS = 5000, KEEP_EMAIL_LOG = 50, EMAIL_RETRY_MS = [60e3, 5 * 60e3, 15 * 60e3];
 const LABEL = { 'new-product': 'New product', 'newly-available': 'Now available', restock: 'Restock' };
 const RANK = { restock: 3, 'newly-available': 2, 'new-product': 1 };
@@ -33,23 +36,33 @@ export async function recordProducts(w, t, products, at, path, opts = {}) {
   for (const p of products) {
     if (!p.id) continue;
     const state = STATES.has(p.state) ? p.state : 'unknown', key = w.k(ns + ':' + p.id);
-    let r = await t.get(key), type = null, fromBaseline = false;
+    let r = await t.get(key), type = null, ambiguous = false;
     if (!r) {
       if (opts.test && index.length >= cap) await t.delete(w.k(ns + ':' + index.shift()));
       if (index.length >= cap) continue;                                   // bounded: never silently overwrite history
       r = { id: p.id, name: p.name, url: p.url, price: p.price, category: p.category, path: path || null, firstSeenAt: at, firstAvailableAt: null, state: null, stateAt: null, changes: [] };
       index.push(p.id);
-      // Dec 9 (false "New product spotted: Scotty Bulldog Quarter-Zip"): our history started empty at the production
-      // cutover, but the monitor already knows its catalog. A first sighting is a NEW product only when the monitor has no
-      // prior state for it (prevState null) and the signal is not a plain state change (unavailable/available/restock).
-      // Otherwise the product is known: seed its state from prevState, so only a real change can produce an event.
-      const known = !!(p.prevState && p.prevState !== 'unknown');
-      if (known) { if (p.prevState && p.prevState !== 'unknown') { r.state = p.prevState; if (p.prevState === 'available' || p.prevState === 'unavailable') r.firstAvailableAt = at - 1; } r.seeded = true; fromBaseline = true; }
-      else type = 'new-product';
+      // Dec 9 fix (false "New product spotted: Scotty Bulldog Quarter-Zip"; GPT lottery rev 3 review). Our history started
+      // empty at the production cutover, so a first sighting is classified from the monitor's evidence, never from our
+      // empty history alone:
+      //  - the monitor knew a prior state (prevState): the product is KNOWN; adopt that state (no invented dates), so only
+      //    a real change can produce an event (sold out -> available = restock, a genuine release);
+      //  - no prior state and now unavailable/unknown: recorded silently (never "new product");
+      //  - no prior state and listed/coming soon: a NEW product (owner discovery);
+      //  - no prior state and available: "now available" with no known prior state (ambiguous: never promoted to members at
+      //    monitor start; the release merger routes ordinary available signals as before).
+      const prior = normState(p.prevState);
+      if (prior && prior !== 'unknown') { r.state = prior; if (prior === 'available' || prior === 'unavailable') r.everAvailable = true; r.priorFrom = 'monitor'; }
+      else if (state === 'listed') type = 'new-product';
+      else if (state === 'available') { type = 'newly-available'; ambiguous = true; }
+    }
+    if (!type && (!r.state || r.state === 'unknown') && r.changes.length === 0) {   // seeded/unknown record: the monitor's prior state is evidence
+      const prior = normState(p.prevState);
+      if (prior && prior !== 'unknown') { r.state = prior; if (prior === 'available' || prior === 'unavailable') r.everAvailable = true; r.priorFrom = 'monitor'; }
     }
     const prev = r.state;
     if (state !== 'unknown' && state !== prev) {
-      if (state === 'available' && !type) type = r.firstAvailableAt ? (prev === 'unavailable' || prev === 'listed' ? 'restock' : null) : 'newly-available';
+      if (state === 'available' && !type) type = (r.firstAvailableAt || r.everAvailable) ? (prev === 'unavailable' || prev === 'listed' ? 'restock' : null) : 'newly-available';
       r.changes = [{ at, state, price: p.price || r.price || null }, ...r.changes].slice(0, KEEP_CHANGES);
       r.state = state; r.stateAt = at;
     } else if (p.price && p.price !== r.price) r.changes = [{ at, state: r.state, price: p.price }, ...r.changes].slice(0, KEEP_CHANGES);
@@ -57,7 +70,7 @@ export async function recordProducts(w, t, products, at, path, opts = {}) {
     for (const f of ['name', 'url', 'price', 'category']) if (p[f]) r[f] = p[f];
     r.lastSeenAt = at;
     puts[key] = r;
-    if (type) events.push({ test: !!opts.test || undefined, type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state, fromBaseline: fromBaseline || undefined });
+    if (type) events.push({ test: !!opts.test || undefined, type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state, ambiguous: ambiguous || undefined });
   }
   puts[w.k(ns + 'Index')] = index;
   await t.put(puts);
@@ -133,6 +146,64 @@ export async function emailAdmin(w, req) {
 }
 export async function productsAdmin(w) {
   const index = (await w.s.get(w.k('prodIndex'))) || [];
-  const all = (await Promise.all(index.slice(-300).map(id => w.s.get(w.k('prod:' + id))))).filter(Boolean).sort((a, b) => (b.stateAt || b.firstSeenAt) - (a.stateAt || a.firstSeenAt));
+  const all = (await Promise.all(index.slice(-300).map(id => w.s.get(w.k('prod:' + id))))).filter(Boolean).sort((a, b) => (b.stateAt || b.firstSeenAt || b.seededAt || 0) - (a.stateAt || a.firstSeenAt || a.seededAt || 0));
   return w.json({ total: index.length, products: all });
+}
+
+// ---- Silent seeding (Vincent, Dec 9 21:13 UTC; GPT lottery rev 3 review) ----
+// Production history started empty at the cutover, so known catalog products looked "new". This seeds the permanent history
+// ONCE from the store monitor's accepted catalog baseline ({ page: { id: state } }), silently:
+//  - insert-only: an id we already hold is never touched (newer history wins); bounded by MAX_PRODUCTS;
+//  - no events, no outbox, no email, no release/merger/drawing state: only prod:<id>, prodIndex and the seed log are written;
+//  - no invented data: name/url/price stay empty until the monitor reports them; firstSeenAt/firstAvailableAt stay null;
+//  - an id on several pages with different states is merged conservatively to "unknown" (the next signal's prevState decides);
+//  - provenance on every record (seededAt, seedSource, seedPages); the index before seeding and the inserted ids are kept in
+//    prodSeedLog (undo = delete those ids); dryRun returns the counts and writes nothing;
+//  - annotate: [{id, note}] marks an existing record's earlier alert as misclassified (adds a field; raw history unchanged).
+export function mergeBaseline(baseline) {
+  const by = new Map();
+  for (const [page, m] of Object.entries(baseline || {})) {
+    if (!m || typeof m !== 'object') continue;
+    for (const [rawId, rawState] of Object.entries(m)) {
+      const id = String(rawId).trim(); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || id === '0' || /^test-/.test(id)) continue;
+      const st = normState(rawState) || 'unknown', e = by.get(id) || { states: new Set(), pages: [] };
+      e.states.add(st); e.pages.push(page); by.set(id, e);
+    }
+  }
+  const out = [];
+  for (const [id, e] of by) {
+    const known = [...e.states].filter(x => x !== 'unknown');
+    const state = known.length === 1 ? known[0] : 'unknown';
+    out.push({ id, state, conflict: known.length > 1, everAvailable: known.some(x => x === 'available' || x === 'unavailable'), pages: e.pages.slice(0, 4) });
+  }
+  return out;
+}
+export async function seedProducts(w, t, { baseline, source = 'monitor-baseline', dryRun = true, annotate = [] } = {}) {
+  const items = mergeBaseline(baseline), index = (await t.get(w.k('prodIndex'))) || [], have = new Set(index), at = Date.now();
+  const counts = { baselineIds: items.length, conflicts: items.filter(x => x.conflict).length, existing: 0, inserted: 0, overCap: 0, byState: {} };
+  const puts = {}, inserted = [];
+  for (const x of items) {
+    if (have.has(x.id) || (await t.get(w.k('prod:' + x.id)))) { counts.existing++; continue; }
+    if (index.length + inserted.length >= MAX_PRODUCTS) { counts.overCap++; continue; }
+    counts.byState[x.state] = (counts.byState[x.state] || 0) + 1;
+    inserted.push(x.id);
+    puts[w.k('prod:' + x.id)] = { id: x.id, name: null, url: null, price: null, category: null, path: x.pages.length === 1 ? x.pages[0] : null,
+      firstSeenAt: null, firstAvailableAt: null, state: x.state, stateAt: null, everAvailable: x.everAvailable || undefined, changes: [],
+      seededAt: at, seedSource: String(source).slice(0, 60), seedPages: x.pages };
+  }
+  counts.inserted = inserted.length;
+  const notes = [];
+  for (const a of (Array.isArray(annotate) ? annotate : []).slice(0, 20)) {
+    const id = String(a && a.id || ''), r = id && (await t.get(w.k('prod:' + id)));
+    if (!r) { notes.push({ id, ok: false, why: 'not in history' }); continue; }
+    const ann = (r.annotations || []).filter(n => n.kind !== 'misclassified');
+    notes.push({ id, ok: true });
+    if (!dryRun) puts[w.k('prod:' + id)] = { ...r, annotations: [...ann, { kind: 'misclassified', note: String(a.note || 'alert misclassified').slice(0, 200), at }] };
+  }
+  if (dryRun) return { ok: true, dryRun: true, counts, annotate: notes, sample: inserted.slice(0, 10) };
+  const log = (await t.get(w.k('prodSeedLog'))) || [];
+  puts[w.k('prodIndex')] = [...index, ...inserted];
+  puts[w.k('prodSeedLog')] = [{ at, source: String(source).slice(0, 60), indexBefore: index.length, inserted, counts, annotated: notes.filter(n => n.ok).map(n => n.id) }, ...log].slice(0, 5);
+  await t.put(puts);
+  return { ok: true, dryRun: false, counts, annotate: notes };
 }

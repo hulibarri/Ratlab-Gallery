@@ -26,8 +26,8 @@ import { classify } from './classify.js';
 import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
-import { emailAdmin, productsAdmin, processEmailQueue, purgeTestHistory } from './products.js';
-import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn, silenceCheck, WARNINGS, SILENT_MS } from './combined.js';
+import { emailAdmin, productsAdmin, processEmailQueue, purgeTestHistory, seedProducts } from './products.js';
+import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn, silenceCheck, WARNINGS, SILENT_MS, orch } from './combined.js';
 export { isDropWindow, loadConfig };
 export const VERSION = '4.3.2';
 export const LEVELS = {
@@ -226,6 +226,17 @@ export class Watcher {
       if (p === '/admin/monitor') return monitorAdmin(this, req);
       if (p === '/admin/email') return emailAdmin(this, req);
       if (p === '/admin/products') return productsAdmin(this);
+      // Silent one-time seeding of the product history from the store monitor's accepted baseline (Dec 9). Owner only.
+      // Body: { dryRun (default true), annotate?: [{id, note}], baseline? }. Without baseline, it is read from the
+      // orchestrator's signed read-only GET /baseline. Never sends anything.
+      if (p === '/admin/seed-products' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        let baseline = b.baseline, source = 'request';
+        if (!baseline) { const o = await orch(this, '/baseline'); if (!o.ok || !o.data || typeof o.data.baseline !== 'object') return json({ ok: false, error: 'baseline unavailable: ' + (o.why || ('status ' + o.status)) }, 502);
+          baseline = o.data.baseline; source = 'orchestrator ' + (o.data.updatedAt ? new Date(o.data.updatedAt).toISOString() : ''); }
+        const out = await this.tx(t => seedProducts(this, t, { baseline, source, dryRun: b.dryRun !== false, annotate: b.annotate }));
+        return json(out);
+      }
       if (p === '/admin/devices') {                                  // owner devices by pseudonym; remove a stale one (GPT phase 2 item 3)
         if (req.method !== 'POST') return json({ devices: (await this.results()).devices });
         const b = await req.json().catch(() => ({})), keep = typeof b.keepOnly === 'string' ? b.keepOnly : null, drop = typeof b.remove === 'string' ? b.remove : null;

@@ -7,7 +7,7 @@
 // Engine A is unchanged. Nothing here sends by itself: alerts go through the existing transactional outbox, kill switch,
 // delivery mode (owner-only on staging) and receipts.
 import { mergeSignal, emptyMerge, mergeReport } from './merge.js';
-import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STATES } from './products.js';
+import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STATES, normState } from './products.js';
 
 export const STALE_SIGNAL_MS = 15 * 60000, SILENT_MS = 20 * 60000, WARN_REPEAT_MS = 6 * 3600000, KEEP_EVENT_IDS = 1000;
 export const WARNINGS = { 'denial': 'store denied access, monitor stopped', 'start-failed': 'could not start', 'stop-failed': 'could not stop (it may keep billing)',
@@ -98,7 +98,7 @@ export async function signalHttp(w, req, p) {
   // Retries carry the original observedAt. Older than 15 min (the monitor's retry bound) = record-only: history, no alert.
   const stale = Number.isFinite(observedAt) && observedAt < now - STALE_SIGNAL_MS;
   const at = Number.isFinite(observedAt) && observedAt <= now + 5000 ? observedAt : now;   // a future clock is never trusted
-  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), prevState: STATES.has(x && x.prevState) ? x.prevState : null, price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
+  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), prevState: normState(x && x.prevState), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
   const sig = { source: 'direct', level: b.level, at, productIds: ids, atStart: b.atStart === true, sweep: b.sweep === true };
   const isTest = b.test === true;
   const prefix = (isTest ? '🧪 TEST · ' : '') + (sig.sweep ? '🔎 Found in a 2-hourly sweep · ' : sig.atStart ? '🟡 Found at monitor start · ' : '');
@@ -112,9 +112,9 @@ export async function signalHttp(w, req, p) {
     const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
     // GPT final review item 3: a monitor-start find is owner-only because nobody knows when it became available, EXCEPT a
     // verified transition: the product's own history shows it was recorded unavailable/listed before and is available
-    // now (restock / newly available). That is a genuine release and goes to members like any other. A transition known
-    // only from the monitor's prevState on our first sighting (fromBaseline) is not our own history: stays owner-only.
-    if (sig.atStart && !isTest && !stale && events.some(e => (e.type === 'restock' || e.type === 'newly-available') && e.state === 'available' && !e.fromBaseline)) { sig.atStart = false; sig.verifiedTransition = true; }
+    // now (restock / newly available). That is a genuine release and goes to members like any other. The monitor's own
+    // prior state (prevState) counts as evidence; a first sighting with no prior state at all (ambiguous) stays owner-only.
+    if (sig.atStart && !isTest && !stale && events.some(e => (e.type === 'restock' || e.type === 'newly-available') && e.state === 'available' && !e.ambiguous)) { sig.atStart = false; sig.verifiedTransition = true; }
     // A test signal never touches the real merger (it could otherwise mark a genuine Discord release a duplicate) and is
     // owner-only: tests, drills and simulations never reach subscribers.
     const merged = stale ? { state: null, result: { recordOnly: true, stale: true } }
@@ -175,7 +175,7 @@ export async function recordDiscordIncoming(w, t, list) {
   await t.put(w.k('merge'), state);
 }
 
-async function orch(w, path, payload) {
+export async function orch(w, path, payload) {
   const base = w.env.ORCH_URL, key = w.env.ORCH_KEY;
   if (!base || !key) return { ok: false, why: 'browser monitor not connected (ORCH_URL / ORCH_KEY)' };
   let u; try { u = new URL(path, base); if (u.protocol !== 'https:') throw 0; } catch (_) { return { ok: false, why: 'bad ORCH_URL' }; }
