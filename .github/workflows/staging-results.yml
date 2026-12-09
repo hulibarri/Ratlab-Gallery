@@ -2,6 +2,7 @@ name: Staging - collect phone test results (read-only)
 # Reads the staging watcher's phase-2 results (when each test release was posted, detected, sent, and DISPLAYED on the
 # owner's phone, from the phone's own receipts) and saves them to the branch "staging-results".
 # It reads staging only (never production), changes nothing on the watcher except one sign-in session, and signs out.
+# Exception: a commit message containing [wake-test] first runs one silent synthetic early-wake test (no alert).
 # Started by pushing any commit to branch "staging-collect". The saved files hold timings only: no endpoints, keys,
 # passwords or account data.
 on:
@@ -21,6 +22,7 @@ jobs:
       - name: Read staging results
         env:
           PW: ${{ secrets.STAGING_OWNER_PASSWORD || secrets.OWNER_PASSWORD }}
+          WAKE_TEST: ${{ contains(github.event.head_commit.message, '[wake-test]') }}
         run: |
           set -euo pipefail
           API=https://staging-api.ratlabgolf.com
@@ -28,6 +30,12 @@ jobs:
           curl -fsS -X POST -H 'Content-Type: application/json' --data @login.json "$API/auth/login" -o session.json; rm -f login.json
           TOKEN=$(node -pe 'JSON.parse(require("fs").readFileSync("session.json","utf8")).token'); rm -f session.json
           echo "::add-mask::$TOKEN"
+          # Early-wake test (only when the commit message says [wake-test]): one SILENT synthetic Discord "store lagging" run,
+          # which sends the signed wake to the browser-monitor orchestrator and queues no alert. Staging synthetic source only.
+          if [ "$WAKE_TEST" = "true" ]; then
+            curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"run":true,"incoming":true}' "$API/admin/synthetic" -o wake-test.json || true
+            sleep 8
+          fi
           curl -fsS -H "Authorization: Bearer $TOKEN" "$API/admin/results" -o results.json
           curl -fsS -H "Authorization: Bearer $TOKEN" "$API/admin/health" -o health-full.json
           curl -fsS -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}' "$API/auth/logout" -o /dev/null || true
@@ -37,6 +45,7 @@ jobs:
             const keep={at:Date.now(),version:h.version,commit:h.commit,verdict:h.verdict,reasons:h.reasons,kill:h.kill,config:h.config&&{deployEnv:h.config.deployEnv,deliveryMode:h.config.deliveryMode,dispatch:h.config.dispatch,source:h.config.source,ok:h.config.ok},
               displayReceipts:h.displayReceipts,outcomes:h.outcomes,devices:h.devices&&{owner:h.devices.owner,members:h.devices.members},scheduling:h.scheduling,combined:h.combined&&{on:h.combined.on,email:h.combined.email,products:h.combined.products&&{total:h.combined.products.total},heartbeat:h.combined.heartbeat&&{state:h.combined.heartbeat.state,warning:h.combined.heartbeat.warning,receivedAt:h.combined.heartbeat.receivedAt},warnings:h.combined.warnings,signatureVersion:h.combined.signatureVersion,wakes:h.combined.wakes,signals:(h.combined.signals||[]).slice(0,10).map(s=>({at:s.at,level:s.level,eventId:s.eventId,attempt:s.attempt,test:s.test,result:s.result}))},liveness:h.liveness,journal:(h.journal||[]).map(j=>({id:j.id,kind:j.kind,created:j.created,observed:j.observed,counts:j.counts,resent:j.resent}))};
             fs.writeFileSync("health.json",JSON.stringify(keep,null,1)); fs.unlinkSync("health-full.json");
+            if (fs.existsSync("wake-test.json")) { let t; try { t=JSON.parse(fs.readFileSync("wake-test.json","utf8")); } catch(_) { t={raw:String(fs.readFileSync("wake-test.json","utf8")).slice(0,300)}; } keep.wakeTest={at:Date.now(),reply:t}; fs.writeFileSync("health.json",JSON.stringify(keep,null,1)); }
             fs.writeFileSync("results.json",JSON.stringify(r,null,1));'
       - name: Save to branch staging-results
         run: |
