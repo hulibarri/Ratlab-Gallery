@@ -88,9 +88,9 @@ Merging it into `sc-monitor-tests` deploys production in a **held** state. The o
 
 **Known-good rollback point:** branch `sc-monitor-known-good-2026-12-09` (no workflow runs on it) = b4e3856. It is the last staging build that passed tests and deployed (target staging, staging keys, schedule enabled).
 
-**Order (GPT round 7 final review: sending held before keys and cutover):**
-1. **Drop Watch production deploys held.** Its sending is held, so only the owner test can send.
-2. **Keys.** On Vincent's PC (Remote Control, with his OK), create PROD_SIGNAL_KEY and PROD_ORCH_KEY as random 32-byte values. They are set directly as repo secrets and never printed. Drop Watch production uses the same two secrets.
+**Order** (agreed with Drop Watch; production keys come first because both production deploys fail closed without them):
+1. **Keys.** On Vincent's PC (Remote Control, with his OK), create PROD_SIGNAL_KEY and PROD_ORCH_KEY as random 32-byte values. They are set directly as repo secrets and never printed. Both sides use them.
+2. **Drop Watch production deploys held.** Sending is held, so only the owner test can send.
 3. **Cutover (held).** Merge the cutover branch. The workflow runs all tests, then:
    * deploys the orchestrator on sc-orch.ratlabgolf.com with the production keys;
    * re-points the Fly monitor's ORCH_URL;
@@ -105,7 +105,8 @@ Merging it into `sc-monitor-tests` deploys production in a **held** state. The o
    * one owner drill (crash).
 
    Each check is a signed control call from the existing workflows. They follow TARGET.txt.
-5. **Release.** Set `SCHEDULE.txt` to enabled (a one-line commit, which re-enables the schedule). Drop Watch then lifts its hold. Genuine releases go to all eligible Vault members. Tests, drills, warnings and unverified atStart finds stay owner-only.
+5. **Schedule on.** Set `SCHEDULE.txt` to enabled (a one-line commit).
+6. **Sending on.** Drop Watch lifts its hold for members. Genuine releases go to all eligible Vault members. Tests, drills, warnings and unverified atStart finds stay owner-only.
 
 **Signals for Drop Watch's verified-transition rule.** Every signal carries:
 * `productIds`;
@@ -114,7 +115,7 @@ Merging it into `sc-monitor-tests` deploys production in a **held** state. The o
 * `observedAt`;
 * `eventId`.
 
-`prevState` is the last stored state, for example `sold-out`. It is null for a product never seen before, and Drop Watch treats null as unknown (owner-only).
+`prevState` is the last stored state, for example `sold-out`. It is null for a product never seen before. Drop Watch verifies a transition against its own production product history. That history starts empty, so the first production sighting of a product stays owner-only.
 
 **Rollback (store monitor side), fastest first:**
 1. **Stop now:** signed control `kill`. The machine stops and nothing starts until `unkill`. It works on either host.
