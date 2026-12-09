@@ -47,12 +47,12 @@ await test('self-test obeys the same ceiling as real alerts: owner-only mode -> 
     assert.deepEqual(r.got(), {});
   } finally { r.restore(); }
 });
-await test('a self-test never changes real routing: a genuine release right after still reaches every Vault device and ntfy once', async () => {
+await test('a self-test never changes real routing: a genuine release right after still reaches every Vault device once (web push only)', async () => {
   const r = await orig();
   try {
     await call(r, 'tok-m2')('/device-test', { endpoint: r.ep['m2:a'] }); r.got();
     await r.w.enqueue({ id: 'R1:live', kind: 'live', level: 'live', title: 'L', audience: 'members', expires: T0 + 180000 }); await r.w.dispatch();
-    assert.deepEqual(r.got(), { 'ratlab:a': 1, 'm1:a': 1, 'm1:b': 1, 'm2:a': 1, ntfy: 1 });
+    assert.deepEqual(r.got(), { 'ratlab:a': 1, 'm1:a': 1, 'm1:b': 1, 'm2:a': 1 });
   } finally { r.restore(); }
 });
 await test('onboarding answers and device self-reports never touch Vault or subscriptions; owner view shows them without endpoints', async () => {

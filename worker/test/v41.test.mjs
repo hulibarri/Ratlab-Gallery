@@ -217,12 +217,12 @@ await test('HTTP: /subscribe binds the device to the account; /admin/vault off r
   const sub = await realSub(); assert.equal((await call('/subscribe', { sub }, 'tok-m1')).st, 200); assert.equal(r.data.get('subs')[0].user, 'm1');
   assert.equal((await call('/admin/vault', { name: 'm1', vault: false }, 'tok-owner')).st, 200); assert.equal(r.data.get('subs').length, 0); r.restore();
 });
-await test('HTTP: members never see the ntfy topic; the owner sees it only when ntfy is enabled', async () => {
-  for (const [env, ownerSees] of [[{ NTFY_TOPIC: 'private-topic' }, ''], [{ NTFY_TOPIC: 'private-topic', NTFY_ENABLED: '1' }, 'private-topic']]) {
+await test('HTTP: nobody sees the ntfy topic (retired Dec 9), even with it stored and enabled', async () => {
+  for (const [env, ownerSees] of [[{ NTFY_TOPIC: 'private-topic' }, undefined], [{ NTFY_TOPIC: 'private-topic', NTFY_ENABLED: '1' }, undefined]]) {
     const r = rig({ env }); await users(r, [['m1', true]]); await sessions(r);
     await r.w.s.put(K('alerts'), [{ id: 'E:live', rule: 'live', level: 'live', title: 'x', author: 'Someone', text: 'raw chat', at: T0 }]);
     const m = (await http(r)('/feed', null, 'tok-m1', 'GET')).j, o = (await http(r)('/feed', null, 'tok-owner', 'GET')).j;
-    assert.equal(m.ntfy, ''); assert.equal(o.ntfy, ownerSees); assert.ok(!JSON.stringify(m).includes('raw chat') && !JSON.stringify(m).includes('Someone')); r.restore();
+    assert.equal(m.ntfy, undefined); assert.equal(o.ntfy, ownerSees); assert.ok(!JSON.stringify(o).includes('private-topic')); assert.ok(!JSON.stringify(m).includes('raw chat') && !JSON.stringify(m).includes('Someone')); r.restore();
   }
 });
 await test('legacy owner devices (saved by v3, no id) are each delivered once', async () => {

@@ -2605,21 +2605,6 @@ async function renderWatch(){
     </div>
     ${reenable ? `<div class="tip" style="margin-top:12px"><b>Re-enable alerts on this phone</b>Drop alerts were upgraded, or this phone was set up under a different account. Until you tap Re-enable alerts, this phone won't get alerts for ${esc(vault.user)}.</div>` : ''}
     ${f && !(bound && 'Notification' in window && Notification.permission === 'granted') ? `<div class="dw-alertwarn" role="status"><div><b>Alerts aren’t connected on this ${dwPlatform() === 'desktop' ? 'computer' : 'phone'}</b>You won’t get Vault drop alerts here until setup is finished.</div><button class="btn red" onclick="onbOpen(true)">Set up alerts</button></div>` : ''}
-    ${f && f.ntfy ? `<details class="dw-ntfy" style="margin-top:10px;background:var(--panel);padding:12px 14px">
-      <summary style="cursor:pointer;font-weight:600">Get alerts with ntfy</summary>
-      <p class="note" style="margin-top:10px">For anyone with Vault access. Works on iPhone and Android, even without adding this site to the Home Screen.</p>
-      <ol class="note" style="padding-left:20px;margin:8px 0 0">
-        <li>Download <b>ntfy</b>: <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener" style="color:var(--text)">iPhone</a> \u00b7 <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener" style="color:var(--text)">Android</a></li>
-        <li>Open it and tap <b>+</b> to subscribe to a topic.</li>
-        <li>Paste the topic below. Leave the server as <b>ntfy.sh</b>.</li>
-        <li>Allow notifications when it asks. Done.</li>
-      </ol>
-      <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
-        <code style="flex:1;background:var(--bg);border:1px solid var(--line);padding:10px;font-size:14px;word-break:break-all">${esc(f.ntfy)}</code>
-        <button class="btn" style="margin:0" onclick="navigator.clipboard.writeText('${esc(f.ntfy)}').then(()=>toast('Topic copied'))">Copy</button>
-      </div>
-      <p class="note" style="margin-top:8px">Keep the topic private: anyone who has it gets the alerts.</p>
-    </details>` : ''}
     ${dwHealthPanel()}
     ${dwHistPanel()}
     <div class="note dw-types"><span><img src="art/icons/activity.svg" alt=""></span><b>Drop incoming</b><span>60% chance of a drop</span><span><img src="art/icons/spark.svg" alt=""></span><b>Drop LIVE</b><span>80% chance of a drop</span></div>

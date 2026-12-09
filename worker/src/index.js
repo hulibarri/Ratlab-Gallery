@@ -19,7 +19,7 @@
 //   history      off unless HISTORY_ENABLED=1
 //
 // Secrets (set outside the repo, never committed): DISCORD_TOKEN (bot), DISCORD_CHANNEL_ID, OWNER_PASSWORD,
-// NTFY_TOPIC (only used when NTFY_ENABLED=1), SHADOW_READ_TOKEN (shadow deployment only).
+// SHADOW_READ_TOKEN (shadow deployment only). ntfy was retired on Dec 9, 2026 (Vincent): web push is the only delivery method.
 
 import { step, newState, isDropWindow, CANDIDATES } from './engine.js';
 import { classify } from './classify.js';
@@ -78,7 +78,7 @@ const SHADOW_EGRESS = /^https:\/\/discord\.com\/api\//;
 const FINAL = new Set(['accepted', 'gone', 'failed', 'expired', 'refused', 'removed', 'superseded', 'uncertain-final']);
 const REPEATABLE = new Set(['live', 'heads', 'incoming']);
 // Validated configuration, cached by the values it reads (tests may change env between calls).
-const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'NTFY_ENABLED', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE', 'DISCORD_SOURCE', 'COMBINED_ALERTS'];
+const CFG_KEYS = ['SHADOW', 'DEPLOY_ENV', 'DELIVERY_MODE', 'DELIVERY_AUDIENCE', 'MEMBER_DELIVERY_APPROVED', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'ENGINE_CANDIDATE', 'AUTHORIZED_SOURCES', 'DISPATCH_ENABLED', 'MEMBER_DEVICE_CAP', 'ALLOW_RESTORE', 'DISCORD_SOURCE', 'COMBINED_ALERTS'];
 const cfgCache = new Map();
 const cfgOf = env => {
   const k = JSON.stringify(CFG_KEYS.map(n => env[n] === undefined ? null : [typeof env[n], env[n]])) + '\u0002' + (globalThis.DROPWATCH_TEST_ENV ? JSON.stringify(globalThis.DROPWATCH_TEST_ENV) : '');
@@ -280,7 +280,6 @@ export class Watcher {
 
     if (p === '/feed') {
       const [st, alerts, subs, schema] = await Promise.all([this.s.get(this.k('status')), this.s.get(this.k('alerts')), this.s.get('subs'), this.s.get(this.k('schema'))]);
-      const showNtfy = sess.owner || this.env.NTFY_SHARE_WITH_MEMBERS === '1';
       const mine = (subs || []).filter(x => x.user === sess.u || (sess.owner && x.owner));
       return json({ status: st || { state: 'starting' }, version: VERSION, serverNow: Date.now(),
         alerts: (alerts || []).map(a => ({ id: a.id, rule: a.rule, level: a.level, title: a.title, reason: a.reason || '', channel: a.channel || '', at: a.at, link: a.link })),
@@ -291,7 +290,7 @@ export class Watcher {
         // set" while member delivery is off or held, or the kill switch is on.
         delivery: await (async () => { const users = (await this.s.get('users')) || {}, mode = this.modeNow(subs || [], users), kill = await this.killState();
           return { mode, live: !kill.on && (sess.owner ? mode !== 'off' : mode === 'members'), stopped: !!kill.on }; })(),
-        ntfy: showNtfy && this.ntfyEnabled() ? this.env.NTFY_TOPIC || '' : '', rules: Object.values(LEVELS).map(l => l.title) });
+        rules: Object.values(LEVELS).map(l => l.title) });
     }
     if (p === '/subscribe' && req.method === 'POST') {
       const { sub, name } = await req.json().catch(() => ({}));
@@ -1041,7 +1040,7 @@ export class Watcher {
     const warnings = [];
     if (!this.authAllowed()) warnings.push('Personal Discord token refused. Add the RatLab bot to the server and set DISCORD_AUTH_MODE=bot.');
     else if (this.authMode() === 'user') warnings.push('Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.');
-    if (this.env.NTFY_TOPIC && !this.ntfyEnabled()) warnings.push('ntfy is off. The old topic was shared with members: rotate it before turning NTFY_ENABLED on.');
+    if (this.env.NTFY_TOPIC) warnings.push('The retired ntfy topic is still stored in the worker. Nothing is sent to it; delete the NTFY_TOPIC secret.');
     if (this.synthetic()) warnings.push('Synthetic test source (staging): alerts come from scripted test releases, not Discord.');
     const combined = combinedOn(this.env) ? await monitorReport(this, false) : null;
     if (combined) {
@@ -1103,12 +1102,12 @@ export class Watcher {
         note: 'A receipt means the phone displayed the alert. It is not evidence that a person saw it.', recent: rc.slice(0, 10) },
       episode: v.eng && v.eng.ep ? { cid: v.eng.ep.cid, state: v.eng.ep.state, open: v.eng.ep.open, last: v.eng.ep.last, live: v.eng.ep.live, heads: v.eng.ep.heads, event: v.eng.ep.event } : null,
       ownerRepeat: v.pending ? { event: v.pending.event, n: v.pending.n, expires: v.pending.expires } : null,
-      devices, ntfy: { configured: !!this.env.NTFY_TOPIC, enabled: this.ntfyEnabled() }, history: { enabled: this.historyEnabled() }, warnings };
+      devices, history: { enabled: this.historyEnabled() }, warnings };
   }
   configReport() {
     const c = this.cfg();
     return { deployEnv: c.deployEnv, deliveryMode: c.mode, requestedMode: c.requested, memberDeliveryApproved: !!String(this.env.MEMBER_DELIVERY_APPROVED || '').trim(),
-      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatch: c.dispatch, memberCap: c.memberCap, allowRestore: c.allowRestore, source: c.source, ntfy: this.ntfyEnabled(),
+      apiOrigin: c.apiOrigin, siteOrigins: c.siteOrigins, candidate: c.candidate, dispatch: c.dispatch, memberCap: c.memberCap, allowRestore: c.allowRestore, source: c.source,
       commit: this.env.BUILD_COMMIT || null, ok: c.ok, errors: c.errors, warnings: c.warnings };
   }
   // Redacted DIAGNOSTIC export (preflight before migration, or on demand). It leaves out sessions, login locks, password
@@ -1450,8 +1449,6 @@ export class Watcher {
     if (cfg.dispatch !== 'on') return { on: true, source: cfg.dispatch === 'off' ? 'DISPATCH_ENABLED=0' : 'DISPATCH_ENABLED not set (only an exact "1" allows sending)' };
     return { on: !!k.on, source: k.on ? 'owner' : '', at: k.at || null };
   }
-  // GPT final review: ntfy follows the mode IN FORCE (capacity fallback included), not just the configured mode.
-  ntfyEnabled(mode = this.cfg().mode) { return this.env.NTFY_ENABLED === '1' && !!this.env.NTFY_TOPIC && !this.shadow() && this.cfg().mode === 'members' && mode === 'members'; }
   async acceptedCount(id) {
     const j = ((await this.s.get(this.k('journal'))) || []).find(x => x.id === id), o = ((await this.s.get(this.k('outbox'))) || []).find(x => x.id === id);
     return j ? (j.counts.accepted || 0) : o ? Object.values(o.del).filter(d => d.state === 'accepted').length : 0;
@@ -1479,7 +1476,7 @@ export class Watcher {
     return !!(u && u.status === 'approved' && hasVault(u));
   }
   subKey(s) { return 'wp:' + (s.id || s.endpoint.slice(-24)); }
-  // The devices an item may go to right now: [{ key, sub }] plus ntfy, and the allowed devices whose endpoint is invalid.
+  // The devices an item may go to right now: [{ key, sub }] (web push only; ntfy retired Dec 9, 2026), and the allowed devices whose endpoint is invalid.
   // V4.3.1 capacity gate: member devices that may receive alerts (approved account with Vault access).
   memberDevices(subs, users) { return subs.filter(x => !x.owner && x.user && (() => { const u = users[x.user]; return !!(u && u.status === 'approved' && hasVault(u)); })()).length; }
   // The mode in force right now: members mode is held at owner-only (all members, loudly, never a silent subset) while
@@ -1497,7 +1494,6 @@ export class Watcher {
       if (item.only && this.subKey(s) !== item.only) continue;                                 // self-test: this one device
       (validEndpoint(s.endpoint) ? ok : invalid).push({ key: this.subKey(s), sub: s });
     }
-    if (this.ntfyEnabled(mode) && item.audience === 'members' && !item.killExempt && !item.only && LEVELS[item.kind]) ok.push({ key: 'ntfy', ntfy: true });
     return { ok, invalid };
   }
   enqueue(item) {
@@ -1530,13 +1526,13 @@ export class Watcher {
         const okKeys = new Set(ok.map(x => x.key));
         for (const [key, d] of Object.entries(item.del)) {
           if (FINAL.has(d.state)) continue;
-          const exists = key === 'ntfy' || byKey.has(key);
+          const exists = byKey.has(key);                                     // a leftover 'ntfy' entry from before retirement ends as removed
           if (d.state === 'sending') {
             if (now < d.lease) { at(d.lease); continue; }
             d.state = 'uncertain'; d.uncertainAt = now;                       // attempt never reported back
           }
           if (!exists) { d.state = 'removed'; continue; }
-          if (!okKeys.has(key) && key !== 'ntfy') { d.state = 'refused'; d.why = 'not allowed at send time'; continue; }
+          if (!okKeys.has(key)) { d.state = 'refused'; d.why = 'not allowed at send time'; continue; }
           if (now >= item.expires) { d.state = d.state === 'uncertain' ? 'uncertain-final' : 'expired'; continue; }
           if (item.superseded) { d.state = 'superseded'; continue; }
           if (d.state === 'uncertain' && d.resent) { d.state = 'uncertain-final'; continue; }
@@ -1588,7 +1584,7 @@ export class Watcher {
     jobs.sort((a, b) => (b.owner - a.owner) || (b.live - a.live) || (a.expires - b.expires));
     const sliceEnd = now + (Number(this.env.DELIVERY_SLICE_MS) || DELIVERY_SLICE_MS), maxSends = Number(this.env.SLICE_SENDS) || SLICE_SENDS;
     let started = 0, held = 0;
-    const v = jobs.some(j => j.key !== 'ntfy') ? await this.vapid() : null;
+    const v = jobs.length ? await this.vapid() : null;
     await pool(jobs, Number(this.env.SEND_CONCURRENCY) || SEND_CONCURRENCY, async j => {
       if (Date.now() >= sliceEnd || started >= maxSends) { held++; return; }
       started++;
@@ -1613,16 +1609,12 @@ export class Watcher {
       const kill = await this.killState(t);
       if (kill.on && item.killExempt !== 'owner-test') return null;
       let sub = null;
-      if (j.key !== 'ntfy') {
+      {
         const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
         sub = subs.find(s => this.subKey(s) === j.key);
         if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt, this.modeNow(subs, users))) return null;   // identity + permission + mode + capacity at send time
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
         if (item.only && j.key !== item.only) return null;
-      } else {
-        if (item.only) return null;                                                                                // ntfy: same mode/capacity/audience gate at send time
-        const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
-        if (!this.ntfyEnabled(this.modeNow(subs, users)) || item.audience !== 'members' || item.killExempt) return null;
       }
       const d = item.del[j.key] = item.del[j.key] || { state: 'pending', tries: 0, next: 0 };
       if (d.state === 'pending') { if (d.next > now) return null; }
@@ -1657,7 +1649,7 @@ export class Watcher {
       return { item: { ...item, del: undefined }, sub, att, pend };
     });
     if (!claim) return;
-    const res = await this.sendOne(claim.item, { key: j.key, sub: claim.sub, ntfy: j.key === 'ntfy', att: claim.att }, v, claim.pend);
+    const res = await this.sendOne(claim.item, { key: j.key, sub: claim.sub, att: claim.att }, v, claim.pend);
     await this.tx(async t => {
       const now = Date.now();
       const outbox = (await t.get(this.k('outbox'))) || [], item = outbox.find(o => o.id === j.id);
@@ -1714,15 +1706,9 @@ export class Watcher {
     if (ttl < 1) return { status: 0, expired: true };
     try {
       const f = (u, init) => this.bounded(u, init, this.deadline());
-      const r = tg.ntfy ? await this.ntfy(item, f)
-        : await sendPush(tg.sub, JSON.stringify(this.payloadFor(item, tg, pend)), v, item.level === 'live' || tg.sub.owner ? 'high' : 'normal', ttl, f);
+      const r = await sendPush(tg.sub, JSON.stringify(this.payloadFor(item, tg, pend)), v, item.level === 'live' || tg.sub.owner ? 'high' : 'normal', ttl, f);
       return { status: r.status, retryAfterMs: retryAfterHeader(r) };
     } catch (e) { return { status: 0, timeout: String(e && e.message) === 'deadline' }; }
-  }
-  async ntfy(item, f) {
-    return f('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic: this.env.NTFY_TOPIC, title: item.title, message: item.body || '', click: item.link || 'https://gallery.ratlabgolf.com/#watch',
-        priority: item.level === 'live' ? 5 : 4, tags: [item.level === 'live' ? 'rotating_light' : 'golf'] }) });
   }
   // Owner repeats: advance the counter in a transaction, then send with deadlines. Bounded by the event's own expiry.
   // V4.3: before EACH device request (after its payload is encrypted) the current pending record, acks, kill switch,

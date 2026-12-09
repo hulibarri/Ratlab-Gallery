@@ -4,7 +4,8 @@ name: LAST RESORT - drop watcher back to V3 (loses V4 safeguards)
 # routing, so use this only if V4 itself cannot run. Manual only. Redeploys V3 exactly as it ran before the upgrade (commit 8d642e6, worker/) to the SAME
 # production worker (ratlab-drop-watch, api.ratlabgolf.com). V3 and V4 share the subscription, account, session and push-key
 # storage, so every subscriber keeps their device and nobody re-registers. Secrets are not touched: V3 uses the
-# DISCORD_TOKEN and NTFY_TOPIC already stored in the worker (Vincent's own account, as before; his decision of Dec 9, 2026).
+# DISCORD_TOKEN already stored in the worker (Vincent's own account, as before; his decision of Dec 9, 2026). ntfy is retired:
+# the production deploy deletes NTFY_TOPIC, and V3 sends nothing to ntfy without it, so this rollback does not bring ntfy back.
 # Needs the "production" environment approval. Undo = run "Deploy drop watcher (production)" again.
 on:
   workflow_dispatch:

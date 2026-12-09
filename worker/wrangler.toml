@@ -51,9 +51,6 @@ INCOMING_ALERTS = "0"
 # Kill switch: ONLY the exact string "1" allows sending. "0", empty, missing or a typo stops every send (ingestion and
 # health keep running; a scoped owner test still reaches owner devices). Checked-in default is "0".
 DISPATCH_ENABLED = "0"
-# ntfy stays off until the old shared topic is rotated (and is used only in members mode).
-NTFY_ENABLED = "0"
-NTFY_SHARE_WITH_MEMBERS = "0"
 # Owner history collection needs the server's permission first.
 HISTORY_ENABLED = "0"
 # Restore from a backup is refused in production unless this is "1" for one deliberate deploy.
@@ -79,7 +76,7 @@ name = "EMAIL"
 # ---------- Shadow: no-send comparison deployment ----------
 # Its own worker name => its own Durable Object namespace and storage. No routes: reachable only on workers.dev.
 # Secrets for this env: DISCORD_TOKEN (a read-only shadow bot, NOT the production token), DISCORD_CHANNEL_ID, SHADOW_READ_TOKEN.
-# It has no OWNER_PASSWORD, NTFY_TOPIC or VAPID keys, and its code refuses every non-discord.com request.
+# It has no OWNER_PASSWORD or VAPID keys, and its code refuses every non-discord.com request.
 [env.shadow]
 name = "ratlab-drop-watch-shadow"
 workers_dev = true
@@ -97,7 +94,6 @@ WATCH_CHANNELS = "general, new-release-alert:announce"
 DISCORD_AUTH_MODE = "bot"
 AUTHORIZED_SOURCES = ""
 DISPATCH_ENABLED = "0"
-NTFY_ENABLED = "0"
 HISTORY_ENABLED = "0"
 
 # ---------- Staging: isolated owner-only deployment ----------
@@ -135,8 +131,6 @@ INCOMING_ALERTS = "0"
 # Starts at "0": only the scoped owner test can send. The staging workflow's "sending" choice sets "1" for normal
 # owner-only alerts once the owner test has passed.
 DISPATCH_ENABLED = "0"
-NTFY_ENABLED = "0"
-NTFY_SHARE_WITH_MEMBERS = "0"
 HISTORY_ENABLED = "0"
 # Combined detection (Discord + direct inventory monitor, one notifier). Staging only; production leaves it off.
 # SIGNAL_KEY / ORCH_KEY are secrets set by the staging workflow.

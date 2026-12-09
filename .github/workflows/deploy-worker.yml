@@ -24,11 +24,6 @@ on:
         required: true
         type: choice
         options: [personal, followed, none]
-      ntfy:
-        description: 'ntfy (the topic members may already follow): keep (genuine releases only, members mode only) or off'
-        required: true
-        type: choice
-        options: [keep, off]
       sending:
         description: 'held (nothing sends except your owner test button; first deploy) or on'
         required: true
@@ -104,7 +99,6 @@ jobs:
           DELIVERY: ${{ inputs.delivery }}
           APPROVAL: ${{ inputs.member_approval }}
           DISCORD: ${{ inputs.discord }}
-          NTFY: ${{ inputs.ntfy }}
           SENDING: ${{ inputs.sending }}
           COMMIT: ${{ inputs.commit }}
         run: |
@@ -115,7 +109,7 @@ jobs:
           esac
           [ "$DELIVERY" = members ] && APPR="$APPROVAL" || APPR=""
           npx --yes wrangler@4 deploy --var BUILD_COMMIT:"$COMMIT" --var DELIVERY_MODE:"$DELIVERY" --var MEMBER_DELIVERY_APPROVED:"$APPR" \
-            --var DISPATCH_ENABLED:"$([ "$SENDING" = on ] && echo 1 || echo 0)" --var DISCORD_SOURCE:"$SRC" --var DISCORD_AUTH_MODE:"$AUTH" --var ALLOW_PERSONAL_TOKEN:"$PERS" --var NTFY_ENABLED:"$([ "$NTFY" = keep ] && echo 1 || echo 0)"
+            --var DISPATCH_ENABLED:"$([ "$SENDING" = on ] && echo 1 || echo 0)" --var DISCORD_SOURCE:"$SRC" --var DISCORD_AUTH_MODE:"$AUTH" --var ALLOW_PERSONAL_TOKEN:"$PERS"
       - name: Store secrets (never printed, never written to the repository)
         working-directory: worker
         env:
@@ -133,3 +127,12 @@ jobs:
           node -e 'const e=process.env,o={OWNER_PASSWORD:e.PW,BACKUP_KEY:e.BKEY,SIGNAL_KEY:e.SKEY,ORCH_KEY:e.OKEY}; if(e.DISCORD==="followed"){o.DISCORD_TOKEN=e.BOT;o.DISCORD_CHANNEL_ID=e.CHAN;} require("fs").writeFileSync(process.argv[1],JSON.stringify(o))' "$f"
           npx --yes wrangler@4 secret bulk "$f"
           rm -f "$f"
+      - name: Retire the old shared ntfy topic (Vincent, Dec 9 2026; web push is the only delivery method)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # Deletes the NTFY_TOPIC secret from the production worker so no version (V4, an earlier V4, or the V3 last
+          # resort) can publish to the old topic again. Already gone is fine.
+          if npx --yes wrangler@4 secret list | grep -q '"NTFY_TOPIC"'; then yes | npx --yes wrangler@4 secret delete NTFY_TOPIC; echo "NTFY_TOPIC deleted"; else echo "NTFY_TOPIC already gone"; fi

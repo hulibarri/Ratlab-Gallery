@@ -87,7 +87,7 @@ export function loadConfig(env0 = {}) {
   const cand = String(env.ENGINE_CANDIDATE || 'A').trim().toUpperCase();
   if (!['A', 'B', 'C'].includes(cand)) errors.push(`ENGINE_CANDIDATE must be A, B or C (got "${cand}")`);
   if (cand === 'C' && !String(env.AUTHORIZED_SOURCES || '').trim()) warnings.push('Candidate C without AUTHORIZED_SOURCES behaves like A.');
-  if (env.NTFY_ENABLED === '1' && mode !== 'members') warnings.push('ntfy is only used in members mode.');
+  if (env.NTFY_ENABLED === '1') warnings.push('NTFY_ENABLED is ignored: ntfy was retired (web push only).');
 
   // Discord source (V4.3.2): "discord" (default, the authorized bot) or "synthetic", a staging-only test fixture that
   // feeds scripted release messages through the real ingest -> engine -> delivery path without any Discord access.

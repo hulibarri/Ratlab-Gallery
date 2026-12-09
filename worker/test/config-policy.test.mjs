@@ -28,10 +28,10 @@ function sections(src) {
 const S = sections(toml);
 const vars = { production: S.vars, staging: S['env.staging.vars'], shadow: S['env.shadow.vars'] };
 
-await test('R4-8 production defaults as checked in: candidate A, dispatch disabled, delivery off, ntfy/history/restore off', async () => {
+await test('R4-8 production defaults as checked in: candidate A, dispatch disabled, delivery off, history/restore off, ntfy retired', async () => {
   const v = vars.production;
   assert.equal(v.ENGINE_CANDIDATE, 'A'); assert.equal(v.DISPATCH_ENABLED, '0'); assert.equal(v.DELIVERY_MODE, 'off'); assert.equal(v.MEMBER_DELIVERY_APPROVED, '');
-  assert.equal(v.NTFY_ENABLED, '0'); assert.equal(v.HISTORY_ENABLED, '0'); assert.equal(v.ALLOW_RESTORE, '0'); assert.equal(v.DISCORD_AUTH_MODE, 'bot'); assert.equal(v.ALLOW_PERSONAL_TOKEN, '0');
+  assert.ok(!('NTFY_ENABLED' in v) && !('NTFY_SHARE_WITH_MEMBERS' in v), 'ntfy retired: no settings'); assert.equal(v.HISTORY_ENABLED, '0'); assert.equal(v.ALLOW_RESTORE, '0'); assert.equal(v.DISCORD_AUTH_MODE, 'bot'); assert.equal(v.ALLOW_PERSONAL_TOKEN, '0');
   const c = loadConfig(v); assert.equal(c.ok, true, c.errors.join('; ')); assert.equal(c.deployEnv, 'production'); assert.equal(c.mode, 'off'); assert.equal(c.apiOrigin, PROD_API);
 });
 await test('R4-7 staging is isolated: own worker name, no production route or origin, owner-only, validated', async () => {
@@ -40,7 +40,7 @@ await test('R4-7 staging is isolated: own worker name, no production route or or
   assert.ok(!/"api\.ratlabgolf\.com"/.test(S['env.staging'].routes || ''), 'no production route'); assert.match(S['env.staging'].routes, /staging-api\.ratlabgolf\.com/);
   const c = loadConfig(v); assert.equal(c.ok, true, c.errors.join('; ')); assert.equal(c.deployEnv, 'staging'); assert.equal(c.mode, 'owner');
   assert.ok(!/(^|\/\/)(api|gallery)\.ratlabgolf\.com/.test(c.apiOrigin)); assert.ok(c.siteOrigins.every(o => !/gallery\.ratlabgolf|\/\/ratlabgolf|github\.io/.test(o)));
-  assert.equal(v.ENGINE_CANDIDATE, 'A'); assert.equal(v.NTFY_ENABLED, '0');
+  assert.equal(v.ENGINE_CANDIDATE, 'A'); assert.ok(!('NTFY_ENABLED' in v));
 });
 await test('shadow cannot send: no routes, dispatch off, mode off', async () => {
   assert.equal(S['env.shadow'].routes, '[]'); assert.equal(vars.shadow.SHADOW, '1'); assert.equal(vars.shadow.DISPATCH_ENABLED, '0');
@@ -48,7 +48,7 @@ await test('shadow cannot send: no routes, dispatch off, mode off', async () => 
 });
 await test('every [vars] table names only known settings (no secrets in the file)', async () => {
   const known = new Set(['OWNER_REPEATS', 'EMAIL_FROM', 'COMBINED_ALERTS', 'ORCH_URL', 'OWNER_REPEAT_S', 'OWNER_REPEAT_MAX', 'DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
-    'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'NTFY_ENABLED', 'NTFY_SHARE_WITH_MEMBERS', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'DISCORD_SOURCE', 'SHADOW']);
+    'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'DISCORD_SOURCE', 'SHADOW']);
   for (const [n, v] of Object.entries(vars)) for (const k of Object.keys(v)) assert.ok(known.has(k), `${n}: unexpected var ${k}`);
   // Dec 2026: combined alerts in staging and production (Vincent's production readiness request), never in shadow; a
   // production orchestrator URL is never the staging one.
@@ -69,6 +69,10 @@ await test('R4-8 production workflow: manual only, exact commit from main, appro
   assert.match(w, /options: \[held, on\]/, 'first deploy can hold sending'); assert.match(w, /is-ancestor "\$WANT" "\$GITHUB_SHA"/, 'rollback only to an earlier commit of main');
   assert.match(w, /is not a V4 build/, 'default rollback never deploys V3');
   const v3 = read('.github/workflows/rollback-v3.yml'); assert.match(v3, /LAST RESORT/); assert.match(v3, /environment: production/); assert.ok(!/\bpush:/.test(v3));
+  // Dec 9 2026 (Vincent): ntfy retired. No ntfy input or setting; the deploy deletes the old topic secret, after the
+  // secrets step; the V3 last resort does not restore it.
+  assert.ok(!/inputs\.ntfy|NTFY_ENABLED/.test(w), 'no ntfy option'); assert.match(w, /secret delete NTFY_TOPIC/);
+  assert.ok(w.indexOf('secret delete NTFY_TOPIC') > w.indexOf('secret bulk'), 'retired after secrets are stored'); assert.ok(!/NTFY_TOPIC:/.test(v3), 'V3 rollback never sets the topic');
   assert.ok(!/secrets\.DISCORD_TOKEN\b/.test(w), 'never the old repo-level DISCORD_TOKEN (the personal token)'); assert.ok(!/--env (staging|shadow)/.test(w));
 });
 await test('staging and shadow workflows: manual only, own approval environment, own secret names, never production', async () => {

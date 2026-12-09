@@ -15,9 +15,10 @@ Durable Object storage as V3):
 ## Routing (Vincent, Dec 9) — tested in worker/test/routing.test.mjs
 | Alert | Who |
 |---|---|
-| Genuine release (Discord LIVE, direct available, restock) | All Vault subscribers (3), plus ntfy if kept |
+| Genuine release (Discord LIVE, direct available, restock) | Every Vault member with web push enabled (web push only; ntfy retired) |
 | Approved account without Vault | Nothing |
 | Test signals, drills, simulated drops, owner test button | Vincent only; test signals never enter the real merger |
+| Member "Send a test alert" (onboarding) | That member's own device only (Vincent's approved exception, Dec 9); 3/h; refused under the kill switch or before member delivery is live |
 | Browser failures, access denial, spending, Fly/orchestrator, silence | Vincent only |
 | New product link not yet buyable; monitor-start find of unknown age | Vincent only |
 | Monitor-start find that is a verified transition (sold out/listed before, available now) | All Vault members |
@@ -28,23 +29,25 @@ Read-only check: 3 approved accounts + 1 pending, 1 Vault-flagged, 1 push device
 Vincent has granted Vault to at least one other person; missing push subscriptions are **not** a blocker.
 - Existing Vault flags, accounts and devices are kept exactly (same storage; nothing migrates them).
 - **Nobody is granted Vault or subscribed automatically.** Vault stays Vincent's own decision in the owner panel.
-- Members enable alerts themselves on their phone: open gallery.ratlabgolf.com, Share > Add to Home Screen, open RatLab
-  from the Home Screen, sign in, Drop Watch > Enable alerts (iOS web push needs the Home Screen app; the panel says so).
+- Members enable alerts themselves through the Vault onboarding (opens automatically in Drop Watch; per-device steps;
+  see VAULT_ONBOARDING.md). Vincent approved it for this production deployment (Dec 9 06:59 UTC).
 - A genuine release reaches every Vault member who has enabled alerts. Approved accounts without Vault get nothing.
-- **ntfy:** recommended `off`. Who follows the old topic is unknown; a topic never proves who receives. If kept, it gets
-  genuine releases only (never tests, drills, warnings or owner tests) and only while members mode is actually in force.
+- **ntfy retired (Vincent, Dec 9 06:59 UTC).** Web push is the only delivery method. No ntfy code path, setting,
+  deploy option, feed field, setup instructions or dashboard control remains. The production deploy deletes the
+  NTFY_TOPIC worker secret, so no version (V4, an earlier V4, or the V3 last resort) can publish to it again. Anyone who
+  relied on the ntfy topic stops getting alerts until they finish onboarding on their phone. Not a deployment blocker.
 - After deploy, re-run the read-only check (branch `prod-inspect`, counts only) to see member devices appear.
 
 ## Deploy inputs (workflow "Deploy drop watcher (production)", manual, from main, production approval)
-`delivery` owner|members (+ written approval), `discord` personal|followed|none (Vincent chose personal), `ntfy` keep|off,
+`delivery` owner|members (+ written approval), `discord` personal|followed|none (Vincent chose personal),
 `sending` held|on, `rollback` (earlier V4 commit). Secrets: OWNER_PASSWORD, BACKUP_KEY, PROD_SIGNAL_KEY, PROD_ORCH_KEY
 (and DISCORD_BOT_TOKEN/DISCORD_CHANNEL_ID only for followed). Personal mode keeps the token already in the worker.
-Config fails closed; members without approval text holds at owner-only; capacity overflow holds at owner-only and
-switches ntfy off with it.
+Config fails closed; members without approval text holds at owner-only; capacity overflow holds at owner-only.
+After the secrets step the deploy deletes the retired NTFY_TOPIC secret (already gone is fine).
 
 ## Staged cutover (GPT final review gate 4)
 1. Production keys created once (PROD_SIGNAL_KEY / PROD_ORCH_KEY, random, never printed).
-2. Merge to main; deploy with `sending: held`, `delivery: owner`, `discord: personal`, `ntfy: off`.
+2. Merge to main; deploy with `sending: held`, `delivery: owner`, `discord: personal`.
    Held = nothing sends except Vincent's owner test button.
 3. Verify: health target/config, signed production heartbeat from the store monitor (after its cutover), owner test on
    Vincent's phone, Stop all alerts on/off, rollback dry run (previous V4 commit).

@@ -1,4 +1,4 @@
-# Vault alerts onboarding (branch vault-onboarding, not deployed)
+# Vault alerts onboarding (approved by Vincent Dec 9, 2026 for the production deployment; not deployed yet)
 
 ## What members see
 - **Opens by itself.** It opens once per visit to Drop Watch when all of these are true:
@@ -54,7 +54,7 @@ Nothing is inferred for devices that never reported. Endpoints are never shown, 
   kill switch (stopped), when member delivery is not live, or past the rate limit.
 - `/feed` adds `delivery {mode, live, stopped}` and `onboarding`.
 - `/admin/users` adds `devices`, `onboarding`, `reports` and `deliveryInForce`.
-- Real release routing is unchanged. A self-test is an item with `only` set to one device, and it skips ntfy.
+- Real release routing is unchanged. A self-test is an item with `only` set to one device. Member self-tests are Vincent's approved exception to the owner-only test rule (Dec 9). Web push is the only delivery method (ntfy retired).
 
 ## Tests
 - `onboarding.test.mjs` (server, 5): self-test reaches one device only; refusals and rate limit; kill switch and

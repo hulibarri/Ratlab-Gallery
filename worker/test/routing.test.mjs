@@ -95,7 +95,7 @@ await test('DISCORD_SOURCE "none" (store monitor only): no Discord calls; store 
   const bad = rig({ env: { ...PROD, DISCORD_SOURCE: 'none', COMBINED_ALERTS: '' } });
   try { const e = bad.w.cfg().errors; assert.ok(e.some(x => /no release source/.test(x)), JSON.stringify(bad.w.cfg())); } finally { bad.restore(); }
 });
-await test('ntfy (if kept): genuine releases only; never tests, drills, warnings or owner tests; off when members mode falls back to owner-only', async () => {
+await test('ntfy retired (Dec 9): nothing reaches ntfy.sh even with a stored topic and NTFY_ENABLED=1; genuine releases still reach every Vault device', async () => {
   const r = rig({ env: { ...PROD, NTFY_ENABLED: '1', NTFY_TOPIC: 'fixture-topic' } });
   try {
     await r.w.s.put('sess:' + await sha('tok-owner'), { u: 'ratlab', name: 'RatLab', owner: true, exp: T0 + 1e9 });
@@ -104,7 +104,20 @@ await test('ntfy (if kept): genuine releases only; never tests, drills, warnings
     await post(r, '/signal', { test: true, source: 'direct', level: 'available', productIds: ['T9'] });
     await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80' }); await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: 'denial' });
     await http(r)('/admin/test', {}, 'tok-owner'); await r.w.dispatch(); assert.equal(ntfy(), 0, 'nothing owner-only reaches the shared topic');
-    r.setNow(T0 + 60000); await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['G1'] }); await r.w.dispatch(); assert.equal(ntfy(), 1, 'genuine release: topic once');
+    r.setNow(T0 + 60000); await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['G1'] }); await r.w.dispatch();
+    const sent = r.pushes.filter(p => !/ntfy\.sh/.test(p.url)).length; assert.equal(ntfy(), 0, 'genuine release: ntfy never'); assert.equal(sent, 2, 'owner + member web push');
+    assert.ok(!r.egress.some(e => e.host === 'ntfy.sh'), 'no ntfy egress at all');
+  } finally { r.restore(); }
+});
+await test('ntfy retired: an alert queued before the upgrade with an ntfy entry finishes as removed, never sent; the health check flags a stored topic', async () => {
+  const r = rig({ env: { ...PROD, NTFY_TOPIC: 'old-shared-topic' } });
+  try {
+    await users(r, [['ratlab', true], ['m1', true]]); await addSub(r, 'ratlab', true); await addSub(r, 'm1');
+    await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['G2'] });
+    const ob = (await r.w.s.get(K('outbox'))) || []; assert.ok(ob.length, 'queued'); for (const it of ob) it.del = { ...(it.del || {}), ntfy: { state: 'pending', tries: 0, next: 0 } };
+    await r.w.s.put(K('outbox'), ob); await r.w.dispatch();
+    assert.ok(!r.egress.some(e => e.host === 'ntfy.sh'), 'nothing sent to ntfy'); assert.equal(r.pushes.length, 2, 'both web push devices still get it');
+    const h = await r.w.healthReport(); assert.ok(h.warnings.some(w => /retired ntfy topic/.test(w)), JSON.stringify(h.warnings)); assert.ok(!('ntfy' in h));
   } finally { r.restore(); }
 });
 await test('Vault revoked: that member stops receiving at once (planning and send time); no re-registration needed when restored', async () => {
