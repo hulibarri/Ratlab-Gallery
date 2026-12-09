@@ -1,4 +1,4 @@
-// Direct inventory signal (v3, Dec 9, 2026: Wednesday Gallery drawings and confirmed catalog turnover).
+// Direct inventory signal (v3.2, Dec 9, 2026: Wednesday Gallery drawings and confirmed catalog turnover).
 // - "available" means a product shows an enabled Add To Cart or Select Size/Weight control on the catalog page (parseTilesV2 on live markup). A new product
 //   that is only listed (coming soon, disabled, unknown) raises a 'listed' event, never a LIVE.
 // - A product moving from listed to available raises 'available'. That is the merchandise drop signal.
@@ -31,7 +31,7 @@ const idSet = tiles => tiles.map(x => x.id).sort().join(',');
 export class InventoryWatch {
   constructor({ pages, fetchPage, now = () => Date.now(), onEvent, confirmTurnover = true }) {
     Object.assign(this, { pages, fetchPage, now, onEvent, confirmTurnover });
-    this.snap = {}; this.breaker = null; this.lastTiles = {};
+    this.snap = {}; this.breaker = null; this.lastTiles = {}; this.lastHtml = {};
   }
   async read(path) {
     let r;
@@ -51,7 +51,17 @@ export class InventoryWatch {
       if (!tiles.length) { events.push({ type: 'health', level: 'warn', path, note: 'page parsed to 0 products; layout change?', at: t }); continue; }
       let now = Object.fromEntries(tiles.map(x => [x.id, x.state]));
       const prev = this.snap[path];
-      if (!prev) { this.snap[path] = now; this.lastTiles[path] = tiles; continue; }   // first read is the baseline
+      if (!prev) {                                        // first read is the baseline (merchandise is never reported from it)
+        this.snap[path] = now; this.lastTiles[path] = tiles; this.lastHtml[path] = html;
+        // v3.2 (GPT rev 2 review): a drawing already OPEN at a cold start (no stored page) is reported, so a restart or a
+        // sweep without a baseline can't miss it. Only from a well-formed page and only products whose visible control
+        // is ENTER TO BUY; Coming Soon, closed and sold-out tiles stay baseline. Drop Watch keeps one drawing per putter
+        // and one alert per drawing, so repeated cold reads of the same drawing never alert twice.
+        const open = tiles.filter(x => x.state === 'drawing').map(x => x.id);
+        if (open.length && wellFormed(tiles, html)) events.push({ type: 'inventory', level: 'drawing-open', source: 'direct', path, productIds: open, cold: true,
+          states: Object.fromEntries(open.map(id => [id, 'drawing'])), prevStates: Object.fromEntries(open.map(id => [id, null])), pageDrawing: open, html, at: t });
+        continue;
+      }
       const prevIds = Object.keys(prev);
       let ids = Object.keys(now);
       let added = ids.filter(id => !(id in prev)), removed = prevIds.filter(id => !(id in now));
@@ -80,7 +90,7 @@ export class InventoryWatch {
         events.push({ type: 'health', level: 'info', path, note: 'page turned over; confirmed by a second read', detail, at: t });
         turnover = true;
       }
-      this.snap[path] = now; this.lastTiles[path] = tiles;
+      this.snap[path] = now; this.lastTiles[path] = tiles; this.lastHtml[path] = html;
       const becameAvailable = ids.filter(id => now[id] === 'available' && prev[id] !== 'available');
       const drawingOpen = ids.filter(id => now[id] === 'drawing' && prev[id] !== 'drawing');
       const drawingClosed = prevIds.filter(id => prev[id] === 'drawing' && now[id] !== 'drawing');
