@@ -92,7 +92,7 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
   const flush = async () => { for (const ev of [...outbox.values()]) if (now() >= ev.nextAt) await deliver(ev); };
   const send = async (p, level, ids, first, states = {}, extra = null) => {
     stats.signals++; if (level === 'discovered' && !extra) stats.discovered += ids.length;
-    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => product(id, states[id])),
+    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => ({ ...product(id, states[id]), prevState: baseline[p]?.[String(id)] ?? baseline[p]?.[id] ?? null })),   // prevState: last stored state, so Drop Watch can verify a transition
       path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId }, ...(extra?.test ? { test: true } : {}) };
     body.eventId = eventId(body);
     const keys = body.productIds.map(id => `${p}|${id}`); for (const k of keys) held.set(k, (held.get(k) ?? 0) + 1);

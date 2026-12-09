@@ -53,6 +53,7 @@ await ok('stored baseline: a drop already live when the machine starts is caught
   await r.run();
   const s = r.signals.find(x => x.level === 'available');
   assert.ok(s); assert.equal(s.atStart, true); assert.deepEqual(s.productIds, [ids[0]]);
+  assert.equal(s.products[0].id, ids[0]); assert.equal(s.products[0].state, 'available'); assert.equal(s.products[0].prevState, 'sold-out');   // a verifiable transition
   assert.ok(!r.signals.some(x => x.level === 'discovered'));     // a known product becoming available is not a discovery
 });
 await ok('denial (403 Access Denied) stops at once: no more requests, blocked beat', async () => {
