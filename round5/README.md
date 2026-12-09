@@ -59,7 +59,11 @@ Owner-only staging. No customer notifications, no production change, holdout unt
    * Drop Watch sends one private push per kind per 6 h. `test:true` sends a push marked TEST that never enters history.
    * Drop Watch also pushes on its own if the orchestrator's heartbeat is missing for 20 min.
    * `control test-warning` sends simulated warnings only.
-   * **Pending:** the real phone run happens after the key switch, since both sides redeploy together. Vincent confirms what he sees.
+   * **Run Dec 9, 01:43–01:46 UTC** (`round1/02-test-results/run12-48207232286/warn.log`), after the key switch, with v2 signatures both ways:
+     - the test heartbeat got 200 `{ok:true, pushed:false}`;
+     - all 8 simulated warnings got 200 and were accepted (`sent: true`);
+     - Drop Watch replied `pushed: true` (TEST push).
+   * Vincent confirms on his iPhone that the 8 pushes marked TEST arrived. Nothing was wrong, and no state or history changed.
 7. **Discord stays independent.**
    * Drop Watch confirmed that Discord alerts go out in parallel with the wake call (4 s at most).
    * Its test shows the push going out while `/wake` hangs.
@@ -79,7 +83,11 @@ Owner-only staging. No customer notifications, no production change, holdout unt
 * **Timestamps** must be 10–16 digits, finite, and within ±2 min.
 * **Limits:** bodies are capped at 64 KB, and every reply read is capped.
 * Live: unsigned → 401, path-swapped v2 signature → 401, missing nonce → 400.
-* **Independent keys.** The workflows use the repo secrets `STAGING_SIGNAL_KEY` and `STAGING_ORCH_KEY` when set, and fall back to the old derivation until then. The secrets are created on Vincent's PC with random values, never printed, after his OK. Then both sides redeploy.
+* **Independent keys: done.**
+  - With Vincent's OK, `STAGING_SIGNAL_KEY` and `STAGING_ORCH_KEY` were created on his PC on Dec 9 at 01:37 UTC, with random 32-byte values that were never printed.
+  - The orchestrator (cedc201, log line `keys: independent secrets`) and Drop Watch staging (89ad066, 01:41 UTC) both redeployed with them.
+  - Signatures are now v2 in both directions (`SIGNAL_SIG_V=2`, `ALLOW_V1_SIG=0`).
+  - Keys are no longer derived from the Cloudflare token.
 
 ## Live evidence (owner-only staging; test evidence, not a genuine release)
 
@@ -122,15 +130,15 @@ The `fly-monitor` package.json `test` script now runs real files. All outputs ar
 | Item | State |
 |---|---|
 | Direct monitor safety fixes | Done, deployed to staging, schedule paused |
-| Independent keys | Waiting for Vincent's OK to create the two secrets |
-| Drop Watch dedupe, stale handling, v2, extra warning kinds | Built (89ad066), deploys with the key switch |
-| Real iPhone warning run (simulated failures) | After the key switch; needs Vincent to look at his phone |
+| Independent keys | Done, both sides redeployed |
+| Drop Watch dedupe, stale handling, v2, extra warning kinds | Deployed to staging (89ad066) |
+| Real iPhone warning run (simulated failures) | Sent and accepted, 8 of 8; Vincent confirms on his phone |
 | Re-enable the schedule | After the warning run passes; Vincent's call (edit SCHEDULE.txt) |
 | Dec 15 window | Reserved (10 h); 6:00–15:00 PT covers the ~8:32 AM drop |
 | Discord Drop Watch | Independent, 24/7 |
 
 ## Still open
 
-* The real phone warning run and the key switch, above.
+* Vincent's confirmation of the 8 TEST pushes on his phone.
 * GPT's acceptance asks for a sustained live schedule run. That restarts only when Vincent re-enables the schedule.
 * A real release has not been observed by the direct monitor yet. Dec 15 is the first planned one.

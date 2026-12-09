@@ -1,0 +1,148 @@
+﻿2026-12-09T01:43:29.3619721Z Current runner version: '2.338.2'
+2026-12-09T01:43:29.3656685Z ##[group]Runner Image Provisioner
+2026-12-09T01:43:29.3658358Z Hosted Compute Agent
+2026-12-09T01:43:29.3659507Z Version: 20261111.635
+2026-12-09T01:43:29.3660845Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T01:43:29.3662255Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T01:43:29.3663650Z Worker ID: {b3bf3ac3-4933-4afc-91ec-017f87de8ade}
+2026-12-09T01:43:29.3665207Z Region: eastus2
+2026-12-09T01:43:29.3666271Z Cloud: Azure
+2026-12-09T01:43:29.3667440Z ##[endgroup]
+2026-12-09T01:43:29.3669969Z ##[group]Operating System
+2026-12-09T01:43:29.3671161Z Ubuntu
+2026-12-09T01:43:29.3672158Z 26.04.1
+2026-12-09T01:43:29.3673185Z LTS
+2026-12-09T01:43:29.3674221Z ##[endgroup]
+2026-12-09T01:43:29.3675154Z ##[group]Runner Image
+2026-12-09T01:43:29.3676383Z Image: ubuntu-26.04
+2026-12-09T01:43:29.3677489Z Version: 20261129.15.1
+2026-12-09T01:43:29.3680014Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-09T01:43:29.3682913Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-09T01:43:29.3685321Z ##[endgroup]
+2026-12-09T01:43:29.3687468Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T01:43:29.3690695Z Contents: read
+2026-12-09T01:43:29.3691791Z Metadata: read
+2026-12-09T01:43:29.3692898Z ##[endgroup]
+2026-12-09T01:43:29.3695921Z Secret source: Actions
+2026-12-09T01:43:29.3697508Z Cache mode: write
+2026-12-09T01:43:29.3699575Z Prepare workflow directory
+2026-12-09T01:43:29.4487221Z Prepare all required actions
+2026-12-09T01:43:29.4597687Z Getting action download info
+2026-12-09T01:43:29.6362058Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-09T01:43:29.8033772Z Complete job name: warn
+2026-12-09T01:43:29.9041441Z ##[group]Run actions/checkout@v4
+2026-12-09T01:43:29.9042350Z with:
+2026-12-09T01:43:29.9042827Z   repository: hulibarri/Ratlab-Gallery
+2026-12-09T01:43:29.9046473Z   token: ***
+2026-12-09T01:43:29.9046922Z   ssh-strict: true
+2026-12-09T01:43:29.9047375Z   ssh-user: git
+2026-12-09T01:43:29.9047841Z   persist-credentials: true
+2026-12-09T01:43:29.9048510Z   clean: true
+2026-12-09T01:43:29.9048970Z   sparse-checkout-cone-mode: true
+2026-12-09T01:43:29.9049510Z   fetch-depth: 1
+2026-12-09T01:43:29.9049954Z   fetch-tags: false
+2026-12-09T01:43:29.9050403Z   show-progress: true
+2026-12-09T01:43:29.9050861Z   lfs: false
+2026-12-09T01:43:29.9051294Z   submodules: false
+2026-12-09T01:43:29.9051755Z   set-safe-directory: true
+2026-12-09T01:43:29.9052268Z   allow-unsafe-pr-checkout: false
+2026-12-09T01:43:29.9053031Z env:
+2026-12-09T01:43:29.9053704Z   ORCH_KEY: ***
+2026-12-09T01:43:29.9054151Z   BY: warn-test
+2026-12-09T01:43:29.9054581Z ##[endgroup]
+2026-12-09T01:43:30.1733658Z Syncing repository: hulibarri/Ratlab-Gallery
+2026-12-09T01:43:30.1736384Z ##[group]Getting Git version info
+2026-12-09T01:43:30.1737826Z Working directory is '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T01:43:30.1740001Z [command]/usr/bin/git version
+2026-12-09T01:43:30.1741005Z git version 2.56.1
+2026-12-09T01:43:30.1765805Z ##[endgroup]
+2026-12-09T01:43:30.1775691Z Temporarily overriding HOME='/home/runner/work/_temp/1cb943d6-6f93-4f05-8f90-9f993532b8d4' before making global git config changes
+2026-12-09T01:43:30.1780939Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T01:43:30.1785032Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T01:43:30.1852698Z Deleting the contents of '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T01:43:30.1860466Z ##[group]Initializing the repository
+2026-12-09T01:43:30.1864510Z [command]/usr/bin/git init /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T01:43:30.1965255Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T01:43:30.1969248Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T01:43:30.1973470Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T01:43:30.1976488Z hint: call:
+2026-12-09T01:43:30.1978297Z hint:
+2026-12-09T01:43:30.1980505Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T01:43:30.1983362Z hint:
+2026-12-09T01:43:30.1985994Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T01:43:30.1990370Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T01:43:30.1993844Z hint:
+2026-12-09T01:43:30.1995632Z hint: 	git branch -m <name>
+2026-12-09T01:43:30.1998131Z hint:
+2026-12-09T01:43:30.2000978Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T01:43:30.2005242Z Initialized empty Git repository in /home/runner/work/Ratlab-Gallery/Ratlab-Gallery/.git/
+2026-12-09T01:43:30.2012765Z [command]/usr/bin/git remote add origin https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T01:43:30.2046047Z ##[endgroup]
+2026-12-09T01:43:30.2047818Z ##[group]Disabling automatic garbage collection
+2026-12-09T01:43:30.2058778Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T01:43:30.2086515Z ##[endgroup]
+2026-12-09T01:43:30.2089464Z ##[group]Setting up auth
+2026-12-09T01:43:30.2093364Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T01:43:30.2137210Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T01:43:30.2656300Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T01:43:30.2715174Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T01:43:30.3019300Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T01:43:30.3056970Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T01:43:30.3363032Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T01:43:30.3408523Z ##[endgroup]
+2026-12-09T01:43:30.3411430Z ##[group]Fetching the repository
+2026-12-09T01:43:30.3422883Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +479f48a6e77ff7d506ef8da08301d65b671d5314:refs/remotes/origin/sc-monitor-tests
+2026-12-09T01:43:30.5762694Z From https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T01:43:30.5765181Z  * [new ref]         479f48a6e77ff7d506ef8da08301d65b671d5314 -> origin/sc-monitor-tests
+2026-12-09T01:43:30.5770246Z ##[endgroup]
+2026-12-09T01:43:30.5773003Z ##[group]Determining the checkout info
+2026-12-09T01:43:30.5775388Z ##[endgroup]
+2026-12-09T01:43:30.5789740Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T01:43:30.5849617Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T01:43:30.5883265Z ##[group]Checking out the ref
+2026-12-09T01:43:30.5887078Z [command]/usr/bin/git checkout --progress --force -B sc-monitor-tests refs/remotes/origin/sc-monitor-tests
+2026-12-09T01:43:30.6023810Z Switched to a new branch 'sc-monitor-tests'
+2026-12-09T01:43:30.6029435Z branch 'sc-monitor-tests' set up to track 'origin/sc-monitor-tests'.
+2026-12-09T01:43:30.6037661Z ##[endgroup]
+2026-12-09T01:43:30.6081686Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T01:43:30.6106452Z 479f48a6e77ff7d506ef8da08301d65b671d5314
+2026-12-09T01:43:30.6375310Z ##[group]Run test -n "$ORCH_KEY" || { echo "STAGING_ORCH_KEY missing"; exit 1; }
+2026-12-09T01:43:30.6377569Z [36;1mtest -n "$ORCH_KEY" || { echo "STAGING_ORCH_KEY missing"; exit 1; }[0m
+2026-12-09T01:43:30.6379468Z [36;1mO=sc-orchestrator/tools/orch.sh[0m
+2026-12-09T01:43:30.6381284Z [36;1mecho "heartbeat: $($O control '{"action":"test-heartbeat"}')"[0m
+2026-12-09T01:43:30.6383462Z [36;1mfor k in $(tr -d '\r' < sc-orchestrator/WARN.txt | grep -E '^kinds:' | cut -d: -f2); do[0m
+2026-12-09T01:43:30.6387617Z [36;1m  echo "$k: $($O control "{\"action\":\"test-warning\",\"kind\":\"$k\"}" | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify({ok:r.ok,sent:r.alert?.sent,error:r.error}))")"[0m
+2026-12-09T01:43:30.6391243Z [36;1m  sleep 20[0m
+2026-12-09T01:43:30.6392132Z [36;1mdone[0m
+2026-12-09T01:43:30.6395053Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('state',s.state,'lastReport',JSON.stringify(s.lastReport),'alerts',JSON.stringify(s.alerts))"[0m
+2026-12-09T01:43:30.6435878Z shell: /usr/bin/bash -e {0}
+2026-12-09T01:43:30.6436909Z env:
+2026-12-09T01:43:30.6438892Z   ORCH_KEY: ***
+2026-12-09T01:43:30.6439768Z   BY: warn-test
+2026-12-09T01:43:30.6440596Z ##[endgroup]
+2026-12-09T01:43:31.0233561Z heartbeat: {"ok":true,"sent":true,"last":{"at":1796780610975,"status":200,"reply":"{\"ok\":true,\"test\":false,\"warning\":null,\"pushed\":false}","warning":null}}
+2026-12-09T01:43:31.3226743Z denial: {"ok":true,"sent":true}
+2026-12-09T01:43:51.6666775Z start-failed: {"ok":true,"sent":true}
+2026-12-09T01:44:11.9628223Z stop-failed: {"ok":true,"sent":true}
+2026-12-09T01:44:32.2688040Z monitor-silent: {"ok":true,"sent":true}
+2026-12-09T01:44:52.5631739Z monitor-crashing: {"ok":true,"sent":true}
+2026-12-09T01:45:12.8768147Z fly-unreachable: {"ok":true,"sent":true}
+2026-12-09T01:45:33.1572436Z cap-80: {"ok":true,"sent":true}
+2026-12-09T01:45:53.4819775Z cap-reached: {"ok":true,"sent":true}
+2026-12-09T01:46:13.5916205Z state disabled lastReport {"at":1796780753426,"status":200,"reply":"{\"ok\":true,\"test\":true,\"warning\":\"cap-reached\",\"pushed\":true}","warning":"cap-reached"} alerts [{"id":"denial-1796780611111","kind":"denial","at":1796780611111,"sent":true,"tries":1,"test":true},{"id":"start-failed-1796780631402","kind":"start-failed","at":1796780631402,"sent":true,"tries":1,"test":true},{"id":"stop-failed-1796780651750","kind":"stop-failed","at":1796780651750,"sent":true,"tries":1,"test":true},{"id":"monitor-silent-1796780672031","kind":"monitor-silent","at":1796780672031,"sent":true,"tries":1,"test":true},{"id":"monitor-crashing-1796780692361","kind":"monitor-crashing","at":1796780692361,"sent":true,"tries":1,"test":true},{"id":"fly-unreachable-1796780712675","kind":"fly-unreachable","at":1796780712675,"sent":true,"tries":1,"test":true},{"id":"cap-80-1796780732963","kind":"cap-80","at":1796780732963,"sent":true,"tries":1,"test":true},{"id":"cap-reached-1796780753258","kind":"cap-reached","at":1796780753258,"sent":true,"tries":1,"test":true}]
+2026-12-09T01:46:13.6087210Z Post job cleanup.
+2026-12-09T01:46:13.7045815Z [command]/usr/bin/git version
+2026-12-09T01:46:13.7096985Z git version 2.56.1
+2026-12-09T01:46:13.7142774Z Temporarily overriding HOME='/home/runner/work/_temp/5320788b-bab1-458d-91c1-1b3fad72dd2c' before making global git config changes
+2026-12-09T01:46:13.7144489Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T01:46:13.7149026Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T01:46:13.7192317Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T01:46:13.7231904Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T01:46:13.7554685Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T01:46:13.7601420Z http.https://github.com/.extraheader
+2026-12-09T01:46:13.7605934Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-09T01:46:13.7651584Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T01:46:13.8015953Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T01:46:13.8061463Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T01:46:13.8511164Z Cleaning up orphan processes
+2026-12-09T01:46:13.8907705Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

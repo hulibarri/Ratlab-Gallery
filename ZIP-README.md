@@ -55,6 +55,5 @@ Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (
 
 ## Still needs Vincent's approval
 
-* Creating the two independent staging key secrets (then a joint redeploy with Drop Watch staging).
 * Re-enabling the schedule after the simulated iPhone warning run passes.
 * Anything for customers or production (not requested).
