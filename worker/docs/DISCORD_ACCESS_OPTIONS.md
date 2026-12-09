@@ -9,7 +9,7 @@ a separate matter. He is not an admin of the server, and no admin will add a bot
 | Option | Discord-supported? | Needs a server admin? | What it reads | Status |
 |---|---|---|---|---|
 | Bot invited to the server | Yes | **Yes** (Manage Server) | All channels the bot may see | Not possible: no admin will add it |
-| Channel Following into Vincent's own server + his own bot there | Yes | No (he needs Manage Webhooks in **his own** server) | Only posts the source server **publishes** in an Announcement channel | Possible if the drop channel shows a **Follow** button ([Discord FAQ](https://support.discord.com/hc/en-us/articles/360028384531)) |
+| Channel Following into Vincent's own server + his own bot there | Yes | No (he needs Manage Webhooks in **his own** server) | Only posts the source server **publishes** in an Announcement channel | **Not available**: Vincent checked Dec 9 — #new-release-alert is an ordinary text channel with no Follow button ([Discord FAQ](https://support.discord.com/hc/en-us/articles/360028384531)) |
 | Webhook from the server | Yes | Yes | Whatever the admins send | Not possible |
 | User-installed apps / OAuth for a user | Yes | No | Cannot read a server's channel messages | Not useful |
 | Personal account token (what V3 uses today) | **No**: automating a user account is against Discord's terms | No | Everything Vincent can see, including #general chat | Works today; risk is on Discord's side (account action), not on permission |
