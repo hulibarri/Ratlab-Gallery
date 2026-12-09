@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "dependencies": { "playwright": "1.65.2" },
-  "scripts": { "test": "node test/runner.test.mjs && node test/monitor-lifetime.test.mjs && node test/wednesday-lottery.test.mjs" }
+  "scripts": { "test": "node test/runner.test.mjs && node test/monitor-lifetime.test.mjs && node test/wednesday-lottery.test.mjs && node test/merch-turnover.test.mjs" }
 }

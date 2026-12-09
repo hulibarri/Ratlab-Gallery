@@ -9,7 +9,7 @@
 //   sold out, removed) raises 'drawing-closed'. Drawings never count as 'available' merchandise.
 // - Whole-page turnover (more than half the products removed AND more than half of the page new) is the normal weekly
 //   Gallery replacement, but it is also what a wrong or broken page looks like. v3: it is re-read once at once. When the
-//   second read shows the same product set and the page is well formed (names, known states, the store's own "Showing N"
+//   second read shows the same products (or is still the same turnover, sharing most products) and is well formed (names, known states, the store's own "Showing N"
 //   count agrees), the turnover is ACCEPTED and its changes are reported like any other. Otherwise it is held: a warning,
 //   and the stored snapshot is NOT moved (v2 moved it, which silently swallowed the Dec 9 Gallery release for good).
 // - Any block opens the breaker: one health event, no further requests until the owner resets it. No identity,
@@ -47,7 +47,7 @@ export class InventoryWatch {
       const block = blockSignal(r.status, r.html);
       if (block.length) { this.breaker = { at: t, path, block }; events.push({ type: 'health', level: 'stopped', path, block, at: t }); break; }
       if (r.status !== 200) { events.push({ type: 'health', level: 'warn', path, status: r.status, at: t }); continue; }
-      let tiles = parseTiles(r.html), html = r.html;
+      let tiles = parseTiles(r.html), html = r.html, turnover = false;
       if (!tiles.length) { events.push({ type: 'health', level: 'warn', path, note: 'page parsed to 0 products; layout change?', at: t }); continue; }
       let now = Object.fromEntries(tiles.map(x => [x.id, x.state]));
       const prev = this.snap[path];
@@ -63,13 +63,22 @@ export class InventoryWatch {
         const block2 = blockSignal(r2.status, r2.html);
         if (block2.length) { this.breaker = { at: this.now(), path, block: block2 }; events.push({ type: 'health', level: 'stopped', path, block: block2, at: this.now() }); break; }
         const tiles2 = r2.status === 200 ? parseTiles(r2.html) : [];
-        if (!(tiles2.length && idSet(tiles2) === idSet(tiles) && wellFormed(tiles2, r2.html))) {
+        // Confirmed when the second read is well formed AND either shows the same products, or is itself still a turnover
+        // against the stored page and shares most products with the first read (a live drop where a product sold out or
+        // appeared between the two reads). The newer (second) read is the one used.
+        const ids1 = new Set(tiles.map(x => x.id)), ids2 = tiles2.map(x => x.id);
+        const rem2 = prevIds.filter(id => !ids2.includes(id)).length, add2 = ids2.filter(id => !(id in prev)).length;
+        const shared = ids2.filter(id => ids1.has(id)).length;
+        const confirmed = tiles2.length && wellFormed(tiles2, r2.html) && (idSet(tiles2) === idSet(tiles)
+          || (rem2 > 0.5 * prevIds.length && add2 > 0.5 * ids2.length && shared >= 0.5 * Math.max(ids1.size, ids2.length)));
+        if (!confirmed) {
           events.push({ type: 'health', level: 'warn', path, note: 'page turned over; second read did not confirm it, held (snapshot kept)', detail: { ...detail, confirmStatus: r2.status, confirmTiles: tiles2.length }, at: t });
           continue;                                         // snapshot NOT moved: the next read compares against the old page again
         }
         tiles = tiles2; html = r2.html; now = Object.fromEntries(tiles.map(x => [x.id, x.state])); ids = Object.keys(now);
         added = ids.filter(id => !(id in prev)); removed = prevIds.filter(id => !(id in now));
         events.push({ type: 'health', level: 'info', path, note: 'page turned over; confirmed by a second read', detail, at: t });
+        turnover = true;
       }
       this.snap[path] = now; this.lastTiles[path] = tiles;
       const becameAvailable = ids.filter(id => now[id] === 'available' && prev[id] !== 'available');
@@ -79,7 +88,7 @@ export class InventoryWatch {
       // An existing product turning Coming Soon (an upcoming drawing announced on last week's tile) is listed too.
       const nowUpcoming = ids.filter(id => id in prev && now[id] === 'coming-soon' && prev[id] !== 'coming-soon');
       const becameUnavailable = prevIds.filter(id => prev[id] === 'available' && now[id] !== 'available');
-      if (becameAvailable.length) events.push({ type: 'inventory', level: 'available', source: 'direct', path, productIds: becameAvailable, at: t });
+      if (becameAvailable.length) events.push({ type: 'inventory', level: 'available', source: 'direct', path, productIds: becameAvailable, turnover, at: t });
       if (drawingOpen.length) events.push({ type: 'inventory', level: 'drawing-open', source: 'direct', path, productIds: drawingOpen,
         states: Object.fromEntries(drawingOpen.map(id => [id, 'drawing'])), prevStates: Object.fromEntries(drawingOpen.map(id => [id, prev[id] ?? null])),
         pageDrawing: ids.filter(id => now[id] === 'drawing'), html, at: t });
