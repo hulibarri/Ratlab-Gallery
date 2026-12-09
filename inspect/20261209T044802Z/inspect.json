@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-09T04:48:01.967Z",
+ "accounts": {
+  "total": 4,
+  "approved": 3,
+  "pending": 1,
+  "vault": 1,
+  "activeLast30d": 2
+ },
+ "devices": {
+  "total": 1,
+  "owner": 1,
+  "members": 0
+ },
+ "status": {
+  "state": "ok",
+  "at": null,
+  "error": null
+ },
+ "alerts": {
+  "count": 3,
+  "latest": [
+   {
+    "title": "🔴 Drop LIVE",
+    "at": 1796747483670
+   },
+   {
+    "title": "🟠 Drop incoming",
+    "at": 1796747361119
+   },
+   {
+    "title": "🔴 Drop LIVE",
+    "at": 1796507277851
+   }
+  ]
+ },
+ "ntfyConfigured": true,
+ "errors": []
+}
