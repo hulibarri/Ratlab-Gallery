@@ -1,0 +1,2 @@
+Simulated owner warnings (test:true), run 2026-12-09T01:43:22Z
+kinds:denial start-failed stop-failed monitor-silent monitor-crashing fly-unreachable cap-80 cap-reached
