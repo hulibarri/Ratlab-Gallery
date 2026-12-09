@@ -1397,7 +1397,8 @@ export class Watcher {
     if (cfg.dispatch !== 'on') return { on: true, source: cfg.dispatch === 'off' ? 'DISPATCH_ENABLED=0' : 'DISPATCH_ENABLED not set (only an exact "1" allows sending)' };
     return { on: !!k.on, source: k.on ? 'owner' : '', at: k.at || null };
   }
-  ntfyEnabled() { return this.env.NTFY_ENABLED === '1' && !!this.env.NTFY_TOPIC && !this.shadow() && this.cfg().mode === 'members'; }
+  // GPT final review: ntfy follows the mode IN FORCE (capacity fallback included), not just the configured mode.
+  ntfyEnabled(mode = this.cfg().mode) { return this.env.NTFY_ENABLED === '1' && !!this.env.NTFY_TOPIC && !this.shadow() && this.cfg().mode === 'members' && mode === 'members'; }
   async acceptedCount(id) {
     const j = ((await this.s.get(this.k('journal'))) || []).find(x => x.id === id), o = ((await this.s.get(this.k('outbox'))) || []).find(x => x.id === id);
     return j ? (j.counts.accepted || 0) : o ? Object.values(o.del).filter(d => d.state === 'accepted').length : 0;
@@ -1442,7 +1443,7 @@ export class Watcher {
       if (item.killExempt === 'owner-test' && !s.owner) continue;
       (validEndpoint(s.endpoint) ? ok : invalid).push({ key: this.subKey(s), sub: s });
     }
-    if (this.ntfyEnabled() && item.audience === 'members' && LEVELS[item.kind]) ok.push({ key: 'ntfy', ntfy: true });
+    if (this.ntfyEnabled(mode) && item.audience === 'members' && !item.killExempt && LEVELS[item.kind]) ok.push({ key: 'ntfy', ntfy: true });
     return { ok, invalid };
   }
   enqueue(item) {
@@ -1563,7 +1564,10 @@ export class Watcher {
         sub = subs.find(s => this.subKey(s) === j.key);
         if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt, this.modeNow(subs, users))) return null;   // identity + permission + mode + capacity at send time
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
-      } else if (!this.ntfyEnabled()) return null;
+      } else {                                                                                // ntfy: same mode/capacity/audience gate at send time
+        const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
+        if (!this.ntfyEnabled(this.modeNow(subs, users)) || item.audience !== 'members' || item.killExempt) return null;
+      }
       const d = item.del[j.key] = item.del[j.key] || { state: 'pending', tries: 0, next: 0 };
       if (d.state === 'pending') { if (d.next > now) return null; }
       else if (d.state === 'uncertain') { if (d.resent) return null; d.resent = true; }       // ONE resend, same event id
@@ -1575,7 +1579,7 @@ export class Watcher {
       if (sub && sub.owner && REPEATABLE.has(item.kind)) {
         const acks = (await t.get(this.k('acks'))) || [];
         pend = await t.get(this.k('pending'));
-        if (acks.includes(item.id)) pend = null;                                              // acknowledged: never re-arm
+        if (acks.includes(item.id) || this.env.OWNER_REPEATS === 'off') pend = null;          // acknowledged, or reminders off (GPT final review: production until the iPhone check)
         else if (!(pend && pend.event === item.id) && !(pend && pend.expires > now && pend.kind === 'live' && item.kind !== 'live')) {
           pend = { id: rid(), event: item.id, kind: item.kind, episode: item.episode, payload: { title: item.title, body: item.body, level: item.level, url: '/#watch', link: item.link },
             start: now, expires: item.expires, next: now + this.repeatMs(), n: 1, rid: att };      // rid: reminder receipts count per reminder number

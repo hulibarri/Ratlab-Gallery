@@ -19,40 +19,57 @@ Durable Object storage as V3):
 | Approved account without Vault | Nothing |
 | Test signals, drills, simulated drops, owner test button | Vincent only; test signals never enter the real merger |
 | Browser failures, access denial, spending, Fly/orchestrator, silence | Vincent only |
-| New product link not yet buyable, monitor-start finds | Vincent only |
+| New product link not yet buyable; monitor-start find of unknown age | Vincent only |
+| Monitor-start find that is a verified transition (sold out/listed before, available now) | All Vault members |
 | Kill switch on | Nobody (held, then expired) |
 
-## Subscribers today (read-only check, Dec 9 04:48 UTC, counts only)
-3 approved accounts + 1 pending; **1 Vault-flagged**; **1 push device (Vincent's)**; ntfy topic configured.
-So the other two either follow ntfy or have no device yet. Before members mode:
-1. Owner panel: give both accounts Vault access (existing control; no re-registration).
-2. Either keep ntfy (deploy input `ntfy: keep`: genuine releases only; GPT earlier asked to rotate the shared topic)
-   or have each tap **Enable alerts** once in the app (faster, receipts, no ntfy).
-Re-run the read-only check after deploy (branch `prod-inspect`).
+## Subscribers (Vincent, Dec 9 06:27 UTC)
+Read-only check: 3 approved accounts + 1 pending, 1 Vault-flagged, 1 push device (Vincent's), ntfy topic configured.
+Vincent has granted Vault to at least one other person; missing push subscriptions are **not** a blocker.
+- Existing Vault flags, accounts and devices are kept exactly (same storage; nothing migrates them).
+- **Nobody is granted Vault or subscribed automatically.** Vault stays Vincent's own decision in the owner panel.
+- Members enable alerts themselves on their phone: open gallery.ratlabgolf.com, Share > Add to Home Screen, open RatLab
+  from the Home Screen, sign in, Drop Watch > Enable alerts (iOS web push needs the Home Screen app; the panel says so).
+- A genuine release reaches every Vault member who has enabled alerts. Approved accounts without Vault get nothing.
+- **ntfy:** recommended `off`. Who follows the old topic is unknown; a topic never proves who receives. If kept, it gets
+  genuine releases only (never tests, drills, warnings or owner tests) and only while members mode is actually in force.
+- After deploy, re-run the read-only check (branch `prod-inspect`, counts only) to see member devices appear.
 
 ## Deploy inputs (workflow "Deploy drop watcher (production)", manual, from main, production approval)
-`delivery` owner|members (+ written approval text), `discord` personal|followed|none (see DISCORD_ACCESS_OPTIONS.md),
-`ntfy` keep|off. **Vincent chose (Dec 9, 06:19 UTC): `discord: personal`** (his own account, as V3 today; he authorizes
-monitoring his own conversations; Discord does not support automating personal accounts, see DISCORD_ACCESS_OPTIONS.md).
-Personal mode was not exercised on staging (the personal token is never copied to staging); it uses V3's token already
-stored in the production worker, and V4 health shows a standing warning for it. Needs production secrets OWNER_PASSWORD, BACKUP_KEY, PROD_SIGNAL_KEY, PROD_ORCH_KEY (random, created by
-the store-monitor thread, never printed), and DISCORD_BOT_TOKEN/DISCORD_CHANNEL_ID only for `followed`.
-Config fails closed; members mode without approval text holds at owner-only.
+`delivery` owner|members (+ written approval), `discord` personal|followed|none (Vincent chose personal), `ntfy` keep|off,
+`sending` held|on, `rollback` (earlier V4 commit). Secrets: OWNER_PASSWORD, BACKUP_KEY, PROD_SIGNAL_KEY, PROD_ORCH_KEY
+(and DISCORD_BOT_TOKEN/DISCORD_CHANNEL_ID only for followed). Personal mode keeps the token already in the worker.
+Config fails closed; members without approval text holds at owner-only; capacity overflow holds at owner-only and
+switches ntfy off with it.
 
-## Steps after GPT approval and Vincent's "push"
-1. Merge `dropwatch-v4.3.2` to main (this also publishes the site panel; the old auto-deploy workflow is replaced in the
-   same commit, so the merge itself deploys no worker).
-2. Run the production workflow with `delivery: owner` first; owner test button; check health green.
-3. Give the two members Vault; re-run with `delivery: members` + approval text. Verify with the read-only check.
-4. Store monitor cutover (branch sc-monitor-production-cutover, after the same "push"): its one orchestrator and Fly
-   machine move from staging to production (https://sc-orch.ratlabgolf.com, signals to api.ratlabgolf.com). Staging
-   then gets no direct signals. Keys PROD_SIGNAL_KEY / PROD_ORCH_KEY are created once on Vincent's PC (never printed).
+## Staged cutover (GPT final review gate 4)
+1. Production keys created once (PROD_SIGNAL_KEY / PROD_ORCH_KEY, random, never printed).
+2. Merge to main; deploy with `sending: held`, `delivery: owner`, `discord: personal`, `ntfy: off`.
+   Held = nothing sends except Vincent's owner test button.
+3. Verify: health target/config, signed production heartbeat from the store monitor (after its cutover), owner test on
+   Vincent's phone, Stop all alerts on/off, rollback dry run (previous V4 commit).
+4. Redeploy with `sending: on`, `delivery: members` + written approval. No production tests to members (test signals and
+   the owner test are owner-only by code).
+5. No claim that a genuine drop was verified until a real release happens.
+
+## Policy decisions in this build (GPT final review)
+- Monitor-start finds: unknown age stays owner-only; a verified transition (the product's own history shows it sold out
+  or listed, now available) is a genuine release and goes to all members.
+- Owner reminders (repeat until tapped) are OFF in production (`OWNER_REPEATS = "off"`) until the iPhone banner/tap check;
+  one alert is still sent immediately. Staging keeps them on for that check.
+- No intentional stale or duplicate real pushes: TTL, eventId dedupe and the outbox stay as before; exactly-once on the
+  device cannot be guaranteed by the platform.
+- Owner discovery email is optional, not a launch gate; it has not been sent for real.
+- V4 with `discord: personal` has not run on staging (the personal token is never copied there); first live V4 Discord
+  read happens in production step 3, with health showing it.
 
 ## Kill switch and rollback
 - **Stop all alerts** (owner panel, iPhone): holds every send in seconds; ingestion keeps running.
-- **Rollback to V3**: workflow "Roll back drop watcher to V3 (exact live version)" redeploys 8d642e6 to the same worker;
-  subscriptions, accounts and push keys are shared storage, so nobody re-registers; no secret changes.
-- **Back to V4**: rerun the production workflow.
+- **Default rollback: an earlier V4 build** (production workflow with `rollback: true` and an earlier main commit). Keeps
+  the kill switch (stored, survives redeploys: tested), Vault routing and owner-only tests. Refuses anything not on main
+  or not V4.
+- **Last resort only: V3** (workflow "LAST RESORT - drop watcher back to V3"). V3 ignores the V4 kill switch, delivery mode
+  and Vault routing; use only if V4 cannot run. Subscriptions are shared storage, so nobody re-registers either way.
 
 ## Known open items
 - iOS banner count during reminder runs (3-4 seen; Vincent's visual check pending) and a real (not plan) tap.

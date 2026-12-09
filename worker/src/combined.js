@@ -108,14 +108,18 @@ export async function signalHttp(w, req, p) {
       if (seen.some(x => x.id === eventId)) return { duplicate: true, events: [] };
       await t.put(w.k('eventIds'), [{ id: eventId, at: now }, ...seen.filter(x => now - x.at < 24 * 3600000)].slice(0, KEEP_EVENT_IDS));
     }
+    // Product discovery: permanent history + classification (new product / newly available / restock), one alert per change.
+    const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
+    // GPT final review item 3: a monitor-start find is owner-only because nobody knows when it became available, EXCEPT a
+    // verified transition: the product's own history shows it was recorded unavailable/listed before and is available
+    // now (restock / newly available). That is a genuine release and goes to members like any other.
+    if (sig.atStart && !isTest && !stale && events.some(e => (e.type === 'restock' || e.type === 'newly-available') && e.state === 'available')) { sig.atStart = false; sig.verifiedTransition = true; }
     // A test signal never touches the real merger (it could otherwise mark a genuine Discord release a duplicate) and is
     // owner-only: tests, drills and simulations never reach subscribers.
     const merged = stale ? { state: null, result: { recordOnly: true, stale: true } }
       : isTest ? (() => { const x = mergeSignal(emptyMerge(), sig, now); return { state: null, result: { ...x.result, ownerOnly: true, test: true } }; })()
       : mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
     const { state, result } = merged;
-    // Product discovery: permanent history + classification (new product / newly available / restock), one alert per change.
-    const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
     const head = events.length && !stale ? headline(events) : null;
     if (events.length && !stale) { const m = emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null); if (isTest) m.subject = ('TEST ' + m.subject).slice(0, 140); await queueEmail(w, t, m); }
     const puts = state ? { [w.k('merge')]: state } : {};

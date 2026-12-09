@@ -95,4 +95,58 @@ await test('DISCORD_SOURCE "none" (store monitor only): no Discord calls; store 
   const bad = rig({ env: { ...PROD, DISCORD_SOURCE: 'none', COMBINED_ALERTS: '' } });
   try { const e = bad.w.cfg().errors; assert.ok(e.some(x => /no release source/.test(x)), JSON.stringify(bad.w.cfg())); } finally { bad.restore(); }
 });
+await test('ntfy (if kept): genuine releases only; never tests, drills, warnings or owner tests; off when members mode falls back to owner-only', async () => {
+  const r = rig({ env: { ...PROD, NTFY_ENABLED: '1', NTFY_TOPIC: 'fixture-topic' } });
+  try {
+    await r.w.s.put('sess:' + await sha('tok-owner'), { u: 'ratlab', name: 'RatLab', owner: true, exp: T0 + 1e9 });
+    await users(r, [['ratlab', true], ['m1', true]]); await addSub(r, 'ratlab', true); await addSub(r, 'm1');
+    const ntfy = () => { const n = r.pushes.filter(p => /ntfy\.sh/.test(p.url)).length; r.pushes.length = 0; return n; };
+    await post(r, '/signal', { test: true, source: 'direct', level: 'available', productIds: ['T9'] });
+    await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80' }); await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: 'denial' });
+    await http(r)('/admin/test', {}, 'tok-owner'); await r.w.dispatch(); assert.equal(ntfy(), 0, 'nothing owner-only reaches the shared topic');
+    r.setNow(T0 + 60000); await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['G1'] }); await r.w.dispatch(); assert.equal(ntfy(), 1, 'genuine release: topic once');
+  } finally { r.restore(); }
+});
+await test('Vault revoked: that member stops receiving at once (planning and send time); no re-registration needed when restored', async () => {
+  const r = await prig();
+  try {
+    await r.w.migrate(); r.discord.main = []; await r.w.poll();
+    const us = await r.w.s.get('users'); us.m2.vault = false; await r.w.s.put('users', us);
+    release(r, T0, 5001); await r.w.poll(); await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1 });
+    us.m2.vault = true; await r.w.s.put('users', us); r.setNow(T0 + 30 * 60000); release(r, T0 + 30 * 60000, 6001); await r.w.poll(); await r.w.dispatch();
+    assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 }, 'restored: same device, no new subscription');
+  } finally { r.restore(); }
+});
+await test('kill switch survives a redeploy (new instance, same storage)', async () => {
+  const r = await prig();
+  try {
+    await r.w.migrate(); r.discord.main = []; await r.w.poll();
+    await http(r)('/admin/kill', { on: true }, 'tok-owner');
+    const { Watcher } = await import('../src/index.js'); const w2 = Object.create(Watcher.prototype); Object.assign(w2, { s: r.w.s, state: r.w.state, env: r.w.env, channels: r.w.channels, fetchImpl: r.w.fetchImpl }); r.w = w2;
+    release(r, T0, 7001); await r.w.poll(); await r.w.dispatch(); assert.ok(((await r.w.s.get(K('alerts'))) || []).length >= 1, 'release detected by the new instance'); assert.deepEqual(r.who(), {}); assert.equal((await r.w.killState()).on, true);
+  } finally { r.restore(); }
+});
+await test('monitor-start find: unknown age stays owner-only; a verified transition (recorded sold out, now available) goes to all members', async () => {
+  const r = await prig();
+  try {
+    await r.w.migrate(); r.discord.main = []; await r.w.poll();
+    await post(r, '/signal', { source: 'direct', level: 'available', atStart: true, productIds: ['U1'], products: [{ id: 'U1', name: 'Unknown age', state: 'available' }] });
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1 }, 'first sighting at start: owner only');
+    r.setNow(T0 + 3 * 3600000); await post(r, '/signal', { source: 'direct', level: 'unavailable', productIds: ['V1'], products: [{ id: 'V1', name: 'Was sold out', state: 'unavailable' }] });
+    await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['V1'], products: [{ id: 'V1', name: 'Was sold out', state: 'available' }] });   // first availability: newly-available
+    await r.w.dispatch(); r.who();
+    r.setNow(T0 + 6 * 3600000); await post(r, '/signal', { source: 'direct', level: 'unavailable', productIds: ['V1'], products: [{ id: 'V1', state: 'unavailable' }] });
+    r.setNow(T0 + 9 * 3600000); await post(r, '/signal', { source: 'direct', level: 'available', atStart: true, productIds: ['V1'], products: [{ id: 'V1', state: 'available' }] });
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 }, 'verified restock at monitor start: everyone');
+  } finally { r.restore(); }
+});
+await test('OWNER_REPEATS=off (production default): one immediate owner alert, no reminders', async () => {
+  const r = rig({ env: { ...PROD, OWNER_REPEATS: 'off' } });
+  try {
+    await users(r, [['ratlab', true]]); await addSub(r, 'ratlab', true);
+    await r.w.enqueue({ id: 'R9:live', kind: 'live', level: 'live', title: 'L', audience: 'members', expires: T0 + 180000 }); await r.w.dispatch();
+    assert.equal(r.pushes.length, 1); assert.equal(await r.w.s.get(K('pending')), undefined, 'no reminder armed');
+    r.setNow(T0 + 60000); await r.w.repeatOwner(); await r.w.dispatch(); assert.equal(r.pushes.length, 1);
+  } finally { r.restore(); }
+});
 done();

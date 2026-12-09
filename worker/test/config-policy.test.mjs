@@ -47,7 +47,7 @@ await test('shadow cannot send: no routes, dispatch off, mode off', async () => 
   assert.equal(loadConfig(vars.shadow).mode, 'off');
 });
 await test('every [vars] table names only known settings (no secrets in the file)', async () => {
-  const known = new Set(['EMAIL_FROM', 'COMBINED_ALERTS', 'ORCH_URL', 'OWNER_REPEAT_S', 'OWNER_REPEAT_MAX', 'DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
+  const known = new Set(['OWNER_REPEATS', 'EMAIL_FROM', 'COMBINED_ALERTS', 'ORCH_URL', 'OWNER_REPEAT_S', 'OWNER_REPEAT_MAX', 'DEPLOY_ENV', 'PUBLIC_API_ORIGIN', 'SITE_ORIGINS', 'DELIVERY_MODE', 'MEMBER_DELIVERY_APPROVED', 'WATCH_CHANNELS', 'DISCORD_AUTH_MODE', 'ALLOW_PERSONAL_TOKEN',
     'AUTHORIZED_SOURCES', 'ENGINE_CANDIDATE', 'INCOMING_ALERTS', 'DISPATCH_ENABLED', 'NTFY_ENABLED', 'NTFY_SHARE_WITH_MEMBERS', 'HISTORY_ENABLED', 'ALLOW_RESTORE', 'MEMBER_DEVICE_CAP', 'DISCORD_SOURCE', 'SHADOW']);
   for (const [n, v] of Object.entries(vars)) for (const k of Object.keys(v)) assert.ok(known.has(k), `${n}: unexpected var ${k}`);
   // Dec 2026: combined alerts in staging and production (Vincent's production readiness request), never in shadow; a
@@ -66,6 +66,9 @@ await test('R4-8 production workflow: manual only, exact commit from main, appro
   // Dec 2026: delivery and Discord source are explicit choices; members needs the written approval; the personal-token
   // option keeps the token already stored in the worker and never reads it from GitHub.
   assert.match(w, /options: \[owner, members\]/); assert.match(w, /options: \[personal, followed, none\]/); assert.match(w, /members needs your written approval/);
+  assert.match(w, /options: \[held, on\]/, 'first deploy can hold sending'); assert.match(w, /is-ancestor "\$WANT" "\$GITHUB_SHA"/, 'rollback only to an earlier commit of main');
+  assert.match(w, /is not a V4 build/, 'default rollback never deploys V3');
+  const v3 = read('.github/workflows/rollback-v3.yml'); assert.match(v3, /LAST RESORT/); assert.match(v3, /environment: production/); assert.ok(!/\bpush:/.test(v3));
   assert.ok(!/secrets\.DISCORD_TOKEN\b/.test(w), 'never the old repo-level DISCORD_TOKEN (the personal token)'); assert.ok(!/--env (staging|shadow)/.test(w));
 });
 await test('staging and shadow workflows: manual only, own approval environment, own secret names, never production', async () => {

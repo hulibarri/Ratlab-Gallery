@@ -1,5 +1,7 @@
-name: Roll back drop watcher to V3 (exact live version)
-# EMERGENCY ROLLBACK, manual only. Redeploys V3 exactly as it ran before the upgrade (commit 8d642e6, worker/) to the SAME
+name: LAST RESORT - drop watcher back to V3 (loses V4 safeguards)
+# LAST RESORT ONLY (GPT final review): the default rollback is an earlier V4 build (production workflow, rollback: true),
+# which keeps the kill switch, routing and owner-only tests. V3 ignores the V4 kill switch, delivery mode and Vault
+# routing, so use this only if V4 itself cannot run. Manual only. Redeploys V3 exactly as it ran before the upgrade (commit 8d642e6, worker/) to the SAME
 # production worker (ratlab-drop-watch, api.ratlabgolf.com). V3 and V4 share the subscription, account, session and push-key
 # storage, so every subscriber keeps their device and nobody re-registers. Secrets are not touched: V3 uses the
 # DISCORD_TOKEN and NTFY_TOPIC already stored in the worker (Vincent's own account, as before; his decision of Dec 9, 2026).
@@ -8,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type: roll back to v3'
+        description: 'Type: roll back to v3 without v4 safeguards'
         required: true
 permissions:
   contents: read
@@ -27,7 +29,7 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
         run: |
           [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Run from main only"; exit 1; }
-          [ "$CONFIRM" = "roll back to v3" ] || { echo "Confirmation text does not match"; exit 1; }
+          [ "$CONFIRM" = "roll back to v3 without v4 safeguards" ] || { echo "Confirmation text does not match"; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.ROLLBACK_SHA }}

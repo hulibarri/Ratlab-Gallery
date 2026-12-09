@@ -68,6 +68,9 @@ COMBINED_ALERTS = "1"
 # sc-monitor-production-cutover). Until its cutover, production wakes are logged as failed; nothing else depends on it.
 ORCH_URL = "https://sc-orch.ratlabgolf.com"
 EMAIL_FROM = "alerts@ratlabgolf.com"
+# Owner reminders (repeat until tapped) stay OFF in production until the iPhone banner/tap check passes; one alert is
+# still sent immediately. Staging keeps them on for that check.
+OWNER_REPEATS = "off"
 
 # Owner-only product-discovery emails (Cloudflare Email Service; the sender domain must be onboarded in the dashboard).
 [[send_email]]
