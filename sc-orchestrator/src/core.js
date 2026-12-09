@@ -395,6 +395,7 @@ export class Core {
     const st = discordWake(t, cfg, { breaker: !!this.gate(t) || !s.enabled, wakeUntil: s.wake.until, wakesOn: s.wake.on, wakesToday: s.wake.count });
     const woke = st.wakeUntil && st.wakeUntil !== s.wake.until;
     s.wake = { until: st.wakeUntil, on: st.wakesOn, count: st.wakesToday };
+    s.wakeLog = [...(s.wakeLog ?? []), { at: t, reason, sentAt: at ?? null, woke: !!woke, enabled: s.enabled, inWindow: shouldRun(t, cfg) }].slice(-20);
     if (woke) { s.month.wakes = (s.month?.wakes ?? 0) + 1; await this.tick(); }
     return { ok: true, woke: !!woke, inWindow: shouldRun(t, cfg) };
   }
@@ -474,7 +475,7 @@ export class Core {
       nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
       errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, tries: a.tries, test: !!a.test })),
       lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
-      daily: this.report14(t), drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
+      daily: this.report14(t), wakeLog: (s.wakeLog ?? []).slice(-5), drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
       schedule: { weekly: s.cfg.weekly, skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };
   }
 }
