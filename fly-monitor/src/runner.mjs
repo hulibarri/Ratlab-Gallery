@@ -6,6 +6,10 @@
 //                decides new-product / newly-available / restock; it dedupes per product.
 //   available    a product became buyable (Add To Cart / Select Size|Weight). Goes through the release merger.
 //   unavailable  a product that was buyable is not any more (sold out or gone). Record-only; closes the release.
+//   drawing      (v3, Dec 9 2026) Gallery drawing entries opened: products whose control became ENTER TO BUY. Carries
+//                drawing.pageCount (products in the drawing state on the page now, verified) and drawing.closes (the
+//                deadline as the store shows it, or null when it cannot be verified). Its own category in Drop Watch.
+//   drawing-closed  products left the drawing state (closed, sold out or removed). Record-only; closes the drawing.
 // Each signal carries products[] with id, name, url, price, category and current state.
 // Delivery (GPT round 4): every signal gets a stable eventId and goes through an outbox. It counts as delivered only when
 // Drop Watch acknowledges it (2xx and ok !== false). Undelivered signals are retried with the same eventId and the original
@@ -14,7 +18,7 @@
 // past them: after a crash the next session sees them again and signals again.
 import { createHash } from 'node:crypto';
 import { InventoryWatch } from './lib/inventory-watch.mjs';
-import { parseTilesAuto } from './lib/parse.mjs';
+import { parseTilesAuto, parseDeadline, blockSignal } from './lib/parse.mjs';
 
 export const ACC = '/store/accessories/';
 // /store/ is the store landing page ("New Releases"); it is where an unexpected product is most likely to show first.
@@ -65,9 +69,10 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
           const c = win.catalog[path] ??= { reads: 0, compared: 0, matched: 0, tiles: 0, showing: null };
           c.reads++; c.tiles = tiles.length; c.showing = showing;
           if (showing != null) { c.compared++; if (tiles.length === showing) c.matched++; }
-          if (tiles.length) snapshot[path] = Object.fromEntries(tiles.map(x => [x.id, x.state]));
+          // v3: the orchestrator's baseline follows the watcher's ACCEPTED snapshot (set after each tick), never a raw read,
+          // so a held turnover can't move the stored baseline past an unreported change.
           for (const x of tiles) details[x.id] = { id: String(x.id), name: x.name ?? null, url: x.slug ? `https://www.scottycameron.com/store/${x.slug}` : null,
-            price: x.price ?? null, category: path.split('/')[2] || 'store', state: x.state };
+            price: x.price ?? null, category: path.split('/')[2] || 'store', state: x.state, image: x.image ?? null, button: x.button ?? null };
         }
         return r;
       },
@@ -92,8 +97,8 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
   const flush = async () => { for (const ev of [...outbox.values()]) if (now() >= ev.nextAt) await deliver(ev); };
   const send = async (p, level, ids, first, states = {}, extra = null) => {
     stats.signals++; if (level === 'discovered' && !extra) stats.discovered += ids.length;
-    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => ({ ...product(id, states[id]), prevState: baseline[p]?.[String(id)] ?? baseline[p]?.[id] ?? null })),   // prevState: last stored state, so Drop Watch can verify a transition
-      path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId }, ...(extra?.test ? { test: true } : {}) };
+    const body = { v: 1, source: 'direct', level, productIds: ids.map(String), products: extra?.products ?? ids.map(id => ({ ...product(id, states[id]), prevState: extra?.prevStates?.[id] !== undefined ? extra.prevStates[id] : baseline[p]?.[String(id)] ?? baseline[p]?.[id] ?? null })),   // prevState: last stored state, so Drop Watch can verify a transition
+      path: p, observedAt: now(), atStart: first && !!baseline[p], sweep, monitor: { session: sessionId }, ...(extra?.test ? { test: true } : {}), ...(extra?.fields ?? {}) };
     body.eventId = eventId(body);
     const keys = body.productIds.map(id => `${p}|${id}`); for (const k of keys) held.set(k, (held.get(k) ?? 0) + 1);
     const ev = { body, attempts: 0, firstAt: now(), nextAt: 0, keys };
@@ -113,14 +118,45 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
     return out;
   };
 
+  // Drawing deadline (v3): first from the catalog page itself; if it isn't there, ONE read of the first drawing
+  // product's own page per drawing (cached by product set). Never guessed: null when the store doesn't state it.
+  const deadlines = new Map();
+  const drawingDeadline = async (e) => {
+    const key = [...e.productIds].sort().join(',');
+    if (deadlines.has(key)) return deadlines.get(key);
+    let d = parseDeadline(e.html, now()), src = d ? 'catalog' : null;
+    if (!d) {
+      const u = details[e.productIds[0]]?.url;
+      let path = null; try { path = u ? new URL(u).pathname : null; } catch { path = null; }
+      if (path && /^\/store\/[a-z0-9-]+\/?$/.test(path)) {
+        const r = await fetchPage(path);
+        stats.checks++; stats.loadMs.push(r.ms ?? 0);
+        const block = blockSignal(r.status, r.html);
+        if (block.length) { blocked = { at: now(), path, reason: block.join(', ') }; deadlines.set(key, null); return null; }
+        if (r.status === 200) { d = parseDeadline(r.html, now()); src = d ? 'product-page' : null; }
+      }
+    }
+    const out = d ? { at: d.at, text: d.text, dateInferred: d.dateInferred, source: src } : null;
+    deadlines.set(key, out);
+    return out;
+  };
   const tick = async p => {
     const prevIds = new Set(Object.keys(watchers[p].w.snap[p] ?? {}));
     const r = await watchers[p].w.tick();
+    if (watchers[p].w.snap[p]) snapshot[p] = { ...watchers[p].w.snap[p] };
     const first = watchers[p].first; watchers[p].first = false;
     for (const e of r.events ?? []) {
       if (e.type === 'health' && e.level === 'stopped') { blocked = { at: e.at, path: e.path, reason: e.block.join(', ') }; continue; }
-      if (e.type === 'health') { stats.errors.push({ at: e.at, msg: e.note || `status ${e.status}`, path: e.path }); continue; }
+      if (e.type === 'health' && e.level === 'info') { log('TURNOVER', { path: e.path, note: e.note, detail: e.detail }); continue; }
+      if (e.type === 'health') { stats.errors.push({ at: e.at, msg: (e.note || `status ${e.status}`) + (e.detail ? ` (${e.detail.removed} removed, ${e.detail.added} new)` : ''), path: e.path }); continue; }
       if (e.type !== 'inventory') continue;
+      if (e.level === 'drawing-open') {
+        const closes = await drawingDeadline(e);
+        if (blocked) break;
+        await send(p, 'drawing', e.productIds, first, e.states, { prevStates: e.prevStates, fields: { drawing: { pageCount: e.pageDrawing.length, pageIds: e.pageDrawing.map(String), closes } } });
+        continue;
+      }
+      if (e.level === 'drawing-closed') { await send(p, 'drawing-closed', e.productIds, first, e.states, { fields: { drawing: { pageCount: e.pageDrawing.length, pageIds: e.pageDrawing.map(String) } } }); continue; }
       if (e.level === 'listed') { await send(p, 'discovered', e.productIds, first, e.states); continue; }
       if (e.level === 'available') {
         const fresh = e.productIds.filter(id => !prevIds.has(String(id)));
