@@ -130,6 +130,18 @@ await ok('drill silent: watchdog restart, then monitor-silent (TEST) and the mac
   const w = r.reports.find(x => x.a?.kind === 'monitor-silent'); assert.ok(w?.a.test);
   assert.equal(r.fly.state, 'stopped'); assert.equal(starts(r), 2);
 });
+await ok('watchdog restart when Fly first reports "stopping": restart happens once the stop is confirmed (live trial finding)', async () => {
+  const r = rig({ start: '2026-12-18T20:00:00Z' }); r.s.enabled = false;
+  const realStop = r.fly.stop; let slow = true;
+  r.fly.stop = async function () { this.calls.push(['stop', r.t]); if (slow) { this.state = 'stopping'; slow = false; return; } this.state = 'stopped'; };
+  await r.core.control({ action: 'drill', kind: 'silent' }); await r.core.control({ action: 'start', minutes: 15 });
+  await r.run('2026-12-18T20:05:00Z', monitorSim(r));
+  assert.ok(r.s.pendingStop?.restart, 'restart not remembered');
+  r.fly.state = 'stopped'; r.fly.stop = realStop;
+  await r.run('2026-12-18T20:14:00Z', monitorSim(r));
+  assert.equal(starts(r), 2, 'restart dropped'); assert.ok(r.reports.find(x => x.a?.kind === 'monitor-silent')?.a.test);
+  assert.equal(r.fly.state, 'stopped');
+});
 await ok('drill denial-exit: breaker latched by the exit code, denial TEST push, no restart until reset', async () => {
   const r = rig({ start: '2026-12-18T20:00:00Z' }); r.s.enabled = false;
   await r.core.control({ action: 'drill', kind: 'denial-exit' }); await r.core.control({ action: 'start', minutes: 10 });

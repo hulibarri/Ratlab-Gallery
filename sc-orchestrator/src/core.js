@@ -153,7 +153,16 @@ export class Core {
 
     // 1. A stop that was not confirmed yet: confirm or retry; nothing else happens until the machine is seen stopped.
     if (s.pendingStop) {
-      if (STOPPED.includes(m.state)) { this.finishStop(t); }
+      if (STOPPED.includes(m.state)) {
+        const ses = s.session;
+        if (s.pendingStop.restart && ses && !s.killed && !s.breaker && !this.overCap(t) && t < ses.endAt) {
+          s.pendingStop = null; ses.ending = false; ses.stopReason = undefined; ses.lastBeat = t;
+          this.accrue(t, false);
+          await this.start(ses.reason, { manual: ses.manual, sweep: ses.sweep });     // keeps the open session (same id, end, counters)
+          return this.summary('watchdog restart');
+        }
+        this.finishStop(t);
+      }
       else { await this.retryStop(t); return this.summary('stopping'); }
     }
 
@@ -283,7 +292,9 @@ export class Core {
     }
     else if (silentFor > BEAT_GRACE_MS && !ses.restarted) {
       ses.restarted = true; this.day(t).restarts++; this.err('no heartbeat for 3 minutes; restarting the machine');
-      if (!(await this.stop('watchdog restart'))) return;              // only restart after a confirmed stop
+      // Only restart after a confirmed stop. If Fly reports 'stopping', the restart waits for the confirmation on a later
+      // tick (live trial Dec 9 found the restart was dropped in that case).
+      if (!(await this.stop('watchdog restart'))) { if (this.s.pendingStop) this.s.pendingStop.restart = true; return; }
       const again = await this.start(ses.reason, { manual: ses.manual, minutes: Math.max(1, Math.round((ses.endAt - t) / 60000)), sweep: ses.sweep });
       if (again) { const n = this.s.session; Object.assign(n, { id: ses.id, startedAt: ses.startedAt, endAt: ses.endAt, restarted: true, lastBeat: t, recoveries: ses.recoveries, checks: ses.checks }); this.s.history = this.s.history.filter(h => h !== ses); }
     }
