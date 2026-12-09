@@ -1,0 +1,4 @@
+PASS warning delivery requires explicit acknowledgement, not empty HTTP 200
+PASS unplanned clean exit during scheduled monitoring sends owner warning
+PASS daily uptime denominator includes paused minutes within configured schedule
+3 passed; 0 failed

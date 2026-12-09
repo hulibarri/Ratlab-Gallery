@@ -1,0 +1,186 @@
+﻿2026-12-09T04:53:31.7240681Z Current runner version: '2.338.2'
+2026-12-09T04:53:31.7261873Z ##[group]Runner Image Provisioner
+2026-12-09T04:53:31.7262621Z Hosted Compute Agent
+2026-12-09T04:53:31.7263051Z Version: 20261111.635
+2026-12-09T04:53:31.7263502Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T04:53:31.7264296Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T04:53:31.7264833Z Worker ID: {fb16afc9-0a3b-4e3a-b7f3-a8bcfbd12523}
+2026-12-09T04:53:31.7265429Z Region: centralus
+2026-12-09T04:53:31.7265840Z Cloud: Azure
+2026-12-09T04:53:31.7266266Z ##[endgroup]
+2026-12-09T04:53:31.7267538Z ##[group]Operating System
+2026-12-09T04:53:31.7267989Z Ubuntu
+2026-12-09T04:53:31.7268455Z 26.04.1
+2026-12-09T04:53:31.7268841Z LTS
+2026-12-09T04:53:31.7269249Z ##[endgroup]
+2026-12-09T04:53:31.7269708Z ##[group]Runner Image
+2026-12-09T04:53:31.7270143Z Image: ubuntu-26.04
+2026-12-09T04:53:31.7270585Z Version: 20261129.15.1
+2026-12-09T04:53:31.7271568Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-09T04:53:31.7272654Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-09T04:53:31.7273337Z ##[endgroup]
+2026-12-09T04:53:31.7274684Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T04:53:31.7276359Z Contents: read
+2026-12-09T04:53:31.7276841Z Metadata: read
+2026-12-09T04:53:31.7277276Z ##[endgroup]
+2026-12-09T04:53:31.7278906Z Secret source: Actions
+2026-12-09T04:53:31.7279599Z Cache mode: write
+2026-12-09T04:53:31.7280318Z Prepare workflow directory
+2026-12-09T04:53:31.7675843Z Prepare all required actions
+2026-12-09T04:53:31.7734237Z Getting action download info
+2026-12-09T04:53:32.1146908Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-09T04:53:32.2625719Z Complete job name: watch
+2026-12-09T04:53:32.3332403Z ##[group]Run actions/checkout@v4
+2026-12-09T04:53:32.3332980Z with:
+2026-12-09T04:53:32.3333342Z   repository: hulibarri/Ratlab-Gallery
+2026-12-09T04:53:32.3336455Z   token: ***
+2026-12-09T04:53:32.3336793Z   ssh-strict: true
+2026-12-09T04:53:32.3337132Z   ssh-user: git
+2026-12-09T04:53:32.3337479Z   persist-credentials: true
+2026-12-09T04:53:32.3337926Z   clean: true
+2026-12-09T04:53:32.3338311Z   sparse-checkout-cone-mode: true
+2026-12-09T04:53:32.3338714Z   fetch-depth: 1
+2026-12-09T04:53:32.3339043Z   fetch-tags: false
+2026-12-09T04:53:32.3339387Z   show-progress: true
+2026-12-09T04:53:32.3339735Z   lfs: false
+2026-12-09T04:53:32.3340071Z   submodules: false
+2026-12-09T04:53:32.3340450Z   set-safe-directory: true
+2026-12-09T04:53:32.3340838Z   allow-unsafe-pr-checkout: false
+2026-12-09T04:53:32.3341331Z env:
+2026-12-09T04:53:32.3341816Z   ORCH_KEY: ***
+2026-12-09T04:53:32.3342144Z   BY: watch
+2026-12-09T04:53:32.3342463Z ##[endgroup]
+2026-12-09T04:53:32.5717776Z Syncing repository: hulibarri/Ratlab-Gallery
+2026-12-09T04:53:32.5720274Z ##[group]Getting Git version info
+2026-12-09T04:53:32.5721220Z Working directory is '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T04:53:32.5722583Z [command]/usr/bin/git version
+2026-12-09T04:53:32.5723291Z git version 2.56.1
+2026-12-09T04:53:32.5745979Z ##[endgroup]
+2026-12-09T04:53:32.5758020Z Temporarily overriding HOME='/home/runner/work/_temp/4f1b417d-186a-4527-be76-919a7ce62d9c' before making global git config changes
+2026-12-09T04:53:32.5764937Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T04:53:32.5766732Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T04:53:32.5835186Z Deleting the contents of '/home/runner/work/Ratlab-Gallery/Ratlab-Gallery'
+2026-12-09T04:53:32.5838410Z ##[group]Initializing the repository
+2026-12-09T04:53:32.5841831Z [command]/usr/bin/git init /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T04:53:32.5931746Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T04:53:32.5933050Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T04:53:32.5934740Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T04:53:32.5935633Z hint: call:
+2026-12-09T04:53:32.5936113Z hint:
+2026-12-09T04:53:32.5936713Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T04:53:32.5937442Z hint:
+2026-12-09T04:53:32.5938127Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T04:53:32.5939261Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T04:53:32.5940197Z hint:
+2026-12-09T04:53:32.5940696Z hint: 	git branch -m <name>
+2026-12-09T04:53:32.5941265Z hint:
+2026-12-09T04:53:32.5942036Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T04:53:32.5945057Z Initialized empty Git repository in /home/runner/work/Ratlab-Gallery/Ratlab-Gallery/.git/
+2026-12-09T04:53:32.5956262Z [command]/usr/bin/git remote add origin https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T04:53:32.6017836Z ##[endgroup]
+2026-12-09T04:53:32.6018907Z ##[group]Disabling automatic garbage collection
+2026-12-09T04:53:32.6020584Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T04:53:32.6062152Z ##[endgroup]
+2026-12-09T04:53:32.6063141Z ##[group]Setting up auth
+2026-12-09T04:53:32.6068506Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T04:53:32.6114008Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T04:53:32.6582764Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T04:53:32.6619830Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T04:53:32.6891240Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T04:53:32.6926500Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T04:53:32.7196293Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T04:53:32.7237550Z ##[endgroup]
+2026-12-09T04:53:32.7244581Z ##[group]Fetching the repository
+2026-12-09T04:53:32.7245913Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9f8dceb5d334fbf8d6775488a161492920c95d3d:refs/remotes/origin/sc-monitor-tests
+2026-12-09T04:53:33.0937612Z From https://github.com/hulibarri/Ratlab-Gallery
+2026-12-09T04:53:33.0938592Z  * [new ref]         9f8dceb5d334fbf8d6775488a161492920c95d3d -> origin/sc-monitor-tests
+2026-12-09T04:53:33.0941481Z ##[endgroup]
+2026-12-09T04:53:33.0942200Z ##[group]Determining the checkout info
+2026-12-09T04:53:33.0944049Z ##[endgroup]
+2026-12-09T04:53:33.0949322Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T04:53:33.1003909Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T04:53:33.1035061Z ##[group]Checking out the ref
+2026-12-09T04:53:33.1045392Z [command]/usr/bin/git checkout --progress --force -B sc-monitor-tests refs/remotes/origin/sc-monitor-tests
+2026-12-09T04:53:33.1216045Z Switched to a new branch 'sc-monitor-tests'
+2026-12-09T04:53:33.1220622Z branch 'sc-monitor-tests' set up to track 'origin/sc-monitor-tests'.
+2026-12-09T04:53:33.1228098Z ##[endgroup]
+2026-12-09T04:53:33.1280982Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T04:53:33.1309652Z 9f8dceb5d334fbf8d6775488a161492920c95d3d
+2026-12-09T04:53:33.1525337Z ##[group]Run O=sc-orchestrator/tools/orch.sh; seen=0; done_at=0
+2026-12-09T04:53:33.1526029Z [36;1mO=sc-orchestrator/tools/orch.sh; seen=0; done_at=0[0m
+2026-12-09T04:53:33.1526543Z [36;1mfor i in $(seq 1 60); do[0m
+2026-12-09T04:53:33.1526937Z [36;1m  S=$($O status)[0m
+2026-12-09T04:53:33.1529126Z [36;1m  echo "$S" | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'session',s.session?JSON.stringify({r:s.session.reason,end:new Date(s.session.endAt).toISOString().slice(11,16),beat:s.session.lastBeat?new Date(s.session.lastBeat).toISOString().slice(11,19):null,checks:s.session.checks,p50:s.session.loadMsP50}):null,'wake',JSON.stringify((s.wakeLog||[]).slice(-2)))"[0m
+2026-12-09T04:53:33.1531227Z [36;1m  if echo "$S" | grep -q '"reason":"discord wake"'; then seen=1; fi[0m
+2026-12-09T04:53:33.1532047Z [36;1m  if [ $seen = 1 ] && echo "$S" | grep -q '"session":null'; then done_at=$((done_at+1)); [ $done_at -ge 4 ] && break; fi[0m
+2026-12-09T04:53:33.1532713Z [36;1m  sleep 30[0m
+2026-12-09T04:53:33.1533049Z [36;1mdone[0m
+2026-12-09T04:53:33.1534887Z [36;1m$O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('FINAL wakeLog',JSON.stringify(s.wakeLog),'history',JSON.stringify(s.history.slice(-3)),'alerts',JSON.stringify(s.alerts.slice(-3)),'DAILY',JSON.stringify(s.daily.slice(0,2)),'cost',s.costMonthUsd,'runtimeMin',s.runtimeMonthMin)"[0m
+2026-12-09T04:53:33.1572528Z shell: /usr/bin/bash -e {0}
+2026-12-09T04:53:33.1572917Z env:
+2026-12-09T04:53:33.1573527Z   ORCH_KEY: ***
+2026-12-09T04:53:33.1574056Z   BY: watch
+2026-12-09T04:53:33.1574365Z ##[endgroup]
+2026-12-09T04:53:33.5131937Z 04:53:33 idle machine stopped session null wake []
+2026-12-09T04:54:03.6506880Z 04:54:03 starting machine stopped session {"r":"discord wake","end":"05:13","beat":null,"checks":0} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:54:33.7901285Z 04:54:33 running machine started session {"r":"discord wake","end":"05:13","beat":"04:54:21","checks":2,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:55:03.9439811Z 04:55:03 running machine started session {"r":"discord wake","end":"05:13","beat":"04:54:21","checks":2,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:55:34.1046025Z 04:55:34 running machine started session {"r":"discord wake","end":"05:13","beat":"04:55:24","checks":6,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:56:04.2635356Z 04:56:04 running machine started session {"r":"discord wake","end":"05:13","beat":"04:55:24","checks":6,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:56:34.4061777Z 04:56:34 running machine started session {"r":"discord wake","end":"05:13","beat":"04:55:24","checks":6,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:57:04.5542599Z 04:57:04 running machine started session {"r":"discord wake","end":"05:13","beat":"04:56:38","checks":11,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:57:34.6788025Z 04:57:34 running machine started session {"r":"discord wake","end":"05:13","beat":"04:56:38","checks":11,"p50":2921} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:58:04.8018818Z 04:58:04 running machine started session {"r":"discord wake","end":"05:13","beat":"04:57:59","checks":16,"p50":2433} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:58:34.9725986Z 04:58:34 running machine started session {"r":"discord wake","end":"05:13","beat":"04:57:59","checks":16,"p50":2433} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:59:05.0935893Z 04:59:05 running machine started session {"r":"discord wake","end":"05:13","beat":"04:57:59","checks":16,"p50":2433} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T04:59:35.2315787Z 04:59:35 running machine started session {"r":"discord wake","end":"05:13","beat":"04:59:20","checks":22,"p50":1919} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:00:05.3903420Z 05:00:05 running machine started session {"r":"discord wake","end":"05:13","beat":"04:59:20","checks":22,"p50":1919} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:00:35.5322387Z 05:00:35 running machine started session {"r":"discord wake","end":"05:13","beat":"04:59:20","checks":22,"p50":1919} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:01:05.6993038Z 05:01:05 running machine started session {"r":"discord wake","end":"05:13","beat":"05:00:38","checks":27,"p50":1819} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:01:35.8512063Z 05:01:35 running machine started session {"r":"discord wake","end":"05:13","beat":"05:00:38","checks":27,"p50":1819} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:02:06.0155190Z 05:02:06 running machine started session {"r":"discord wake","end":"05:13","beat":"05:01:38","checks":31,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:02:36.1477797Z 05:02:36 running machine started session {"r":"discord wake","end":"05:13","beat":"05:01:38","checks":31,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:03:06.3607137Z 05:03:06 running machine started session {"r":"discord wake","end":"05:13","beat":"05:02:38","checks":35,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:03:36.5425267Z 05:03:36 running machine started session {"r":"discord wake","end":"05:13","beat":"05:02:38","checks":35,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:04:06.6682253Z 05:04:06 running machine started session {"r":"discord wake","end":"05:13","beat":"05:03:58","checks":40,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:04:36.8101315Z 05:04:36 running machine started session {"r":"discord wake","end":"05:13","beat":"05:03:58","checks":40,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:05:06.9587589Z 05:05:06 running machine started session {"r":"discord wake","end":"05:13","beat":"05:05:00","checks":44,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:05:37.0981414Z 05:05:37 running machine started session {"r":"discord wake","end":"05:13","beat":"05:05:00","checks":44,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:06:07.2417318Z 05:06:07 running machine started session {"r":"discord wake","end":"05:13","beat":"05:05:00","checks":44,"p50":1788} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:06:37.3702180Z 05:06:37 running machine started session {"r":"discord wake","end":"05:13","beat":"05:06:20","checks":50,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:07:07.5112745Z 05:07:07 running machine started session {"r":"discord wake","end":"05:13","beat":"05:06:20","checks":50,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:07:37.6804564Z 05:07:37 running machine started session {"r":"discord wake","end":"05:13","beat":"05:07:20","checks":54,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:08:07.8416775Z 05:08:07 running machine started session {"r":"discord wake","end":"05:13","beat":"05:07:20","checks":54,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:08:38.0176289Z 05:08:38 running machine started session {"r":"discord wake","end":"05:13","beat":"05:08:21","checks":58,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:09:08.1664024Z 05:09:08 running machine started session {"r":"discord wake","end":"05:13","beat":"05:08:21","checks":58,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:09:38.3045763Z 05:09:38 running machine started session {"r":"discord wake","end":"05:13","beat":"05:08:21","checks":58,"p50":1775} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:10:08.4852670Z 05:10:08 running machine started session {"r":"discord wake","end":"05:13","beat":"05:09:38","checks":63,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:10:38.6356325Z 05:10:38 running machine started session {"r":"discord wake","end":"05:13","beat":"05:09:38","checks":63,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:11:08.7953276Z 05:11:08 running machine started session {"r":"discord wake","end":"05:13","beat":"05:10:39","checks":67,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:11:38.9259297Z 05:11:38 running machine started session {"r":"discord wake","end":"05:13","beat":"05:10:39","checks":67,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:12:09.0701012Z 05:12:09 running machine started session {"r":"discord wake","end":"05:13","beat":"05:11:58","checks":72,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:12:39.2268363Z 05:12:39 running machine started session {"r":"discord wake","end":"05:13","beat":"05:11:58","checks":72,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:13:09.3609984Z 05:13:09 running machine started session {"r":"discord wake","end":"05:13","beat":"05:11:58","checks":72,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:13:39.5614909Z 05:13:39 running machine started session {"r":"discord wake","end":"05:13","beat":"05:13:20","checks":78,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:14:09.7072277Z 05:14:09 running machine started session {"r":"discord wake","end":"05:13","beat":"05:13:57","checks":79,"p50":1773} wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:14:39.8455944Z 05:14:39 idle machine stopped session null wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:15:10.0103028Z 05:15:10 idle machine stopped session null wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:15:40.1684894Z 05:15:40 idle machine stopped session null wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:16:10.3310598Z 05:16:10 idle machine stopped session null wake [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}]
+2026-12-09T05:16:10.4729364Z FINAL wakeLog [{"at":1796792020285,"reason":"discord-heads","sentAt":1796792016165,"woke":true,"why":null,"enabled":true,"inWindow":false}] history [{"id":"ses-1796787461088","reason":"manual","discovered":0,"startedAt":1796787461088,"endedAt":1796788225690,"stopReason":"monitor silent","checks":0},{"id":"ses-1796788405449","reason":"sweep","discovered":0,"startedAt":1796788405449,"endedAt":1796788525653,"stopReason":"sweep done","checks":4},{"id":"ses-1796792020633","reason":"discord wake","discovered":0,"startedAt":1796792020633,"endedAt":1796793265428,"stopReason":"ended","checks":79}] alerts [{"id":"cap-reached-1796787025530","kind":"cap-reached","at":1796787025530,"sent":true,"pushed":null,"tries":1,"test":true},{"id":"monitor-silent-1796788165456","kind":"monitor-silent","at":1796788165456,"sent":true,"pushed":null,"tries":1,"test":true},{"id":"monitor-exited-1796791906658","kind":"monitor-exited","at":1796791906658,"sent":true,"pushed":true,"tries":1,"test":true}] DAILY [{"date":"2026-12-08","uptimePct":null,"enabledUptimePct":null,"windowMin":0,"enabledMin":0,"pausedMin":0,"coveredMin":0,"loadMsP50":2000,"loadMsP95":4000,"percentileMethod":"daily histogram of every page load (bucket upper bound)","catalogAccuracyPct":100,"catalogCompared":98,"reads":109,"okReads":109,"beatP50MedianMs":1858,"beatP95MaxMs":3959,"maxMs":4424,"runtimeMin":52.5,"costUsd":0.0161,"sessions":7,"sweeps":1,"signals":{"delivered":1,"retries":0,"undelivered":0},"errors":9,"warnings":0,"denials":0,"restarts":4}] cost 0.318 runtimeMin 60.3
+2026-12-09T05:16:10.4875565Z Post job cleanup.
+2026-12-09T05:16:10.5611089Z [command]/usr/bin/git version
+2026-12-09T05:16:10.5654238Z git version 2.56.1
+2026-12-09T05:16:10.5690091Z Temporarily overriding HOME='/home/runner/work/_temp/9ee5032c-d393-43e4-a608-e5beea0c3003' before making global git config changes
+2026-12-09T05:16:10.5691043Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T05:16:10.5695693Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Ratlab-Gallery/Ratlab-Gallery
+2026-12-09T05:16:10.5748146Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T05:16:10.5792707Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T05:16:10.6273130Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T05:16:10.6297511Z http.https://github.com/.extraheader
+2026-12-09T05:16:10.6310452Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-09T05:16:10.6356414Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T05:16:10.6664044Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T05:16:10.6707364Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T05:16:10.7157339Z Cleaning up orphan processes
+2026-12-09T05:16:10.7506236Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

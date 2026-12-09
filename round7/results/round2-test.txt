@@ -1,0 +1,37 @@
+ok first read is a baseline, no alert
+ok new products with enabled Add To Cart = available event
+ok GPT 3: new ID that is only listed (coming soon) is not "available"
+ok GPT 3: sold-out, disabled and drawing-entry tiles are not "available"
+ok GPT 3: listed -> Add To Cart enabled raises available
+ok parseTiles reads per-product state
+ok sell-out (item removed) raises "unavailable", never "available"
+ok sold-out label raises "unavailable"
+ok Akamai 403 opens the breaker, one health event, no further requests
+ok challenge page with 200 status also stops
+ok empty parse is a warning, never an alert or a sell-out
+ok whole-page turnover is held for review
+ok first source sends, second source within the window is recorded, not sent
+ok Discord first works the same way
+ok GPT 1: two separate releases 45 min apart both send
+ok GPT 1: Discord LIVE 45 min after a release is a new release
+ok GPT r2-1: disjoint product batches 2 min apart are separate releases (conservative)
+ok same product seen again by direct is the same release (no second push)
+ok GPT r2-2: concurrent direct and Discord signals send once
+ok GPT r2-3: Discord "incoming" is recorded, never a LIVE push
+ok invalid level, unknown source, or direct without IDs is rejected
+ok unspecified send return (undefined) is not treated as delivered
+ok GPT 2: failed delivery is retried by the next signal (other source)
+ok GPT 2: a thrown send error also leaves the release undelivered
+ok GPT 3: a listed-only direct event never sends
+ok GPT r2b-1: same product back in stock 7 days later sends again
+ok sold out, then restocked 1 hour later, sends again
+ok quick sell-out and restock within 10 min is not swallowed by the first release
+ok GPT r2b-2: an unresponsive send times out and does not block later signals
+ok every send carries idempotencyKey = releaseId (late duplicate protection)
+ok end to end: available -> one push, Discord echo suppressed
+ok live markup: all 77 tiles parse, none unknown, matching the page counts
+ok live markup: a sold-out putter switching to Add To Cart raises available
+ok live markup: a new Club Cameron-style accessory tile appearing with Add To Cart raises available
+ok live markup: an unchanged page raises nothing
+
+35 passed

@@ -1,0 +1,3 @@
+PASS distinct confirmed direct product batches without shared identity
+PASS concurrent direct and Discord sends
+PASS incoming Discord must not send LIVE

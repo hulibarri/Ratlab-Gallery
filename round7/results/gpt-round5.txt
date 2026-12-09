@@ -1,0 +1,5 @@
+PASS denial exit is latched even if cap is reached at the same tick
+PASS a stale session heartbeat cannot overwrite current inventory baseline
+PASS empty JSON response is not a positive signal acknowledgement
+PASS API outage at cap attempts shutdown rather than only logging
+4 passed; 0 failed
