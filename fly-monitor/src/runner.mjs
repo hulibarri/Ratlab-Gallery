@@ -162,6 +162,7 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
         const closes = await drawingDeadline(e);
         if (blocked) break;
         await send(p, 'drawing', e.productIds, first, e.states, { prevStates: e.prevStates, fields: { drawing: { pageCount: e.pageDrawing.length, pageIds: e.pageDrawing.map(String), closes } } });
+        sentDeadline[p] = closes;
         continue;
       }
       if (e.level === 'drawing-closed') { await send(p, 'drawing-closed', e.productIds, first, e.states, { fields: { drawing: { pageCount: e.pageDrawing.length, pageIds: e.pageDrawing.map(String) } } }); continue; }
@@ -181,8 +182,29 @@ export async function runSession({ fetchPage, orch, signal, sleep, now = () => D
       }
       await send(p, e.level, e.productIds, first, e.states);
     }
+    if (!blocked) await deadlineRevision(p, r.events ?? []);
     for (const [id, st] of Object.entries(watchers[p].w.snap[p] ?? {})) seen[String(id)] = st;
     before = null;
+  };
+  // v3.2 (GPT rev 2 review): a revised deadline reaches Drop Watch without any extra request. While products on a page
+  // are in the drawing state, every ordinary read of that catalog page is checked for a stated deadline; when the store
+  // states one that differs from the one last sent (by a minute or more), the open drawing is re-signalled with the
+  // new deadline (same putters, still 'drawing'). Drop Watch updates the queued alert's text and expiry and never sends
+  // a second alert. Deadlines read from a product page are not re-read (that would be an extra request).
+  const sentDeadline = {};
+  const deadlineRevision = async (p, events) => {
+    if (events.some(e => e.type === 'inventory' && e.level === 'drawing-open')) return;
+    const snap = watchers[p].w.snap[p] ?? {}, open = Object.keys(snap).filter(id => snap[id] === 'drawing');
+    if (!open.length) { delete sentDeadline[p]; return; }
+    const d = parseDeadline(watchers[p].w.lastHtml[p], now());
+    if (!d) return;                                              // never invented: only a deadline the page states
+    const prev = sentDeadline[p];
+    if (prev && Math.abs(prev.at - d.at) < 60000) return;
+    const closes = { at: d.at, text: d.text, dateInferred: d.dateInferred, source: 'catalog' };
+    sentDeadline[p] = closes;
+    log('DEADLINE', { path: p, ids: open, at: d.at, previous: prev?.at ?? null });
+    await send(p, 'drawing', open, false, Object.fromEntries(open.map(id => [id, 'drawing'])),
+      { prevStates: Object.fromEntries(open.map(id => [id, 'drawing'])), fields: { drawing: { pageCount: open.length, pageIds: open.map(String), closes, revision: true } } });
   };
 
   const beat = async state => {
