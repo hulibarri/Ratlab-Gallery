@@ -9,18 +9,27 @@
 import { mergeSignal, emptyMerge, mergeReport } from './merge.js';
 import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STATES } from './products.js';
 
+export const STALE_SIGNAL_MS = 15 * 60000, SILENT_MS = 20 * 60000, WARN_REPEAT_MS = 6 * 3600000, KEEP_EVENT_IDS = 1000;
+export const WARNINGS = { 'denial': 'store denied access, monitor stopped', 'start-failed': 'could not start', 'stop-failed': 'could not stop (it may keep billing)',
+  'cap-80': '80% of the monthly cost cap used', 'cap-reached': 'monthly cost cap reached, monitor stopped', 'monitor-silent': 'monitor went silent' };
 export const SIGNAL_SKEW_MS = 120000, KEEP_NONCES = 500, KEEP_SIGNALS = 100, KEEP_WAKES = 50, HEARTBEAT_STALE_MS = 3 * 60000, ORCH_TIMEOUT_MS = 4000;
 const LEVELS = new Set(['available', 'listed', 'unavailable', 'discovered']);
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 
 export function combinedOn(env) { return env.COMBINED_ALERTS === '1'; }
-async function hmac(key, ts, body) {
+async function hmacStr(key, msg) {
   const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return hex(await crypto.subtle.sign('HMAC', k, enc.encode(ts + '.' + body)));
+  return hex(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
 }
+// v1: ts.body   v2 (X-RL-V: 2): ts.METHOD.pathname.body  (binds the request to its method and path)
+const sigMsg = (v, ts, method, path, body) => v === 2 ? `${ts}.${method}.${path}.${body}` : `${ts}.${body}`;
 function sameHex(a, b) { if (typeof a !== 'string' || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
-export async function signedHeaders(key, body, now = Date.now()) { const ts = String(now); return { 'Content-Type': 'application/json', 'X-RL-Ts': ts, 'X-RL-Sig': await hmac(key, ts, body) }; }
+export async function signedHeaders(key, body, now = Date.now(), req = null) {
+  const ts = String(now), v = req ? 2 : 1, h = { 'Content-Type': 'application/json', 'X-RL-Ts': ts, 'X-RL-Sig': await hmacStr(key, sigMsg(v, ts, req && req.method, req && req.path, body)) };
+  if (v === 2) h['X-RL-V'] = '2';
+  return h;
+}
 
 // Verify a signed request; returns { ok, body, why }. The nonce (inside the body) is single-use.
 async function verify(w, req) {
@@ -28,8 +37,10 @@ async function verify(w, req) {
   if (!key || key.length < 32) return { ok: false, st: 503, why: 'signals are not configured (SIGNAL_KEY)' };
   const raw = await req.text(); if (raw.length > 20000) return { ok: false, st: 413, why: 'too large' };
   const ts = req.headers.get('X-RL-Ts') || '', sig = req.headers.get('X-RL-Sig') || '', now = Date.now();
-  if (!/^\d{12,14}$/.test(ts) || Math.abs(now - Number(ts)) > SIGNAL_SKEW_MS) return { ok: false, st: 401, why: 'timestamp outside 120 s' };
-  if (!sameHex(sig, await hmac(key, ts, raw))) return { ok: false, st: 401, why: 'bad signature' };
+  if (!/^\d{12,14}$/.test(ts) || !Number.isFinite(Number(ts)) || Math.abs(now - Number(ts)) > SIGNAL_SKEW_MS) return { ok: false, st: 401, why: 'timestamp outside 120 s' };
+  const vh = req.headers.get('X-RL-V'), v = vh === '2' ? 2 : vh == null || vh === '1' ? 1 : 0;
+  if (!v) return { ok: false, st: 400, why: 'unknown signature version' };
+  if (!sameHex(sig, await hmacStr(key, sigMsg(v, ts, req.method, new URL(req.url).pathname, raw)))) return { ok: false, st: 401, why: 'bad signature' };
   let body; try { body = JSON.parse(raw); } catch (_) { return { ok: false, st: 400, why: 'bad json' }; }
   if (!body || typeof body.nonce !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(body.nonce)) return { ok: false, st: 400, why: 'nonce required' };
   const fresh = await w.tx(async t => {
@@ -39,7 +50,8 @@ async function verify(w, req) {
     return true;
   });
   if (!fresh) return { ok: false, st: 409, why: 'replayed nonce' };
-  return { ok: true, body, now };
+  await w.s.put(w.k('sigVersion'), { v, at: now });
+  return { ok: true, body, now, v };
 }
 
 const cleanIds = a => (Array.isArray(a) ? a : []).map(x => String(x)).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x)).slice(0, 100);
@@ -58,27 +70,41 @@ export async function signalHttp(w, req, p) {
     const flat = x => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)).slice(0, 10).map(([k, v]) => [k.slice(0, 24), typeof v === 'string' ? v.slice(0, 120) : v]));
     hb.history = (Array.isArray(hb.history) ? hb.history : []).slice(0, 20).map(flat);
     hb.proposals = (Array.isArray(hb.proposals) ? hb.proposals : []).slice(0, 5).map(x => ({ at: Number(x && x.at) || null, text: String(x && (x.text || x.reason) || '').slice(0, 160), window: x && x.window ? String(JSON.stringify(x.window)).slice(0, 80) : null }));
-    await w.s.put(w.k('monitor'), { ...hb, receivedAt: now });
-    return w.json({ ok: true });
+    const warning = b.warning == null ? null : String(b.warning);
+    if (warning && !WARNINGS[warning]) return w.json({ error: 'warning: ' + Object.keys(WARNINGS).join(' | ') }, 400);
+    const test = b.test === true;
+    if (!test) await w.s.put(w.k('monitor'), { ...hb, warning, receivedAt: now });     // a test heartbeat never touches the real monitor state
+    const pushed = warning ? await monitorWarning(w, warning, { test, now, detail: String(b.warningMsg || '').slice(0, 160), session: String(b.session || '').slice(0, 40) }) : false;
+    return w.json({ ok: true, test, warning, pushed });
   }
   // /signal
   if (b.v !== 1 || b.source !== 'direct' || !LEVELS.has(b.level)) return w.json({ error: 'v:1, source "direct", level available|listed|unavailable|discovered' }, 400);
   const ids = cleanIds(b.productIds), observedAt = Number(b.observedAt);
-  const at = Number.isFinite(observedAt) && observedAt <= now + 5000 && observedAt >= now - 10 * 60000 ? observedAt : now;   // clamp: never trust a far clock
+  const eventId = b.eventId == null ? null : String(b.eventId);
+  if (eventId !== null && !/^[A-Za-z0-9_.:-]{8,100}$/.test(eventId)) return w.json({ error: 'eventId: 8-100 of A-Z a-z 0-9 _ . : -' }, 400);
+  // Retries carry the original observedAt. Older than 15 min (the monitor's retry bound) = record-only: history, no alert.
+  const stale = Number.isFinite(observedAt) && observedAt < now - STALE_SIGNAL_MS;
+  const at = Number.isFinite(observedAt) && observedAt <= now + 5000 ? observedAt : now;   // a future clock is never trusted
   const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
   const sig = { source: 'direct', level: b.level, at, productIds: ids, atStart: b.atStart === true, sweep: b.sweep === true };
   const isTest = b.test === true;
   const prefix = (isTest ? '🧪 TEST · ' : '') + (sig.sweep ? '🔎 Found in a 2-hourly sweep · ' : sig.atStart ? '🟡 Found at monitor start · ' : '');
   const r = await w.tx(async t => {
-    const { state, result } = mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
+    if (eventId) {                                                   // same event retried: 200, no second alert
+      const seen = (await t.get(w.k('eventIds'))) || [];
+      if (seen.some(x => x.id === eventId)) return { duplicate: true, events: [] };
+      await t.put(w.k('eventIds'), [{ id: eventId, at: now }, ...seen.filter(x => now - x.at < 24 * 3600000)].slice(0, KEEP_EVENT_IDS));
+    }
+    const merged = stale ? { state: null, result: { recordOnly: true, stale: true } } : mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
+    const { state, result } = merged;
     // Product discovery: permanent history + classification (new product / newly available / restock), one alert per change.
     const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
-    const head = events.length ? headline(events) : null;
-    if (events.length) { const m = emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null); if (isTest) m.subject = ('TEST ' + m.subject).slice(0, 140); await queueEmail(w, t, m); }
-    const puts = { [w.k('merge')]: state };
+    const head = events.length && !stale ? headline(events) : null;
+    if (events.length && !stale) { const m = emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null); if (isTest) m.subject = ('TEST ' + m.subject).slice(0, 140); await queueEmail(w, t, m); }
+    const puts = state ? { [w.k('merge')]: state } : {};
     const log = (await t.get(w.k('signals'))) || [];
     puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path: String(b.path || '').slice(0, 80), pageStatus: Number(b.pageStatus) || null, loadMs: Number(b.loadMs) || null,
-      session: String((b.monitor && b.monitor.session) || '').slice(0, 40), result }, ...log].slice(0, KEEP_SIGNALS);
+      session: String((b.monitor && b.monitor.session) || '').slice(0, 40), eventId, attempt: Number(b.attempt) || null, test: isTest || undefined, result }, ...log].slice(0, KEEP_SIGNALS);
     if (result.notify) {
       const outbox = (await t.get(w.k('outbox'))) || [], id = 'direct:' + result.releaseId + ':live';
       const names = products.map(x => x.name).filter(Boolean), link = (products.find(x => x.url) || {}).url || 'https://www.scottycameron.com/store/';
@@ -99,9 +125,10 @@ export async function signalHttp(w, req, p) {
     await t.put(puts);
     return { ...result, events };
   });
-  if (r.events.length) await processEmailQueue(w).catch(() => null);
+  if (r.duplicate) return w.json({ ok: true, duplicate: true, eventId });
+  if (r.events.length && !stale) await processEmailQueue(w).catch(() => null);
   if (r.notify || r.discovery) await w.wake(Date.now() + 50);
-  return w.json({ ok: true, releaseId: r.releaseId || null, sent: !!r.notify, discovery: !!r.discovery, events: r.events.map(e => ({ type: e.type, id: e.id })), duplicateOf: r.duplicateOf || null, lagMs: r.lagMs ?? null, recordOnly: !!r.recordOnly, rejected: r.rejected || null });
+  return w.json({ ok: true, releaseId: r.releaseId || null, sent: !!r.notify, discovery: !!r.discovery, events: r.events.map(e => ({ type: e.type, id: e.id })), duplicateOf: r.duplicateOf || null, lagMs: r.lagMs ?? null, recordOnly: !!r.recordOnly, stale, rejected: r.rejected || null });
 }
 
 // Inside the poll transaction: Discord LIVE joins the merger. Returns the items to queue and notes for the decision log.
@@ -133,7 +160,7 @@ async function orch(w, path, payload) {
   const body = payload ? JSON.stringify({ ...payload, nonce: crypto.randomUUID().replace(/-/g, '') }) : '';
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ORCH_TIMEOUT_MS);
   try {
-    const r = await w.egress(u.href, { method: payload ? 'POST' : 'GET', headers: await signedHeaders(key, body), body: payload ? body : undefined, signal: ctl.signal });
+    const r = await w.egress(u.href, { method: payload ? 'POST' : 'GET', headers: await signedHeaders(key, body, Date.now(), { method: payload ? 'POST' : 'GET', path: u.pathname }), body: payload ? body : undefined, signal: ctl.signal });
     const j = await r.json().catch(() => null);
     return { ok: r.ok, status: r.status, data: j };
   } catch (e) { return { ok: false, why: ctl.signal.aborted ? 'timed out' : 'network error' }; }
@@ -142,11 +169,9 @@ async function orch(w, path, payload) {
 // Discord incoming / LIVE -> wake the browser monitor (the orchestrator applies windows and limits). Bounded, logged, never blocks.
 export async function wakeMonitor(w, intents) {
   if (!combinedOn(w.env) || !intents.length) return;
-  for (const x of intents.slice(0, 3)) {
-    const r = await orch(w, '/wake', { reason: 'discord-' + x.kind, eid: x.id, at: x.t });
-    const log = (await w.s.get(w.k('wakes'))) || [];
-    await w.s.put(w.k('wakes'), [{ at: Date.now(), reason: 'discord-' + x.kind, eid: x.id, ok: !!r.ok, status: r.status || null, why: r.why || null }, ...log].slice(0, KEEP_WAKES));
-  }
+  const xs = intents.slice(0, 3), rs = await Promise.all(xs.map(x => orch(w, '/wake', { reason: 'discord-' + x.kind, eid: x.id, at: x.t })));   // in parallel: at most one 4 s timeout
+  const log = (await w.s.get(w.k('wakes'))) || [];
+  await w.s.put(w.k('wakes'), [...xs.map((x, i) => ({ at: Date.now(), reason: 'discord-' + x.kind, eid: x.id, ok: !!rs[i].ok, status: rs[i].status || null, why: rs[i].why || null })).reverse(), ...log].slice(0, KEEP_WAKES));
 }
 
 export async function monitorAdmin(w, req) {
@@ -172,7 +197,7 @@ export async function monitorAdmin(w, req) {
   return w.json(await monitorReport(w, true));
 }
 export async function monitorReport(w, live) {
-  const [hb, merge, signals, wakes, controls, emailLog, emailCfg, emailQueue, index] = await Promise.all(['monitor', 'merge', 'signals', 'wakes', 'controls', 'emailLog', 'emailCfg', 'emailQueue', 'prodIndex'].map(n => w.s.get(w.k(n))));
+  const [hb, merge, signals, wakes, controls, emailLog, emailCfg, emailQueue, index, warnLog, sigVersion] = await Promise.all(['monitor', 'merge', 'signals', 'wakes', 'controls', 'emailLog', 'emailCfg', 'emailQueue', 'prodIndex', 'warnLog', 'sigVersion'].map(n => w.s.get(w.k(n))));
   const recentIds = (index || []).slice(-40), prods = (await Promise.all(recentIds.map(id => w.s.get(w.k('prod:' + id))))).filter(Boolean)
     .sort((a, b) => (b.stateAt || b.firstSeenAt) - (a.stateAt || a.firstSeenAt)).slice(0, 8).map(p => ({ id: p.id, name: p.name, url: p.url, price: p.price, state: p.state, firstSeenAt: p.firstSeenAt, stateAt: p.stateAt }));
   const now = Date.now(), st = live ? await orch(w, '/status') : null;
@@ -181,6 +206,38 @@ export async function monitorReport(w, live) {
     heartbeat: hb || null, heartbeatAgeS: hb ? Math.round((now - hb.receivedAt) / 1000) : null, stale: !!(running && now - hb.receivedAt > HEARTBEAT_STALE_MS),
     orchestrator: st ? (st.ok ? st.data : { error: st.why || ('status ' + st.status) }) : null,
     releases: mergeReport(merge).slice(0, 20), signals: (signals || []).slice(0, 20), wakes: (wakes || []).slice(0, 10), controls: (controls || []).slice(0, 10),
-    products: { total: (index || []).length, recent: prods },
+    products: { total: (index || []).length, recent: prods }, warnings: (warnLog || []).slice(0, 10), signatureVersion: sigVersion || null,
     email: { configured: !!(emailCfg && emailCfg.to), binding: !!(w.env.EMAIL && w.env.EMAIL.send), from: w.env.EMAIL_FROM || null, queued: (emailQueue || []).length, log: (emailLog || []).slice(0, 10) } };
+}
+
+// Monitor warnings -> one private owner push. Same real warning again within 6 h: no second push. test:true: marked TEST,
+// at most 10 an hour, never stored as the monitor's state or in its warning history.
+export async function monitorWarning(w, warning, { test = false, now = Date.now(), detail = '', session = '' } = {}) {
+  const r = await w.tx(async t => {
+    const sent = (await t.get(w.k(test ? 'warnTest' : 'warnSent'))) || {};
+    if (test) { const recent = (sent.list || []).filter(x => now - x < 3600000); if (recent.length >= 10) return false; sent.list = [now, ...recent]; }
+    else { if (sent[warning] && now - sent[warning] < WARN_REPEAT_MS) return false; sent[warning] = now; }
+    const outbox = (await t.get(w.k('outbox'))) || [];
+    outbox.push({ id: `warn:${test ? 'test:' : ''}${warning}:${now}`, kind: 'info', level: 'info', del: {}, created: now, at: now, source: 'monitor',
+      title: (test ? '🧪 TEST · ' : '') + '⚠️ Browser monitor: ' + WARNINGS[warning], body: (detail || 'Discord is still covering.') + (session ? ' · ' + session : ''),
+      link: null, url: '/#watch', expires: now + 30 * 60000, audience: 'owner' });
+    const puts = { [w.k(test ? 'warnTest' : 'warnSent')]: sent, [w.k('outbox')]: outbox };
+    if (!test) { const log = (await t.get(w.k('warnLog'))) || []; puts[w.k('warnLog')] = [{ at: now, warning, detail, session }, ...log].slice(0, 50); }
+    await t.put(puts);
+    return true;
+  });
+  if (r) await w.wake(Date.now() + 50);
+  return r;
+}
+// Called from the alarm: no heartbeat for 20 min (the orchestrator reports at least every 15 min in every state) -> one push
+// per silence. Only after a first heartbeat, never while the monitor reported itself killed.
+export async function silenceCheck(w, now = Date.now()) {
+  if (!combinedOn(w.env)) return null;
+  const hb = await w.s.get(w.k('monitor'));
+  if (!hb || hb.state === 'killed' || now - hb.receivedAt <= SILENT_MS) return null;
+  const done = await w.s.get(w.k('silentFor'));
+  if (done === hb.receivedAt) return null;
+  await w.s.put(w.k('silentFor'), hb.receivedAt);
+  await monitorWarning(w, 'monitor-silent', { now, detail: `No report for ${Math.round((now - hb.receivedAt) / 60000)} min. Discord is still covering.` });
+  return null;
 }

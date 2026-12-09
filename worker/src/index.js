@@ -27,7 +27,7 @@ import * as V4 from './frozen/v4/engine.js';
 import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
 import { emailAdmin, productsAdmin, processEmailQueue, purgeTestHistory } from './products.js';
-import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn } from './combined.js';
+import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn, silenceCheck, WARNINGS, SILENT_MS } from './combined.js';
 export { isDropWindow, loadConfig };
 export const VERSION = '4.3.2';
 export const LEVELS = {
@@ -505,6 +505,7 @@ export class Watcher {
       tasks.push(this.runPlan().catch(async e => { await this.planNote('error', String(e && e.message || e).slice(0, 120)); return null; }));
       tasks.push(this.dispatch().catch(async e => { await this.touch({ dispatchErrAt: Date.now(), dispatchErr: String(e && e.message || e).slice(0, 120) }); return Date.now() + 3000; }));
       tasks.push(this.repeatOwner().catch(() => null));
+      tasks.push(silenceCheck(this).catch(() => null));
       if (this.historyEnabled()) tasks.push((async () => {
         const h = await this.s.get('hist'); if (!h || !h.running) return null;
         let hw = HIST_MIN_MS + Math.floor(Math.random() * HIST_JITTER_MS);
@@ -875,7 +876,9 @@ export class Watcher {
       return { wait: ing.wait, queued };
     }).then(async r => {
       if (r && r.queued) await this.wake(Date.now() + 100);
-      if (r && !r.fenced && wakeIntents.length) await wakeMonitor(this, wakeIntents).catch(() => null);
+      // Discord alerts never wait on the browser monitor: send first, then wake it (bounded, parallel, logged).
+      // The alert is dispatched alongside the wake, so a slow or failing orchestrator never holds it (max 4 s, parallel).
+      if (r && !r.fenced && wakeIntents.length && combinedOn(this.env)) await Promise.all([r.queued ? this.dispatch().catch(() => null) : null, wakeMonitor(this, wakeIntents).catch(() => null)]);
       return r;
     });
   }
@@ -987,6 +990,8 @@ export class Watcher {
       if (combined.stale) warnings.push(`Browser monitor: no heartbeat for ${Math.round(combined.heartbeatAgeS / 60)} min while it should be running. Discord is still covering.`);
       if (hb && (hb.state === 'blocked' || (hb.breaker && hb.breaker.open))) warnings.push('Browser monitor is BLOCKED' + (hb.breaker && hb.breaker.reason ? ': ' + String(hb.breaker.reason).slice(0, 120) : '') + '. Discord is still covering. Reset the breaker only after checking why.');
       if (hb && hb.state === 'error') warnings.push('Browser monitor reported an error. Discord is still covering.');
+      if (hb && hb.warning && WARNINGS[hb.warning]) warnings.push('Browser monitor: ' + WARNINGS[hb.warning] + '. Discord is still covering.');
+      else if (hb && hb.state !== 'killed' && combined.heartbeatAgeS * 1000 > SILENT_MS) warnings.push(`Browser monitor silent: no report for ${Math.round(combined.heartbeatAgeS / 60)} min. Discord is still covering.`);
       const wf = (combined.wakes || []).find(x => !x.ok); if (wf && Date.now() - wf.at < 24 * 3600000) warnings.push('A Discord wake of the browser monitor failed: ' + (wf.why || 'status ' + wf.status) + '.');
       const em = combined.email, ef = (em.log || []).find(x => !x.ok);
       if (!em.binding || !em.from || !em.configured) warnings.push('Owner email is not ready: ' + (!em.binding ? 'Cloudflare email sending is not connected' : !em.from ? 'no sender address' : 'save your email address in Drop monitors') + '. Push alerts still work.');

@@ -26,9 +26,12 @@ async function crig(env = {}) {
     if (String(url).startsWith(ORCH)) { r.orch.push({ url: String(url), init }); return { ok: true, status: 200, json: async () => ({ ok: true, state: 'running' }) }; }
     return base(url, init);
   };
+  // Everything ever queued (Discord alerts are now dispatched alongside the orchestrator wake, so they leave the outbox sooner).
+  r.ever = new Map(); const set = r.data.set.bind(r.data);
+  r.data.set = (k, v) => { if (k === K('outbox') && Array.isArray(v)) for (const o of v) if (!r.ever.has(o.id)) r.ever.set(o.id, o); return set(k, v); };
   return r;
 }
-const outbox = r => r.data.get(K('outbox')) || [];
+const outbox = r => [...r.ever.values()];
 const discordRelease = async r => { const x = await http(r)('/admin/synthetic', { run: true }, 'tok-owner'); assert.equal(x.st, 200, JSON.stringify(x.j)); };
 
 await test('direct first: one owner alert; the Discord LIVE for the same release is recorded with its lag, not queued', async () => {
@@ -102,11 +105,11 @@ await test('Discord incoming/LIVE wake the browser monitor through the orchestra
   try {
     await discordRelease(r);
     const wakes = r.orch.filter(x => x.url === ORCH + '/wake'); assert.ok(wakes.length >= 1, 'wake sent');
-    const w = wakes[0], body = w.init.body, h = await signedHeaders(OKEY, body, Number(w.init.headers['X-RL-Ts']));
+    const w = wakes[0], body = w.init.body, h = await signedHeaders(OKEY, body, Number(w.init.headers['X-RL-Ts']), { method: 'POST', path: '/wake' }); assert.equal(w.init.headers['X-RL-V'], '2');
     assert.equal(w.init.headers['X-RL-Sig'], h['X-RL-Sig']); assert.match(JSON.parse(body).reason, /^discord-(live|incoming)$/);
   } finally { r.restore(); }
   const u = await crig({ ORCH_URL: '' });
-  try { await discordRelease(u); const log = u.data.get(K('wakes')) || []; assert.equal(log[0].ok, false); assert.match(log[0].why, /not connected/); assert.equal((u.data.get(K('outbox')) || []).length, 1, 'Discord alert unaffected'); } finally { u.restore(); }
+  try { await discordRelease(u); const log = u.data.get(K('wakes')) || []; assert.equal(log[0].ok, false); assert.match(log[0].why, /not connected/); assert.equal(outbox(u).length, 1, 'Discord alert unaffected'); } finally { u.restore(); }
 });
 await test('owner dashboard: heartbeat stored and shown; stale or blocked monitor warns; start/stop/kill relayed to the orchestrator', async () => {
   const r = await crig();
@@ -137,5 +140,80 @@ await test('owner dashboard: heartbeat stored and shown; stale or blocked monito
 await test('combined alerts off (production default): Discord path unchanged, no merge state, no wake calls', async () => {
   const r = await crig({ COMBINED_ALERTS: undefined });
   try { await discordRelease(r); assert.equal(outbox(r).length, 1); assert.equal(r.data.get(K('merge')), undefined); assert.equal(r.orch.length, 0); } finally { r.restore(); }
+});
+
+// ---- SC thread contract, Dec 9 (GPT round 4 items 6-7) ----
+async function post(r, path, obj, { v = 1, key = KEY, ts = Date.now() } = {}) {
+  const b = JSON.stringify({ v: 1, nonce: 'n' + String(++nonce).padStart(8, '0'), ...obj });
+  const h = await signedHeaders(key, b, ts, v === 2 ? { method: 'POST', path } : null);
+  const res = await r.w.fetch(new Request('https://api' + path, { method: 'POST', headers: h, body: b }));
+  return { st: res.status, j: await res.json() };
+}
+await test('eventId: a retried event answers 200 {ok, duplicate} and never alerts twice; stale observedAt (>15 min) is record-only', async () => {
+  const r = await crig();
+  try {
+    const ev = { source: 'direct', level: 'available', productIds: ['E1'], products: [{ id: 'E1', name: 'E one', state: 'available' }], eventId: 'evt-000000001', attempt: 1, observedAt: T0 - 1000 };
+    const a = await post(r, '/signal', ev); assert.equal(a.j.sent, true);
+    const b = await post(r, '/signal', { ...ev, attempt: 2 }); assert.equal(b.st, 200); assert.equal(b.j.ok, true); assert.equal(b.j.duplicate, true);
+    assert.equal(outbox(r).length, 1, 'one alert');
+    r.setNow(T0 + 3 * 3600000);
+    const old = await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['E2'], products: [{ id: 'E2', name: 'E two', state: 'available' }], eventId: 'evt-000000002', observedAt: Date.now() - 16 * 60000 });
+    assert.equal(old.j.stale, true); assert.equal(old.j.sent, false); assert.equal(old.j.discovery, false); assert.equal(outbox(r).length, 1, 'stale: no alert');
+    assert.ok(r.data.get(K('prod:E2')), 'stale: still in history');
+    assert.equal((await post(r, '/signal', { source: 'direct', level: 'available', productIds: ['E3'], eventId: 'bad id!' })).st, 400);
+  } finally { r.restore(); }
+});
+await test('signature v2 (ts.METHOD.path.body) accepted on /signal and /heartbeat; v1 still accepted; v2 for another path rejected; non-finite ts rejected', async () => {
+  const r = await crig();
+  try {
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'idle' }, { v: 2 })).st, 200);
+    assert.equal((await post(r, '/signal', { source: 'direct', level: 'listed', productIds: ['V2'] }, { v: 2 })).st, 200);
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'idle' }, { v: 1 })).st, 200);
+    const b = JSON.stringify({ v: 1, nonce: 'n' + String(++nonce).padStart(8, '0'), state: 'idle' });
+    const h = await signedHeaders(KEY, b, Date.now(), { method: 'POST', path: '/signal' });          // signed for /signal, sent to /heartbeat
+    assert.equal((await r.w.fetch(new Request('https://api/signal/heartbeat', { method: 'POST', headers: h, body: b }))).status, 401);
+    const h2 = { ...(await signedHeaders(KEY, b)), 'X-RL-Ts': 'Infinity' };
+    assert.equal((await r.w.fetch(new Request('https://api/signal/heartbeat', { method: 'POST', headers: h2, body: b }))).status, 401);
+    assert.equal((await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j.signatureVersion.v, 1);
+  } finally { r.restore(); }
+});
+await test('heartbeat warning -> one private owner push (6 h dedupe); test:true is marked TEST, pushed, and never stored as monitor state or warning history', async () => {
+  const r = await crig();
+  try {
+    await post(r, '/signal/heartbeat', { state: 'running', session: 's1' });
+    const t = await post(r, '/signal/heartbeat', { state: 'blocked', test: true, warning: 'denial', session: 'sim' });
+    assert.equal(t.j.pushed, true); assert.match(outbox(r).at(-1).title, /^🧪 TEST · ⚠️ Browser monitor: store denied access/); assert.equal(outbox(r).at(-1).audience, 'owner');
+    let mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.heartbeat.state, 'running', 'test did not touch state'); assert.equal(mon.warnings.length, 0);
+    for (const w of ['start-failed', 'stop-failed', 'cap-80', 'cap-reached', 'monitor-silent']) assert.equal((await post(r, '/signal/heartbeat', { state: 'error', test: true, warning: w })).j.pushed, true, w);
+    const real = await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80', warningMsg: '$3.60 of $4.50' }); assert.equal(real.j.pushed, true);
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'cap-80' })).j.pushed, false, 'same warning within 6 h');
+    assert.equal((await post(r, '/signal/heartbeat', { state: 'error', warning: 'nope' })).st, 400);
+    mon = (await http(r)('/admin/monitor', null, 'tok-owner', 'GET')).j; assert.equal(mon.warnings.length, 1); assert.equal(mon.heartbeat.warning, 'cap-80');
+    await r.w.dispatch(); assert.ok(r.pushes.length >= 1);
+  } finally { r.restore(); }
+});
+await test('no heartbeat for 20 min -> one "monitor went silent" push per silence; none while killed', async () => {
+  const { silenceCheck } = await import('../src/combined.js');
+  const r = await crig();
+  try {
+    await post(r, '/signal/heartbeat', { state: 'idle' });
+    r.setNow(T0 + 19 * 60000); await silenceCheck(r.w); assert.equal(outbox(r).length, 0);
+    r.setNow(T0 + 21 * 60000); await silenceCheck(r.w); await silenceCheck(r.w);
+    assert.equal(outbox(r).filter(o => /went silent/.test(o.title)).length, 1);
+    await post(r, '/signal/heartbeat', { state: 'killed' }); r.setNow(T0 + 60 * 60000); await silenceCheck(r.w);
+    assert.equal(outbox(r).filter(o => /went silent/.test(o.title)).length, 1, 'killed: no push');
+  } finally { r.restore(); }
+});
+await test('Discord alert is sent while the orchestrator wake is still hanging (never waits on it)', async () => {
+  const r = await crig();
+  try {
+    let atAbort = null; const base = r.w.fetchImpl;
+    r.w.fetchImpl = (url, init = {}) => String(url).startsWith(ORCH)
+      ? new Promise((_, rej) => init.signal.addEventListener('abort', () => { atAbort = r.pushes.length; rej(new Error('aborted')); }))
+      : base(url, init);
+    await discordRelease(r);
+    assert.ok(atAbort >= 1, 'pushed before the wake timed out: ' + atAbort);
+    assert.equal((r.data.get(K('wakes')) || [])[0].why, 'timed out');
+  } finally { r.restore(); }
 });
 done();
