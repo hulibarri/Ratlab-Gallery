@@ -64,6 +64,12 @@ Owner-only staging. No customer notifications, no production change, holdout unt
      - all 8 simulated warnings got 200 and were accepted (`sent: true`);
      - Drop Watch replied `pushed: true` (TEST push).
    * Vincent confirms on his iPhone that the 8 pushes marked TEST arrived. Nothing was wrong, and no state or history changed.
+   * The Drop Watch staging health check at 01:47 UTC confirmed all 8 were pushed. The push service accepted each one for the 1 owner device (journal `warn:test:denial` through `warn:test:cap-reached`).
+   * Nothing from the run entered real state or history:
+     - the warning log is empty;
+     - the stored heartbeat is the real one (state disabled, warning null);
+     - the permanent product history is at 0.
+   * The test connection signal also queued a TEST email. It logged `NOT_CONFIGURED` because no owner address is saved yet.
 7. **Discord stays independent.**
    * Drop Watch confirmed that Discord alerts go out in parallel with the wake call (4 s at most).
    * Its test shows the push going out while `/wake` hangs.
