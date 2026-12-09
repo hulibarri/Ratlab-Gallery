@@ -130,7 +130,7 @@ export class Core {
     a.tries++;
     let ok = false;
     try { ok = (await this.report(a.kind === 'denial' ? 'blocked' : 'error', a)) === true; } catch { ok = false; }
-    a.sent = ok; if (ok) { a.sentAt = this.now(); a.pushed = this.s.lastReport?.pushed ?? null; a.duplicate = !!this.s.lastReport?.duplicate; }
+    a.sent = ok; if (ok) { a.sentAt = this.now(); a.pushed = this.s.lastReport?.pushed ?? null; a.duplicate = !!this.s.lastReport?.duplicate; a.held = !!this.s.lastReport?.held; }
     return ok;
   }
   async flushAlerts() { for (const a of this.s.alerts) if (!a.sent && a.tries < 60) await this.sendAlert(a); }
@@ -549,7 +549,7 @@ export class Core {
       runtimeMonthMin: +(s.month?.runtimeMin ?? 0).toFixed(1), costMonthUsd: this.cost(), costBasis: 'estimate from metered run time at the Fly list price; costMonthUsd books the whole month of stopped disk, costAccruedUsd only the days so far; not an invoice', costAccruedUsd: this.accrued(t), capUsd: this.cap, availableHours: +this.availableHours(t).toFixed(2), reservedHours: this.reservedHours(t),
       starts: s.month?.starts ?? 0, wakesToday: s.wake.on === pt(t).date ? s.wake.count : 0,
       nextWindows: nextWindows(t, s.cfg, 5).map(w => ({ ...w, reason: s.cfg.extra[w.date] ? 'special' : 'weekly' })),
-      errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, pushed: a.pushed ?? null, tries: a.tries, test: !!a.test })),
+      errors: s.errors.slice(-10), alerts: s.alerts.slice(-10).map(a => ({ id: a.id, kind: a.kind, at: a.at, sent: a.sent, pushed: a.pushed ?? null, held: !!a.held, tries: a.tries, test: !!a.test })),
       lastSweepAt: s.lastSweepAt ?? null, history: s.history.slice(-10).map(h => ({ id: h.id, reason: h.reason, discovered: h.discovered ?? 0, startedAt: h.startedAt, endedAt: h.endedAt, stopReason: h.stopReason, checks: h.checks })),
       daily: this.report14(t), wakeLog: (s.wakeLog ?? []).slice(-5), wakeState: { until: s.wake?.until ?? null, count: s.wake?.count ?? 0, acceptedAt: s.wake?.acceptedAt ?? null, startedAt: s.wake?.startedAt ?? null, firstBeatAt: s.wake?.firstBeatAt ?? null }, drill: s.drill ? { kind: s.drill.kind, on: this.drillOn(t), until: s.drill.until, handouts: s.drill.handouts, log: s.drill.log, result: s.drill.result } : null, proposals: s.proposals, connectivity: s.connectivity, lastReport: s.lastReport ?? null, breakerLog: s.breakerLog.slice(-5),
       schedule: { weekly: s.cfg.weekly, weeklyFrom: s.cfg.weeklyFrom ?? [], weeklyNow: weeklyAt(pt(t).date, s.cfg), skip: s.cfg.skip, extra: s.cfg.extra, reserves: s.cfg.reserves } };

@@ -110,6 +110,8 @@ await ok('GPT round 6: warning acknowledged only by JSON ok:true echoing the war
       with_(body); assert.equal(await o.report(s, 'blocked', a), want, body);
     }
     assert.equal(s.lastReport.pushed, false); assert.equal(s.lastReport.duplicate, true);
+    with_('{"ok":true,"warning":"denial","pushed":false,"held":true}'); assert.equal(await o.report(s, 'blocked', a), true, 'held warning is still acknowledged');
+    assert.equal(s.lastReport.held, true); assert.equal(s.lastReport.pushed, false);
     with_('{}'); assert.equal(await o.report(s, 'running'), false, 'plain heartbeat with {} counted');
   } finally { globalThis.fetch = real; }
 });

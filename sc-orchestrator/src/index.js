@@ -100,7 +100,7 @@ export class Orch {
     let j = null; try { j = JSON.parse(reply); } catch { j = null; }
     const ack = status >= 200 && status < 300 && !!j && typeof j === 'object' && j.ok === true && (!alert || j.warning === warning);
     s.lastReport = { at: Date.now(), status, reply: reply.slice(0, 200), warning: alert?.kind ?? null, ack,
-      pushed: j && typeof j.pushed === 'boolean' ? j.pushed : null, duplicate: j?.duplicate === true };
+      pushed: j && typeof j.pushed === 'boolean' ? j.pushed : null, duplicate: j?.duplicate === true, held: j?.held === true };
     return ack;
   }
   async tick() {
