@@ -1,2 +1,2 @@
-trial silent re-run 2026-12-09T03:37:32Z
-steps: 3
+production held-phase check: session, test signal, crash drill 2026-12-09T07:55Z
+steps: 1 2
