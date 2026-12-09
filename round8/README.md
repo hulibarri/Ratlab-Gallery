@@ -79,22 +79,48 @@ There is one orchestrator and one Fly machine (the budget allows one). Cutover m
 
 The monitor's `ORCH_URL` and every owner tool follow `TARGET.txt`. The e2e workflow refuses to run unless the target is staging. `sc-orchestrator/test/target.test.mjs` (6) checks that TARGET, wrangler URLs, routes, keys and the Fly `ORCH_URL` agree. It passes for both targets.
 
-**Cutover branch:** `sc-monitor-production-cutover` (d2494e5). The diff is 2 files: TARGET.txt, plus wrangler routes and URLs. Merging it into `sc-monitor-tests` deploys production.
+**Cutover branch:** `sc-monitor-production-cutover` (6f702ef, on top of b4e3856). The diff is 3 files:
+* `TARGET.txt`;
+* wrangler routes and URLs;
+* `SCHEDULE.txt` = disabled.
 
-**Cutover steps (after Vincent's push):**
-1. Vincent's PC (Remote Control, his OK): create PROD_SIGNAL_KEY and PROD_ORCH_KEY as random 32-byte values. They are set directly as repo secrets and never printed.
-2. Drop Watch production deploys with the matching keys and ORCH_URL https://sc-orch.ratlabgolf.com (branch dropwatch-v4.3.2 @ 3162793).
-3. Merge the cutover branch. The workflow tests, deploys the orchestrator on the production host, re-points the Fly monitor and keeps the schedule state.
-4. Verify:
-   * signed /status on production;
-   * one test:true warning reaches only Vincent;
-   * one test:true signal is record-only;
-   * one owner drill.
+Merging it into `sc-monitor-tests` deploys production in a **held** state. The orchestrator is reachable, but nothing starts on a schedule.
 
-**Rollback:**
-* Revert the cutover commit. The redeploy points everything back to staging; the Durable Object state, schedule and ledger are kept.
-* Immediate stop: control `kill` (signed). The machine stops and nothing starts until `unkill`.
-* Drop Watch production can also ignore direct signals on its side.
+**Known-good rollback point:** tag `sc-monitor-known-good-2026-12-09` = b4e3856. It is the last staging build that passed tests and deployed (target staging, staging keys, schedule enabled).
+
+**Order (GPT round 7 final review: sending held before keys and cutover):**
+1. **Drop Watch production deploys held.** Its sending is held, so only the owner test can send.
+2. **Keys.** On Vincent's PC (Remote Control, with his OK), create PROD_SIGNAL_KEY and PROD_ORCH_KEY as random 32-byte values. They are set directly as repo secrets and never printed. Drop Watch production uses the same two secrets.
+3. **Cutover (held).** Merge the cutover branch. The workflow runs all tests, then:
+   * deploys the orchestrator on sc-orch.ratlabgolf.com with the production keys;
+   * re-points the Fly monitor's ORCH_URL;
+   * leaves the schedule **disabled**.
+
+   The Durable Object (ledger, cap meter, breaker) carries over.
+4. **Held-phase checks**, with Drop Watch still held:
+   * signed `/status` on the production host shows `target production` and `enabled:false`;
+   * one `test-warning` reaches only Vincent (echo `warning`, `pushed:true`);
+   * one test:true signal is answered record-only, or owner-only;
+   * one 3-min manual session: real page reads, signals use eventId, and an automatic stop is confirmed by Fly;
+   * one owner drill (crash).
+
+   Each check is a signed control call from the existing workflows. They follow TARGET.txt.
+5. **Release.** Set `SCHEDULE.txt` to enabled (a one-line commit, which re-enables the schedule). Drop Watch then lifts its hold. Genuine releases go to all eligible Vault members. Tests, drills, warnings and unverified atStart finds stay owner-only.
+
+**Signals for Drop Watch's verified-transition rule.** Every signal carries:
+* `productIds`;
+* `products[]` with `id`, `state` and `prevState`;
+* `atStart`;
+* `observedAt`;
+* `eventId`.
+
+`prevState` is the last stored state, for example `sold-out`. It is null for a product never seen before, and Drop Watch treats null as unknown (owner-only).
+
+**Rollback (store monitor side), fastest first:**
+1. **Stop now:** signed control `kill`. The machine stops and nothing starts until `unkill`. It works on either host.
+2. **Hold without stopping the orchestrator:** set `SCHEDULE.txt` to disabled (one-line commit).
+3. **Back to staging:** `git revert` the cutover commit on `sc-monitor-tests` (or reset the branch to the known-good tag) and push. The workflow redeploys target staging with staging keys and points the monitor back at sc-orch-staging.ratlabgolf.com. Production keys stay unused.
+4. Drop Watch production can also ignore direct signals on its side.
 
 ## Tests
 
@@ -104,4 +130,4 @@ The monitor's `ORCH_URL` and every owner tool follow `TARGET.txt`. The e2e workf
 * wake and ledger (7);
 * GPT round 7 (2).
 
-Target routing (6) also passes on both targets. Every deploy runs all of them first.
+Target routing (6) also passes on both targets. The runner test now also checks atStart `prevState`. Every deploy runs all of them first.
