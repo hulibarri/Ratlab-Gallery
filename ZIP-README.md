@@ -1,8 +1,8 @@
-# RatLab: direct Scotty Cameron inventory monitoring (rounds 1 to 7)
+# RatLab: direct Scotty Cameron inventory monitoring (rounds 1 to 8)
 
 Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (Fly monitor + Cloudflare orchestrator + Drop Watch staging). Unattended scheduling was paused during each fix round and **re-enabled Dec 9 ~03:55 UTC** after the round 5 fixes and live trial passed. No customer notifications, no production change, no proxy, nothing purchased beyond Fly's free plan. Paths are relative to this ZIP's root.
 
-**Start with `round7/README.md`**: GPT round 6 fixes (3/3 pass), Discord heads-up wake bug found and fixed, live automated wake test (Discord signal woke the Fly browser, auto-stopped), daily record, usage. `round6/README.md`: GPT round 5 fixes (4/4 pass), the daily record, the bounded live trial with real failure-path drills (one bug found and fixed), actual usage, accurate Discord status, Dec 15 readiness. `round5/README.md` covers the round 4 fixes.
+**Start with `round8/README.md`**: GPT round 7 fixes (2/2 pass), the approved cost correction (lax price, Jan 1 schedule), and the prepared production cutover (not deployed). `round7/README.md`: GPT round 6 fixes (3/3 pass), Discord heads-up wake bug found and fixed, live automated wake test (Discord signal woke the Fly browser, auto-stopped), daily record, usage. `round6/README.md`: GPT round 5 fixes (4/4 pass), the daily record, the bounded live trial with real failure-path drills (one bug found and fixed), actual usage, accurate Discord status, Dec 15 readiness. `round5/README.md` covers the round 4 fixes.
 
 ## Where things stand
 
@@ -45,6 +45,10 @@ Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (
     ROOT=$PWD node sc-orchestrator/test/gpt-round4.mjs  # GPT round 4 regressions (7)
     node sc-orchestrator/test/gpt-round5.mjs            # GPT round 5 regressions (4)
     node sc-orchestrator/test/gpt-round6.mjs            # GPT round 6 findings (3)
+    node sc-orchestrator/test/gpt-round7.mjs            # GPT round 7 findings (2)
+    node sc-orchestrator/test/cost-schedule.test.mjs    # cost meter and Jan 1 schedule (7)
+    node sc-orchestrator/test/wake-ledger.test.mjs      # wake idempotency and ledger gaps (7)
+    node sc-orchestrator/test/target.test.mjs           # staging/production routing (6)
     node sc-orchestrator/test/safety2.test.mjs          # round 6: round 5 fixes, daily record, drills (16)
 
 ## Layout
@@ -52,6 +56,7 @@ Updated Dec 9, 2026 for independent review. **Deployed to owner-only staging** (
 * `round1/`: first investigation, raw logs of every run (`round1/02-test-results/run1` to `run8`), probe harness, workflows.
 * `round2/`: proxy and hosting evaluation, diagnosis, home and cloud browser tests, detector and merger, calibration and soak.
 * `round3/`: release history and windows, hosting billing, automation design, comparison and recommendation.
+* `round8/`: GPT round 7 fixes, cost correction, production cutover plan; `round8/results/` test outputs and live status.
 * `round7/`: GPT round 6 fixes, Discord wake, automated wake test; `round7/results/` test outputs.
 * `round6/`: GPT round 5 fixes, live trial, usage, readiness; `round6/results/` test outputs.
 * `round5/`: GPT round 4 fixes, live evidence, usage, readiness; `round5/results/` test outputs.
