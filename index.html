@@ -971,31 +971,62 @@
     nav.tabs.rail-ready .rail-active,nav.tabs.rail-ready button,nav.tabs.rail-ready button.on,nav.tabs.rail-ready .rl-content{transition:none}
     nav.tabs button:active .rl-content{transform:none}
   }
-  /* ---------- Vault alerts onboarding (Dec 2026) ---------- */
-  .onb .sheet{max-width:460px;max-height:calc(100vh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
-  .onb-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .onb-top img{width:36px;height:36px;border-radius:8px}
-  .onb-top b{font-family:Archivo,"Arial Black",sans-serif;font-weight:400;font-size:20px;line-height:1.1}
-  .onb-warn{background:var(--red-soft);border-left:4px solid var(--red);padding:12px 14px;margin:0 0 14px;font-weight:600;line-height:1.35}
-  .onb-prog{display:flex;gap:6px;margin:0 0 14px}
-  .onb-prog i{flex:1;height:4px;padding:0;border:0;background:var(--line)}
-  .onb-prog i.p-on{background:var(--red)}
-  .onb-prog i.p-ok{background:var(--green)}
-  .onb ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
-  .onb ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
-  .onb ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--raised);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-weight:700}
-  .onb .glyph{display:inline-flex;vertical-align:-5px;width:22px;height:22px;margin:0 2px}
-  .onb .glyph svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-  .onb .shot{display:block;max-width:100%;margin-top:8px;border:1px solid var(--line-2);border-radius:10px}
-  .onb .tabs{display:flex;gap:6px;margin:0 0 10px}
-  .onb .tabs button{flex:1;min-height:44px;border:1px solid var(--line-2);font-weight:600}
-  .onb .tabs button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
-  .onb .big{display:block;width:100%;min-height:52px;font-size:17px;margin-top:14px}
-  .onb .ghost{display:block;width:100%;min-height:44px;margin-top:8px;color:var(--muted);text-decoration:underline}
-  .onb .ok{background:var(--green-soft);border-left:4px solid var(--green);padding:12px 14px;font-weight:600}
-  .onb .note2{color:var(--muted);font-size:14px;line-height:1.45;margin:10px 0 0}
-  .onb details{margin-top:12px;background:var(--panel);padding:10px 12px}
-  .onb details summary{cursor:pointer;font-weight:600;min-height:28px}
+  /* ---------- Vault alerts onboarding (Dec 2026; compact modal redesign, design rev 01) ---------- */
+  .onb{--o-sf:#15130f;--o-rs:#211e18;--o-tx:#fff3d0;--o-mu:#c0b59e;--o-ln:#423a30;--o-pb:#fff3d0;--o-pi:#0b0a08;--o-ac:#e92329;--o-ai:#ff6568;--o-ok:#98d4a4;
+    z-index:70;background:rgba(4,3,2,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overscroll-behavior:contain;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  body.light .onb{--o-sf:#fff9eb;--o-rs:#f2e9d7;--o-tx:#17130f;--o-mu:#5f5546;--o-ln:#d2c6b1;--o-pb:#15130f;--o-pi:#fff3d0;--o-ac:#aa2028;--o-ai:#aa2028;--o-ok:#24633a;background:rgba(15,12,8,.56)}
+  .onb .sheet{width:min(100%,420px);max-width:420px;max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow:auto;overscroll-behavior:contain;background:var(--o-sf);color:var(--o-tx);border:1px solid var(--o-ln);border-top:1px solid var(--o-ln);border-radius:26px;
+    padding:16px 24px 24px;box-shadow:0 22px 76px rgba(0,0,0,.4);scrollbar-width:thin;font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .onb .o-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -10px 10px 0}
+  .onb .o-eye{font-size:11px;line-height:1.5;font-weight:700;letter-spacing:.15em;color:var(--o-mu);text-transform:uppercase}
+  .onb .o-eye i{display:inline-block;width:7px;height:7px;background:var(--o-ac);border-radius:50%;margin-right:7px;vertical-align:1px}
+  .onb .o-x{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--o-mu)}
+  .onb .o-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+  .onb .o-x:hover{color:var(--o-tx);background:var(--o-rs)}
+  .onb .o-c{text-align:center}
+  .onb .o-hero{width:72px;height:72px;margin:2px auto 18px;display:grid;place-items:center;background:var(--o-rs);border:1px solid var(--o-ln);border-radius:24px;position:relative;color:var(--o-tx)}
+  .onb .o-hero::after{content:"";position:absolute;width:9px;height:9px;right:11px;top:11px;background:var(--o-ac);border-radius:50%;box-shadow:0 0 0 4px var(--o-rs)}
+  .onb .o-hero.good{color:var(--o-ok)} .onb .o-hero.good::after{background:var(--o-ok)}
+  .onb .o-hero.plain::after{display:none}
+  .onb .o-hero svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+  .onb h2{font-family:Archivo,"Arial Black",sans-serif;font-weight:700;font-size:clamp(26px,7vw,30px);line-height:1.12;letter-spacing:-.02em;margin:0 0 10px;color:var(--o-tx);outline:0}
+  .onb .o-c p{font-size:16px;line-height:1.55;margin:0 0 14px;color:var(--o-mu)}
+  .onb .o-c p b{color:var(--o-tx);font-weight:600}
+  .onb .o-c .o-fine{font-size:13px;line-height:1.5;margin:12px 0 0}
+  .onb .o-time{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--o-mu);margin:0 0 4px}
+  .onb .o-time svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .onb .o-act{display:grid;gap:4px;margin-top:20px}
+  .onb .o-act button{min-height:48px;width:100%;border-radius:12px;padding:12px 14px;font-family:Inter,-apple-system,sans-serif;font-weight:700;font-size:15px;line-height:1.35}
+  .onb .o-p{background:var(--o-pb);color:var(--o-pi);border:1px solid var(--o-pb)}
+  .onb .o-s{border:1px solid var(--o-ln);color:var(--o-tx)}
+  .onb .o-t{color:var(--o-mu);font-weight:600!important;min-height:44px!important}
+  .onb .o-t:hover{color:var(--o-tx)}
+  .onb .o-steps{display:flex;align-items:center;gap:10px;margin:0 0 16px;text-align:left}
+  .onb .o-steps span{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--o-mu);white-space:nowrap}
+  .onb .o-steps div{flex:1;display:flex;gap:5px} .onb .o-steps i{height:3px;flex:1;background:var(--o-ln);border-radius:8px} .onb .o-steps i.on{background:var(--o-ac)}
+  .onb .o-look{background:var(--o-rs);border:1px solid var(--o-ln);padding:12px 14px 14px;border-radius:14px;margin:0 0 12px;text-align:left}
+  .onb .o-look small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--o-mu);margin-bottom:10px}
+  .onb .o-row{display:flex;align-items:center;gap:10px;color:var(--o-tx);font-weight:650;font-size:15px}
+  .onb .o-row svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .onb .o-row+.o-row{margin-top:12px;padding-top:12px;border-top:1px solid var(--o-ln)}
+  .onb .shot{display:block;max-width:100%;margin-top:12px;border:1px solid var(--o-ln);border-radius:10px}
+  .onb .o-ver{display:flex;justify-content:center;gap:6px;margin:2px 0 0}
+  .onb .o-ver button{padding:8px 12px;min-height:44px;border:1px solid var(--o-ln);border-radius:10px;color:var(--o-mu);font-size:13px}
+  .onb .o-ver button[aria-pressed="true"]{background:var(--o-rs);color:var(--o-tx);border-color:var(--o-mu)}
+  .onb .o-note{text-align:left;border:1px solid var(--o-ln);background:var(--o-rs);border-radius:12px;padding:12px 14px;color:var(--o-tx)!important;font-size:14px!important;line-height:1.5!important;margin:4px 0 0!important}
+  .onb details{text-align:left;color:var(--o-mu);font-size:13px;line-height:1.5;margin-top:10px}
+  .onb details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;list-style:none}
+  .onb details summary::-webkit-details-marker{display:none}
+  .onb details summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-3px 0 0 9px}
+  .onb details[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+  .onb details ul{padding:12px 14px 12px 30px;margin:2px 0 0;background:var(--o-rs);border:1px solid var(--o-ln);border-radius:12px}
+  .onb details li+li{margin-top:6px} .onb details b{color:var(--o-tx)}
+  .onb button:focus-visible,.onb summary:focus-visible{outline:3px solid var(--o-ai);outline-offset:3px}
+  html.onb-lock,html.onb-lock body{overflow:hidden}
+  @media(max-width:360px){.onb .sheet{padding:12px 18px 18px;border-radius:22px}.onb .o-hero{width:60px;height:60px;margin-bottom:14px;border-radius:20px}.onb h2{font-size:25px}}
+  @media(prefers-reduced-motion:no-preference){.onb.show .sheet{animation:onbIn .18s ease-out}@keyframes onbIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
   .dw-alertwarn{margin-top:14px;background:var(--red-soft);border-left:4px solid var(--red);padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
   .dw-alertwarn b{display:block}
   .acct .onbst{display:block;font-size:12px;color:var(--muted);margin-top:2px}
@@ -2441,19 +2472,28 @@ function dwOnbStep(s){
   return 'activate';
 }
 let onbState = null, onbTab = null, onbTest = null, onbReported = false;
-const G = {
-  share: '<span class="glyph" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span>',
-  more: '<span class="glyph" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/></svg></span>',
-  add: '<span class="glyph" aria-label="Add to Home Screen"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>',
-  dots: '<span class="glyph" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg></span>' };
+// Presentation state only (design rev 01): 'welcome' card, iPhone install sub-step (1 Share, 2 Add, 3 Open), skip confirmation and
+// the view to restore from it. Setup state itself is always recomputed from the device and server (dwOnbStatus / dwOnbStep).
+let onbView = null, onbSub = 1, onbSkipAsk = false, onbPrevFocus = null, onbInerted = [];
+const OI = { bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M2 8l2-3M22 8l-2-3"/>', share: '<path d="M12 3v12M8 7l4-4 4 4M6 11v10h12V11"/>',
+  add: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7v10M7 12h10"/>', phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>',
+  check: '<path d="m5 12 5 5L20 7"/>', warn: '<path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="10"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', toggle: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="3"/>',
+  browser: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>' };
+const oSvg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${OI[n]}</svg>`;
+const oHero = (n, cls = '') => `<div class="o-hero ${cls}">${oSvg(n)}</div>`;
+const oH = t => `<h2 id="onbTitle" tabindex="-1">${t}</h2>`;
+const oBtn = (t, on, k = 'o-p') => `<button class="${k}" onclick="${on}">${t}</button>`;
+const oAct = (...b) => `<div class="o-act">${b.join('')}</div>`;
+const oLater = () => oBtn('Maybe later', 'onbSkip()', 'o-t');
+const oRow = (i, t) => `<div class="o-row">${oSvg(i)}<span>${t}</span></div>`;
+const oLook = (rows, shots = '') => `<div class="o-look"><small>Look for this</small>${rows.join('')}${shots}</div>`;
+const oSteps = n => `<div class="o-steps"><span>STEP ${n} OF 4</span><div aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div></div>`;
 // Real screenshots are loaded from art/onboarding/ when present (captured on a real iPhone); none are drawn or faked.
 const shot = (name, alt) => `<img class="shot" src="art/onboarding/${name}.png" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">`;
-function onbProg(step){ const order = ['install', 'activate', 'test', 'done']; const at = step === 'done' ? 3 : step === 'test' ? 2 : ['install', 'inapp', 'update'].includes(step) ? 0 : 1;
-  return `<div class="onb-prog" aria-hidden="true">${order.map((_, i) => `<i class="${i < at ? 'p-ok' : i === at ? 'p-on' : ''}"></i>`).join('')}</div>`; }
-const onbIosWarn = `<p class="onb-warn">iPhone alerts will not work until RatLab is added to your Home Screen and notifications are enabled.</p>`;
 function onbTroubleshoot(s){
   const p = s.platform;
-  return `<details><summary>Troubleshooting</summary><ul class="note2" style="padding-left:18px;margin:8px 0 0">
+  return `<details><summary>Troubleshooting</summary><ul>
     ${p === 'ios' ? `<li><b>iOS older than 16.4</b> can’t get web alerts: Settings › General › Software Update.</li>
     <li><b>Opened inside another app</b> (Instagram, Discord, Gmail): open this page in Safari first.</li>
     <li><b>No Add to Home Screen</b> in the Share sheet: scroll to the bottom, tap Edit Actions… and add it.</li>
@@ -2468,75 +2508,107 @@ function onbTroubleshoot(s){
     <li><b>Test didn’t arrive</b>: check the items above, wait a minute and try once more. Still nothing? Tell the Head Rat.</li></ul></details>`;
 }
 function onbBody(s, step){
-  const head = t => `<div class="onb-top"><img src="brand/app-icon-1024.png" alt=""><b id="onbTitle">${t}</b></div>${onbProg(step)}`;
-  const skip = `<button class="ghost" onclick="onbSkip()">Skip for now</button>`;
-  if(step === 'done') return head('Vault alerts are on') + `<p class="ok">This ${s.platform === 'desktop' ? 'computer' : 'phone'} is connected to RatLab drop alerts.</p>
-    ${s.live ? '' : `<p class="note2">${s.stopped ? 'Alerts are paused right now by the Head Rat. They resume automatically.' : 'Member alerts aren’t switched on yet. This device is ready and will get them as soon as they are.'}</p>`}
-    ${onbTest === 'sent' ? `<p class="note2"><b>Test sent.</b> Did it show up on this device? (The server can only see that it was handed to Apple/Google, not that it appeared.)</p>
-      <button class="btn red big" onclick="onbConfirm(true)">Yes, I got it</button><button class="btn big" onclick="onbConfirm(false)">No, nothing arrived</button>`
-    : onbTest === 'confirmed' ? `<p class="ok" style="margin-top:10px">Test received. You’re all set.</p>`
-    : onbTest === 'missing' ? `<p class="note2">Sorry about that. Work through the troubleshooting below, then send another test.</p>`
-    : ''}
-    ${onbTest !== 'confirmed' && onbTest !== 'sent' ? `<button class="btn big" onclick="onbSendTest()">Send a test alert to this device</button>` : ''}
-    ${onbTest && /^why:/.test(onbTest) ? `<p class="note2">${esc(onbTest.slice(4))}</p>` : ''}
-    ${onbTroubleshoot(s)}<button class="btn big" onclick="onbClose()">Done</button>`;
-  if(step === 'inapp') return head('Open RatLab in Safari') + onbIosWarn + `<p>You’re viewing RatLab inside another app. Alerts can only be set up from Safari.</p>
-    <ol class="steps"><li><div>Tap ${G.more} or the share/menu button in this app.</div></li><li><div>Choose <b>Open in Safari</b> (or Open in Browser).</div></li><li><div>Sign in there and this setup continues.</div></li></ol>${onbTroubleshoot(s)}${skip}`;
-  if(step === 'update') return head('Update your iPhone first') + onbIosWarn + `<p>RatLab alerts need iOS 16.4 or later${s.ios ? ` (this iPhone reports iOS ${String(s.ios.toFixed(2)).replace(/\.?0+$/, '')})` : ''}.</p>
-    <ol class="steps"><li><div>Settings › General › Software Update.</div></li><li><div>Install the update, then come back to RatLab in Safari.</div></li></ol>${onbTroubleshoot(s)}${skip}`;
-  if(step === 'unsupported') return head('This browser can’t get alerts') + `<p>${s.platform === 'android' ? 'Open RatLab in <b>Chrome</b> (or Edge, Samsung Internet, Firefox) to turn on alerts.' : 'Use a current Chrome, Edge, Firefox or Safari to turn on alerts on this computer.'}</p>${onbTroubleshoot(s)}${skip}`;
-  if(step === 'install'){
-    const tab = onbTab || (s.safari && s.safari >= 26 ? 'ios26' : 'ios18');
-    const ios26 = `<ol class="steps">
-      <li><div>You’re in <b>Safari</b> on gallery.ratlabgolf.com. Good.${shot('ios26-1-safari', 'Safari with RatLab open')}</div></li>
-      <li><div>Tap ${G.more} next to the address bar, then tap ${G.share} <b>Share</b>. (If you see ${G.share} directly, tap it.)${shot('ios26-2-share', 'Share in the More menu')}</div></li>
-      <li><div>Scroll down and tap ${G.add} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions…</b> and add it.${shot('ios26-3-add', 'Add to Home Screen')}</div></li>
-      <li><div>Leave <b>Open as Web App</b> on, then tap <b>Add</b>.${shot('ios26-4-webapp', 'Open as Web App switch and Add')}</div></li>
-      <li><div>Go to your Home Screen and open <b>RatLab</b> from its icon.${shot('ios-5-icon', 'RatLab icon on the Home Screen')}</div></li>
-      <li><div>Tap <b>Activate my Vault alerts</b>, then <b>Allow</b>.${shot('ios-6-allow', 'Allow notifications prompt')}</div></li></ol>`;
-    const ios18 = `<ol class="steps">
-      <li><div>You’re in <b>Safari</b> on gallery.ratlabgolf.com. Good.${shot('ios18-1-safari', 'Safari with RatLab open')}</div></li>
-      <li><div>Tap ${G.share} <b>Share</b> in the toolbar.${shot('ios18-2-share', 'Share button')}</div></li>
-      <li><div>Scroll down and tap ${G.add} <b>Add to Home Screen</b>. Not there? Tap <b>Edit Actions…</b> and add it.${shot('ios18-3-add', 'Add to Home Screen')}</div></li>
-      <li><div>Tap <b>Add</b> (top right).${shot('ios18-4-add', 'Add')}</div></li>
-      <li><div>Go to your Home Screen and open <b>RatLab</b> from its icon.${shot('ios-5-icon', 'RatLab icon on the Home Screen')}</div></li>
-      <li><div>Tap <b>Activate my Vault alerts</b>, then <b>Allow</b>.${shot('ios-6-allow', 'Allow notifications prompt')}</div></li></ol>`;
-    return head('Turn on Vault drop alerts') + onbIosWarn + `<p>Drop alerts are included with your Vault access. Set up this iPhone once (about a minute).</p>
-      <div class="tabs" role="group" aria-label="iOS version"><button aria-pressed="${tab === 'ios26'}" onclick="onbTab='ios26';onbRender()">iOS 26</button><button aria-pressed="${tab === 'ios18'}" onclick="onbTab='ios18';onbRender()">iOS 16.4 – 18</button></div>
-      ${tab === 'ios26' ? ios26 : ios18}
-      <p class="note2">Already did this? Open RatLab from your Home Screen icon. Setup continues there.</p>${onbTroubleshoot(s)}${skip}`;
+  const dev = s.platform === 'desktop' ? 'computer' : s.platform === 'ios' ? 'iPhone' : 'phone';
+  if(onbView === 'welcome') return oHero('bell') + oH('Never miss a drop.') +
+    `<p>Your Vault access includes Scotty Cameron release alerts. Get notified when new merchandise is detected.</p>
+    <div class="o-time">${oSvg('clock')} ${s.platform === 'ios' && step === 'install' ? 'About a minute to set up' : 'Takes a few seconds'}</div>` +
+    oAct(oBtn('Set up my alerts', 'onbStart()'), oLater());
+  if(step === 'done'){
+    const tests = s.live && !s.stopped; // the server refuses member self-tests while member alerts are off or paused
+    if(onbTest === 'sent') return oHero('bell') + oH('Did your test arrive?') +
+      `<p>The test was handed to ${s.platform === 'ios' ? 'Apple' : 'the notification service'}. Check this ${dev} for it. RatLab can’t see whether it appeared, only you can.</p>` +
+      oAct(oBtn('Yes, I got it', 'onbConfirm(true)'), oBtn('No, nothing arrived', 'onbConfirm(false)', 'o-s'));
+    if(onbTest === 'confirmed') return oHero('check', 'good') + oH('You’re all set.') + `<p>Your test arrived. Vault drop alerts are ready on this ${dev}.</p>` + oAct(oBtn('Done', 'onbClose()'));
+    if(onbTest === 'missing') return oHero('warn') + oH('No notification yet?') + `<p>Check the items below, wait a minute, then send another test.</p>` +
+      oAct(oBtn('Send another test', 'onbSendTest()'), oBtn('Done', 'onbClose()', 'o-t')) + onbTroubleshoot(s);
+    const why = onbTest && /^why:/.test(onbTest) ? `<p class="o-note" role="status">${esc(onbTest.slice(4))}</p>` : '';
+    if(!tests) return oHero('check', 'good') + oH('Your device is registered') +
+      `<p>${s.stopped ? 'Alerts are paused right now by the Head Rat. They resume automatically, and this ' + dev + ' is ready.' : 'Member alerts aren’t switched on yet. This ' + dev + ' is ready and will get them as soon as they are.'}</p>` + why + oAct(oBtn('Done', 'onbClose()'));
+    return oHero('check', 'good') + oH('Your device is connected') + `<p>Send a private test to this ${dev} to make sure alerts show up.</p>` + why +
+      oAct(oBtn('Send a test alert', 'onbSendTest()'), oBtn('Done', 'onbClose()', 'o-t')) + onbTroubleshoot(s);
   }
-  if(step === 'denied') return head('Notifications are blocked') + (s.platform === 'ios' ? onbIosWarn : '') + `<p>This device said <b>Don’t Allow</b> for RatLab. Only you can change that:</p>
-    <ol class="steps">${s.platform === 'ios' ? `<li><div>Open <b>Settings › Notifications › RatLab</b>.</div></li><li><div>Turn on <b>Allow Notifications</b> (Lock Screen and Banners on).</div></li><li><div>Come back to RatLab and tap Activate.</div></li>`
-      : s.platform === 'android' ? `<li><div>Tap the icon left of the address › <b>Permissions › Notifications › Allow</b>.</div></li><li><div>Come back and tap Activate.</div></li>`
-      : `<li><div>Click the icon left of the address › <b>Notifications › Allow</b>.</div></li><li><div>Reload, then tap Activate.</div></li>`}</ol>
-    <button class="btn red big" onclick="onbActivate()">Activate my Vault alerts</button>${onbTroubleshoot(s)}${skip}`;
+  if(step === 'inapp') return oHero('browser') + oH('Open RatLab in Safari') +
+    `<p>You’re viewing RatLab inside another app. Tap its ${oSvg('more').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:2"')} or share button, choose <b>Open in Safari</b>, sign in there and setup continues.</p>` +
+    oAct(oBtn('Got it', 'onbClose()'), oLater()) + onbTroubleshoot(s);
+  if(step === 'update') return oHero('phone') + oH('Update your iPhone first') +
+    `<p>Vault alerts need iOS 16.4 or later${s.ios ? ` (this iPhone reports iOS ${String(s.ios.toFixed(2)).replace(/\.?0+$/, '')})` : ''}. Open <b>Settings › General › Software Update</b>, then come back to RatLab in Safari.</p>` +
+    oAct(oBtn('Got it', 'onbClose()'), oLater()) + onbTroubleshoot(s);
+  if(step === 'unsupported') return oHero('warn') + oH('Try another browser') +
+    `<p>${s.platform === 'android' ? 'Open RatLab in <b>Chrome</b> (or Edge, Samsung Internet, Firefox) to turn on alerts.' : 'Use a current Chrome, Edge, Firefox or Safari to turn on alerts on this computer.'}</p>` +
+    oAct(oBtn('Got it', 'onbClose()'), oLater()) + onbTroubleshoot(s);
+  if(step === 'install'){
+    const tab = onbTab || (s.safari && s.safari >= 26 ? 'ios26' : 'ios18'), i26 = tab === 'ios26';
+    const ver = `<div class="o-ver" role="group" aria-label="iOS version"><button aria-pressed="${i26}" onclick="onbTab='ios26';onbRender()">iOS 26</button><button aria-pressed="${!i26}" onclick="onbTab='ios18';onbRender()">iOS 16.4 – 18</button></div>`;
+    if(onbSub === 1) return oSteps(1) + oH('Open the Share menu') +
+      `<p>${i26 ? 'In Safari, tap the three dots next to the address bar, then tap <b>Share</b>. If Share is already showing, tap it directly.' : 'In Safari, tap <b>Share</b> in the toolbar.'}</p>` +
+      oLook(i26 ? [oRow('more', 'More'), oRow('share', 'Share')] : [oRow('share', 'Share')], i26 ? shot('ios26-2-share', 'Share in the More menu') : shot('ios18-2-share', 'Share button')) + ver +
+      oAct(oBtn('Next', 'onbStep(2)'), oLater());
+    if(onbSub === 2) return oSteps(2) + oH('Add RatLab to Home Screen') +
+      `<p>Scroll down the Share menu and tap <b>Add to Home Screen</b>.</p>` +
+      oLook(i26 ? [oRow('add', 'Add to Home Screen'), oRow('toggle', 'Open as Web App: leave on')] : [oRow('add', 'Add to Home Screen')], i26 ? shot('ios26-3-add', 'Add to Home Screen') : shot('ios18-3-add', 'Add to Home Screen')) +
+      `<p>${i26 ? 'Keep <b>Open as Web App</b> on, then tap <b>Add</b>.' : 'Then tap <b>Add</b> at the top right.'}</p>` +
+      oAct(oBtn('Next', 'onbStep(3)'), oBtn('Back', 'onbStep(1)', 'o-t')) +
+      `<details><summary>Don’t see Add to Home Screen?</summary><ul><li>Scroll to the bottom of the Share menu, tap <b>Edit Actions…</b> and add <b>Add to Home Screen</b>.</li><li>Make sure you’re in <b>Safari</b>, not inside another app.</li></ul></details>`;
+    return oSteps(3) + oHero('phone', 'plain') + oH('Open RatLab from your Home Screen') +
+      `<p>Leave Safari and tap the <b>RatLab</b> icon you just added. Setup continues there.</p>${shot('ios-5-icon', 'RatLab icon on the Home Screen')}` +
+      oAct(oBtn('Got it', 'onbClose()'), oBtn('Back', 'onbStep(2)', 'o-t')) +
+      `<p class="o-fine">Alerts aren’t on yet. Open RatLab from its icon to finish.</p>`;
+  }
+  if(step === 'denied') return oHero('warn') + oH('Notifications are blocked') +
+    `<p>This ${dev} said <b>Don’t Allow</b> for RatLab. ${s.platform === 'ios' ? 'Open <b>Settings › Notifications › RatLab</b> and turn on <b>Allow Notifications</b> (Lock Screen and Banners on).'
+      : s.platform === 'android' ? 'Tap the icon left of the address › <b>Permissions › Notifications › Allow</b>.' : 'Click the icon left of the address › <b>Notifications › Allow</b>, then reload.'} Then come back and try again.</p>` +
+    oAct(oBtn('Activate my Vault alerts', 'onbActivate()'), oLater()) + onbTroubleshoot(s);
   // activate
-  const intro = s.platform === 'ios' ? `<p class="ok">RatLab is on your Home Screen. One step left.</p>`
-    : s.platform === 'android' ? `<p>Tap the button and choose <b>Allow</b>. Tip: menu ${G.dots} › <b>Install app</b> (or Add to Home screen) so alerts open straight into RatLab.</p>`
-    : `<p>Tap the button and choose <b>Allow</b> when your browser asks. Alerts arrive while the browser is running.</p>`;
-  return head('Turn on Vault drop alerts') + (s.platform === 'ios' ? '' : `<p class="note2" style="margin-top:0">Drop alerts are included with your Vault access.</p>`) + intro +
-    `<button class="btn red big" onclick="onbActivate()">Activate my Vault alerts</button>
-    <p class="note2">Your ${s.platform === 'desktop' ? 'browser' : 'phone'} will ask for permission. RatLab only sends drop alerts.</p>${onbTroubleshoot(s)}${skip}`;
+  return (s.platform === 'ios' ? oSteps(4) : '') + oHero('bell') + oH('Turn on alerts') +
+    `<p>${s.platform === 'ios' ? 'RatLab is on your Home Screen. Tap below, then choose <b>Allow</b> when your iPhone asks.' : `Tap below, then choose <b>Allow</b> when your browser asks.${s.platform === 'desktop' ? ' Alerts arrive while the browser is running.' : ''}`}</p>` +
+    oAct(oBtn('Activate my Vault alerts', 'onbActivate()'), oLater()) +
+    `<p class="o-fine">RatLab only sends drop alerts.${s.platform === 'android' ? ' Tip: menu › <b>Install app</b> so alerts open straight into RatLab.' : ''}</p>` + onbTroubleshoot(s);
 }
+// Closable without a warning only once this device is really connected (or showing a test result).
+function onbIncomplete(){ return !onbState || dwOnbStep(onbState) !== 'done'; }
 async function onbRender(){
-  if(!onbState) return; const step = dwOnbStep(onbState);
-  $('onbSheet').innerHTML = onbSkipAsk ? `<div class="onb-top"><img src="brand/app-icon-1024.png" alt=""><b id="onbTitle">Skip alert setup?</b></div>
-    <p class="onb-warn">If you skip, this ${onbState.platform === 'desktop' ? 'computer' : 'phone'} will NOT get Vault drop alerts. You could miss a release.</p>
-    <p class="note2">You can finish setup any time from Drop Watch.</p>
-    <button class="btn red big" onclick="onbSkipNo()">Go back and set up alerts</button><button class="btn big" onclick="onbSkipYes()">Skip, I understand I won’t get alerts</button>`
+  if(!onbState) return; const step = dwOnbStep(onbState), dev = onbState.platform === 'desktop' ? 'computer' : 'device';
+  const x = onbSkipAsk ? '' : `<button class="o-x" onclick="onbX()" aria-label="${onbIncomplete() ? 'Close setup' : 'Close'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  const body = onbSkipAsk ? oHero('warn') + oH('Are you sure?') +
+    `<p>This ${dev} won’t receive Vault drop alerts until you finish setup. You can turn them on later in Drop Watch.</p>` +
+    oAct(oBtn('Continue setup', 'onbSkipNo()'), oBtn('Skip for now', 'onbSkipYes()', 'o-t'))
     : onbBody(onbState, step);
+  $('onbSheet').innerHTML = `<div class="o-top"><span class="o-eye" aria-hidden="true"><i></i>RatLab / Vault</span>${x}</div><div class="o-c" aria-live="polite">${body}</div>`;
   $('onbSheet').scrollTop = 0;
+  if($('onbModal').classList.contains('show')) onbFocus();
 }
+// Focus moves to the new heading on every screen, so screen readers announce it; the first Tab reaches the main action.
+function onbFocus(){ const b = $('onbTitle'); if(b) try{ b.focus({ preventScroll: true }); }catch(e){ b.focus(); } }
+function onbStart(){ onbView = null; onbSub = 1; onbRender(); }
+function onbStep(n){ onbSub = n; onbRender(); }
+function onbX(){ if(onbIncomplete()) onbSkip(); else onbClose(); }
 async function onbOpen(force){
   onbState = await dwOnbStatus(); const step = dwOnbStep(onbState);
   if(!onbReported){ onbReported = true; dwCall('/device-report', { id: dwDevId(), platform: onbState.platform, installed: onbState.installed, permission: onbState.permission,
     subscribed: onbState.subscribed, registered: onbState.registered, inApp: onbState.inApp, os: onbState.ios ? String(onbState.ios) : '' }).catch(() => {}); }
   if(!force && step === 'done') return;
-  onbRender(); $('onbModal').classList.add('show');
+  // Automatic opening starts with the short welcome, except when an iPhone has come back from its Home Screen icon (setup resumes).
+  onbView = !force && !(onbState.platform === 'ios' && onbState.installed) ? 'welcome' : null; onbSub = 1; onbSkipAsk = false;
+  const m = $('onbModal'), was = m.classList.contains('show');
+  onbRender();
+  if(!was){ onbPrevFocus = document.activeElement; m.classList.add('show'); document.documentElement.classList.add('onb-lock');
+    onbInerted = [...document.body.children].filter(el => el !== m && !el.inert && !/^(SCRIPT|STYLE)$/.test(el.tagName)); onbInerted.forEach(el => el.inert = true); }
+  onbFocus();
 }
-function onbClose(){ $('onbModal').classList.remove('show'); renderWatch(); }
-let onbSkipAsk = false;
+function onbClose(){
+  $('onbModal').classList.remove('show'); document.documentElement.classList.remove('onb-lock');
+  onbInerted.forEach(el => el.inert = false); onbInerted = []; onbSkipAsk = false; onbView = null;
+  renderWatch(); const f = onbPrevFocus; onbPrevFocus = null; if(f && f.isConnected && f.focus) try{ f.focus({ preventScroll: true }); }catch(e){}
+}
+// Escape goes through the skip confirmation while setup is incomplete; the backdrop never dismisses. Tab stays inside the dialog.
+addEventListener('keydown', e => {
+  if(!$('onbModal') || !$('onbModal').classList.contains('show')) return;
+  if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); if(onbSkipAsk) onbSkipNo(); else onbX(); return; }
+  if(e.key === 'Tab'){ const f = [...$('onbSheet').querySelectorAll('button,summary,a[href]')].filter(x => x.offsetWidth || x.offsetHeight); if(!f.length) return;
+    const first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if(e.shiftKey && (a === first || !$('onbSheet').contains(a))){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && (a === last || !$('onbSheet').contains(a))){ e.preventDefault(); first.focus(); } }
+}, true);
 function onbSkip(){ onbSkipAsk = true; onbRender(); }
 function onbSkipYes(){ onbSkipAsk = false; store.set(ONB_SKIP, String(Date.now())); dwCall('/onboarding', { state: 'skipped' }).catch(() => {}); onbClose(); }
 function onbSkipNo(){ onbSkipAsk = false; onbRender(); }
