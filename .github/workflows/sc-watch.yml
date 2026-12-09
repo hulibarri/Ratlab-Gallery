@@ -19,12 +19,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Poll status every 30 s (up to 30 min; stops 2 min after a woken session ends)
         run: |
-          O=sc-orchestrator/tools/orch.sh; seen=0; done_at=0
-          for i in $(seq 1 60); do
+          O=sc-orchestrator/tools/orch.sh; seen=0; done_at=0; N=60; grep -q '^quick' sc-orchestrator/WATCH.txt && N=1
+          for i in $(seq 1 $N); do
             S=$($O status)
             echo "$S" | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(new Date().toISOString().slice(11,19),s.state,'machine',s.machine?.state,'session',s.session?JSON.stringify({r:s.session.reason,end:new Date(s.session.endAt).toISOString().slice(11,16),beat:s.session.lastBeat?new Date(s.session.lastBeat).toISOString().slice(11,19):null,checks:s.session.checks,p50:s.session.loadMsP50}):null,'wake',JSON.stringify((s.wakeLog||[]).slice(-2)))"
             if echo "$S" | grep -q '"reason":"discord wake"'; then seen=1; fi
             if [ $seen = 1 ] && echo "$S" | grep -q '"session":null'; then done_at=$((done_at+1)); [ $done_at -ge 4 ] && break; fi
             sleep 30
           done
-          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('FINAL wakeLog',JSON.stringify(s.wakeLog),'history',JSON.stringify(s.history.slice(-3)),'alerts',JSON.stringify(s.alerts.slice(-3)),'DAILY',JSON.stringify(s.daily.slice(0,2)),'cost',s.costMonthUsd,'runtimeMin',s.runtimeMonthMin)"
+          $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('FINAL wakeLog',JSON.stringify(s.wakeLog),'history',JSON.stringify(s.history.slice(-3)),'alerts',JSON.stringify(s.alerts.slice(-3)),'DAILY',JSON.stringify(s.daily.slice(0,2)),'cost',s.costMonthUsd,'runtimeMin',s.runtimeMonthMin,'availableHours',s.availableHours,'reservedHours',s.reservedHours);console.log('SCHEDULE',JSON.stringify(s.schedule),'NEXT',JSON.stringify(s.nextWindows))"
