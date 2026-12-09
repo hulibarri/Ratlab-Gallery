@@ -108,7 +108,11 @@ export async function signalHttp(w, req, p) {
       if (seen.some(x => x.id === eventId)) return { duplicate: true, events: [] };
       await t.put(w.k('eventIds'), [{ id: eventId, at: now }, ...seen.filter(x => now - x.at < 24 * 3600000)].slice(0, KEEP_EVENT_IDS));
     }
-    const merged = stale ? { state: null, result: { recordOnly: true, stale: true } } : mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
+    // A test signal never touches the real merger (it could otherwise mark a genuine Discord release a duplicate) and is
+    // owner-only: tests, drills and simulations never reach subscribers.
+    const merged = stale ? { state: null, result: { recordOnly: true, stale: true } }
+      : isTest ? (() => { const x = mergeSignal(emptyMerge(), sig, now); return { state: null, result: { ...x.result, ownerOnly: true, test: true } }; })()
+      : mergeSignal((await t.get(w.k('merge'))) || emptyMerge(), sig, now);
     const { state, result } = merged;
     // Product discovery: permanent history + classification (new product / newly available / restock), one alert per change.
     const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
@@ -119,7 +123,7 @@ export async function signalHttp(w, req, p) {
     puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path: String(b.path || '').slice(0, 80), pageStatus: Number(b.pageStatus) || null, loadMs: Number(b.loadMs) || null,
       session: sessionId(b.monitor && b.monitor.session), eventId, attempt: Number(b.attempt) || null, test: isTest || undefined, result }, ...log].slice(0, KEEP_SIGNALS);
     if (result.notify) {
-      const outbox = (await t.get(w.k('outbox'))) || [], id = 'direct:' + result.releaseId + ':live';
+      const outbox = (await t.get(w.k('outbox'))) || [], id = (isTest ? 'test:' : '') + 'direct:' + result.releaseId + ':live';
       const names = products.map(x => x.name).filter(Boolean), link = (products.find(x => x.url) || {}).url || 'https://www.scottycameron.com/store/';
       if (!outbox.some(o => o.id === id)) outbox.push({ id, kind: 'live', level: 'live', del: {}, created: now, at, episode: result.releaseId, release: result.releaseId, source: 'direct',
         title: prefix + (head ? head.title : '🟢 In stock now · Scotty Cameron'),
