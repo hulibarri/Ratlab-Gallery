@@ -86,7 +86,7 @@ The monitor's `ORCH_URL` and every owner tool follow `TARGET.txt`. The e2e workf
 
 Merging it into `sc-monitor-tests` deploys production in a **held** state. The orchestrator is reachable, but nothing starts on a schedule.
 
-**Known-good rollback point:** tag `sc-monitor-known-good-2026-12-09` = b4e3856. It is the last staging build that passed tests and deployed (target staging, staging keys, schedule enabled).
+**Known-good rollback point:** branch `sc-monitor-known-good-2026-12-09` (no workflow runs on it) = b4e3856. It is the last staging build that passed tests and deployed (target staging, staging keys, schedule enabled).
 
 **Order (GPT round 7 final review: sending held before keys and cutover):**
 1. **Drop Watch production deploys held.** Its sending is held, so only the owner test can send.
@@ -119,7 +119,7 @@ Merging it into `sc-monitor-tests` deploys production in a **held** state. The o
 **Rollback (store monitor side), fastest first:**
 1. **Stop now:** signed control `kill`. The machine stops and nothing starts until `unkill`. It works on either host.
 2. **Hold without stopping the orchestrator:** set `SCHEDULE.txt` to disabled (one-line commit).
-3. **Back to staging:** `git revert` the cutover commit on `sc-monitor-tests` (or reset the branch to the known-good tag) and push. The workflow redeploys target staging with staging keys and points the monitor back at sc-orch-staging.ratlabgolf.com. Production keys stay unused.
+3. **Back to staging:** `git revert` the cutover commit on `sc-monitor-tests` (or reset it to the known-good branch) and push. The workflow redeploys target staging with staging keys and points the monitor back at sc-orch-staging.ratlabgolf.com. Production keys stay unused.
 4. Drop Watch production can also ignore direct signals on its side.
 
 ## Tests
