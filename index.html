@@ -230,6 +230,49 @@
   .dw-alert .w{font-size:12px;color:var(--muted);margin-top:2px}
   .dw-alert p{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:break-word}
   .dw-msg{display:block;text-decoration:none;color:var(--text);padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4;word-break:break-word}
+  /* Vault notification preferences + release history (Drop Watch v4.4, Dec 2026) */
+  .dw-card{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+  .dw-card .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 5px;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  .dw-card .ch small{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+  .dw-pref{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 16px;text-align:left;color:var(--text)}
+  .dw-pref + .dw-pref{border-top:1px solid var(--line)}
+  .dw-pref:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+  .dw-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--bg);border:1px solid var(--line);color:var(--text)}
+  .dw-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .dw-ic svg .ac{stroke:var(--red)}
+  .dw-pt{flex:1;min-width:0}
+  .dw-pt b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+  .dw-pt span{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+  .dw-sw{position:relative;flex:none;width:51px;height:31px;border-radius:999px;background:#4a4339;transition:background .2s var(--ease)}
+  body.light .dw-sw{background:#d9d7d2}
+  .dw-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .22s var(--ease)}
+  .dw-pref[aria-checked="true"] .dw-sw{background:var(--red)}
+  .dw-pref[aria-checked="true"] .dw-sw::after{transform:translateX(20px)}
+  .dw-pref[aria-busy="true"] .dw-sw{opacity:.6}
+  .dw-card .cf{padding:0 16px 12px;font-size:12px;color:var(--muted)}
+  .dw-rel{border-top:1px solid var(--line)}
+  .dw-rel summary{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;list-style:none}
+  .dw-rel summary::-webkit-details-marker{display:none}
+  .dw-rel .th{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line)}
+  .dw-rel .rt{flex:1;min-width:0}
+  .dw-rel .rt b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dw-rel .rt span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .dw-pill{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+  .dw-pill.open{background:var(--green-soft);color:var(--green);border-color:transparent}
+  .dw-pill.upcoming{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+  .dw-rel .rb{padding:2px 16px 14px}
+  .dw-rel .tm{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:0 0 10px}
+  .dw-rel .tm dt{color:var(--muted)} .dw-rel .tm dd{margin:0}
+  .dw-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .dw-pg a{display:block;text-decoration:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .dw-pg img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--bg)}
+  .dw-pg .noimg{display:grid;place-items:center;aspect-ratio:1;color:var(--muted)}
+  .dw-pg .noimg svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .dw-pg span{display:block;padding:7px 8px 9px;font-size:12px;line-height:1.3}
+  .dw-pg span i{display:block;font-style:normal;color:var(--muted);margin-top:2px}
+  .dw-rel .go{display:block;margin-top:12px;text-align:center;text-decoration:none}
+  .dw-rel.flash summary{animation:dwflash 1.6s var(--ease) 1}
+  @keyframes dwflash{0%,40%{background:var(--red-soft)}100%{background:transparent}}
   .dw-msg b{font-weight:600}.dw-msg span{color:var(--muted);font-size:12px;margin-left:6px}
   .err{background:var(--amber-soft);color:var(--amber);padding:10px 12px;font-size:14px;margin-bottom:12px;line-height:1.4}
 
@@ -1337,7 +1380,7 @@
 
 <script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '6.6';
+const APP_VERSION = '6.7';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -2507,6 +2550,8 @@ function onbTroubleshoot(s){
     <li>Alerts arrive while the browser is running (it can be in the background).</li>` : ''}
     <li><b>Test didn’t arrive</b>: check the items above, wait a minute and try once more. Still nothing? Tell the Head Rat.</li></ul></details>`;
 }
+// v4.4: one quiet line after setup; the two categories are both on and are changed later in the Vault, not here.
+const ONB_PREFS_NOTE = '<p class="o-fine" style="text-align:center">You’ll get Club Cameron Drops and Wednesday Lottery Putters. Change either anytime in the Vault.</p>';
 function onbBody(s, step){
   const dev = s.platform === 'desktop' ? 'computer' : s.platform === 'ios' ? 'iPhone' : 'phone';
   if(onbView === 'welcome') return oHero('bell') + oH('Never miss a drop.') +
@@ -2518,14 +2563,14 @@ function onbBody(s, step){
     if(onbTest === 'sent') return oHero('bell') + oH('Did your test arrive?') +
       `<p>The test was handed to ${s.platform === 'ios' ? 'Apple' : 'the notification service'}. Check this ${dev} for it. RatLab can’t see whether it appeared, only you can.</p>` +
       oAct(oBtn('Yes, I got it', 'onbConfirm(true)'), oBtn('No, nothing arrived', 'onbConfirm(false)', 'o-s'));
-    if(onbTest === 'confirmed') return oHero('check', 'good') + oH('You’re all set.') + `<p>Your test arrived. Vault drop alerts are ready on this ${dev}.</p>` + oAct(oBtn('Done', 'onbClose()'));
+    if(onbTest === 'confirmed') return oHero('check', 'good') + oH('You’re all set.') + `<p>Your test arrived. Vault drop alerts are ready on this ${dev}.</p>` + oAct(oBtn('Done', 'onbClose()')) + ONB_PREFS_NOTE;
     if(onbTest === 'missing') return oHero('warn') + oH('No notification yet?') + `<p>Check the items below, wait a minute, then send another test.</p>` +
       oAct(oBtn('Send another test', 'onbSendTest()'), oBtn('Done', 'onbClose()', 'o-t')) + onbTroubleshoot(s);
     const why = onbTest && /^why:/.test(onbTest) ? `<p class="o-note" role="status">${esc(onbTest.slice(4))}</p>` : '';
     if(!tests) return oHero('check', 'good') + oH('Your device is registered') +
       `<p>${s.stopped ? 'Alerts are paused right now by the Head Rat. They resume automatically, and this ' + dev + ' is ready.' : 'Member alerts aren’t switched on yet. This ' + dev + ' is ready and will get them as soon as they are.'}</p>` + why + oAct(oBtn('Done', 'onbClose()'));
     return oHero('check', 'good') + oH('Your device is connected') + `<p>Send a private test to this ${dev} to make sure alerts show up.</p>` + why +
-      oAct(oBtn('Send a test alert', 'onbSendTest()'), oBtn('Done', 'onbClose()', 'o-t')) + onbTroubleshoot(s);
+      oAct(oBtn('Send a test alert', 'onbSendTest()'), oBtn('Done', 'onbClose()', 'o-t')) + ONB_PREFS_NOTE + onbTroubleshoot(s);
   }
   if(step === 'inapp') return oHero('browser') + oH('Open RatLab in Safari') +
     `<p>You’re viewing RatLab inside another app. Tap its ${oSvg('more').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:2"')} or share button, choose <b>Open in Safari</b>, sign in there and setup continues.</p>` +
@@ -2677,11 +2722,69 @@ async function renderWatch(){
     </div>
     ${reenable ? `<div class="tip" style="margin-top:12px"><b>Re-enable alerts on this phone</b>Drop alerts were upgraded, or this phone was set up under a different account. Until you tap Re-enable alerts, this phone won't get alerts for ${esc(vault.user)}.</div>` : ''}
     ${f && !(bound && 'Notification' in window && Notification.permission === 'granted') ? `<div class="dw-alertwarn" role="status"><div><b>Alerts aren’t connected on this ${dwPlatform() === 'desktop' ? 'computer' : 'phone'}</b>You won’t get Vault drop alerts here until setup is finished.</div><button class="btn red" onclick="onbOpen(true)">Set up alerts</button></div>` : ''}
+    ${f && bound ? dwPrefsCard(f.prefs) : ''}
+    ${f ? dwReleasesCard(f.releases) : ''}
     ${dwHealthPanel()}
     ${dwHistPanel()}
     <div class="note dw-types"><span><img src="art/icons/activity.svg" alt=""></span><b>Drop incoming</b><span>60% chance of a drop</span><span><img src="art/icons/spark.svg" alt=""></span><b>Drop LIVE</b><span>80% chance of a drop</span></div>
     ${store.get('rlg_owner') ? `<p class="note" style="margin-top:10px;padding-left:17px">Head Rat: your alerts repeat every 10 seconds until you tap one, and stop when the alert expires (3 minutes for LIVE).</p>` : ''}
 `;  if(f) onbMaybeAuto();
+  if(f && dwOpenLot) dwRevealLot();
+}
+
+/* ---------- Vault notification preferences + release history (Drop Watch v4.4, Dec 2026) ----------
+   Two account-level categories, both on by default once alerts are turned on. The server applies them to every device
+   of the account; turning one off never stops monitoring and never hides releases from the history below. */
+const DW_IC = {
+  merch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h7.6l9.3 9.3a1.6 1.6 0 0 1 0 2.3l-4.2 4.2a1.6 1.6 0 0 1-2.3 0L4.6 12V5.5z"/><circle class="ac" cx="8" cy="9.4" r="1.5"/></svg>',
+  lottery: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3.2a2.3 2.3 0 0 0 0 4.6V18H3v-3.2a2.3 2.3 0 0 0 0-4.6z"/><path class="ac" d="M14.5 8.6v1.2M14.5 11.4v1.2M14.5 14.2v1.2"/><path d="M7 11h4M7 14h3"/></svg>',
+  putter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l-5 15"/><path d="M5.5 18.5h7.5a2 2 0 0 1 0 3H5.5z"/></svg>',
+};
+const DW_PREFS = [
+  { cat: 'merch', name: 'Club Cameron Drops', sub: 'Headcovers, accessories and apparel.' },
+  { cat: 'lottery', name: 'Wednesday Lottery Putters', sub: 'Weekly Gallery drawing announcements.' },
+];
+let dwPrefBusy = '', dwOpenLot = new URLSearchParams(location.search).get('lot') || '';
+function dwPrefsCard(p){
+  const pr = Object.assign({ merch: true, lottery: true }, p || {});
+  return `<div class="dw-card" role="group" aria-labelledby="dwPrefH"><div class="ch" id="dwPrefH">Notifications</div>
+    ${DW_PREFS.map(x => `<button class="dw-pref" role="switch" aria-checked="${!!pr[x.cat]}"${dwPrefBusy === x.cat ? ' aria-busy="true"' : ''} onclick="dwPref('${x.cat}')">
+      <span class="dw-ic">${DW_IC[x.cat]}</span><span class="dw-pt"><b>${x.name}</b><span>${x.sub}</span></span><span class="dw-sw" aria-hidden="true"></span></button>`).join('')}
+    <div class="cf">Applies to all your devices.</div></div>`;
+}
+async function dwPref(cat){
+  if(!dwFeed || dwPrefBusy) return;
+  const before = Object.assign({ merch: true, lottery: true }, dwFeed.prefs || {}), next = !before[cat];
+  dwFeed.prefs = Object.assign({}, before, { [cat]: next }); dwPrefBusy = cat; renderWatch();
+  try{ const r = await dwCall('/prefs', { [cat]: next }); if(r && r.prefs) dwFeed.prefs = r.prefs; }
+  catch(e){ dwFeed.prefs = before; toast('Couldn’t save. ' + e.message); }
+  dwPrefBusy = ''; renderWatch();
+}
+const dwWhen = t => t ? new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const dwClock = t => t ? new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '';
+function dwReleasesCard(list){
+  const rows = (list || []).slice(0, 20);
+  const body = rows.length ? rows.map(r => {
+    const lot = r.category === 'wednesday-lottery', ps = r.products || [], ph = ps.find(x => x.image);
+    const st = lot ? (r.status === 'open' ? 'open' : r.status === 'upcoming' ? 'upcoming' : 'closed') : '';
+    const title = lot ? 'Wednesday Lottery Putters' : 'Club Cameron Drop';
+    const sub = lot ? `${r.count ? r.count + (r.count === 1 ? ' putter' : ' putters') + ' · ' : ''}${esc(dwWhen(r.openedAt || r.upcomingAt || r.at))}`
+      : `${ps.length ? esc(ps.slice(0, 2).map(x => x.name).join(', ')) + (ps.length > 2 ? ' +' + (ps.length - 2) : '') + ' · ' : ''}${esc(dwWhen(r.at))}`;
+    const times = lot ? `<dl class="tm">${r.upcomingAt ? `<dt>Announced</dt><dd>${esc(dwWhen(r.upcomingAt))}</dd>` : ''}${r.openedAt ? `<dt>Entries opened</dt><dd>${esc(dwWhen(r.openedAt))}</dd>` : ''}
+        <dt>Entries close</dt><dd>${r.closesAt ? esc(dwWhen(r.closesAt)) : 'Not stated by the store'}</dd>${r.closedAt ? `<dt>Closed</dt><dd>${esc(dwWhen(r.closedAt))}</dd>` : ''}</dl>` : '';
+    const grid = ps.length ? `<div class="dw-pg">${ps.map(x => `<a ${x.url ? `href="${esc(x.url)}" target="_blank" rel="noopener"` : ''}>${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="noimg">${DW_IC.putter}</div>`}<span>${esc(x.name || 'Product ' + x.id)}<i>${esc(x.price || '')}</i></span></a>`).join('')}</div>` : '<p class="note" style="margin:0">Spotted in Discord; no product details.</p>';
+    return `<details class="dw-rel" id="rel-${esc(r.id)}"${lot && st === 'open' ? ' open' : ''}><summary>
+        ${ph ? `<img class="th" src="${esc(ph.image)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="dw-ic">${DW_IC[lot ? 'lottery' : 'merch']}</span>`}
+        <span class="rt"><b>${title}</b><span>${sub}</span></span>${lot ? `<span class="dw-pill ${st}">${st}</span>` : ''}</summary>
+      <div class="rb">${times}${grid}${lot && st === 'open' ? `<a class="btn red go" href="${esc(r.page || 'https://www.scottycameron.com/store/gallery-putters/')}" target="_blank" rel="noopener">Enter the drawing ↗</a>` : ''}</div></details>`;
+  }).join('') : '<p class="note" style="margin:0;padding:4px 16px 14px">No releases recorded yet.</p>';
+  return `<div class="dw-card"><div class="ch">Release history</div>${body}</div>`;
+}
+// A tapped Wednesday lottery alert opens /?lot=<id>#watch: open that drawing in the history once, then tidy the address.
+function dwRevealLot(){
+  const el = document.getElementById('rel-' + dwOpenLot); if(!el) return;
+  dwOpenLot = ''; el.open = true; el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: MOTION() ? 'smooth' : 'auto' });
+  try{ const u = new URL(location.href); u.searchParams.delete('lot'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }catch(e){}
 }
 
 /* ---------- Gallery home: in the Gallery now, upcoming, latest drops ---------- */
