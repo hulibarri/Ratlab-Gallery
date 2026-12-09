@@ -7,7 +7,8 @@
 // Engine A is unchanged. Nothing here sends by itself: alerts go through the existing transactional outbox, kill switch,
 // delivery mode (owner-only on staging) and receipts.
 import { mergeSignal, emptyMerge, mergeReport } from './merge.js';
-import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STATES } from './products.js';
+import { recordProducts, headline, emailFor, queueEmail, processEmailQueue, STATES, normState } from './products.js';
+import { recordLottery, isLotteryPath, isLotteryLevel, lotteryRows } from './lottery.js';
 
 export const STALE_SIGNAL_MS = 15 * 60000, SILENT_MS = 20 * 60000, WARN_REPEAT_MS = 6 * 3600000, KEEP_EVENT_IDS = 1000;
 export const WARNINGS = { 'denial': 'store denied access, monitor stopped', 'start-failed': 'could not start', 'stop-failed': 'could not stop (it may keep billing)',
@@ -16,7 +17,7 @@ export const WARNINGS = { 'denial': 'store denied access, monitor stopped', 'sta
   'orchestrator-silent': 'monitor went silent' };      // orchestrator-silent is Drop Watch's own 20 min check, never sent by the orchestrator
 const HB_WARNINGS = Object.keys(WARNINGS).filter(x => x !== 'orchestrator-silent');
 export const SIGNAL_SKEW_MS = 120000, KEEP_NONCES = 500, KEEP_SIGNALS = 100, KEEP_WAKES = 50, HEARTBEAT_STALE_MS = 3 * 60000, ORCH_TIMEOUT_MS = 4000;
-const LEVELS = new Set(['available', 'listed', 'unavailable', 'discovered']);
+const LEVELS = new Set(['available', 'listed', 'unavailable', 'discovered', 'drawing', 'drawing-closed']);   // drawing*: Wednesday Gallery lottery (lottery.js)
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 
@@ -62,6 +63,7 @@ const txt = (x, n) => typeof x === 'string' ? x.slice(0, n) : typeof x === 'numb
 const sessionId = x => txt(x && typeof x === 'object' ? x.id : x, 40);
 const cleanIds = a => (Array.isArray(a) ? a : []).map(x => String(x)).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x)).slice(0, 100);
 const cleanUrl = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' && /(^|\.)scottycameron\.com$/.test(x.hostname) ? x.href.slice(0, 300) : null; } catch (_) { return null; } };
+const cleanPrevState = x => x == null ? null : normState(String(x).slice(0, 20), null);
 
 export async function signalHttp(w, req, p) {
   if (req.method !== 'POST') return w.json({ error: 'POST only' }, 405);
@@ -91,14 +93,18 @@ export async function signalHttp(w, req, p) {
     return w.json({ ok: true, test, warning, warningId, pushed: m.pushed, ...(m.held ? { held: true } : {}) });
   }
   // /signal
-  if (b.v !== 1 || b.source !== 'direct' || !LEVELS.has(b.level)) return w.json({ error: 'v:1, source "direct", level available|listed|unavailable|discovered' }, 400);
+  if (b.v !== 1 || b.source !== 'direct' || !LEVELS.has(b.level)) return w.json({ error: 'v:1, source "direct", level available|listed|unavailable|discovered|drawing|drawing-closed' }, 400);
   const ids = cleanIds(b.productIds), observedAt = Number(b.observedAt);
   const eventId = b.eventId == null ? null : String(b.eventId);
   if (eventId !== null && !/^[A-Za-z0-9_.:-]{8,100}$/.test(eventId)) return w.json({ error: 'eventId: 8-100 of A-Z a-z 0-9 _ . : -' }, 400);
   // Retries carry the original observedAt. Older than 15 min (the monitor's retry bound) = record-only: history, no alert.
   const stale = Number.isFinite(observedAt) && observedAt < now - STALE_SIGNAL_MS;
   const at = Number.isFinite(observedAt) && observedAt <= now + 5000 ? observedAt : now;   // a future clock is never trusted
-  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40), state: STATES.has(x && x.state) ? x.state : (b.level === 'available' ? 'available' : b.level === 'unavailable' ? 'unavailable' : 'unknown') })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
+  // v4.4 (Dec 9): the monitor's own states (sold-out, coming-soon, drawing, drawing-closed, disabled) are mapped instead of
+  // being dropped to 'unknown' (normState); the raw state is kept as .detail. Photos: scottycameron.com https only.
+  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').slice(0, 40), name: String(x && x.name || '').slice(0, 80), url: cleanUrl(x && x.url), image: cleanUrl(x && x.image), price: String(x && x.price || '').slice(0, 20), category: String(x && x.category || '').slice(0, 40),
+    state: normState(x && x.state, b.level), detail: typeof (x && x.state) === 'string' ? x.state.slice(0, 20) : null, prevState: cleanPrevState(x && x.prevState) })).filter(x => /^[A-Za-z0-9_-]{1,40}$/.test(x.id));
+  const path = String(b.path || '').slice(0, 80), lotteryKind = isLotteryLevel(b.level) || (b.level === 'discovered' && isLotteryPath(path) && products.some(x => x.detail === 'coming-soon'));
   const sig = { source: 'direct', level: b.level, at, productIds: ids, atStart: b.atStart === true, sweep: b.sweep === true };
   const isTest = b.test === true;
   const prefix = (isTest ? '🧪 TEST · ' : '') + (sig.sweep ? '🔎 Found in a 2-hourly sweep · ' : sig.atStart ? '🟡 Found at monitor start · ' : '');
@@ -109,7 +115,27 @@ export async function signalHttp(w, req, p) {
       await t.put(w.k('eventIds'), [{ id: eventId, at: now }, ...seen.filter(x => now - x.at < 24 * 3600000)].slice(0, KEEP_EVENT_IDS));
     }
     // Product discovery: permanent history + classification (new product / newly available / restock), one alert per change.
-    const events = await recordProducts(w, t, products, at, String(b.path || '').slice(0, 80), { test: isTest });
+    const events = await recordProducts(w, t, products, at, path, { test: isTest });
+    // Wednesday Gallery lottery: its own category and lifecycle, never the merchandise merger (lottery.js).
+    if (lotteryKind) {
+      const drawing = b.drawing && typeof b.drawing === 'object' ? { pageCount: Number(b.drawing.pageCount), closes: b.drawing.closes || null } : null;
+      const lr = await recordLottery(w, t, { level: b.level, at, path, products, drawing, atStart: sig.atStart, sweep: sig.sweep, test: isTest, stale }, now);
+      const puts = {};
+      if (lr.item) { const outbox = (await t.get(w.k('outbox'))) || []; if (!outbox.some(o => o.id === lr.item.id)) { outbox.push(lr.item); puts[w.k('outbox')] = outbox; } }
+      if (events.length && !stale) { const m = emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null); if (isTest) m.subject = ('TEST ' + m.subject).slice(0, 140); await queueEmail(w, t, m); }
+      const log = (await t.get(w.k('signals'))) || [];
+      const result = { lottery: lr.lottery ? lr.lottery.id : null, lotteryStatus: lr.lottery ? lr.lottery.status : null, notify: lr.notify, recordOnly: !lr.notify, ...(isTest ? { test: true, ownerOnly: true } : {}), ...(stale ? { stale: true } : {}) };
+      puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path, session: sessionId(b.monitor && b.monitor.session), eventId, attempt: Number(b.attempt) || null, test: isTest || undefined, result }, ...log].slice(0, KEEP_SIGNALS);
+      // An upcoming (Coming Soon) Gallery product still gets the owner's discovery notice, as before.
+      if (b.level === 'discovered' && events.length && !stale) {
+        const head = headline(events), outbox = puts[w.k('outbox')] || (await t.get(w.k('outbox'))) || [];
+        outbox.push({ id: 'disc:' + now + ':' + events.map(e => e.id).join(',').slice(0, 60), kind: 'info', level: 'info', del: {}, created: now, at, source: 'direct', title: (isTest ? '🧪 TEST · ' : '') + head.title, body: head.body,
+          link: (events.find(e => e.url) || {}).url || 'https://www.scottycameron.com/store/', url: '/#watch', expires: now + 30 * 60000, audience: 'owner' });
+        puts[w.k('outbox')] = outbox; result.discovery = true;
+      }
+      await t.put(puts);
+      return { ...result, events };
+    }
     // GPT final review item 3: a monitor-start find is owner-only because nobody knows when it became available, EXCEPT a
     // verified transition: the product's own history shows it was recorded unavailable/listed before and is available
     // now (restock / newly available). That is a genuine release and goes to members like any other.
@@ -129,7 +155,7 @@ export async function signalHttp(w, req, p) {
     if (result.notify) {
       const outbox = (await t.get(w.k('outbox'))) || [], id = (isTest ? 'test:' : '') + 'direct:' + result.releaseId + ':live';
       const names = products.map(x => x.name).filter(Boolean), link = (products.find(x => x.url) || {}).url || 'https://www.scottycameron.com/store/';
-      if (!outbox.some(o => o.id === id)) outbox.push({ id, kind: 'live', level: 'live', del: {}, created: now, at, episode: result.releaseId, release: result.releaseId, source: 'direct',
+      if (!outbox.some(o => o.id === id)) outbox.push({ id, kind: 'live', level: 'live', cat: 'merch', del: {}, created: now, at, episode: result.releaseId, release: result.releaseId, source: 'direct',
         title: prefix + (head ? head.title : '🟢 In stock now · Scotty Cameron'),
         body: (head ? head.body : names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : '') : `${ids.length} product${ids.length === 1 ? '' : 's'}`) + ' · direct',
         link, url: '/#watch', expires: now + w.ttlLive(), audience: result.ownerOnly ? 'owner' : 'members' });
@@ -149,6 +175,7 @@ export async function signalHttp(w, req, p) {
   if (r.duplicate) return w.json({ ok: true, duplicate: true, eventId });
   if (r.events.length && !stale) await processEmailQueue(w).catch(() => null);
   if (r.notify || r.discovery) await w.wake(Date.now() + 50);
+  if (r.lottery !== undefined) return w.json({ ok: true, lottery: r.lottery, lotteryStatus: r.lotteryStatus, sent: !!r.notify, discovery: !!r.discovery, events: r.events.map(e => ({ type: e.type, id: e.id })), recordOnly: !!r.recordOnly, stale });
   return w.json({ ok: true, releaseId: r.releaseId || null, sent: !!r.notify, discovery: !!r.discovery, events: r.events.map(e => ({ type: e.type, id: e.id })), duplicateOf: r.duplicateOf || null, lagMs: r.lagMs ?? null, recordOnly: !!r.recordOnly, stale, rejected: r.rejected || null });
 }
 
@@ -219,7 +246,7 @@ export async function monitorAdmin(w, req) {
   return w.json(await monitorReport(w, true));
 }
 export async function monitorReport(w, live) {
-  const [hb, merge, signals, wakes, controls, emailLog, emailCfg, emailQueue, index, warnLog, sigVersion] = await Promise.all(['monitor', 'merge', 'signals', 'wakes', 'controls', 'emailLog', 'emailCfg', 'emailQueue', 'prodIndex', 'warnLog', 'sigVersion'].map(n => w.s.get(w.k(n))));
+  const [hb, merge, signals, wakes, controls, emailLog, emailCfg, emailQueue, index, warnLog, sigVersion, lots] = await Promise.all(['monitor', 'merge', 'signals', 'wakes', 'controls', 'emailLog', 'emailCfg', 'emailQueue', 'prodIndex', 'warnLog', 'sigVersion', 'lotteries'].map(n => w.s.get(w.k(n))));
   const recentIds = (index || []).slice(-40), prods = (await Promise.all(recentIds.map(id => w.s.get(w.k('prod:' + id))))).filter(Boolean)
     .sort((a, b) => (b.stateAt || b.firstSeenAt) - (a.stateAt || a.firstSeenAt)).slice(0, 8).map(p => ({ id: p.id, name: p.name, url: p.url, price: p.price, state: p.state, firstSeenAt: p.firstSeenAt, stateAt: p.stateAt }));
   const now = Date.now(), st = live ? await orch(w, '/status') : null;
@@ -227,7 +254,7 @@ export async function monitorReport(w, live) {
   return { enabled: combinedOn(w.env), connected: !!(w.env.ORCH_URL && w.env.ORCH_KEY), signalsConfigured: !!(w.env.SIGNAL_KEY && w.env.SIGNAL_KEY.length >= 32),
     heartbeat: hb || null, heartbeatAgeS: hb ? Math.round((now - hb.receivedAt) / 1000) : null, stale: !!(running && now - hb.receivedAt > HEARTBEAT_STALE_MS),
     orchestrator: st ? (st.ok ? st.data : { error: st.why || ('status ' + st.status) }) : null,
-    releases: mergeReport(merge).slice(0, 20), signals: (signals || []).slice(0, 20), wakes: (wakes || []).slice(0, 10), controls: (controls || []).slice(0, 10),
+    releases: mergeReport(merge).slice(0, 20), lotteries: lotteryRows(lots).slice(0, 10), signals: (signals || []).slice(0, 20), wakes: (wakes || []).slice(0, 10), controls: (controls || []).slice(0, 10),
     products: { total: (index || []).length, recent: prods }, warnings: (warnLog || []).slice(0, 10), signatureVersion: sigVersion || null,
     email: { configured: !!(emailCfg && emailCfg.to), binding: !!(w.env.EMAIL && w.env.EMAIL.send), from: w.env.EMAIL_FROM || null, queued: (emailQueue || []).length, log: (emailLog || []).slice(0, 10) } };
 }

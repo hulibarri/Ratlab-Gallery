@@ -27,6 +27,7 @@ const suites = [
   { name: 'config-policy', file: 'config-policy.test.mjs' },
   { name: 'combined', file: 'combined.test.mjs' },
   { name: 'discovery', file: 'discovery.test.mjs' },
+  { name: 'lottery', file: 'lottery.test.mjs' },   // v4.4 Wednesday Gallery lottery + notification preferences
   { name: 'routing', file: 'routing.test.mjs' },
   { name: 'gpt-production-final', file: 'gpt-production-final.mjs' },
   { name: 'gpt-rev3-held', file: 'gpt-rev3-held-warning.mjs', exitOnly: true },   // GPT's file, unchanged; prints JSON, passes by exit code
