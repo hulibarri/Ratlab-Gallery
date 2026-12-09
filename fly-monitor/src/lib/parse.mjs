@@ -78,6 +78,13 @@ export function parseTiles(html) {
 //   SELECT SIZE / SELECT WEIGHT -> configurable product, choose an option first   available (option needed)
 //   SOLD OUT     -> a.disAddtoCardBtn href="javascript:void(0)"                  sold-out (ID only from the tile)
 // The class disAddtoCardBtn is also on SELECT SIZE, so the class alone does not mean disabled.
+// v3 (Dec 9, 2026, Wednesday Gallery drawings):
+//   ENTER TO BUY (or ENTER DRAWING)            -> 'drawing'         a Gallery drawing is open (entries accepted)
+//   DRAWING CLOSED / ENTRIES CLOSED / CLOSED   -> 'drawing-closed'  the drawing ended
+//   COMING SOON / NOTIFY ME                    -> 'coming-soon'     upcoming (listed, not enterable yet)
+//   A control hidden with an inline display:none is ignored when the tile also has a visible control (the live
+//   Gallery tiles carry a hidden SOLD OUT anchor). If every control is hidden, all of them are read, as in v2.
+//   Each tile also reports its photo (img src on scottycameron.com) and its visible control text.
 export function parseTilesV2(html) {
   const out = [];
   const parts = html.split(/<article\b[^>]*class=["'][^"']*\bproduct-item\b[^"']*["'][^>]*>/i).slice(1);
@@ -93,17 +100,68 @@ export function parseTilesV2(html) {
     const membersOnly = strip((p.match(/members-only-tag["'][^>]*>([\s\S]*?)<\/span>/i) || [])[1]) || null;
     const stockMsg = strip((p.match(/dynamic-outofstockmsg-\d+["'][^>]*>([\s\S]*?)<\/div>/i) || [])[1]) || null;
     const toCart = p.slice(p.search(/class=["'][^"']*\btocart\b|sizeWraper-plp/i) >= 0 ? p.search(/class=["'][^"']*\btocart\b|sizeWraper-plp/i) : 0);
-    const buttons = [...toCart.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi)].map(m => ({ attrs: m[2], text: strip(m[3]) })).filter(b => b.text);
+    const all = [...toCart.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi)].map(m => ({ attrs: m[2], text: strip(m[3]) })).filter(b => b.text);
+    const hidden = b => /style=["'][^"']*display\s*:\s*none/i.test(b.attrs);
+    const buttons = all.some(b => !hidden(b)) ? all.filter(b => !hidden(b)) : all;
     const texts = buttons.map(b => b.text.toUpperCase());
+    const img = (p.match(/<img\b[^>]*?\b(?:data-src|src)=["']([^"']+)["']/i) || [])[1] || null;
     let state = 'unknown';
-    if (texts.some(t => /SOLD\s*OUT|OUT OF STOCK/.test(t)) || /sold\s*out|out of stock/i.test(stockMsg || '')) state = 'sold-out';
-    else if (texts.some(t => /ENTER|DRAWING/.test(t))) state = 'drawing';
+    if (texts.some(t => /SOLD\s*OUT|OUT OF STOCK/.test(t)) || (/sold\s*out|out of stock/i.test(stockMsg || '') && !texts.some(t => /\bENTER\b/.test(t)))) state = 'sold-out';
+    else if (texts.some(t => /(DRAWING|ENTRIES|ENTRY)\s+(IS\s+)?CLOSED|^CLOSED$/.test(t))) state = 'drawing-closed';
+    else if (texts.some(t => /\bENTER\b/.test(t))) state = 'drawing';
     else if (texts.some(t => /COMING SOON|NOTIFY/.test(t))) state = 'coming-soon';
     else if (texts.some(t => /^ADD TO CART$/.test(t)) && buttons.some(b => /addtocartplp\/?\??productId=\d+/i.test(b.attrs) && !/\bdisabled\b/i.test(b.attrs))) state = 'available';
     else if (texts.some(t => /^SELECT\b/.test(t))) state = 'available';
-    out.push({ id, slug, name, price, type, state, button: texts[0] || null, membersOnly, stockMsg });
+    out.push({ id, slug, name, price, type, state, button: texts[0] || null, membersOnly, stockMsg, image: absImage(img) });
   }
   return out;
+}
+// Product photos: only https images on scottycameron.com (or a relative path there). Anything else is dropped.
+export function absImage(src) {
+  if (!src || /^data:/i.test(src)) return null;
+  try { const u = new URL(src, 'https://www.scottycameron.com/'); return u.protocol === 'https:' && /(^|\.)scottycameron\.com$/i.test(u.hostname) ? u.href.slice(0, 300) : null; } catch { return null; }
+}
+
+// Drawing deadline, read from text the store itself shows ("Drawing closes 12/9 at 12:30 PM ET", "Entries close at
+// 12:30 PM ET today", "Enter by 12:30 PM PT"). Returns { at, text, dateInferred } or null. Never guessed: the text must
+// name a drawing/entry close AND a clock time AND a US time zone. Without a date the time is taken as the next such
+// time within 24 h of the read (dateInferred: true). A time already in the past, or more than 8 days ahead, is refused.
+const TZ = { ET: 'America/New_York', EST: 'America/New_York', EDT: 'America/New_York', EASTERN: 'America/New_York',
+  CT: 'America/Chicago', CST: 'America/Chicago', CDT: 'America/Chicago', CENTRAL: 'America/Chicago',
+  MT: 'America/Denver', MST: 'America/Denver', MDT: 'America/Denver', MOUNTAIN: 'America/Denver',
+  PT: 'America/Los_Angeles', PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles', PACIFIC: 'America/Los_Angeles' };
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function zonedToUtc(y, mo, d, h, mi, tz) {
+  let t = Date.UTC(y, mo - 1, d, h, mi);
+  for (let i = 0; i < 3; i++) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    t += Date.UTC(y, mo - 1, d, h, mi) - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+  }
+  return t;
+}
+const ymdIn = (t, tz) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(t)).map(x => [x.type, x.value])); return [+p.year, +p.month, +p.day]; };
+export function parseDeadline(htmlOrText, now = Date.now()) {
+  const text = String(htmlOrText || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const rx = /\b(?:drawing|entries|entry|enter)\b[^.!?]{0,60}?\b(?:closes?|closing|ends?|ending|until|deadline|by|before)\b[^.!?]{0,60}?\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m\.?\s*(ET|EST|EDT|Eastern|CT|CST|CDT|Central|MT|MST|MDT|Mountain|PT|PST|PDT|Pacific)\b/i;
+  const m = text.match(rx); if (!m) return null;
+  const snippet = m[0].trim().slice(0, 140);
+  let h = +m[1] % 12; const mi = +(m[2] || 0); if (/p/i.test(m[3])) h += 12;
+  if (+m[1] > 12 || mi > 59) return null;
+  const tz = TZ[m[4].toUpperCase()];
+  // An explicit date inside the same phrase: 12/9, 12/9/2026, Dec 9, December 9th, Wednesday Dec. 9
+  const dm = snippet.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/) || null;
+  const mm = snippet.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i) || null;
+  const [ny, nmo, nd] = ymdIn(now, tz);
+  let y = ny, mo, d, inferred = false;
+  if (dm) { mo = +dm[1]; d = +dm[2]; if (dm[3]) y = +dm[3] < 100 ? 2000 + +dm[3] : +dm[3]; }
+  else if (mm) { mo = MONTHS.indexOf(mm[1].toLowerCase()) + 1; d = +mm[2]; }
+  else { mo = nmo; d = nd; inferred = true; }
+  if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return null;
+  let at = zonedToUtc(y, mo, d, h, mi, tz);
+  if (!dm?.[3] && !inferred && at < now - 180 * 86400e3) at = zonedToUtc(y + 1, mo, d, h, mi, tz);        // Dec -> Jan
+  if (inferred && at <= now) at = zonedToUtc(...ymdIn(now + 86400e3, tz), h, mi, tz);
+  if (at <= now || at - now > 8 * 86400e3 || (inferred && at - now > 24 * 3600e3)) return null;
+  return { at, text: snippet, dateInferred: inferred };
 }
 
 // Live pages use the article markup (v2); the synthetic round-2 fixtures use the older generic pattern (v1).
