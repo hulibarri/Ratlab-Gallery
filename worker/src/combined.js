@@ -120,11 +120,10 @@ export async function signalHttp(w, req, p) {
     if (lotteryKind) {
       const drawing = b.drawing && typeof b.drawing === 'object' ? { pageCount: Number(b.drawing.pageCount), closes: b.drawing.closes || null } : null;
       const lr = await recordLottery(w, t, { level: b.level, at, path, products, drawing, atStart: sig.atStart, sweep: sig.sweep, test: isTest, stale }, now);
-      const puts = {};
-      if (lr.item) { const outbox = (await t.get(w.k('outbox'))) || []; if (!outbox.some(o => o.id === lr.item.id)) { outbox.push(lr.item); puts[w.k('outbox')] = outbox; } }
+      const puts = {};                                     // recordLottery wrote the outbox itself (queue, cancel, expiry)
       if (events.length && !stale) { const m = emailFor(events, at, sig.sweep ? 'sweep' : sig.atStart ? 'start' : null); if (isTest) m.subject = ('TEST ' + m.subject).slice(0, 140); await queueEmail(w, t, m); }
       const log = (await t.get(w.k('signals'))) || [];
-      const result = { lottery: lr.lottery ? lr.lottery.id : null, lotteryStatus: lr.lottery ? lr.lottery.status : null, notify: lr.notify, recordOnly: !lr.notify, ...(isTest ? { test: true, ownerOnly: true } : {}), ...(stale ? { stale: true } : {}) };
+      const result = { lottery: lr.lottery ? lr.lottery.id : null, lotteryStatus: lr.lottery ? lr.lottery.status : null, notify: lr.notify, recordOnly: !lr.notify, ...(lr.ignored ? { outOfOrder: lr.ignored } : {}), ...(isTest ? { test: true, ownerOnly: true } : {}), ...(stale ? { stale: true } : {}) };
       puts[w.k('signals')] = [{ at: now, observedAt: at, level: b.level, ids, atStart: sig.atStart, path, session: sessionId(b.monitor && b.monitor.session), eventId, attempt: Number(b.attempt) || null, test: isTest || undefined, result }, ...log].slice(0, KEEP_SIGNALS);
       // An upcoming (Coming Soon) Gallery product still gets the owner's discovery notice, as before.
       if (b.level === 'discovered' && events.length && !stale) {

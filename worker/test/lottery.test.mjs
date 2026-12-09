@@ -248,4 +248,103 @@ await test('Discord: Wednesday drawing chatter stays off-topic for engine A (unc
     assert.ok(d.includes('lottery'), 'classified as lottery talk: ' + d.join());
   } finally { r.restore(); }
 });
+
+// ---- v4.4.1: GPT lottery review (ordering, absolute deadlines, closed drawings never send) ----
+const closeSig = (ids, extra = {}) => ({ source: 'direct', level: 'drawing-closed', path: G, observedAt: Date.now(), productIds: ids,
+  products: PUTTERS.filter(p => ids.includes(p.id)).map(p => ({ ...p, state: 'drawing-closed' })), drawing: { pageCount: 0 }, ...extra });
+await test('deadline revised earlier while queued -> the queued alert expires at the new deadline; a later deadline never extends it', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now();
+    await post(r, '/signal', drawing(['23301'], { observedAt: t, drawing: { pageCount: 1, closes: { at: t + 3600e3, source: 'catalog' } } }));
+    assert.equal(lastItem(r).expires, t + 3600e3);
+    await post(r, '/signal', drawing(['23301'], { observedAt: t + 1000, drawing: { pageCount: 1, closes: { at: t + 1800e3, source: 'catalog' } } }));
+    assert.equal(lastItem(r).expires, t + 1800e3);
+    await post(r, '/signal', drawing(['23301'], { observedAt: t + 500, drawing: { pageCount: 1, closes: { at: t + 900e3, source: 'catalog' } } }));
+    assert.equal((await feed(r)).releases[0].closesAt, t + 1800e3, 'older observation does not revise the deadline');
+    await post(r, '/signal', drawing(['23301'], { observedAt: t + 2000, drawing: { pageCount: 1, closes: { at: t + 7200e3, source: 'catalog' } } }));
+    assert.equal(lastItem(r).expires, t + 1800e3, 'never extended past the deadline the alert was queued with');
+  } finally { r.restore(); }
+});
+await test('a closure retried after 15 min (stale) still closes the drawing and cancels a queued alert', async () => {
+  const r = await lrig();
+  try {
+    await post(r, '/signal', drawing(['23301'], { observedAt: Date.now() - 20 * 60e3 + 1000 }));      // stale itself: history only
+    r.setNow(T0 + 1000);
+    await post(r, '/signal', drawing(['23301'], { observedAt: Date.now() }));                       // fresh: queued
+    r.setNow(T0 + 17 * 60e3);
+    const c = await post(r, '/signal', closeSig(['23301'], { observedAt: T0 + 60e3 }));            // observed 1 min after, delivered 16 min late
+    assert.equal(c.j.stale, true); assert.equal(c.j.lotteryStatus, 'closed');
+    await r.w.dispatch(); assert.deepEqual(r.who(), {});
+  } finally { r.restore(); }
+});
+await test('genuine reopening with later evidence: same drawing reopens, history kept, no second alert', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now();
+    await post(r, '/signal', drawing(['23301'], { observedAt: t })); await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
+    r.setNow(T0 + 120e3); await post(r, '/signal', closeSig(['23301'], { observedAt: T0 + 120e3 }));
+    r.setNow(T0 + 240e3); const o = await post(r, '/signal', drawing(['23301'], { observedAt: T0 + 240e3 }));
+    assert.equal(o.j.lotteryStatus, 'open'); await r.w.dispatch(); assert.deepEqual(r.who(), {});
+    const L = (await feed(r)).releases.filter(x => x.category === 'wednesday-lottery'); assert.equal(L.length, 1); assert.equal(L[0].status, 'open');
+  } finally { r.restore(); }
+});
+await test('staggered putters: an old close for ONE putter cannot close the drawing while another is newer-open', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now();
+    await post(r, '/signal', drawing(['23301', '23302'], { observedAt: t }));
+    await post(r, '/signal', closeSig(['23301'], { observedAt: t + 1000, drawing: { pageCount: 1 } }));
+    assert.equal((await feed(r)).releases[0].status, 'open', '23302 still in the drawing');
+    await post(r, '/signal', closeSig(['23302'], { observedAt: t + 2000 }));
+    assert.equal((await feed(r)).releases[0].status, 'closed');
+  } finally { r.restore(); }
+});
+await test('closing the drawing cancels only the lottery alert; a simultaneous merchandise alert still sends', async () => {
+  const r = await lrig();
+  try {
+    const cover = { id: '29997', name: 'Holiday Test Divot Tool', price: '$60.00', url: 'https://www.scottycameron.com/store/holiday-test-divot-tool', category: 'accessories', state: 'available' };
+    await post(r, '/signal', drawing(['23301'], { observedAt: Date.now() - 1000 }));
+    await post(r, '/signal', { source: 'direct', level: 'available', path: '/store/accessories/', observedAt: Date.now(), productIds: [cover.id], products: [cover] });
+    await post(r, '/signal', closeSig(['23301']));
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
+    assert.ok(r.payloads.every(x => x.title !== LOTTERY_TITLE));
+  } finally { r.restore(); }
+});
+await test('preference turned off after the alert was queued is honoured at send time', async () => {
+  const r = await lrig();
+  try {
+    await post(r, '/signal', drawing(['23301'])); await http(r)('/prefs', { lottery: false }, 'tok-m2');
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1 });
+  } finally { r.restore(); }
+});
+await test('kill switch on, drawing closes, kill switch off -> the closed drawing still never sends', async () => {
+  const r = await lrig();
+  try {
+    await http(r)('/admin/kill', { on: true }, 'tok-owner');
+    await post(r, '/signal', drawing(['23301'], { observedAt: Date.now() - 1000 })); await r.w.dispatch(); assert.deepEqual(r.who(), {});
+    await post(r, '/signal', closeSig(['23301']));
+    await http(r)('/admin/kill', { on: false }, 'tok-owner'); await r.w.dispatch(); assert.deepEqual(r.who(), {});
+  } finally { r.restore(); }
+});
+await test('claim-time check: a drawing closed by its deadline (no close read) never sends a queued alert', async () => {
+  const r = await lrig();
+  try {
+    const t = Date.now();
+    await post(r, '/signal', drawing(['23301'], { observedAt: t, drawing: { pageCount: 1, closes: { at: t + 120e3, source: 'catalog' } } }));
+    r.setNow(T0 + 121e3); await r.w.dispatch(); assert.deepEqual(r.who(), {});
+  } finally { r.restore(); }
+});
+await test('week rollover: last week closed, this week new putters -> new drawing and one new alert; old record untouched', async () => {
+  const r = await lrig();
+  try {
+    await post(r, '/signal', drawing(['23301'])); await r.w.dispatch(); r.who();
+    r.setNow(T0 + 3600e3); await post(r, '/signal', closeSig(['23301']));
+    r.setNow(T0 + 7 * 86400e3);
+    const nx = { ...PUTTERS[1], id: '23401', name: 'Next Week Putter' };
+    await post(r, '/signal', { ...drawing([]), productIds: [nx.id], products: [{ ...nx, state: 'drawing' }], drawing: { pageCount: 1, closes: null } });
+    await r.w.dispatch(); assert.deepEqual(r.who(), { ratlab: 1, m1: 1, m2: 1 });
+    const L = (await feed(r)).releases.filter(x => x.category === 'wednesday-lottery'); assert.deepEqual(L.map(x => x.status), ['open', 'closed']);
+  } finally { r.restore(); }
+});
 done();

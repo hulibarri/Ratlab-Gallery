@@ -29,13 +29,13 @@ import { loadConfig, modeAllows } from './config.js';
 import { emailAdmin, productsAdmin, processEmailQueue, purgeTestHistory } from './products.js';
 import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn, silenceCheck, WARNINGS, SILENT_MS } from './combined.js';
 import { mergeReport } from './merge.js';
-import { lotteryRows } from './lottery.js';
+import { lotteryRows, lotteryStillOpen } from './lottery.js';
 // v4.4 notification categories (Vault preferences). Both on unless the account turned one off.
 export const PREF_CATS = ['merch', 'lottery'];
 export const prefsOf = u => { const a = (u && u.alertPrefs) || {}; return { merch: a.merch !== false, lottery: a.lottery !== false }; };
 export const wantsCategory = (u, cat) => !PREF_CATS.includes(cat) || prefsOf(u)[cat];
 export { isDropWindow, loadConfig };
-export const VERSION = '4.4.0';
+export const VERSION = '4.4.1';
 export const LEVELS = {
   heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   incoming: { level: 'heads', title: '🟠 Drop starting?', note: 'Store lagging and people calling it (not confirmed)' },
@@ -1660,6 +1660,7 @@ export class Watcher {
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
         if (item.only && j.key !== item.only) return null;
       }
+      if (!(await lotteryStillOpen(this, t, item, now))) return null;                         // v4.4.1: a closed drawing never sends
       const d = item.del[j.key] = item.del[j.key] || { state: 'pending', tries: 0, next: 0 };
       if (d.state === 'pending') { if (d.next > now) return null; }
       else if (d.state === 'uncertain') { if (d.resent) return null; d.resent = true; }       // ONE resend, same event id

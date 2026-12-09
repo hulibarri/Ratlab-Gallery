@@ -263,12 +263,11 @@
   .dw-rel .rb{padding:2px 16px 14px}
   .dw-rel .tm{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:0 0 10px}
   .dw-rel .tm dt{color:var(--muted)} .dw-rel .tm dd{margin:0}
-  .dw-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .dw-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
   .dw-pg a{display:block;text-decoration:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .dw-pg img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--bg)}
-  .dw-pg .noimg{display:grid;place-items:center;aspect-ratio:1;color:var(--muted)}
-  .dw-pg .noimg svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
-  .dw-pg span{display:block;padding:7px 8px 9px;font-size:12px;line-height:1.3}
+  .dw-pg .noimg{display:grid;place-items:center;aspect-ratio:3/2;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .dw-pg span{display:block;padding:8px 10px 10px;font-size:13px;line-height:1.3}
   .dw-pg span i{display:block;font-style:normal;color:var(--muted);margin-top:2px}
   .dw-rel .go{display:block;margin-top:12px;text-align:center;text-decoration:none}
   .dw-rel.flash summary{animation:dwflash 1.6s var(--ease) 1}
@@ -2738,7 +2737,6 @@ async function renderWatch(){
 const DW_IC = {
   merch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h7.6l9.3 9.3a1.6 1.6 0 0 1 0 2.3l-4.2 4.2a1.6 1.6 0 0 1-2.3 0L4.6 12V5.5z"/><circle class="ac" cx="8" cy="9.4" r="1.5"/></svg>',
   lottery: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3.2a2.3 2.3 0 0 0 0 4.6V18H3v-3.2a2.3 2.3 0 0 0 0-4.6z"/><path class="ac" d="M14.5 8.6v1.2M14.5 11.4v1.2M14.5 14.2v1.2"/><path d="M7 11h4M7 14h3"/></svg>',
-  putter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l-5 15"/><path d="M5.5 18.5h7.5a2 2 0 0 1 0 3H5.5z"/></svg>',
 };
 const DW_PREFS = [
   { cat: 'merch', name: 'Club Cameron Drops', sub: 'Headcovers, accessories and apparel.' },
@@ -2762,17 +2760,19 @@ async function dwPref(cat){
 }
 const dwWhen = t => t ? new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 const dwClock = t => t ? new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '';
+// Only the store's own product photographs (scottycameron.com, already enforced by the server); anything else: no photo.
+const dwPhoto = u => { try{ const x = new URL(u); return x.protocol === 'https:' && /(^|\.)scottycameron\.com$/.test(x.hostname) ? x.href : null; }catch(e){ return null; } };
 function dwReleasesCard(list){
   const rows = (list || []).slice(0, 20);
   const body = rows.length ? rows.map(r => {
-    const lot = r.category === 'wednesday-lottery', ps = r.products || [], ph = ps.find(x => x.image);
+    const lot = r.category === 'wednesday-lottery', ps = (r.products || []).map(x => Object.assign({}, x, { image: x.image ? dwPhoto(x.image) : null })), ph = ps.find(x => x.image);
     const st = lot ? (r.status === 'open' ? 'open' : r.status === 'upcoming' ? 'upcoming' : 'closed') : '';
     const title = lot ? 'Wednesday Lottery Putters' : 'Club Cameron Drop';
     const sub = lot ? `${r.count ? r.count + (r.count === 1 ? ' putter' : ' putters') + ' · ' : ''}${esc(dwWhen(r.openedAt || r.upcomingAt || r.at))}`
       : `${ps.length ? esc(ps.slice(0, 2).map(x => x.name).join(', ')) + (ps.length > 2 ? ' +' + (ps.length - 2) : '') + ' · ' : ''}${esc(dwWhen(r.at))}`;
     const times = lot ? `<dl class="tm">${r.upcomingAt ? `<dt>Announced</dt><dd>${esc(dwWhen(r.upcomingAt))}</dd>` : ''}${r.openedAt ? `<dt>Entries opened</dt><dd>${esc(dwWhen(r.openedAt))}</dd>` : ''}
         <dt>Entries close</dt><dd>${r.closesAt ? esc(dwWhen(r.closesAt)) : 'Not stated by the store'}</dd>${r.closedAt ? `<dt>Closed</dt><dd>${esc(dwWhen(r.closedAt))}</dd>` : ''}</dl>` : '';
-    const grid = ps.length ? `<div class="dw-pg">${ps.map(x => `<a ${x.url ? `href="${esc(x.url)}" target="_blank" rel="noopener"` : ''}>${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="noimg">${DW_IC.putter}</div>`}<span>${esc(x.name || 'Product ' + x.id)}<i>${esc(x.price || '')}</i></span></a>`).join('')}</div>` : '<p class="note" style="margin:0">Spotted in Discord; no product details.</p>';
+    const grid = ps.length ? `<div class="dw-pg">${ps.map(x => `<a ${x.url ? `href="${esc(x.url)}" target="_blank" rel="noopener"` : ''}>${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="noimg">No photo</div>`}<span>${esc(x.name || 'Product ' + x.id)}<i>${esc(x.price || '')}</i></span></a>`).join('')}</div>` : '<p class="note" style="margin:0">Spotted in Discord; no product details.</p>';
     return `<details class="dw-rel" id="rel-${esc(r.id)}"${lot && st === 'open' ? ' open' : ''}><summary>
         ${ph ? `<img class="th" src="${esc(ph.image)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="dw-ic">${DW_IC[lot ? 'lottery' : 'merch']}</span>`}
         <span class="rt"><b>${title}</b><span>${sub}</span></span>${lot ? `<span class="dw-pill ${st}">${st}</span>` : ''}</summary>

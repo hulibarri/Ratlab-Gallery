@@ -45,64 +45,97 @@ export function cleanDeadline(c, openedAt) {
 }
 const pick = p => ({ id: p.id, name: p.name || null, price: p.price || null, url: p.url || null, image: p.image || null, state: p.state || 'unknown' });
 
-// Inside the /signal transaction. sig: { level, at, path, products (cleaned, with .detail = monitor state), drawing, atStart,
-// sweep, test, stale }. Returns { lottery, notify, item } where item is the outbox item to queue (or null).
+// Inside the /signal transaction. sig: { level, at (observedAt), path, products (cleaned, .detail = monitor state), drawing,
+// atStart, sweep, test, stale }. Returns { lottery, notify, item, ignored }.
+// v4.4.1 (GPT lottery review, Dec 9):
+//  - Stable identity: a putter belongs to ONE drawing record for its life, closed records included, so a delayed or
+//    retried observation can never create a second drawing or a second alert. A new drawing = putters never seen in a
+//    drawing record, or the same putters again after more than 36 h closed.
+//  - Chronological per putter: each putter keeps the observedAt of the state it holds; an observation older than that is
+//    ignored (kept as a diagnostic in the drawing's history). The drawing's status, count and deadline are derived from
+//    the newest observations only, so an old close can't close a newer open, and an old open can't reopen a newer close.
+//  - Closing cancels any queued, unsent alert for the drawing in the same transaction (superseded); the dispatcher also
+//    re-checks the drawing at claim time. A known deadline is the alert's absolute expiry (never extended).
+export const REOPEN_MS = JOIN_MS;
 export async function recordLottery(w, t, sig, now) {
   const key = w.k(sig.test ? 'tlotteries' : 'lotteries'), keep = sig.test ? KEEP_TEST_LOTTERIES : KEEP_LOTTERIES;
   const list = (await t.get(key)) || [];
   const ids = sig.products.map(p => p.id);
-  const live = list.filter(l => l.status !== 'closed');
-  // Same drawing: an open or upcoming drawing that shares a putter; otherwise (drawing signals only) the newest drawing
-  // that opened within 36 h (a staggered second batch). An upcoming drawing is joined only by its own putters.
-  let lot = live.find(l => l.products.some(p => ids.includes(p.id)))
-    || (sig.level === 'drawing' ? live.filter(l => l.status === 'open' && sig.at - l.openedAt <= JOIN_MS).at(-1) : null) || null;
+  const has = l => l.products.some(p => ids.includes(p.id));
+  // 1) The drawing these putters already belong to (any status, newest first) unless it closed long before this observation.
+  let lot = list.find(l => has(l) && !(l.status === 'closed' && l.closedAt && sig.at - l.closedAt > REOPEN_MS)) || null;
+  // 2) A staggered batch: putters never seen, while a drawing opened within 36 h is still open.
+  if (!lot && sig.level === 'drawing') lot = list.filter(l => l.status === 'open' && sig.at >= l.openedAt && sig.at - l.openedAt <= JOIN_MS)[0] || null;
   if (!lot) {
-    if (sig.level === 'drawing-closed') return { lottery: null, notify: false, item: null };       // nothing open to close
+    if (sig.level === 'drawing-closed') return { lottery: null, notify: false, item: null, ignored: 'no drawing to close' };
     lot = { id: 'lot-' + sig.at + '-' + (list.length + 1), category: 'wednesday-lottery', status: 'upcoming', path: sig.path, products: [], detectedAt: sig.at,
-      upcomingAt: null, openedAt: null, closesAt: null, closesText: null, closesSource: null, closedAt: null, pageCount: null, notified: null, history: [], test: sig.test || undefined };
+      upcomingAt: null, openedAt: null, closesAt: null, closesText: null, closesSource: null, closesObservedAt: null, closedAt: null, pageCount: null, pageCountAt: null, notified: null, history: [], test: sig.test || undefined };
     list.unshift(lot);
   }
+  // 3) Per-putter, newest observation wins.
+  const applied = [], ignored = [];
   for (const p of sig.products) {
-    const cur = lot.products.find(x => x.id === p.id);
     const st = sig.level === 'drawing' ? 'drawing' : sig.level === 'drawing-closed' ? (p.detail === 'removed' ? 'removed' : p.detail === 'sold-out' ? 'sold-out' : 'closed') : (p.detail || p.state);
-    if (cur) { for (const f of ['name', 'price', 'url', 'image']) if (p[f]) cur[f] = p[f]; cur.state = st; cur.stateAt = sig.at; }
+    const cur = lot.products.find(x => x.id === p.id);
+    if (cur && cur.stateAt != null && sig.at < cur.stateAt) { ignored.push(p.id); continue; }
+    if (cur) { for (const f of ['name', 'price', 'url', 'image']) if (p[f]) cur[f] = p[f]; if (st !== cur.state) cur.state = st; cur.stateAt = sig.at; }
     else lot.products.push({ ...pick(p), state: st, stateAt: sig.at });
+    if (st === 'drawing') { const c = lot.products.find(x => x.id === p.id); c.openedAt = Math.min(c.openedAt ?? sig.at, sig.at); }
+    applied.push(p.id);
   }
-  lot.history = [{ at: sig.at, level: sig.level, ids, atStart: sig.atStart || undefined, sweep: sig.sweep || undefined, stale: sig.stale || undefined }, ...(lot.history || [])].slice(0, 20);
+  lot.history = [{ at: sig.at, level: sig.level, ids, ...(ignored.length ? { ignoredOutOfOrder: ignored } : {}), atStart: sig.atStart || undefined, sweep: sig.sweep || undefined, stale: sig.stale || undefined }, ...(lot.history || [])].slice(0, 30);
   lot.updatedAt = now;
-  let item = null;
-  if (sig.level === 'discovered') {                         // Coming Soon on the Gallery page: an upcoming drawing, record only
-    if (lot.status === 'upcoming' && !lot.upcomingAt) lot.upcomingAt = sig.at;
-  } else if (sig.level === 'drawing') {
-    if (lot.status !== 'open') { lot.status = 'open'; lot.openedAt = lot.openedAt ?? sig.at; }
-    if (sig.at < lot.openedAt) lot.openedAt = sig.at;
+  // 4) Count and deadline: only from an observation at least as new as the one they came from.
+  if (applied.length && sig.level !== 'discovered') {
     const pc = Number(sig.drawing && sig.drawing.pageCount);
-    if (Number.isInteger(pc) && pc > 0 && pc <= 50) lot.pageCount = pc;
-    const dl = cleanDeadline(sig.drawing && sig.drawing.closes, lot.openedAt);
-    if (dl && !lot.closesAt) Object.assign(lot, { closesAt: dl.at, closesText: dl.text, closesSource: dl.source });
-    // ONE notification per drawing. A stale (older than 15 min) signal is history only, like merchandise.
-    if (!lot.notified && !sig.stale && !(lot.closesAt && now >= lot.closesAt)) {
-      const count = lot.pageCount ?? lot.products.filter(p => p.state === 'drawing').length;
-      const prefix = sig.test ? '🧪 TEST · ' : '';
-      // Members get it even when the monitor found the drawing open on its first read (monitor start or a sweep): the
-      // drawing is verified open at that read, and entering is still possible until it closes. (Merchandise found at
-      // start stays owner-only, because "in stock" can be gone by then.) Tests are owner-only, always.
-      const audience = sig.test ? 'owner' : 'members';
-      const exp = Math.min(lot.closesAt || Infinity, now + 60 * 60e3);
-      item = { id: (sig.test ? 'test:' : '') + 'lottery:' + lot.id, kind: 'live', level: 'live', cat: 'lottery', del: {}, created: now, at: sig.at, episode: lot.id, release: lot.id, source: 'direct',
-        title: prefix + LOTTERY_TITLE, body: lotteryBody(count, lot.closesAt), link: LOTTERY_PAGE, url: '/?lot=' + encodeURIComponent(lot.id) + '#watch',
-        expires: Math.max(exp, now + 60e3), audience };
-      lot.notified = { at: now, itemId: item.id, audience, count, deadline: lot.closesAt || null, atStart: sig.atStart || undefined, sweep: sig.sweep || undefined };
-    }
-  } else if (sig.level === 'drawing-closed') {
-    const pc = Number(sig.drawing && sig.drawing.pageCount);
-    const stillOpen = lot.products.some(p => p.state === 'drawing');
-    if (!stillOpen || pc === 0) { lot.status = 'closed'; lot.closedAt = sig.at; }
+    if (Number.isInteger(pc) && pc >= 0 && pc <= 50 && !(lot.pageCountAt > sig.at)) { if (pc > 0) lot.pageCount = pc; lot.pageCountAt = sig.at; }
+    const firstOpen = Math.min(...lot.products.map(x => x.openedAt ?? Infinity));
+    const dl = sig.level === 'drawing' ? cleanDeadline(sig.drawing && sig.drawing.closes, Number.isFinite(firstOpen) ? firstOpen : sig.at) : null;
+    if (dl && !(lot.closesObservedAt > sig.at)) Object.assign(lot, { closesAt: dl.at, closesText: dl.text, closesSource: dl.source, closesObservedAt: sig.at });
   }
-  // Time-based close: a drawing whose stated deadline has passed is closed in the history even if no read saw it.
-  for (const l of list) if (l.status === 'open' && l.closesAt && now >= l.closesAt + 5 * 60e3) { l.status = 'closed'; l.closedAt = l.closedAt || l.closesAt; l.closedBy = 'deadline'; }
-  await t.put(key, list.slice(0, keep));
-  return { lottery: lot, notify: !!item, item };
+  // 5) Status from the newest state of every putter (and the stated deadline).
+  const prevStatus = lot.status;
+  const opens = lot.products.map(x => x.openedAt).filter(x => x != null);
+  if (lot.products.some(x => x.state === 'drawing') && !(lot.closesAt && now >= lot.closesAt + 5 * 60e3)) { lot.status = 'open'; lot.closedAt = null; }
+  else if (opens.length) { lot.status = 'closed'; lot.closedAt = lot.closesAt && now >= lot.closesAt + 5 * 60e3 && lot.products.some(x => x.state === 'drawing') ? lot.closesAt
+    : Math.max(...lot.products.filter(x => x.state !== 'drawing').map(x => x.stateAt)); }
+  else { lot.status = 'upcoming'; if (!lot.upcomingAt) lot.upcomingAt = sig.at; }
+  lot.openedAt = opens.length ? Math.min(...opens) : null;
+  if (prevStatus === 'closed' && lot.status === 'open') lot.reopenedAt = sig.at;
+  // 6) Queued alert: cancel on close; follow a revised deadline (never later than the deadline).
+  const outbox = (await t.get(w.k('outbox'))) || [];
+  const queued = lot.notified ? outbox.find(o => o.id === lot.notified.itemId) : null;
+  let outboxChanged = false;
+  if (queued && lot.status === 'closed' && !queued.superseded) { queued.superseded = 'drawing-closed'; outboxChanged = true; }
+  if (queued && lot.closesAt && queued.expires > lot.closesAt) { queued.expires = lot.closesAt; outboxChanged = true; }
+  let item = null;
+  // 7) ONE notification per drawing: an in-order observation that opened it, not stale, deadline at least 1 s away.
+  if (sig.level === 'drawing' && applied.length && lot.status === 'open' && !lot.notified && !sig.stale && !(lot.closesAt && lot.closesAt - now < 1000)) {
+    const count = lot.pageCount ?? lot.products.filter(p => p.state === 'drawing').length;
+    const prefix = sig.test ? '🧪 TEST · ' : '';
+    // Members get it even when the monitor found the drawing open on its first read (monitor start or a sweep): the
+    // drawing is verified open at that read and entering is still possible. Tests are owner-only, always.
+    const audience = sig.test ? 'owner' : 'members';
+    const expires = lot.closesAt ? lot.closesAt : now + 60 * 60e3;                    // absolute: never past a known deadline
+    item = { id: (sig.test ? 'test:' : '') + 'lottery:' + lot.id, kind: 'live', level: 'live', cat: 'lottery', lottery: lot.id, lotteryKey: sig.test ? 'tlotteries' : 'lotteries',
+      del: {}, created: now, at: sig.at, episode: lot.id, release: lot.id, source: 'direct',
+      title: prefix + LOTTERY_TITLE, body: lotteryBody(count, lot.closesAt), link: LOTTERY_PAGE, url: '/?lot=' + encodeURIComponent(lot.id) + '#watch', expires, audience };
+    lot.notified = { at: now, itemId: item.id, audience, count, deadline: lot.closesAt || null, atStart: sig.atStart || undefined, sweep: sig.sweep || undefined };
+    if (!outbox.some(o => o.id === item.id)) { outbox.push(item); outboxChanged = true; }
+  }
+  // Time-based close: a drawing whose stated deadline passed 5 min ago is closed in the history even if no read saw it.
+  for (const l of list) if (l.status === 'open' && l.closesAt && now >= l.closesAt + 5 * 60e3) { l.status = 'closed'; l.closedAt = l.closesAt; l.closedBy = 'deadline'; }
+  const puts = { [key]: list.slice(0, keep) };
+  if (outboxChanged) puts[w.k('outbox')] = outbox;
+  await t.put(puts);
+  return { lottery: lot, notify: !!item, item, ignored: ignored.length ? ignored : null };
+}
+// Claim-time check (index.js attempt): a lottery alert may go out only while its drawing is open and before its deadline.
+export async function lotteryStillOpen(w, t, item, now) {
+  if (!item || item.cat !== 'lottery' || !item.lottery) return true;
+  const l = ((await t.get(w.k(item.lotteryKey === 'tlotteries' ? 'tlotteries' : 'lotteries'))) || []).find(x => x.id === item.lottery);
+  if (!l) return true;
+  return l.status === 'open' && !(l.closesAt && now >= l.closesAt);
 }
 
 // Public history rows (feed and owner dashboard). Product URLs and photos are scottycameron.com only (cleaned on input).
