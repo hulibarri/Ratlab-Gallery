@@ -1,0 +1,37 @@
+name: Production worker - read-only Cloudflare version check
+# READ-ONLY: lists the production worker's deployments and versions and shows the plain (non-secret) vars of the live
+# version. Changes nothing. Started by a push to branch prod-cfcheck.
+on:
+  push:
+    branches: [prod-cfcheck]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List deployments and versions (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          W=ratlab-drop-watch
+          { echo "== deployments status"; npx --yes wrangler@4 deployments status --name $W 2>&1
+            echo "== deployments list"; npx --yes wrangler@4 deployments list --name $W 2>&1 | tail -40
+            echo "== versions list"; npx --yes wrangler@4 versions list --name $W 2>&1 | tail -40
+            for v in $(npx --yes wrangler@4 deployments status --name $W 2>/dev/null | grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | sort -u) d4f4fdcf-60b1-443c-9845-c50bcb1b5b3e; do
+              echo "== version $v"; npx --yes wrangler@4 versions view $v --name $W 2>&1 | grep -Ev 'secret_text' ; done
+          } > cf.txt
+          cat cf.txt
+      - name: Save to branch prod-inspect-results
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          git init -q out && cd out
+          git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin prod-inspect-results && git checkout -q -b prod-inspect-results FETCH_HEAD
+          mkdir -p "cf/$stamp"; mv ../cf.txt "cf/$stamp/"
+          git add cf && git commit -q -m "Cloudflare version check $stamp [skip ci]" && git push -q origin prod-inspect-results
