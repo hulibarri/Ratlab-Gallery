@@ -32,6 +32,7 @@ jobs:
       - run: node sc-orchestrator/test/target.test.mjs
       - run: node fly-monitor/test/runner.test.mjs
       - run: node fly-monitor/test/monitor-lifetime.test.mjs
+      - run: node fly-monitor/test/gpt-prevstate.mjs
       - run: node round2/poc/test.mjs
   deploy:
     needs: test

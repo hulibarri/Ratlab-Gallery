@@ -127,7 +127,7 @@ export class Orch {
     const body = req.method === 'POST' ? await readCapped(req, MAX_BODY + 1) : '';
     if (body.length > MAX_BODY) return Response.json({ ok: false, error: 'too large' }, { status: 413 });
     const ts = req.headers.get('X-RL-Ts'), sig = req.headers.get('X-RL-Sig'), v = req.headers.get('X-RL-V') === '2' ? 2 : 1;
-    const monitorPaths = ['/session', '/beat', '/connectivity'], ownerPaths = ['/wake', '/control', '/status'];
+    const monitorPaths = ['/session', '/beat', '/connectivity'], ownerPaths = ['/wake', '/control', '/status', '/baseline'];
     const key = monitorPaths.includes(url.pathname) ? this.env.SIGNAL_KEY : ownerPaths.includes(url.pathname) ? this.env.ORCH_KEY : null;
     if (!key) return Response.json({ ok: false, error: 'not found' }, { status: 404 });
     // The monitor always signs v2. v1 is accepted on the owner paths only while ALLOW_V1_SIG is "1" (Drop Watch moving to v2).
@@ -137,7 +137,7 @@ export class Orch {
     if (req.method === 'POST') {
       if (typeof msg.nonce !== 'string' || msg.nonce.length < 8 || msg.nonce.length > 100) return Response.json({ ok: false, error: 'nonce required' }, { status: 400 });
       if (await this.replayed(msg.nonce)) return Response.json({ ok: false, error: 'replayed' }, { status: 409 });
-    } else if (url.pathname !== '/status') return Response.json({ ok: false, error: 'POST required' }, { status: 405 });
+    } else if (url.pathname !== '/status' && url.pathname !== '/baseline') return Response.json({ ok: false, error: 'POST required' }, { status: 405 });
     const c = await this.core();
     let out;
     switch (url.pathname) {
@@ -161,6 +161,8 @@ export class Orch {
         }
         out = await c.control(msg); break;
       case '/status': out = c.summary('status'); break;
+      // Read-only export for Drop Watch's one-time product seeding: the stored catalog baseline exactly as kept.
+      case '/baseline': out = { ok: true, baseline: c.s.baseline ?? {}, updatedAt: c.s.baselineAt ?? null }; break;
     }
     await this.save(c);
     return Response.json(out, { status: out?.status === 400 ? 400 : 200 });

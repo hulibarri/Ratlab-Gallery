@@ -115,4 +115,12 @@ await ok('GPT round 6: warning acknowledged only by JSON ok:true echoing the war
     with_('{}'); assert.equal(await o.report(s, 'running'), false, 'plain heartbeat with {} counted');
   } finally { globalThis.fetch = real; }
 });
+await ok('GET /baseline: owner-signed (ORCH_KEY) read-only export of the stored catalog; monitor key and unsigned refused', async () => {
+  const { o, store } = newOrch();
+  const s = await o.load(); s.baseline = { '/store/apparel/': { 21823: 'sold-out' } }; s.baselineAt = 1796803225525; await o.ctx.storage.put('s', s);
+  const r = await req(o, '/baseline', null, { method: 'GET' });
+  assert.equal(r.status, 200); assert.equal(r.json.ok, true); assert.deepEqual(r.json.baseline, { '/store/apparel/': { 21823: 'sold-out' } }); assert.equal(r.json.updatedAt, 1796803225525);
+  assert.equal((await req(o, '/baseline', null, { method: 'GET', key: KEY })).status, 401);
+  assert.equal((await o.fetch(new Request('https://x/baseline'))).status, 401);
+});
 console.log(`\n${n} durable-object hardening tests passed`);

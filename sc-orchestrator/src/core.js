@@ -395,7 +395,7 @@ export class Core {
     // GPT round 5: baseline and telemetry only from the current session. A denial report is acted on from any authenticated
     // sender (fail safe), but never changes the baseline.
     const current = !!(s.session && b.session && b.session === s.session.id && !s.session.endedAt);
-    if (current && b.snapshot && Object.keys(b.snapshot).length) s.baseline = { ...s.baseline, ...b.snapshot };
+    if (current && b.snapshot && Object.keys(b.snapshot).length) { s.baseline = { ...s.baseline, ...b.snapshot }; s.baselineAt = this.now(); }
     if (current && b.metrics && typeof b.metrics === 'object') {
       const m = b.metrics, d = this.day(t);
       d.reads += +m.reads || 0; d.okReads += +m.ok || 0;
