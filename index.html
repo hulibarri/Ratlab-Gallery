@@ -1717,7 +1717,7 @@ function upcomingItems(){
   const items = soon.map((c, i) => {
     const d = isDate(c.date) ? toDate(c.date) : null;
     const out = /^released|^out now/i.test(c.when || '');
-    const st = out ? ['Out now',''] : /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : ['Expected','amber'];
+    const st = out ? ['Out now',''] : /^drops|^confirmed/i.test(c.when || '') ? ['Confirmed',''] : /^likely/i.test(c.when || '') ? ['Likely','amber'] : /^suspected/i.test(c.when || '') ? ['Suspected','amber'] : ['Expected','amber'];
     return { id: 'tl-soon-' + i, d, sort: d ? +d : +today + 10 * 86400000, name: c.name, pill: st[0], cls: st[1], link: c.link || '',
       note: (out ? c.when + ' · ' : d ? daysAway(d) + ' · ' : (c.when ? c.when + ' · ' : '')) + (c.note || '') };
   });
