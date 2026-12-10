@@ -1,0 +1,50 @@
+{
+ "at": "2026-12-10T11:44:16.850Z",
+ "mode": "dry-run",
+ "http": 200,
+ "ok": true,
+ "dryRun": true,
+ "counts": {
+  "baselineIds": 77,
+  "conflicts": 0,
+  "existing": 2,
+  "inserted": 75,
+  "overCap": 0,
+  "byState": {
+   "available": 69,
+   "unavailable": 6
+  }
+ },
+ "annotate": [
+  {
+   "id": "21823",
+   "ok": true
+  },
+  {
+   "id": "23130",
+   "ok": true
+  }
+ ],
+ "sample": [
+  "21705",
+  "21706",
+  "21707",
+  "21708",
+  "21709",
+  "21716",
+  "21720",
+  "21727",
+  "21728",
+  "21729"
+ ],
+ "error": null,
+ "health": {
+  "verdict": "amber",
+  "version": "4.3.2",
+  "kill": {
+   "on": false,
+   "source": "",
+   "at": 1796804232180
+  }
+ }
+}
