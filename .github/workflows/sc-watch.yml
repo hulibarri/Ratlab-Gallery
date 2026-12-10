@@ -33,6 +33,8 @@ jobs:
       - name: Read-only detail (history, errors, Fly signal log lines)
         run: |
           O=sc-orchestrator/tools/orch.sh
+          TS=$(date +%s%3N); K=$PROD_ORCH_KEY; SIG=$(printf '%s' "$TS.GET./baseline." | openssl dgst -sha256 -hmac "$K" -hex | awk '{print $NF}')
+          curl -s -m 30 -H "X-RL-V: 2" -H "X-RL-Ts: $TS" -H "X-RL-Sig: $SIG" https://sc-orch.ratlabgolf.com/baseline | node -e "const b=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('BASELINE_EXPORT',JSON.stringify({ok:b.ok,error:b.error,updatedAt:b.updatedAt,updatedAtIso:b.updatedAt?new Date(b.updatedAt).toISOString():null,pages:Object.fromEntries(Object.entries(b.baseline||{}).map(([p,m])=>[p,Object.keys(m).length]))}))"
           $O status | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log('HISTORY',JSON.stringify(s.history));console.log('ERRORS',JSON.stringify(s.errors));console.log('BASELINE',JSON.stringify(s.baselineSummary??null))"
           FT=$(printf '%s' "$FLY_API_TOKEN" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//; s/^ *//; s/ *$//'); echo "::add-mask::$FT"
           curl -fsSL https://fly.io/install.sh | sh >/dev/null 2>&1
