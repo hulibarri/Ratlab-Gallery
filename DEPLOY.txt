@@ -1,0 +1,6 @@
+# Production deploy request (Vincent: "Push" Dec 10 09:25 UTC for the false-alert fix; cloud trigger approved 11:35 UTC)
+commit=bb502bc6a91fd753abce212eb118566634652c43
+delivery=members
+member_approval=approved by owner 2026-12-09
+discord=personal
+sending=on
