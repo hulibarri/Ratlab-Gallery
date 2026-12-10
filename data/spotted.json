@@ -21,6 +21,20 @@
   ],
   "spotted": [
     {
+      "name": "MLB Headcover",
+      "photo": "photos/mlb-headcover-white.jpg",
+      "added": "2026-12-10T14:00:00Z",
+      "price": "$500.00",
+      "tag": "Gallery & Vault only"
+    },
+    {
+      "name": "Tiff Suede Surfer Headcover",
+      "photo": "photos/tiff-suede-surfer-headcover.jpg",
+      "added": "2026-12-10T14:00:00Z",
+      "price": "$500.00",
+      "tag": "Gallery & Vault only"
+    },
+    {
       "name": "Tiffany Lydia Ko Staff Bag",
       "photo": "photos/lydia-ko-staff-bag.jpg",
       "added": "2026-12-05T02:04:00Z",
