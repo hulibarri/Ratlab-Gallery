@@ -1,6 +1,17 @@
 {
  "runs": [
   {
+   "at": "2026-12-10T16:54:23Z",
+   "status": "imported",
+   "message": "added 4 putter(s)",
+   "putters": [
+    "2026-12-09: Studio Style Newport 2.5+ Tour Black Prototype",
+    "2026-12-09: GOLO 6.5 Tourtype SSS Tour Black Prototype",
+    "2026-12-09: Studio Style Catalina Tour - Left-Handed",
+    "2026-12-09: Phantom 5 Tour"
+   ]
+  },
+  {
    "at": "2026-12-06T07:42:17Z",
    "status": "no-new",
    "message": "no new putters on the forum"
