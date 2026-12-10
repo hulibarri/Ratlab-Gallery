@@ -33,6 +33,10 @@ jobs:
       - run: node fly-monitor/test/runner.test.mjs
       - run: node fly-monitor/test/monitor-lifetime.test.mjs
       - run: node fly-monitor/test/gpt-prevstate.mjs
+      - run: node fly-monitor/test/wednesday-lottery.test.mjs
+      - run: node fly-monitor/test/merch-turnover.test.mjs
+      - run: node fly-monitor/test/cold-start-and-deadline.test.mjs
+      - run: node fly-monitor/test/gpt-lottery-rev2.mjs
       - run: node round2/poc/test.mjs
   deploy:
     needs: test
