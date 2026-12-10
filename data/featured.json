@@ -1,0 +1,73 @@
+{
+  "show": true,
+  "eyebrow": "Released now",
+  "name": "H26",
+  "subtitle": "Holiday Limited Putter",
+  "price": "$1,000",
+  "date": "2026-12-08",
+  "images": [
+    "photos/h26/1.jpg",
+    "photos/h26/2.jpg",
+    "photos/h26/3.jpg",
+    "photos/h26/4.jpg",
+    "photos/h26/5.jpg",
+    "photos/h26/6.jpg",
+    "photos/h26/7.jpg"
+  ],
+  "intro": "A brand-new Newport 2 that carries Scotty's Art of Putting theme through the whole setup, from grip to sole. Bright paint-splash engravings give it a bold, colorful look on a putter built to perform.",
+  "specs": [
+    [
+      "Head",
+      "Newport 2 blade"
+    ],
+    [
+      "Length",
+      "34.5 inches"
+    ],
+    [
+      "Build",
+      "Precision milled from solid stainless steel in a small run"
+    ],
+    [
+      "Finish",
+      "Stealth black PVD, carried through to the shaft"
+    ],
+    [
+      "Face",
+      "Soft-milled with a classic mini crown"
+    ],
+    [
+      "Sole",
+      "Paint palette graphic"
+    ],
+    [
+      "Alignment",
+      "Milled sightline on the topline"
+    ],
+    [
+      "Retail",
+      "$1,000"
+    ]
+  ],
+  "fine": [
+    "Limited release: once it sells out, it's gone.",
+    "Final sale, not eligible for return.",
+    "Quantities may be limited per person, household or order."
+  ],
+  "stores": [
+    {
+      "name": "Golf Galaxy",
+      "url": "https://www.golfgalaxy.com/search/SearchDisplay?searchTerm=scotty%20cameron%20h26"
+    },
+    {
+      "name": "PGA TOUR Superstore",
+      "url": "https://www.pgatoursuperstore.com/search?q=scotty%20cameron%20h26"
+    },
+    {
+      "name": "Find a Titleist shop near you",
+      "url": "https://www.titleist.com/locator"
+    }
+  ],
+  "storesNote": "Released Tue, Dec 8. Check these stores and your local Titleist shop; quantities are limited.",
+  "released": true
+}

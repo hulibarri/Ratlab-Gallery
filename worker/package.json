@@ -1,0 +1,15 @@
+{
+  "name": "ratlab-drop-watch",
+  "private": true,
+  "type": "module",
+  "description": "Drop Watch worker. The offline unit suites need no packages; the workerd integration test needs miniflare (local Durable Object runtime, no network) and the IndexedDB phone tests use fake-indexeddb.",
+  "scripts": {
+    "test": "node test/run-all.mjs",
+    "test:load": "node test/load.v43.mjs",
+    "test:workerd": "node test/workerd.integration.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.9",
+    "miniflare": "3.20250718.0"
+  }
+}

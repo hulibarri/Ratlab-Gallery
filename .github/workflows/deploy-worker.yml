@@ -1,0 +1,147 @@
+name: Deploy drop watcher (production)
+# V4.3: production deploys are MANUAL ONLY. Nothing deploys on a push to main.
+# A run must name the exact commit it deploys, must be started from main, re-runs every test and the configuration policy,
+# and waits for approval in the "production" GitHub environment (Settings > Environments > production > Required reviewers).
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Full 40-character commit SHA to deploy (must be the tip of the selected branch)'
+        required: true
+      confirm:
+        description: 'Type: deploy production'
+        required: true
+      delivery:
+        description: 'Who gets genuine release alerts: owner (you only) or members (all Vault subscribers)'
+        required: true
+        type: choice
+        options: [owner, members]
+      member_approval:
+        description: 'members only: your written approval, e.g. "approved by owner 2026-12-09"'
+        required: false
+      discord:
+        description: 'Discord source: personal (your own account, as V3 today), followed (announcements via your own bot), none (store monitor only)'
+        required: true
+        type: choice
+        options: [personal, followed, none]
+      sending:
+        description: 'held (nothing sends except your owner test button; first deploy) or on'
+        required: true
+        type: choice
+        options: [held, 'on']
+      rollback:
+        description: 'Rollback: deploy an EARLIER V4 commit of main instead of the tip (default rollback; keeps kill switch and routing)'
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: deploy-worker-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check the request
+        env:
+          WANT: ${{ inputs.commit }}
+          CONFIRM: ${{ inputs.confirm }}
+          ROLLBACK: ${{ inputs.rollback }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Production deploys run from main only (got $GITHUB_REF)"; exit 1; }
+          [ "$CONFIRM" = "deploy production" ] || { echo "Confirmation text does not match"; exit 1; }
+          if [ "$ROLLBACK" != "true" ]; then
+            [ "$WANT" = "$GITHUB_SHA" ] || { echo "Requested commit $WANT is not the commit being deployed ($GITHUB_SHA)"; exit 1; }
+          else
+            echo "$WANT" | grep -Eq '^[0-9a-f]{40}$' || { echo "rollback needs a full 40-character commit"; exit 1; }
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+      - name: Rollback target must be an earlier V4 commit of main (never V3 by this path)
+        if: ${{ inputs.rollback }}
+        env:
+          WANT: ${{ inputs.commit }}
+        run: |
+          git merge-base --is-ancestor "$WANT" "$GITHUB_SHA" || { echo "$WANT is not on main"; exit 1; }
+          test -f worker/src/config.js && grep -q "DELIVERY_MODE" worker/src/config.js || { echo "$WANT is not a V4 build"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Tests and configuration policy
+        working-directory: worker
+        run: |
+          npm ci
+          node test/run-all.mjs
+      - name: Check secrets and choices
+        env:
+          DELIVERY: ${{ inputs.delivery }}
+          APPROVAL: ${{ inputs.member_approval }}
+          DISCORD: ${{ inputs.discord }}
+          HAS_BOT: ${{ secrets.DISCORD_BOT_TOKEN != '' && secrets.DISCORD_CHANNEL_ID != '' }}
+          HAS_PW: ${{ secrets.OWNER_PASSWORD != '' }}
+          HAS_BKEY: ${{ secrets.BACKUP_KEY != '' }}
+          HAS_SIG: ${{ secrets.PROD_SIGNAL_KEY != '' && secrets.PROD_ORCH_KEY != '' }}
+        run: |
+          missing=""
+          [ "$HAS_PW" = true ] || missing="$missing OWNER_PASSWORD"; [ "$HAS_BKEY" = true ] || missing="$missing BACKUP_KEY"
+          [ "$HAS_SIG" = true ] || missing="$missing PROD_SIGNAL_KEY/PROD_ORCH_KEY"
+          [ "$DISCORD" != followed ] || [ "$HAS_BOT" = true ] || missing="$missing DISCORD_BOT_TOKEN/DISCORD_CHANNEL_ID"
+          [ -z "$missing" ] || { echo "Add these secrets to the production environment:$missing"; exit 1; }
+          if [ "$DELIVERY" = members ]; then [ -n "$APPROVAL" ] || { echo "members needs your written approval text"; exit 1; }; fi
+      - name: Deploy (configuration chosen above; tests already passed)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DELIVERY: ${{ inputs.delivery }}
+          APPROVAL: ${{ inputs.member_approval }}
+          DISCORD: ${{ inputs.discord }}
+          SENDING: ${{ inputs.sending }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          case "$DISCORD" in
+            personal) SRC=discord; AUTH=user; PERS=1 ;;   # keeps the DISCORD_TOKEN already stored in the worker (V3's); never read from GitHub
+            followed) SRC=discord; AUTH=bot;  PERS=0 ;;
+            none)     SRC=none;    AUTH=bot;  PERS=0 ;;
+          esac
+          [ "$DELIVERY" = members ] && APPR="$APPROVAL" || APPR=""
+          npx --yes wrangler@4 deploy --var BUILD_COMMIT:"$COMMIT" --var DELIVERY_MODE:"$DELIVERY" --var MEMBER_DELIVERY_APPROVED:"$APPR" \
+            --var DISPATCH_ENABLED:"$([ "$SENDING" = on ] && echo 1 || echo 0)" --var DISCORD_SOURCE:"$SRC" --var DISCORD_AUTH_MODE:"$AUTH" --var ALLOW_PERSONAL_TOKEN:"$PERS"
+      - name: Store secrets (never printed, never written to the repository)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DISCORD: ${{ inputs.discord }}
+          BOT: ${{ secrets.DISCORD_BOT_TOKEN }}
+          CHAN: ${{ secrets.DISCORD_CHANNEL_ID }}
+          PW: ${{ secrets.OWNER_PASSWORD }}
+          BKEY: ${{ secrets.BACKUP_KEY }}
+          SKEY: ${{ secrets.PROD_SIGNAL_KEY }}
+          OKEY: ${{ secrets.PROD_ORCH_KEY }}
+        run: |
+          f="$RUNNER_TEMP/prod-secrets.json"; umask 077
+          node -e 'const e=process.env,o={OWNER_PASSWORD:e.PW,BACKUP_KEY:e.BKEY,SIGNAL_KEY:e.SKEY,ORCH_KEY:e.OKEY}; if(e.DISCORD==="followed"){o.DISCORD_TOKEN=e.BOT;o.DISCORD_CHANNEL_ID=e.CHAN;} require("fs").writeFileSync(process.argv[1],JSON.stringify(o))' "$f"
+          npx --yes wrangler@4 secret bulk "$f"
+          rm -f "$f"
+      - name: Retire the old shared ntfy topic (Vincent, Dec 9 2026; web push is the only delivery method)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # Deletes the NTFY_TOPIC secret from the production worker so no version (V4, an earlier V4, or the V3 last
+          # resort) can publish to the old topic again. Already gone is fine.
+          # GPT rev 3 review: a failed listing must never read as "absent". List as JSON and fail the step unless it parses
+          # as an array of secret names; delete; list again and fail unless NTFY_TOPIC is gone. Prints names only.
+          has() { out="$(npx --yes wrangler@4 secret list --format json)" || { echo "secret list FAILED"; exit 1; }
+            printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("[")));if(!Array.isArray(j))process.exit(3);const n=j.map(x=>x.name);console.log("secrets: "+n.join(", "));process.exit(n.includes("NTFY_TOPIC")?0:1)})'; }
+          set +e; has; rc=$?; set -e
+          [ $rc -le 1 ] || { echo "Could not read the secret list (code $rc). NTFY_TOPIC NOT verified; stopping."; exit 1; }
+          if [ $rc -eq 0 ]; then yes | npx --yes wrangler@4 secret delete NTFY_TOPIC; fi
+          set +e; has; rc=$?; set -e
+          [ $rc -eq 1 ] || { echo "NTFY_TOPIC still present or unverifiable after deletion (code $rc)"; exit 1; }
+          echo "VERIFIED: NTFY_TOPIC is not stored in the production worker"

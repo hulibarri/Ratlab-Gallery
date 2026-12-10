@@ -1,0 +1,42 @@
+name: Production deploy request (cloud trigger)
+# Vincent approved (Dec 10 11:34 UTC) starting production deploys from the cloud so no PC is needed.
+# A push to branch prod-deploy that changes DEPLOY.txt dispatches the EXISTING deploy-worker.yml on main (all its
+# checks, tests and configuration policy) with those inputs, then follows that run to the end. The commit must be the
+# current tip of main. Only for deploys the owner has approved in writing. Rollback stays a manual run.
+on:
+  push:
+    branches: [prod-deploy]
+    paths: [DEPLOY.txt]
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: prod-deploy-trigger
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dispatch deploy-worker.yml on main and follow it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          get() { grep -E "^$1=" DEPLOY.txt | head -1 | cut -d= -f2-; }
+          C=$(get commit); D=$(get delivery); A=$(get member_approval); S=$(get discord); N=$(get sending)
+          echo "$C" | grep -Eq '^[0-9a-f]{40}$' || { echo "commit must be a full SHA"; exit 1; }
+          TIP=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          [ "$C" = "$TIP" ] || { echo "commit $C is not the tip of main ($TIP)"; exit 1; }
+          case "$D" in owner|members) ;; *) echo "bad delivery"; exit 1;; esac
+          case "$S" in personal|followed|none) ;; *) echo "bad discord"; exit 1;; esac
+          case "$N" in held|on) ;; *) echo "bad sending"; exit 1;; esac
+          before=$(gh api "repos/$REPO/actions/workflows/deploy-worker.yml/runs?per_page=1" --jq '.workflow_runs[0].id // 0')
+          gh workflow run deploy-worker.yml -R "$REPO" --ref main -f commit="$C" -f confirm="deploy production" -f delivery="$D" -f member_approval="$A" -f discord="$S" -f sending="$N" -f rollback=false
+          id=$before
+          for i in $(seq 1 30); do sleep 5; id=$(gh api "repos/$REPO/actions/workflows/deploy-worker.yml/runs?per_page=1" --jq '.workflow_runs[0].id // 0'); [ "$id" != "$before" ] && break; done
+          [ "$id" != "$before" ] || { echo "deploy run did not start"; exit 1; }
+          echo "deploy run: https://github.com/$REPO/actions/runs/$id"
+          gh run watch "$id" -R "$REPO" --exit-status --interval 15

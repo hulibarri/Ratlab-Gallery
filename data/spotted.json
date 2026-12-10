@@ -1,0 +1,49 @@
+{
+  "comingSoon": [
+    {
+      "name": "H26 Holiday Putter",
+      "when": "Released now",
+      "note": "Came out Tue, Dec 8. Retail $1,000.",
+      "date": "2026-12-08",
+      "link": "h26"
+    },
+    {
+      "name": "Christmas Drop",
+      "when": "Drops Tue, Dec 15",
+      "note": "Holiday accessories on the Scotty store, usually around 8:32 AM PT.",
+      "date": "2026-12-15"
+    },
+    {
+      "name": "Patchworks Headcovers",
+      "when": "Any day now",
+      "note": "Expected to hit the Gallery any day."
+    }
+  ],
+  "spotted": [
+    {
+      "name": "Tiffany Lydia Ko Staff Bag",
+      "photo": "photos/lydia-ko-staff-bag.jpg",
+      "added": "2026-12-05T02:04:00Z",
+      "price": "~$1,100",
+      "tag": "Vault only · rarely seen"
+    },
+    {
+      "name": "Peter Millar Crown Hoodie",
+      "photo": "photos/peter-millar-hoodie.jpg",
+      "added": "2026-12-05T02:04:00Z",
+      "price": ""
+    },
+    {
+      "name": "Pathfinder Scotty Soup",
+      "photo": "photos/stand-bag-tan.jpg",
+      "added": "2026-12-04T17:16:00Z",
+      "price": "$495.00"
+    },
+    {
+      "name": "Pink Dragon Headcover",
+      "photo": "photos/dragon-headcover-pink.jpg",
+      "added": "2026-12-04T17:16:00Z",
+      "price": "$250.00"
+    }
+  ]
+}

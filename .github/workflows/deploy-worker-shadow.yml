@@ -1,0 +1,56 @@
+name: Deploy drop watcher (shadow, no-send)
+# The no-send comparison worker "ratlab-drop-watch-shadow" (workers.dev only, no routes). Its code refuses every request that
+# is not to discord.com, has no VAPID keys and cannot queue an alert. Manual only, exact commit, "shadow" environment approval.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Full 40-character commit SHA to deploy (must be the tip of the selected branch)'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-worker-shadow
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: shadow
+    steps:
+      - name: Check the request
+        env:
+          WANT: ${{ inputs.commit }}
+        run: '[ "$WANT" = "$GITHUB_SHA" ] || { echo "Requested commit $WANT is not the commit being deployed ($GITHUB_SHA)"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Tests and configuration policy
+        working-directory: worker
+        run: |
+          npm ci
+          node test/run-all.mjs
+      - name: Check secrets
+        env:
+          SHADOW_DISCORD_TOKEN: ${{ secrets.SHADOW_DISCORD_TOKEN }}
+          SHADOW_DISCORD_CHANNEL_ID: ${{ secrets.SHADOW_DISCORD_CHANNEL_ID }}
+          SHADOW_READ_TOKEN: ${{ secrets.SHADOW_READ_TOKEN }}
+        run: |
+          missing=""
+          for s in SHADOW_DISCORD_TOKEN SHADOW_DISCORD_CHANNEL_ID SHADOW_READ_TOKEN; do [ -z "${!s}" ] && missing="$missing $s"; done
+          [ -z "$missing" ] || { echo "Add these secrets to the shadow environment:$missing"; exit 1; }
+      - uses: cloudflare/wrangler-action@v3
+        env:
+          DISCORD_TOKEN: ${{ secrets.SHADOW_DISCORD_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.SHADOW_DISCORD_CHANNEL_ID }}
+          SHADOW_READ_TOKEN: ${{ secrets.SHADOW_READ_TOKEN }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy --env shadow --var BUILD_COMMIT:${{ inputs.commit }}
+          secrets: |
+            DISCORD_TOKEN
+            DISCORD_CHANNEL_ID
+            SHADOW_READ_TOKEN

@@ -1,0 +1,44 @@
+name: LAST RESORT - drop watcher back to V3 (loses V4 safeguards)
+# LAST RESORT ONLY (GPT final review): the default rollback is an earlier V4 build (production workflow, rollback: true),
+# which keeps the kill switch, routing and owner-only tests. V3 ignores the V4 kill switch, delivery mode and Vault
+# routing, so use this only if V4 itself cannot run. Manual only. Redeploys V3 exactly as it ran before the upgrade (commit 8d642e6, worker/) to the SAME
+# production worker (ratlab-drop-watch, api.ratlabgolf.com). V3 and V4 share the subscription, account, session and push-key
+# storage, so every subscriber keeps their device and nobody re-registers. Secrets are not touched: V3 uses the
+# DISCORD_TOKEN already stored in the worker (Vincent's own account, as before; his decision of Dec 9, 2026). ntfy is retired:
+# the production deploy deletes NTFY_TOPIC, and V3 sends nothing to ntfy without it, so this rollback does not bring ntfy back.
+# Needs the "production" environment approval. Undo = run "Deploy drop watcher (production)" again.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type: roll back to v3 without v4 safeguards'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-worker-production
+  cancel-in-progress: false
+env:
+  ROLLBACK_SHA: 8d642e62c24e229c82d9a5b4877c9c739d0aacec
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check the request
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Run from main only"; exit 1; }
+          [ "$CONFIRM" = "roll back to v3 without v4 safeguards" ] || { echo "Confirmation text does not match"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ROLLBACK_SHA }}
+      - name: Refuse anything but V3 on the production worker
+        run: grep -q 'name = "ratlab-drop-watch"' worker/wrangler.toml
+      - name: Deploy V3 (no secret changes)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
