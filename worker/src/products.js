@@ -6,10 +6,19 @@
 //   restock          available again after it was unavailable
 // Each transition alerts once (push now, owner email with direct links). Price or name changes are recorded, never alerted.
 // One storage key per product ("prod:<id>") so the history can grow without hitting value-size limits.
-export const STATES = new Set(['available', 'listed', 'unavailable', 'unknown']);
-// Monitor wording -> our states (the monitor may say sold-out / coming-soon); anything else is null (no evidence).
-const STATE_ALIASES = { 'sold-out': 'unavailable', soldout: 'unavailable', sold_out: 'unavailable', 'coming-soon': 'listed', comingsoon: 'listed', 'in-stock': 'available', instock: 'available' };
-export function normState(v) { if (typeof v !== 'string') return null; const x = v.trim().toLowerCase(); return STATES.has(x) ? x : STATE_ALIASES[x] || null; }
+export const STATES = new Set(['available', 'listed', 'unavailable', 'unknown', 'drawing', 'drawing-closed']);
+// The monitor reports what the page shows (available, sold-out, coming-soon, disabled, drawing, drawing-closed, removed).
+// v4.4: mapped onto the history's states instead of being dropped to 'unknown' (which hid every Coming Soon -> Enter to
+// Buy change). A drawing is never 'available': it is its own category (lottery.js).
+// Production fix bb502bc: with no level given (prevState, seeding), anything unmapped is null (no evidence).
+const MAP = { available: 'available', listed: 'listed', 'coming-soon': 'listed', comingsoon: 'listed', disabled: 'unavailable', 'sold-out': 'unavailable', soldout: 'unavailable', sold_out: 'unavailable',
+  unavailable: 'unavailable', removed: 'unavailable', 'in-stock': 'available', instock: 'available', drawing: 'drawing', 'drawing-closed': 'drawing-closed', unknown: 'unknown' };
+export function normState(v, level) {
+  const x = typeof v === 'string' ? v.trim().toLowerCase() : null;
+  if (x && MAP[x]) return MAP[x];
+  if (level === undefined) return null;
+  return level === 'available' ? 'available' : level === 'unavailable' ? 'unavailable' : level === 'drawing' ? 'drawing' : level === 'drawing-closed' ? 'drawing-closed' : 'unknown';
+}
 export const KEEP_CHANGES = 40, MAX_PRODUCTS = 5000, KEEP_EMAIL_LOG = 50, EMAIL_RETRY_MS = [60e3, 5 * 60e3, 15 * 60e3];
 const LABEL = { 'new-product': 'New product', 'newly-available': 'Now available', restock: 'Restock' };
 const RANK = { restock: 3, 'newly-available': 2, 'new-product': 1 };
@@ -67,7 +76,7 @@ export async function recordProducts(w, t, products, at, path, opts = {}) {
       r.state = state; r.stateAt = at;
     } else if (p.price && p.price !== r.price) r.changes = [{ at, state: r.state, price: p.price }, ...r.changes].slice(0, KEEP_CHANGES);
     if (state === 'available' && !r.firstAvailableAt) r.firstAvailableAt = at;
-    for (const f of ['name', 'url', 'price', 'category']) if (p[f]) r[f] = p[f];
+    for (const f of ['name', 'url', 'price', 'category', 'image']) if (p[f]) r[f] = p[f];
     r.lastSeenAt = at;
     puts[key] = r;
     if (type) events.push({ test: !!opts.test || undefined, type, id: r.id, name: r.name || ('Product ' + r.id), url: r.url, price: r.price || null, state: r.state || state, ambiguous: ambiguous || undefined });

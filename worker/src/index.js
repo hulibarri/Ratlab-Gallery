@@ -28,8 +28,14 @@ import * as V3 from './frozen/v3.js';
 import { loadConfig, modeAllows } from './config.js';
 import { emailAdmin, productsAdmin, processEmailQueue, purgeTestHistory, seedProducts } from './products.js';
 import { signalHttp, mergeDiscord, recordDiscordIncoming, wakeMonitor, monitorAdmin, monitorReport, combinedOn, silenceCheck, WARNINGS, SILENT_MS, orch } from './combined.js';
+import { mergeReport } from './merge.js';
+import { lotteryRows, lotteryStillOpen } from './lottery.js';
+// v4.4 notification categories (Vault preferences). Both on unless the account turned one off.
+export const PREF_CATS = ['merch', 'lottery'];
+export const prefsOf = u => { const a = (u && u.alertPrefs) || {}; return { merch: a.merch !== false, lottery: a.lottery !== false }; };
+export const wantsCategory = (u, cat) => !PREF_CATS.includes(cat) || prefsOf(u)[cat];
 export { isDropWindow, loadConfig };
-export const VERSION = '4.3.2';
+export const VERSION = '4.4.2';
 export const LEVELS = {
   heads: { level: 'heads', title: '🟠 Drop incoming', note: 'Store is slowing down (not confirmed)' },
   incoming: { level: 'heads', title: '🟠 Drop starting?', note: 'Store lagging and people calling it (not confirmed)' },
@@ -304,12 +310,25 @@ export class Watcher {
         alerts: (alerts || []).map(a => ({ id: a.id, rule: a.rule, level: a.level, title: a.title, reason: a.reason || '', channel: a.channel || '', at: a.at, link: a.link })),
         devices: mine.length, endpoints: mine.map(x => x.endpoint.slice(-24)),
         onboarding: await (async () => { const u = ((await this.s.get('users')) || {})[sess.u]; return u && u.onboard ? { state: u.onboard.state || null, confirmedAt: u.onboard.confirmedAt || null } : null; })(),
+        // v4.4: this account's notification preferences (both on unless turned off) and the release history (merchandise
+        // releases and Wednesday lottery drawings, each with its category). History never depends on preferences.
+        prefs: prefsOf(((await this.s.get('users')) || {})[sess.u]),
+        releases: await this.releaseHistory(),
         migration: { schema: schema ? schema.v : null, reenable: mine.length === 0 },
         // Onboarding (Dec 2026): whether genuine alerts can reach this account right now, so the app never says "you're
         // set" while member delivery is off or held, or the kill switch is on.
         delivery: await (async () => { const users = (await this.s.get('users')) || {}, mode = this.modeNow(subs || [], users), kill = await this.killState();
           return { mode, live: !kill.on && (sess.owner ? mode !== 'off' : mode === 'members'), stopped: !!kill.on }; })(),
         rules: Object.values(LEVELS).map(l => l.title) });
+    }
+    // v4.4: account-level notification preferences. Changes only this account's categories; never subscribes or
+    // unsubscribes a device, never stops monitoring, never touches history.
+    if (p === '/prefs' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      const ch = {}; for (const c of PREF_CATS) { if (b[c] !== undefined) { if (typeof b[c] !== 'boolean') return json({ error: c + ' must be true or false' }, 400); ch[c] = b[c]; } }
+      if (!Object.keys(ch).length) return json({ error: 'send merch and/or lottery as true or false' }, 400);
+      return json(await this.tx(async t => { const users = (await t.get('users')) || {}, u = users[sess.u]; if (!u) return { ok: false };
+        u.alertPrefs = { ...prefsOf(u), ...ch, at: Date.now() }; await t.put('users', users); return { ok: true, prefs: prefsOf(u) }; }));
     }
     if (p === '/subscribe' && req.method === 'POST') {
       const { sub, name } = await req.json().catch(() => ({}));
@@ -914,7 +933,7 @@ export class Watcher {
         if (a.kind === 'incoming' && this.env.INCOMING_ALERTS !== '1') { d.push('incoming alert off (INCOMING_ALERTS)'); continue; }
         const L = LEVELS[a.kind], expires = a.t + TTL_MS[a.kind];
         if (expires <= now) { d.push(`not queued: ${a.kind} expired ${Math.round((now - expires) / 1000)} s before it was read`); continue; }
-        newItems.push({ id: a.id, kind: a.kind, level: L.level, title: (this.synthetic() ? 'SYNTHETIC TEST · ' : '') + L.title, body: `${a.reason} · #${chan.name}`, at: a.t, episode: a.episode,
+        newItems.push({ id: a.id, kind: a.kind, level: L.level, cat: 'merch', title: (this.synthetic() ? 'SYNTHETIC TEST · ' : '') + L.title, body: `${a.reason} · #${chan.name}`, at: a.t, episode: a.episode,
           link: `https://discord.com/channels/${chan.guild}/${chan.id}/${m.id}`, created: now, expires, audience: 'members', del: {} });
         newAlerts.push({ id: a.id, rule: a.kind, level: L.level, title: L.title, reason: a.reason, channel: chan.name, at: a.t, link: `https://discord.com/channels/${chan.guild}/${chan.id}/${m.id}` });
       }
@@ -1486,8 +1505,13 @@ export class Watcher {
   }
   // The server-side delivery ceiling (R4-5) comes first: in owner-only mode a member device is refused here, at planning,
   // at claim time (attempt) and at sweep, whatever the device's history or the UI says.
-  allowed(sub, users, audience, killExempt, mode = this.cfg().mode) {
+  // v4.4 (Dec 9): cat = the release category of a genuine member release ('merch' Club Cameron drops, 'lottery' Wednesday
+  // Gallery drawings). The device's ACCOUNT preference decides, on the server, for every device of that account (the
+  // owner's own devices included). Owner-only items (tests, drills, warnings, monitor notices) carry no category and
+  // are never filtered. Preferences never subscribe anyone: only registered devices are ever targets.
+  allowed(sub, users, audience, killExempt, mode = this.cfg().mode, cat = null) {
     if (!modeAllows(mode, sub, audience, killExempt)) return false;
+    if (cat && audience === 'members' && !wantsCategory(sub.user ? users[sub.user] : null, cat)) return false;
     if (sub.owner) return true;
     if (audience === 'owner') return false;
     if (!sub.user) return false;
@@ -1495,6 +1519,18 @@ export class Watcher {
     return !!(u && u.status === 'approved' && hasVault(u));
   }
   subKey(s) { return 'wp:' + (s.id || s.endpoint.slice(-24)); }
+  // Release history for the Vault (v4.4): merchandise releases from the merger (with the products the store monitor
+  // recorded) and Wednesday lottery drawings (lottery.js), newest first. Real releases only (tests live elsewhere).
+  async releaseHistory() {
+    const [merge, lots] = await Promise.all([this.s.get(this.k('merge')), this.s.get(this.k('lotteries'))]);
+    const rels = mergeReport(merge).filter(r => r.deliveredBy).slice(0, 20);
+    const ids = [...new Set(rels.flatMap(r => r.productIds || []))].slice(0, 60);
+    const prods = Object.fromEntries((await Promise.all(ids.map(id => this.s.get(this.k('prod:' + id))))).filter(Boolean).map(p => [p.id, p]));
+    const merch = rels.map(r => ({ id: r.releaseId, category: 'merch', at: Math.min(...[r.directAt, r.discordAt].filter(x => x != null)), source: r.deliveredBy,
+      products: (r.productIds || []).map(id => prods[id]).filter(Boolean).map(p => ({ id: p.id, name: p.name, price: p.price, url: p.url, image: p.image || null, state: p.state })) }));
+    const lot = lotteryRows(lots).map(l => ({ ...l, at: l.openedAt || l.upcomingAt || l.detectedAt }));
+    return [...lot, ...merch].sort((a, b) => b.at - a.at).slice(0, 40);
+  }
   // The devices an item may go to right now: [{ key, sub }] (web push only; ntfy retired Dec 9, 2026), and the allowed devices whose endpoint is invalid.
   // V4.3.1 capacity gate: member devices that may receive alerts (approved account with Vault access).
   memberDevices(subs, users) { return subs.filter(x => !x.owner && x.user && (() => { const u = users[x.user]; return !!(u && u.status === 'approved' && hasVault(u)); })()).length; }
@@ -1508,7 +1544,7 @@ export class Watcher {
   targetsFor(item, subs, users) {
     const ok = [], invalid = [], mode = this.modeNow(subs, users);
     for (const s of subs) {
-      if (!this.allowed(s, users, item.audience, item.killExempt, mode)) continue;
+      if (!this.allowed(s, users, item.audience, item.killExempt, mode, item.cat)) continue;
       if (item.killExempt === 'owner-test' && !s.owner) continue;
       if (item.only && this.subKey(s) !== item.only) continue;                                 // self-test: this one device
       (validEndpoint(s.endpoint) ? ok : invalid).push({ key: this.subKey(s), sub: s });
@@ -1631,10 +1667,11 @@ export class Watcher {
       {
         const subs = (await t.get('subs')) || [], users = (await t.get('users')) || {};
         sub = subs.find(s => this.subKey(s) === j.key);
-        if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt, this.modeNow(subs, users))) return null;   // identity + permission + mode + capacity at send time
+        if (!sub || sub.endpoint !== j.endpoint || !validEndpoint(sub.endpoint) || !this.allowed(sub, users, item.audience, item.killExempt, this.modeNow(subs, users), item.cat)) return null;   // identity + permission + mode + capacity + the account's category preference at send time
         if (item.killExempt === 'owner-test' && !sub.owner) return null;
         if (item.only && j.key !== item.only) return null;
       }
+      if (!(await lotteryStillOpen(this, t, item, now))) return null;                         // v4.4.1: a closed drawing never sends
       const d = item.del[j.key] = item.del[j.key] || { state: 'pending', tries: 0, next: 0 };
       if (d.state === 'pending') { if (d.next > now) return null; }
       else if (d.state === 'uncertain') { if (d.resent) return null; d.resent = true; }       // ONE resend, same event id
