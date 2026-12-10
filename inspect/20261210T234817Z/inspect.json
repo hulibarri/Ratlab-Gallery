@@ -1,0 +1,301 @@
+{
+ "at": "2026-12-10T23:48:17.397Z",
+ "version": "4.3.2",
+ "verdict": "amber",
+ "reasons": [],
+ "warnings": [
+  "Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.",
+  "Owner email failed: E_SENDER_DOMAIN_NOT_CONFIGURED.",
+  "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+ ],
+ "config": {
+  "deployEnv": "production",
+  "deliveryMode": "members",
+  "requestedMode": "members",
+  "dispatch": "on",
+  "source": "discord",
+  "candidate": "A",
+  "commit": "bb502bc6a91fd753abce212eb118566634652c43",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "ntfyField": false
+ },
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796804232180
+ },
+ "liveness": {
+  "pollAgeS": 24,
+  "lastPollOk": 1796946471534,
+  "lastPollError": null,
+  "alarmAgeS": 24,
+  "newestMessageAgeS": 1534,
+  "newestMessageId": "1580726484342153279",
+  "processed": 548,
+  "backlog": false,
+  "lastDispatch": 1796935844938,
+  "lastDispatchError": null,
+  "stalls": 0,
+  "lastStall": null,
+  "removedChannels": []
+ },
+ "auth": {
+  "mode": "user",
+  "allowed": true
+ },
+ "discordCheck": {
+  "ok": true,
+  "mode": "user",
+  "channels": {
+   "1445787703387099337": {
+    "ok": null,
+    "status": null
+   },
+   "1201795947085189131": {
+    "ok": null,
+    "status": null
+   },
+   "1202012737585029150": {
+    "ok": null,
+    "status": null
+   }
+  },
+  "warnings": [
+   "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+  ],
+  "error": null
+ },
+ "monitor": {
+  "enabled": true,
+  "connected": true,
+  "signalsConfigured": true,
+  "heartbeatAgeS": 170,
+  "stale": false,
+  "state": "idle",
+  "costMonthUsd": 0.594,
+  "capUsd": 4.5,
+  "breakerOpen": null,
+  "warnings": [],
+  "signatureVersion": {
+   "v": 2,
+   "at": 1796946325646
+  }
+ },
+ "releases": [],
+ "signals": [
+  {
+   "at": 1796879425905,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796850124452,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796827386958,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796802661714,
+   "level": "discovered",
+   "source": null,
+   "test": true,
+   "stale": false,
+   "recordOnly": false
+  }
+ ],
+ "wakes": [],
+ "journal": [
+  {
+   "id": "signup:dutch0023:1796935844784",
+   "kind": "info",
+   "observed": 1796935844784,
+   "created": 1796935844784,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:smithadrian84:1796920498232",
+   "kind": "info",
+   "observed": 1796920498232,
+   "created": 1796920498232,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796879425905:21906",
+   "kind": "info",
+   "observed": 1796879425750,
+   "created": 1796879425905,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:lux_again:1796870497530",
+   "kind": "info",
+   "observed": 1796870497530,
+   "created": 1796870497530,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796850124452:21823",
+   "kind": "info",
+   "observed": 1796850124336,
+   "created": 1796850124452,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796827386958:23130",
+   "kind": "info",
+   "observed": 1796827386860,
+   "created": 1796827386958,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "test:1796804236544",
+   "kind": "test",
+   "observed": 1796804236544,
+   "created": 1796804236544,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "test:1796804231832",
+   "kind": "test",
+   "observed": 1796804231832,
+   "created": 1796804231832,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796802661714:drill-ses-1796802624968",
+   "kind": "info",
+   "observed": 1796802661620,
+   "created": 1796802661714,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "test:1796803767949",
+   "kind": "test",
+   "observed": 1796803767949,
+   "created": 1796803767949,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  }
+ ],
+ "outcomes": {
+  "accepted": 25
+ },
+ "scheduling": {
+  "alarms": 6188,
+  "alarmLateMs": 8,
+  "alarmLateMaxMs": 37,
+  "pollGapMedianS": 51,
+  "pollGapMaxS": 61,
+  "queueAgeLastMs": 0,
+  "queueAgeMaxMs": 1360428,
+  "deliverySlices": 297,
+  "sliceMaxMs": 267,
+  "lastSliceSent": 2,
+  "lastSliceHeld": 0,
+  "expiryLosses": 0
+ },
+ "channels": {
+  "1445787703387099337": {
+   "ok": true,
+   "lastOk": 1796946471534,
+   "error": null,
+   "newestAgeS": null
+  },
+  "1201795947085189131": {
+   "ok": true,
+   "lastOk": 1796946471534,
+   "error": null,
+   "newestAgeS": null
+  },
+  "1202012737585029150": {
+   "ok": true,
+   "lastOk": 1796946471534,
+   "error": null,
+   "newestAgeS": null
+  }
+ },
+ "devices": {
+  "total": 2,
+  "owner": 2,
+  "members": 0,
+  "membersRegistered": 0,
+  "memberDevicesEligible": 0,
+  "memberCap": 100,
+  "modeInForce": "members",
+  "legacyNeedsReenable": 0,
+  "invalidEndpoint": 0
+ },
+ "deliveryInForce": "members",
+ "feedDelivery": {
+  "mode": "members",
+  "live": true,
+  "stopped": false
+ },
+ "feedHasNtfy": false,
+ "accounts": {
+  "total": 7,
+  "approved": 4,
+  "vault": 1,
+  "alertStatus": [
+   "no-vault",
+   "no-vault",
+   "no-vault",
+   "unknown"
+  ]
+ },
+ "errors": []
+}
