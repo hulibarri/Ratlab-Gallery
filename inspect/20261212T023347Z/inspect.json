@@ -1,0 +1,332 @@
+{
+ "at": "2026-12-12T02:33:47.416Z",
+ "version": "4.3.2",
+ "verdict": "amber",
+ "reasons": [],
+ "warnings": [
+  "Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.",
+  "Owner email failed: E_SENDER_DOMAIN_NOT_CONFIGURED.",
+  "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+ ],
+ "config": {
+  "deployEnv": "production",
+  "deliveryMode": "members",
+  "requestedMode": "members",
+  "dispatch": "on",
+  "source": "discord",
+  "candidate": "A",
+  "commit": "bb502bc6a91fd753abce212eb118566634652c43",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "ntfyField": false
+ },
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796804232180
+ },
+ "liveness": {
+  "pollAgeS": 41,
+  "lastPollOk": 1797042784966,
+  "lastPollError": null,
+  "alarmAgeS": 15,
+  "newestMessageAgeS": 172,
+  "newestMessageId": "1581136231356694632",
+  "processed": 1021,
+  "backlog": false,
+  "lastDispatch": 1797012841631,
+  "lastDispatchError": null,
+  "stalls": 0,
+  "lastStall": null,
+  "removedChannels": []
+ },
+ "auth": {
+  "mode": "user",
+  "allowed": true
+ },
+ "discordCheck": {
+  "ok": true,
+  "mode": "user",
+  "channels": {
+   "1445787703387099337": {
+    "ok": null,
+    "status": null
+   },
+   "1201795947085189131": {
+    "ok": null,
+    "status": null
+   },
+   "1202012737585029150": {
+    "ok": null,
+    "status": null
+   }
+  },
+  "warnings": [
+   "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+  ],
+  "error": null
+ },
+ "monitor": {
+  "enabled": true,
+  "connected": true,
+  "signalsConfigured": true,
+  "heartbeatAgeS": 200,
+  "stale": false,
+  "state": "idle",
+  "costMonthUsd": 0.805,
+  "capUsd": 4.5,
+  "breakerOpen": null,
+  "warnings": [],
+  "signatureVersion": {
+   "v": 2,
+   "at": 1797042625818
+  }
+ },
+ "releases": [
+  {
+   "releaseId": "rel-1797009552477-1",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797009552477,
+   "gapMs": null,
+   "productIds": [
+    "21823",
+    "21906",
+    "21964"
+   ],
+   "closed": true
+  }
+ ],
+ "signals": [
+  {
+   "at": 1797020754891,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797009552727,
+   "level": "available",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796879425905,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796850124452,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796827386958,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1796802661714,
+   "level": "discovered",
+   "source": null,
+   "test": true,
+   "stale": false,
+   "recordOnly": false
+  }
+ ],
+ "wakes": [],
+ "journal": [
+  {
+   "id": "signup:azbluebear:1797012841428",
+   "kind": "info",
+   "observed": 1797012841428,
+   "created": 1797012841428,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:rel-1797009552477-1:live",
+   "kind": "live",
+   "observed": 1797009552477,
+   "created": 1797009552727,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:zacka:1796963134833",
+   "kind": "info",
+   "observed": 1796963134833,
+   "created": 1796963134833,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:jemberg95:1796960216986",
+   "kind": "info",
+   "observed": 1796960216986,
+   "created": 1796960216986,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:dutch0023:1796935844784",
+   "kind": "info",
+   "observed": 1796935844784,
+   "created": 1796935844784,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:smithadrian84:1796920498232",
+   "kind": "info",
+   "observed": 1796920498232,
+   "created": 1796920498232,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796879425905:21906",
+   "kind": "info",
+   "observed": 1796879425750,
+   "created": 1796879425905,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "signup:lux_again:1796870497530",
+   "kind": "info",
+   "observed": 1796870497530,
+   "created": 1796870497530,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796850124452:21823",
+   "kind": "info",
+   "observed": 1796850124336,
+   "created": 1796850124452,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1796827386958:23130",
+   "kind": "info",
+   "observed": 1796827386860,
+   "created": 1796827386958,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  }
+ ],
+ "outcomes": {
+  "accepted": 33
+ },
+ "scheduling": {
+  "alarms": 9974,
+  "alarmLateMs": 7,
+  "alarmLateMaxMs": 37,
+  "pollGapMedianS": 52,
+  "pollGapMaxS": 60,
+  "queueAgeLastMs": 0,
+  "queueAgeMaxMs": 1360428,
+  "deliverySlices": 301,
+  "sliceMaxMs": 267,
+  "lastSliceSent": 2,
+  "lastSliceHeld": 0,
+  "expiryLosses": 0
+ },
+ "channels": {
+  "1445787703387099337": {
+   "ok": true,
+   "lastOk": 1797042784966,
+   "error": null,
+   "newestAgeS": null
+  },
+  "1201795947085189131": {
+   "ok": true,
+   "lastOk": 1797042784966,
+   "error": null,
+   "newestAgeS": null
+  },
+  "1202012737585029150": {
+   "ok": true,
+   "lastOk": 1797042784966,
+   "error": null,
+   "newestAgeS": null
+  }
+ },
+ "devices": {
+  "total": 2,
+  "owner": 2,
+  "members": 0,
+  "membersRegistered": 0,
+  "memberDevicesEligible": 0,
+  "memberCap": 100,
+  "modeInForce": "members",
+  "legacyNeedsReenable": 0,
+  "invalidEndpoint": 0
+ },
+ "deliveryInForce": "members",
+ "feedDelivery": {
+  "mode": "members",
+  "live": true,
+  "stopped": false
+ },
+ "feedHasNtfy": false,
+ "accounts": {
+  "total": 10,
+  "approved": 4,
+  "vault": 1,
+  "alertStatus": [
+   "no-vault",
+   "no-vault",
+   "no-vault",
+   "unknown"
+  ]
+ },
+ "errors": []
+}
