@@ -50,7 +50,8 @@ jobs:
             const r=rd("admin_results.json");
             const res={at:out.at, error:r.error||null, repeat:r.repeat||null, events:(r.events||[]).filter(e=>(e.firstSentAt||e.detectedAt||0)>Date.now()-7*864e5),
               devices:(r.devices||[]).map(d=>({...d,name:undefined})), acks:r.acks||null, taps:r.taps||null, definitions:r.definitions||null};
-            fs.writeFileSync("results.json",JSON.stringify(res,null,1));'
+            fs.writeFileSync("results.json",JSON.stringify(res,null,1));
+            fs.writeFileSync("signals.json",JSON.stringify({at:out.at, signals:(cb.signals||[]).map(x=>({at:x.at,observedAt:x.observedAt,level:x.level,ids:x.ids,atStart:x.atStart,path:x.path,pageStatus:x.pageStatus,loadMs:x.loadMs,session:x.session,attempt:x.attempt,test:x.test,result:x.result})), wakes:cb.wakes||[], heartbeat:hb},null,1));'
           rm -f admin_*.json feed.json
       - name: Save to branch prod-inspect-results
         run: |
@@ -60,5 +61,5 @@ jobs:
           git config user.name "ratlab-bot"; git config user.email "actions@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           if git fetch -q --depth 1 origin prod-inspect-results 2>/dev/null; then git checkout -q -b prod-inspect-results FETCH_HEAD; else git checkout -q --orphan prod-inspect-results; fi
-          mkdir -p "inspect/$stamp"; mv ../inspect.json "inspect/$stamp/"; [ -f ../results.json ] && mv ../results.json "inspect/$stamp/" || true
+          mkdir -p "inspect/$stamp"; mv ../inspect.json "inspect/$stamp/"; [ -f ../results.json ] && mv ../results.json "inspect/$stamp/" || true; [ -f ../signals.json ] && mv ../signals.json "inspect/$stamp/" || true
           git add inspect && git commit -q -m "Production inspection $stamp [skip ci]" && git push -q origin prod-inspect-results
