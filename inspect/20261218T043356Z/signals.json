@@ -1,0 +1,685 @@
+{
+ "at": "2026-12-18T04:33:56.008Z",
+ "signals": [
+  {
+   "at": 1797469635744,
+   "observedAt": 1797469635694,
+   "level": "unavailable",
+   "ids": [
+    "23262"
+   ],
+   "atStart": true,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797469585679",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "cleared": [
+     "23262"
+    ]
+   }
+  },
+  {
+   "at": 1797469635602,
+   "observedAt": 1797469635523,
+   "level": "available",
+   "ids": [
+    "22457"
+   ],
+   "atStart": true,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797469585679",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "ownerOnly": true,
+    "atStart": true,
+    "releaseId": "start-1797469635523-9"
+   }
+  },
+  {
+   "at": 1797469635471,
+   "observedAt": 1797469635352,
+   "level": "discovered",
+   "ids": [
+    "22457"
+   ],
+   "atStart": true,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797469585679",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true
+   }
+  },
+  {
+   "at": 1797469627279,
+   "observedAt": 1797469626998,
+   "level": "unavailable",
+   "ids": [
+    "23262"
+   ],
+   "atStart": true,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797469585679",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "cleared": [
+     "23262"
+    ]
+   }
+  },
+  {
+   "at": 1797460464076,
+   "observedAt": 1797460463993,
+   "level": "unavailable",
+   "ids": [
+    "23143"
+   ],
+   "atStart": false,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797429325486",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "cleared": [
+     "23143"
+    ]
+   }
+  },
+  {
+   "at": 1797460409838,
+   "observedAt": 1797460409687,
+   "level": "available",
+   "ids": [
+    "23143"
+   ],
+   "atStart": false,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797429325486",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "releaseId": "rel-1797460409687-8",
+    "attempt": 1
+   }
+  },
+  {
+   "at": 1797438608264,
+   "observedAt": 1797438608209,
+   "level": "available",
+   "ids": [
+    "23262"
+   ],
+   "atStart": false,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797429325486",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "releaseId": "rel-1797438605371-7",
+    "duplicateOf": "direct",
+    "lagMs": 2838
+   }
+  },
+  {
+   "at": 1797438605626,
+   "observedAt": 1797438605371,
+   "level": "available",
+   "ids": [
+    "23262"
+   ],
+   "atStart": false,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797429325486",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "releaseId": "rel-1797438605371-7",
+    "attempt": 1
+   }
+  },
+  {
+   "at": 1797370224954,
+   "observedAt": 1797370224901,
+   "level": "available",
+   "ids": [
+    "23081"
+   ],
+   "atStart": false,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797342925636",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "releaseId": "rel-1797370224901-6",
+    "attempt": 1
+   }
+  },
+  {
+   "at": 1797370224847,
+   "observedAt": 1797370224692,
+   "level": "discovered",
+   "ids": [
+    "23081"
+   ],
+   "atStart": false,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797342925636",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true
+   }
+  },
+  {
+   "at": 1797368587760,
+   "observedAt": 1797368587642,
+   "level": "unavailable",
+   "ids": [
+    "23143"
+   ],
+   "atStart": false,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797342925636",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "cleared": [
+     "23143"
+    ]
+   }
+  },
+  {
+   "at": 1797368445992,
+   "observedAt": 1797368445815,
+   "level": "unavailable",
+   "ids": [
+    "23143"
+   ],
+   "atStart": false,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797342925636",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "cleared": [
+     "23143"
+    ]
+   }
+  },
+  {
+   "at": 1797356607722,
+   "observedAt": 1797356607649,
+   "level": "available",
+   "ids": [
+    "23309"
+   ],
+   "atStart": false,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797342925636",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "releaseId": "rel-1797356607649-5",
+    "attempt": 1
+   }
+  },
+  {
+   "at": 1797356607532,
+   "observedAt": 1797356607281,
+   "level": "discovered",
+   "ids": [
+    "23309"
+   ],
+   "atStart": false,
+   "path": "/store/accessories/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797342925636",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "discovery": true
+   }
+  },
+  {
+   "at": 1797296892131,
+   "observedAt": 1797296892058,
+   "level": "available",
+   "ids": [
+    "21771"
+   ],
+   "atStart": true,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797296845607",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "ownerOnly": true,
+    "atStart": true,
+    "releaseId": "start-1797296892058-4"
+   }
+  },
+  {
+   "at": 1797296891983,
+   "observedAt": 1797296891789,
+   "level": "discovered",
+   "ids": [
+    "21771"
+   ],
+   "atStart": true,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797296845607",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true
+   }
+  },
+  {
+   "at": 1797270471631,
+   "observedAt": 1797270471578,
+   "level": "available",
+   "ids": [
+    "23143"
+   ],
+   "atStart": false,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797256525568",
+   "attempt": 1,
+   "result": {
+    "notify": true,
+    "releaseId": "rel-1797270471578-3",
+    "attempt": 1
+   }
+  },
+  {
+   "at": 1797270471511,
+   "observedAt": 1797270471350,
+   "level": "discovered",
+   "ids": [
+    "23143"
+   ],
+   "atStart": false,
+   "path": "/store/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797256525568",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true
+   }
+  },
+  {
+   "at": 1797266063704,
+   "observedAt": 1797266063665,
+   "level": "available",
+   "ids": [
+    "23268"
+   ],
+   "atStart": false,
+   "path": "/store/apparel/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797256525568",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "releaseId": "rel-1797266024581-2",
+    "duplicateOf": "discord",
+    "lagMs": 39084
+   }
+  },
+  {
+   "at": 1797266063567,
+   "observedAt": 1797266063477,
+   "level": "discovered",
+   "ids": [
+    "23268"
+   ],
+   "atStart": false,
+   "path": "/store/apparel/",
+   "pageStatus": null,
+   "loadMs": null,
+   "session": "ses-1797256525568",
+   "attempt": 1,
+   "result": {
+    "notify": false,
+    "recordOnly": true,
+    "discovery": true
+   }
+  }
+ ],
+ "wakes": [
+  {
+   "at": 1797266036364,
+   "reason": "discord-live",
+   "eid": "Rmxnhsbyd:live",
+   "ok": true,
+   "status": 200,
+   "why": null
+  }
+ ],
+ "heartbeat": {
+  "state": "idle",
+  "session": "",
+  "costMonthUsd": 1.666,
+  "runtimeMonthMin": 4074.5,
+  "capUsd": 4.5,
+  "wakesToday": 0,
+  "nextWindows": [
+   {
+    "start": 1797602100000,
+    "end": 1797635100000,
+    "date": "2026-12-18",
+    "reason": "weekly"
+   },
+   {
+    "start": 1797861300000,
+    "end": 1797894300000,
+    "date": "2026-12-21",
+    "reason": "weekly"
+   },
+   {
+    "start": 1797947700000,
+    "end": 1797980700000,
+    "date": "2026-12-22",
+    "reason": "weekly"
+   },
+   {
+    "start": 1798034100000,
+    "end": 1798067100000,
+    "date": "2026-12-23",
+    "reason": "weekly"
+   },
+   {
+    "start": 1798120500000,
+    "end": 1798153500000,
+    "date": "2026-12-24",
+    "reason": "weekly"
+   }
+  ],
+  "machine": {
+   "id": "825deeb0975498",
+   "region": "lax",
+   "state": "stopped",
+   "at": 1797568225050,
+   "exit": {
+    "code": 0,
+    "oom": false,
+    "requested": false,
+    "at": 1797563370888
+   }
+  },
+  "breaker": null,
+  "errors": [
+   {
+    "at": 1797430840348,
+    "msg": "fly get failed: The operation was aborted due to timeout"
+   },
+   {
+    "at": 1797438546632,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797438628105,
+    "msg": "page turned over; held for review"
+   },
+   {
+    "at": 1797438866250,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797438911255,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797442102754,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797442148224,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797456971542,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797461104779,
+    "msg": "status 0"
+   },
+   {
+    "at": 1797534231487,
+    "msg": "status 0"
+   }
+  ],
+  "history": [
+   {
+    "id": "ses-1797476845711",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797476845711,
+    "endedAt": 1797476965346,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797484105403",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797484105403,
+    "endedAt": 1797484225407,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797491305603",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797491305603,
+    "endedAt": 1797491425596,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797498565523",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797498565523,
+    "endedAt": 1797498685599,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797505825487",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797505825487,
+    "endedAt": 1797505945446,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797513025657",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797513025657,
+    "endedAt": 1797513145620,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797515725781",
+    "reason": "window",
+    "discovered": 0,
+    "startedAt": 1797515725781,
+    "endedAt": 1797548725835,
+    "stopReason": "ended",
+    "checks": 2194
+   },
+   {
+    "id": "ses-1797548785377",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797548785377,
+    "endedAt": 1797548905282,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797556045529",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797556045529,
+    "endedAt": 1797556165497,
+    "stopReason": "sweep done",
+    "checks": 4
+   },
+   {
+    "id": "ses-1797563305456",
+    "reason": "sweep",
+    "discovered": 0,
+    "startedAt": 1797563305456,
+    "endedAt": 1797563425371,
+    "stopReason": "sweep done",
+    "checks": 4
+   }
+  ],
+  "proposals": [
+   {
+    "at": 1796790476992,
+    "text": "",
+    "window": null
+   }
+  ],
+  "enabled": true,
+  "killed": false,
+  "schedule": {
+   "weekly": {
+    "1": [
+     "06:00",
+     "15:00"
+    ],
+    "2": [
+     "06:00",
+     "15:00"
+    ],
+    "3": [
+     "06:00",
+     "15:00"
+    ],
+    "4": [
+     "06:00",
+     "15:00"
+    ],
+    "5": [
+     "06:00",
+     "15:00"
+    ]
+   },
+   "weeklyFrom": [
+    {
+     "from": "2027-01-01",
+     "weekly": {
+      "1": [
+       "06:00",
+       "13:00"
+      ],
+      "2": [
+       "06:00",
+       "13:00"
+      ],
+      "3": [
+       "06:00",
+       "13:00"
+      ],
+      "4": [
+       "06:00",
+       "13:00"
+      ],
+      "5": [
+       "06:00",
+       "13:00"
+      ]
+     }
+    }
+   ],
+   "weeklyNow": {
+    "1": [
+     "06:00",
+     "15:00"
+    ],
+    "2": [
+     "06:00",
+     "15:00"
+    ],
+    "3": [
+     "06:00",
+     "15:00"
+    ],
+    "4": [
+     "06:00",
+     "15:00"
+    ],
+    "5": [
+     "06:00",
+     "15:00"
+    ]
+   },
+   "skip": [],
+   "extra": {},
+   "reserves": [
+    {
+     "date": "2026-12-15",
+     "hours": 10,
+     "why": "Christmas Drop"
+    }
+   ]
+  },
+  "warning": null,
+  "receivedAt": 1797568225708
+ }
+}
