@@ -1,0 +1,15 @@
+{
+  "name": "ratlab-gallery-analytics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p build && esbuild handler.mjs --bundle --platform=node --target=node24 --format=esm --minify --outfile=build/index.mjs && cd build && zip -q -X bundle.zip index.mjs",
+    "test": "node --test tests.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

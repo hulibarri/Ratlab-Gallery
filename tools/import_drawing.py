@@ -412,6 +412,8 @@ def main():
     if not added:
         state['problem'] = None
         return done(0, {'status': 'no-new', 'message': 'nothing new after duplicate check'})
+    from build_pages import build_records
+    build_records(archive)
     save(ARCHIVE, archive, newline=False)
     state['problem'] = None
     return done(0, {'status': 'imported', 'message': f'added {len(added)} putter(s)', 'putters': added})

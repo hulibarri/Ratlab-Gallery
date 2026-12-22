@@ -2,22 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<base href="/">
+<link rel="canonical" href="https://gallery.ratlabgolf.com/">
+<meta name="robots" content="index, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RatLab Gallery">
 <meta name="theme-color" content="#0b0a08">
-<title>RatLab Gallery</title>
-<meta name="description" content="Unofficial collector's guide to the Scotty Cameron Gallery: drops, the Wednesday drawing, the archive and guides.">
+<title>Scotty Cameron Gallery Tracker &amp; Putter Archive | RatLab Golf</title>
+<meta name="description" content="Explore Scotty Cameron Gallery sightings, upcoming releases, the Wednesday drawing archive and practical guides for putter collectors.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RatLab Gallery">
-<meta property="og:title" content="RatLab Gallery · The Collector's Underground">
-<meta property="og:description" content="Drops, the Wednesday drawing, the archive and collector guides. Unofficial fan tracker.">
+<meta property="og:title" content="Scotty Cameron Gallery Tracker &amp; Putter Archive | RatLab Golf">
+<meta property="og:description" content="Explore Scotty Cameron Gallery sightings, upcoming releases, the Wednesday drawing archive and practical guides for putter collectors.">
 <meta property="og:url" content="https://gallery.ratlabgolf.com/">
 <meta property="og:image" content="https://gallery.ratlabgolf.com/brand/share-1200x630.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest?v=4.8">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
@@ -1031,13 +1032,26 @@
   .dw-alertwarn b{display:block}
   .acct .onbst{display:block;font-size:12px;color:var(--muted);margin-top:2px}
   .acct .onbst.good{color:var(--green)} .acct .onbst.bad{color:var(--red-ink)}
+  a.acard,a.pcard,a.gcard,a.gitem{text-decoration:none}
+  .policy{max-width:710px;margin:0 auto;padding:36px 0 20px}
+  .policy h1{font:800 clamp(34px,6vw,54px)/1.04 Archivo,sans-serif;letter-spacing:-.025em;margin:12px 0}
+  .policy h2{font:700 21px/1.25 Archivo,sans-serif;margin:28px 0 9px}
+  .policy p{font:400 16px/1.65 Inter,sans-serif;overflow-wrap:anywhere;margin:0}
+  .policy .when{font-size:14px;color:var(--muted);padding-bottom:24px;border-bottom:1px solid var(--line)}
+  .policy .back{margin-top:0}
+  .policy a,.policy-links a{text-underline-offset:4px}
+  .policy-links{display:flex;align-items:center;justify-content:center;gap:4px 18px;flex-wrap:wrap;font:500 14px Inter,sans-serif;margin-top:10px}
+  .policy-links a{display:inline-flex;align-items:center;min-height:44px}
+  .archive-links{margin:36px 0 0;border-top:1px solid var(--line);font-size:15px}
+  .archive-links summary{cursor:pointer;padding:18px 0}
+  .archive-links a{display:block;padding:10px 0;text-underline-offset:4px}
 </style>
 </head>
 <body>
 
 <header>
   <div class="top">
-    <a class="brandlink" href="#now" onclick="go('now');return false" aria-label="RatLab Gallery home">
+    <a class="brandlink" href="/" onclick="if(galleryClick(event)){go('now');return false}" aria-label="RatLab Gallery home">
       <img class="wordmark" src="brand/wordmark.webp" alt="RatLab" width="113" height="48"><span class="brand sr">RatLab Gallery</span></a>
     <nav class="tabs" aria-label="Primary">
       <span class="rail-track" aria-hidden="true"><span class="rail-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 3C13 1 23 7 21 18M5 6C14 5 20 10 18 19M8 9C14 9 17 13 15 20"/></svg></span></span>
@@ -1095,13 +1109,13 @@
     </nav>
     <div class="hub">
       <section class="hsec hs-now" id="nowSec"><div class="hhead"><h2>In the Gallery now</h2><span class="pill muted" id="nowCount"></span></div><div class="sightings" id="spottedBox"><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div><div class="sight sk-row"><span class="sk" style="width:56px;height:56px;border-radius:8px"></span><div style="flex:1"><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div></div></section>
-      <section class="hsec hs-up"><div class="hhead"><h2>Upcoming releases</h2><a class="more" href="#drops" onclick="go('drops');return false">All releases ›</a></div><div class="rels" id="soonBox"><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div></div></section>
-      <section class="hsec hs-latest" id="latestSec"><div class="hhead"><h2>Latest drops</h2><a class="more" href="#archive" onclick="go('archive');return false">Archive ›</a></div><p class="subline" id="latestSub"></p><div class="pgrid" id="latestBox"><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div></div></section>
+      <section class="hsec hs-up"><div class="hhead"><h2>Upcoming releases</h2><a class="more" href="/releases/" onclick="if(galleryClick(event)){go('drops');return false}">All releases ›</a></div><div class="rels" id="soonBox"><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div><div class="rel"><span class="sk" style="width:36px;height:36px;border-radius:6px"></span><span><span class="sk sk-t"></span><span class="sk sk-s"></span></span><span class="sk" style="width:64px;height:20px;border-radius:99px"></span></div></div></section>
+      <section class="hsec hs-latest" id="latestSec"><div class="hhead"><h2>Latest drops</h2><a class="more" href="/putters/" onclick="if(galleryClick(event)){go('archive');return false}">Archive ›</a></div><p class="subline" id="latestSub"></p><div class="pgrid" id="latestBox"><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div><div class="pcard"><span class="sk" style="aspect-ratio:1;display:block"></span><span class="bd"><span class="sk sk-t"></span><span class="sk sk-s" style="width:40%"></span></span></div></div></section>
       <section class="hsec hs-guides"><div class="hhead"><h2>Collector guides</h2></div><div class="glist">
-        <button class="gitem" onclick="go('howto')"><img src="art/icons/ticket.svg" alt="" width="48" height="48" loading="lazy"><div><b>Wednesday Drawing</b><span>How to enter the weekly drawing</span></div><span class="chev">›</span></button>
-        <button class="gitem" onclick="go('circlet')"><img src="art/icons/magnifier-eye.svg" alt="" width="48" height="48" loading="lazy"><div><b>Circle T Guide</b><span>Four ways to get a Circle T putter</span></div><span class="chev">›</span></button>
-        <button class="gitem" onclick="go('models')"><img src="art/icons/books.svg" alt="" width="48" height="48" loading="lazy"><div><b>Putter Models</b><span>Head shapes and model names</span></div><span class="chev">›</span></button>
-        <button class="gitem" onclick="go('food')"><img src="art/icons/globe.svg" alt="" width="48" height="48" loading="lazy"><div><b>Food &amp; Drink</b><span>Where to eat around the Gallery</span></div><span class="chev">›</span></button>
+        <a class="gitem" href="/guides/wednesday-drawing/" onclick="if(galleryClick(event)){go('howto');return false}"><img src="art/icons/ticket.svg" alt="" width="48" height="48" loading="lazy"><div><b>Wednesday Drawing</b><span>How to enter the weekly drawing</span></div><span class="chev">›</span></a>
+        <a class="gitem" href="/guides/circle-t/" onclick="if(galleryClick(event)){go('circlet');return false}"><img src="art/icons/magnifier-eye.svg" alt="" width="48" height="48" loading="lazy"><div><b>Circle T Guide</b><span>Four ways to get a Circle T putter</span></div><span class="chev">›</span></a>
+        <a class="gitem" href="/guides/putter-models/" onclick="if(galleryClick(event)){go('models');return false}"><img src="art/icons/books.svg" alt="" width="48" height="48" loading="lazy"><div><b>Putter Models</b><span>Head shapes and model names</span></div><span class="chev">›</span></a>
+        <a class="gitem" href="/guides/encinitas/" onclick="if(galleryClick(event)){go('food');return false}"><img src="art/icons/globe.svg" alt="" width="48" height="48" loading="lazy"><div><b>Food &amp; Drink</b><span>Where to eat around the Gallery</span></div><span class="chev">›</span></a>
       </div></section>
     </div>
     </div>
@@ -1118,10 +1132,43 @@
     </div>
     <div class="apills" id="arcPills"></div>
     <div id="arcList"></div>
+    <div id="arcDirectory"></div>
   </section>
 
   <!-- PUTTER DETAIL -->
   <section class="screen" id="putter"><div id="putterBox"></div></section>
+
+  <section class="screen" id="privacy">
+    <article class="policy">
+      <a class="back" href="/" onclick="if(galleryClick(event)){goBack('now');return false}">‹ Back</a>
+      <div class="kick red">RatLab Gallery</div><h1>Privacy Policy</h1>
+      <p class="when">Effective December 21, 2026</p>
+      <h2>What this covers</h2><p>This policy covers RatLab Golf’s Gallery, Wednesday putter archive, guides, accounts and Vault alerts. You can browse the public Gallery without an account.</p>
+<h2>Your account</h2><p>When you request access, we use your username, email and password to set up your account and manage access. We store a salted password hash, account and Vault permissions, creation and approval dates, and your last successful sign in. We count failed attempts to limit repeated guesses. The site owner can see account details and approve or remove access.</p>
+<h2>Vault alerts</h2><p>When alert setup opens, your browser reports a random installation ID, device type, available system version, installation status and notification settings. We keep the latest reports for up to five installations per account and record your setup choices to help troubleshoot alerts. If you enable alerts, we save the browser’s push address and subscription keys and use its push service to deliver notifications. You can turn alerts off in the Vault on each device.</p>
+<h2>On your device</h2><p>Your browser stores your session, display settings, last tab and alert setup information. It also keeps up to eight recent searches locally. Use Clear in search to remove recent searches. Clearing site data in your browser removes local settings and can sign you out. It does not delete your account.</p>
+<h2>Hosting and fonts</h2><p>GitHub Pages hosts the Gallery and logs visitor IP addresses for security. Cloudflare handles requests to RatLab services and stores account and alert data. Google Fonts receives your IP address and browser details when your device requests fonts. External sites, including stores and social platforms, have their own privacy policies.</p>
+<h2>View counts</h2><p>We use Neon to count views of sections such as putters and guides. The counter stores totals by section and day in Eastern time. It receives no search text, page address, account details or visitor ID, and sets no cookies. Neon receives network information such as your IP address when handling the request. The counter does not store IP addresses in its totals. We skip counts when your browser signals Do Not Track or Global Privacy Control.</p>
+<h2>Retention and requests</h2><p>Account requests and member records stay on file until removed. Sign in sessions expire within 30 days. Removing an account ends its sessions and removes its active push subscriptions. Backup copies and provider logs may remain longer. Change your email under Account or contact <a href="mailto:headrat@ratlabgolf.com">headrat@ratlabgolf.com</a> to request access, corrections or deletion. We use the details you send to respond. Never send your password.</p>
+<h2>Policy updates</h2><p>We post changes on this page and update the effective date when our practices change.</p>
+
+    </article>
+  </section>
+  <section class="screen" id="terms">
+    <article class="policy">
+      <a class="back" href="/" onclick="if(galleryClick(event)){goBack('now');return false}">‹ Back</a>
+      <div class="kick red">RatLab Gallery</div><h1>Terms of Use</h1>
+      <p class="when">Effective December 21, 2026</p>
+      <h2>About RatLab Gallery</h2><p>These terms cover the Gallery, its guides, the Wednesday putter archive, accounts and Vault alerts. RatLab Golf is an independent collector resource. It has no affiliation with Scotty Cameron, Titleist or Acushnet.</p>
+<h2>Releases and prices</h2><p>Release dates, availability, prices and drawing rules can change. Check the official seller’s current details before traveling, entering a drawing or buying. An archived putter is a record of a past drawing. Its original retail price does not establish its current value or availability.</p>
+<h2>Your account</h2><p>Use an email you control and keep your password private. The site owner reviews account requests and grants Vault access separately. Do not use someone else’s account, bypass access controls or disrupt the service. We may restrict access to protect members or respond to misuse.</p>
+<h2>Vault alerts</h2><p>Alerts are optional and may arrive late or fail to arrive. An alert does not reserve an item, enter a drawing or guarantee a purchase. You can turn alerts off on each device in the Vault.</p>
+<h2>Other sites and purchases</h2><p>When you follow a store or drawing link, you deal directly with that provider. Its terms, payment rules and return policies apply. RatLab does not process purchases or drawing entries in the Gallery.</p>
+<h2>Photos and other material</h2><p>Brands, photos and other material belong to their respective owners. You can share links to the Gallery. For other uses, obtain any permission required from the rights holder.</p>
+<h2>Questions and corrections</h2><p>Email <a href="mailto:headrat@ratlabgolf.com">headrat@ratlabgolf.com</a> with questions, corrections or concerns about a photo. Include the page address and describe the issue so we can review it.</p>
+
+    </article>
+  </section>
 
   <!-- WATCH (hidden, password) -->
   <section class="screen" id="watch">
@@ -1141,6 +1188,7 @@
       <button class="btn red" id="authBtn" style="width:100%;margin-top:10px" onclick="authGo()">Sign in</button>
       <img class="account-pending-art" id="pendingArt" alt="" width="144" height="144" hidden>
       <p class="note" id="watchErr" style="color:var(--red)"></p>
+      <div class="policy-links"><a href="/privacy/" onclick="if(galleryClick(event)){go('privacy');return false}">Privacy Policy</a><a href="/terms/" onclick="if(galleryClick(event)){go('terms');return false}">Terms of Use</a></div>
       <p class="note" id="authHint">New here? Create an account. The Head Rat approves new accounts before they can get in.</p>
     </div>
     <div id="acctBox"></div>
@@ -1159,33 +1207,33 @@
   </section>
 
   <!-- H26 DETAIL -->
-  <section class="screen" id="h26"><div id="h26Box"></div></section>
+  <section class="screen" id="h26"><div id="h26Box"><div class="pagehead"><h1>Featured release</h1><p>For upcoming dates and past drops, see the <a href="/releases/">release calendar</a>.</p></div></div></section>
 
   <!-- GUIDES INDEX -->
   <section class="screen" id="guides">
     <div class="pagehead"><h1>Guides</h1><p>Drawings, Circle Ts, models, and where to eat on the trip.</p></div>
     <div class="gidx">
-    <button class="gcard" data-guide="howto" onclick="go('howto')"><div class="ic"><img src="art/icons/ticket.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></button>
-    <button class="gcard" data-guide="circlet" onclick="go('circlet')"><div class="ic"><img src="art/icons/magnifier-eye.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></button>
-    <button class="gcard" data-guide="models" onclick="go('models')"><div class="ic"><img src="art/icons/books.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></button>
-    <button class="gcard" data-guide="food" onclick="go('food')"><div class="ic"><img src="art/icons/globe.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></button>
+    <a class="gcard" data-guide="howto" href="/guides/wednesday-drawing/" onclick="if(galleryClick(event)){go('howto');return false}"><div class="ic"><img src="art/icons/ticket.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Wednesday Drawing</div><div class="d">How to enter the weekly Gallery putter drawing.</div></div><div class="chev">›</div></a>
+    <a class="gcard" data-guide="circlet" href="/guides/circle-t/" onclick="if(galleryClick(event)){go('circlet');return false}"><div class="ic"><img src="art/icons/magnifier-eye.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Circle T Guide</div><div class="d">Four ways to get a Circle T putter.</div></div><div class="chev">›</div></a>
+    <a class="gcard" data-guide="models" href="/guides/putter-models/" onclick="if(galleryClick(event)){go('models');return false}"><div class="ic"><img src="art/icons/books.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Putter Models</div><div class="d">NP vs NP2, Rats, Phantoms, and what all the numbers mean.</div></div><div class="chev">›</div></a>
+    <a class="gcard" data-guide="food" href="/guides/encinitas/" onclick="if(galleryClick(event)){go('food');return false}"><div class="ic"><img src="art/icons/globe.svg" alt="" width="56" height="56" loading="lazy"></div><div class="tx"><div class="t">Food &amp; Drink</div><div class="d">Where to eat around the Gallery in Encinitas.</div></div><div class="chev">›</div></a>
     </div>
   </section>
 
   <!-- PUTTER MODELS -->
   <section class="screen" id="models">
-    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <a class="back" href="/guides/" onclick="if(galleryClick(event)){go('guides');return false}">‹ All guides</a>
     <div class="guide-hero">
       <div class="eyebrow h">Collector guide</div>
       <h2 class="h">Putter Models Quick Guide</h2>
       <p>Scotty’s naming system can get confusing. Here’s what the most common terms and models mean.</p>
     </div>
-<div class="opt"><h3 class="h">Core Headshapes</h3><ul class="terms"><li><span class="k">Newport (NP)</span><span class="v">Rounded bumpers, classic Anser-style head.</span></li><li><span class="k">Newport 2 (NP2)</span><span class="v">Squared bumpers, sharper lines.</span></li><li><span class="k">Timeless</span><span class="v">Tour name for the NP2 headshape.</span></li><li><span class="k">Masterful</span><span class="v">Tour name for the NP (rounded) headshape.</span></li><li><span class="k">009</span><span class="v">Newport-style Tour putter, often no weights, head about 330–360g.</span></li><li><span class="k">009M</span><span class="v">A Masterful 009: smoother edges, slightly different milling, and more material removed for refined shaping.</span></li></ul><div class="tip"><b>Quick tip</b>Rounded = NP / Masterful / 009 / 009M<br>Square = NP2 / Timeless</div></div><div class="opt"><h3 class="h">Tour Rat Line</h3><ul class="terms"><li><span class="k">Tour Rat</span><span class="v">009 / Newport head with sole weights. Head weights typically 330–360g.</span></li><li><span class="k">Super Rat</span><span class="v">Same as a Tour Rat but with a face insert (SSS head + GSS insert).</span></li><li><span class="k">Tour Rat II</span><span class="v">Same design in the NP2 headshape. Also written “2.”</span></li></ul></div><div class="opt"><h3 class="h">Classes of Circle T</h3><ol class="steps2"><li><b>Generic CT</b>Masterfuls, Timeless, T22 and Tour Rats. The most common Tour-only styles you’ll see.</li><li><b>Hand Stamped</b>009s, 009M and other Tour builds with custom hand stamping. Each one is unique, so they’re very collectible.</li><li><b>GSS (German Stainless Steel)</b>Premium Circle Ts, almost always hand stamped. Milled from GSS for a softer feel. The top tier for value.</li></ol><p><a href="#" onclick="go('circlet');return false">How to get a Circle T ›</a></p></div><div class="opt"><h3 class="h">The Phantom Line</h3><p style="margin:0 0 8px">Scotty’s modern mallet family, built for high MOI and alignment.</p><ul class="terms"><li><span class="k">5</span><span class="v">Compact wing mallet (Flowback-style).</span></li><li><span class="k">7</span><span class="v">Fang mallet, very popular on tour.</span></li><li><span class="k">9</span><span class="v">Rounded compact mallet with toe hang.</span></li><li><span class="k">11</span><span class="v">Angular mid-mallet, clean top lines.</span></li></ul><div class="tip"><b>General rule</b>Lower numbers (5, 7, 9) are more compact mallets. Higher numbers (11, 12) are bigger heads with higher MOI.</div></div><div class="opt"><h3 class="h">Other Naming Conventions</h3><ul class="terms"><li><span class="k">+ (Plus)</span><span class="v">Wider flange.</span></li><li><span class="k">.5</span><span class="v">Jet neck (adds flow).</span></li><li><span class="k">.2</span><span class="v">Plumber’s neck.</span></li><li><span class="k">G</span><span class="v">“Garage” putter, made in the Cameron Garage. Specialty custom builds.</span></li><li><span class="k">Craftsman</span><span class="v">Monterey-style.</span></li><li><span class="k">MOTO</span><span class="v">Made Only To Order.</span></li></ul></div><div class="opt"><h3 class="h">Quick Cheat Sheet</h3><ul class="terms"><li><span class="k">NP</span><span class="v">Rounded</span></li><li><span class="k">NP2</span><span class="v">Square</span></li><li><span class="k">Masterful</span><span class="v">NP</span></li><li><span class="k">Timeless</span><span class="v">NP2</span></li><li><span class="k">009 / 009M</span><span class="v">Tour NP (M = Masterful shaping)</span></li><li><span class="k">Rat</span><span class="v">009 or NP with sole weights</span></li><li><span class="k">Super Rat</span><span class="v">Rat + insert</span></li><li><span class="k">Circle T</span><span class="v">Tour only</span></li><li><span class="k">+</span><span class="v">Wider</span></li><li><span class="k">.5</span><span class="v">Jet neck</span></li><li><span class="k">.2</span><span class="v">Plumber’s neck</span></li><li><span class="k">G</span><span class="v">Garage</span></li><li><span class="k">Craftsman</span><span class="v">Monterey</span></li><li><span class="k">MOTO</span><span class="v">Made only to order</span></li></ul></div>
+<div class="opt"><h3 class="h">Core Headshapes</h3><ul class="terms"><li><span class="k">Newport (NP)</span><span class="v">Rounded bumpers, classic Anser-style head.</span></li><li><span class="k">Newport 2 (NP2)</span><span class="v">Squared bumpers, sharper lines.</span></li><li><span class="k">Timeless</span><span class="v">Tour name for the NP2 headshape.</span></li><li><span class="k">Masterful</span><span class="v">Tour name for the NP (rounded) headshape.</span></li><li><span class="k">009</span><span class="v">Newport-style Tour putter, often no weights, head about 330–360g.</span></li><li><span class="k">009M</span><span class="v">A Masterful 009: smoother edges, slightly different milling, and more material removed for refined shaping.</span></li></ul><div class="tip"><b>Quick tip</b>Rounded = NP / Masterful / 009 / 009M<br>Square = NP2 / Timeless</div></div><div class="opt"><h3 class="h">Tour Rat Line</h3><ul class="terms"><li><span class="k">Tour Rat</span><span class="v">009 / Newport head with sole weights. Head weights typically 330–360g.</span></li><li><span class="k">Super Rat</span><span class="v">Same as a Tour Rat but with a face insert (SSS head + GSS insert).</span></li><li><span class="k">Tour Rat II</span><span class="v">Same design in the NP2 headshape. Also written “2.”</span></li></ul></div><div class="opt"><h3 class="h">Classes of Circle T</h3><ol class="steps2"><li><b>Generic CT</b>Masterfuls, Timeless, T22 and Tour Rats. The most common Tour-only styles you’ll see.</li><li><b>Hand Stamped</b>009s, 009M and other Tour builds with custom hand stamping. Each one is unique, so they’re very collectible.</li><li><b>GSS (German Stainless Steel)</b>Premium Circle Ts, almost always hand stamped. Milled from GSS for a softer feel. The top tier for value.</li></ol><p><a href="/guides/circle-t/" onclick="if(galleryClick(event)){go('circlet');return false}">How to get a Circle T ›</a></p></div><div class="opt"><h3 class="h">The Phantom Line</h3><p style="margin:0 0 8px">Scotty’s modern mallet family, built for high MOI and alignment.</p><ul class="terms"><li><span class="k">5</span><span class="v">Compact wing mallet (Flowback-style).</span></li><li><span class="k">7</span><span class="v">Fang mallet, very popular on tour.</span></li><li><span class="k">9</span><span class="v">Rounded compact mallet with toe hang.</span></li><li><span class="k">11</span><span class="v">Angular mid-mallet, clean top lines.</span></li></ul><div class="tip"><b>General rule</b>Lower numbers (5, 7, 9) are more compact mallets. Higher numbers (11, 12) are bigger heads with higher MOI.</div></div><div class="opt"><h3 class="h">Other Naming Conventions</h3><ul class="terms"><li><span class="k">+ (Plus)</span><span class="v">Wider flange.</span></li><li><span class="k">.5</span><span class="v">Jet neck (adds flow).</span></li><li><span class="k">.2</span><span class="v">Plumber’s neck.</span></li><li><span class="k">G</span><span class="v">“Garage” putter, made in the Cameron Garage. Specialty custom builds.</span></li><li><span class="k">Craftsman</span><span class="v">Monterey-style.</span></li><li><span class="k">MOTO</span><span class="v">Made Only To Order.</span></li></ul></div><div class="opt"><h3 class="h">Quick Cheat Sheet</h3><ul class="terms"><li><span class="k">NP</span><span class="v">Rounded</span></li><li><span class="k">NP2</span><span class="v">Square</span></li><li><span class="k">Masterful</span><span class="v">NP</span></li><li><span class="k">Timeless</span><span class="v">NP2</span></li><li><span class="k">009 / 009M</span><span class="v">Tour NP (M = Masterful shaping)</span></li><li><span class="k">Rat</span><span class="v">009 or NP with sole weights</span></li><li><span class="k">Super Rat</span><span class="v">Rat + insert</span></li><li><span class="k">Circle T</span><span class="v">Tour only</span></li><li><span class="k">+</span><span class="v">Wider</span></li><li><span class="k">.5</span><span class="v">Jet neck</span></li><li><span class="k">.2</span><span class="v">Plumber’s neck</span></li><li><span class="k">G</span><span class="v">Garage</span></li><li><span class="k">Craftsman</span><span class="v">Monterey</span></li><li><span class="k">MOTO</span><span class="v">Made only to order</span></li></ul></div>
   </section>
 
   <!-- FOOD & DRINK -->
   <section class="screen" id="food">
-    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <a class="back" href="/guides/" onclick="if(galleryClick(event)){go('guides');return false}">‹ All guides</a>
     <div class="guide-hero">
       <div class="eyebrow h">Making the trip</div>
       <h2 class="h">Food &amp; Drink Around the Gallery</h2>
@@ -1197,7 +1245,7 @@
 
   <!-- WEDNESDAY DRAWING -->
   <section class="screen" id="howto">
-    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <a class="back" href="/guides/" onclick="if(galleryClick(event)){go('guides');return false}">‹ All guides</a>
     <div class="guide-hero">
       <div class="eyebrow h">Gallery putters</div>
       <h2 class="h">How to Enter the Wednesday Drawing</h2>
@@ -1217,13 +1265,13 @@
           <ul class="bul"><li>One putter per release and one per month.</li><li>Once you win, you can't win again for 30 days.</li></ul></li>
       </ol>
     </div>
-    <div class="warn"><b>Heads up:</b> wins in the Wednesday drawing don't start your Gallery clock for Circle T access. <a href="#" onclick="go('circlet');return false">See the Circle T Guide ›</a></div>
+    <div class="warn"><b>Heads up:</b> wins in the Wednesday drawing don't start your Gallery clock for Circle T access. <a href="/guides/circle-t/" onclick="if(galleryClick(event)){go('circlet');return false}">See the Circle T Guide ›</a></div>
     <p class="note" style="margin-top:16px">Source: <a href="https://www.scottycameron.com/articles/scotty-cameron-gallery-online-store-release-update/" target="_blank" rel="noopener">Scotty Cameron Gallery Online Store Release Update</a></p>
   </section>
 
   <!-- CIRCLE T GUIDE -->
   <section class="screen" id="circlet">
-    <a class="back" href="#" onclick="go('guides');return false">‹ All guides</a>
+    <a class="back" href="/guides/" onclick="if(galleryClick(event)){go('guides');return false}">‹ All guides</a>
     <div class="guide-hero">
       <div class="eyebrow h">Collector guide</div>
       <h2 class="h">How to Get a Circle T Putter</h2>
@@ -1246,7 +1294,7 @@
       <h3 class="h">The Wednesday Drawing</h3>
       <p>Enter the weekly Wednesday drawing on the Scotty Cameron website.</p>
       <div class="warn"><b>These do NOT start your clock at the Gallery.</b> Neither do MOTO Mondays.</div>
-      <p><a href="#" onclick="go('howto');return false">How to enter the drawing ›</a></p>
+      <p><a href="/guides/wednesday-drawing/" onclick="if(galleryClick(event)){go('howto');return false}">How to enter the drawing ›</a></p>
     </div>
 
     <div class="opt">
@@ -1285,7 +1333,7 @@
           <li><span class="na">Skipped</span> Not held</li>
         </ul></div>
     </section>
-    <section class="psec" id="drawCard"><div class="hhead"><h2>Wednesday drawing</h2><a class="more" href="#howto" onclick="go('howto');return false">How it works ›</a></div><div class="drawcard" id="hero"></div></section>
+    <section class="psec" id="drawCard"><div class="hhead"><h2>Wednesday drawing</h2><a class="more" href="/guides/wednesday-drawing/" onclick="if(galleryClick(event)){go('howto');return false}">How it works ›</a></div><div class="drawcard" id="hero"></div></section>
     <section class="psec"><div class="hhead"><h2>At Titleist shops</h2></div><div class="rels" id="shopList"></div></section>
     <p class="note" style="margin-top:20px">"Expected" dates are based on last year and aren't announcements.</p>
   </section>
@@ -1306,7 +1354,8 @@
 <footer class="sitefoot">
   <img class="foot-rat" src="brand/rat-cream.webp" alt="RatLab Golf" width="480" height="637" loading="lazy" decoding="async">
   Unofficial fan tracker. Not affiliated with Scotty Cameron, Titleist or Acushnet. Dates and prices can change.
-  <div style="margin-top:6px"><a href="#links" onclick="go('links');return false">Rat Lab Golf links</a> · <a href="#login" onclick="go('login');return false">Account</a></div>
+  <div style="margin-top:6px"><a href="/guides/" onclick="if(galleryClick(event)){go('guides');return false}">Guides</a> · <a href="/links/" onclick="if(galleryClick(event)){go('links');return false}">Rat Lab Golf links</a> · <a href="/#login" onclick="go('login');return false">Account</a></div>
+  <div class="policy-links"><a href="/privacy/" onclick="if(galleryClick(event)){go('privacy');return false}">Privacy Policy</a><a href="/terms/" onclick="if(galleryClick(event)){go('terms');return false}">Terms of Use</a></div>
   <div class="ver h" id="ver"></div>
 </footer>
 
@@ -1335,9 +1384,25 @@
 <div class="lightbox" id="lightbox" hidden onclick="if(event.target===this)closeLight()"><div class="lb" role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt=""><div class="lbd"><div><b id="lbName"></b><p id="lbMeta"></p></div><button class="iconbtn" onclick="closeLight()" aria-label="Close">✕</button></div></div></div>
 
+<script type="application/json" id="galleryPages">
+{
+  "now":["/","Scotty Cameron Gallery Tracker & Putter Archive | RatLab Golf","Explore Scotty Cameron Gallery sightings, upcoming releases, the Wednesday drawing archive and practical guides for putter collectors."],
+  "archive":["/putters/","Scotty Cameron Wednesday Putter Archive | RatLab Gallery","Browse past Scotty Cameron Gallery drawings by date, model and finish. See putter photos and original retail prices from each Wednesday drop."],
+  "guides":["/guides/","Scotty Cameron Collector Guides | RatLab Gallery","Learn how to enter the Wednesday drawing, understand Circle T putters, compare models and plan a visit to the Encinitas Gallery."],
+  "howto":["/guides/wednesday-drawing/","How to Enter the Scotty Cameron Wednesday Drawing | RatLab","Find the drawing time, entry window, purchase deadline and what to expect if you are selected for a Scotty Cameron Gallery putter."],
+  "circlet":["/guides/circle-t/","How to Get a Scotty Cameron Circle T Putter | RatLab","Compare the Gallery path, Wednesday drawings, Japan lottery and collector market for a Scotty Cameron Circle T putter."],
+  "models":["/guides/putter-models/","Scotty Cameron Putter Models and Head Shapes | RatLab","Compare Newport, Newport 2, 009, Masterful, Tour Rat and Phantom shapes and learn how to read Scotty Cameron putter names."],
+  "food":["/guides/encinitas/","Where to Eat Near the Scotty Cameron Gallery | RatLab","Plan your Encinitas visit with coffee, tacos, seafood and dinner spots near the Scotty Cameron Gallery."],
+  "drops":["/releases/","Scotty Cameron Release Calendar and Drop Dates | RatLab","Check upcoming Scotty Cameron releases, past drop dates, estimated seasonal launches and the next Wednesday putter drawing."],
+  "h26":["/releases/featured/","Featured Scotty Cameron Release | RatLab Gallery","See the latest featured Scotty Cameron release, photos, specifications, retail price and availability."],
+  "links":["/links/","Contact RatLab Golf and Follow the Gallery","Reach RatLab Golf by email or Messenger and find our collector community, golf videos and social channels."],
+  "privacy":["/privacy/","Gallery Privacy Policy | RatLab Golf","Learn how RatLab Gallery handles accounts, Vault alerts, browser storage and anonymous view counts, and how to contact us about your data."],
+  "terms":["/terms/","Gallery Terms of Use | RatLab Golf","Read the terms for using RatLab Gallery, including account access, Vault alerts, archived prices, release information and third party sites."]
+}
+</script>
 <script src="search.js?v=6.0"></script>
 <script>
-const APP_VERSION = '6.6';
+const APP_VERSION = '6.7';
 const WHATS_NEW = {
   '4.1': [
     'Gallery 2.0 preview: sitewide search, redesigned Releases and Archive, and new detail pages.'
@@ -1575,6 +1640,103 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 };
 
+/* Each public view has a matching document built by tools/build_pages.py.
+   Keep the original fragment and ?tab= entry points for saved links and push alerts. */
+const PAGES = JSON.parse(document.getElementById('galleryPages').textContent);
+const GALLERY = 'https://gallery.ratlabgolf.com';
+const SITE_SHARE = '/brand/share-1200x630.jpg';
+const IS_GALLERY = location.hostname === 'gallery.ratlabgolf.com';
+const STAGING = ['staging.ratlabgolf.com','ratlab-gallery-staging.pages.dev'].includes(location.hostname);
+const skipMotion = new URLSearchParams(location.search).has('nomotion');
+let viewPutter = null, pendingPutter = null, currentPath = null;
+function recordPath(d,p){
+  const photo = p.photos[0] || '';
+  const match = photo.match(/^photos\/drops\/(\d{4}-\d{2}-\d{2})\/p(\d+)-\d+\.jpg$/);
+  if(!match || match[1] !== d.date) return null;
+  return '/putters/'+d.date+'/p'+match[2]+'/';
+}
+function putterPage(d,p){
+  const path = recordPath(d,p);
+  if(!path) return null;
+  const slot = path.match(/p([0-9]+)[/]$/)[1];
+  const when = new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const suffix = d.putters.filter(x=>x.name===p.name).length>1 ? ' · No. '+slot : '';
+  const title = p.name + suffix + ' | ' + when + ' | RatLab Gallery';
+  const desc = 'Scotty Cameron '+p.name+suffix+' from the '+when+' Gallery drawing. '+(p.price?'Original retail price '+p.price+'. ':'')+'See photos and the other putters from this drop.';
+  return [path,title,desc,'/'+p.photos[0]];
+}
+function locatePutter(path){
+  if(!archive) return null;
+  const m = path.match(/^\/putters\/(\d{4}-\d{2}-\d{2})\/p(\d+)\/$/);
+  if(!m) return null;
+  const di = archive.drops.findIndex(d=>d.date===m[1]);
+  if(di<0) return null;
+  const d = archive.drops[di];
+  const pi = d.putters.findIndex(p=>recordPath(d,p)===path);
+  return pi<0 ? null : [di,pi];
+}
+function currentMeta(){
+  return [location.pathname,document.title,document.querySelector('meta[name="description"]').content,
+    document.querySelector('meta[property="og:image"]').content];
+}
+function updateMeta(entry,hidden){
+  const [path,title,description,image] = entry;
+  const canonical = GALLERY+path;
+  document.title = STAGING ? 'RatLab STAGING' : title;
+  document.querySelector('link[rel="canonical"]').href = canonical;
+  document.querySelector('meta[name="description"]').content = description;
+  document.querySelector('meta[name="robots"]').content = hidden||STAGING ? 'noindex, nofollow' : 'index, follow';
+  const img = image || SITE_SHARE;
+  for(const [key,value] of Object.entries({title,description,url:canonical,image:new URL(img,GALLERY).href})){
+    document.querySelector('meta[property="og:'+key+'"]').content = value;
+  }
+}
+function recordView(screen){
+  // No identifier, URL, referrer, query text or session information is sent.
+  if(!IS_GALLERY || navigator.doNotTrack==='1' || navigator.globalPrivacyControl ||
+     !['now','archive','putter','guides','howto','circlet','food','models','drops','h26','links','privacy','terms','search'].includes(screen)) return;
+  fetch('https://br-tiny-lake-blwvsbz6-views.compute.c-17.us-east-1.aws.neon.tech/', {
+    method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+    headers:{'Content-Type':'text/plain'},body:screen
+  }).catch(()=>{});
+}
+function syncPage(id,fromHistory){
+  if(id!=='putter') pendingPutter=null;
+  const pub = id==='putter' ? viewPutter : PAGES[id];
+  const special = {search:'Search',login:'Account',watch:'RatLab Vault'};
+  const entry = pub || ['/',(special[id] || 'Gallery')+' | RatLab Gallery','Search the Gallery or manage access to RatLab.'];
+  const path = pub ? entry[0] : '/#'+id;
+  const prev = history.state || {};
+  const changed = curScreen!==id || (id==='putter' && currentPath!==path);
+  const push = curScreen && changed && !fromHistory;
+  const state = {screen:id,path,depth:(prev.depth||0)+(push?1:0)};
+  const url = STAGING ? '/#'+id : path;
+  if(push) history.pushState(state,'',url);
+  else history.replaceState(state,'',url);
+  updateMeta(entry,!pub);
+  currentPath=path;
+  if(changed) recordView(id);
+}
+function galleryClick(e){
+  return e.button===0 && !e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey;
+}
+function startGallery(){
+  const tab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
+  const path = location.pathname;
+  const page = Object.keys(PAGES).find(k=>PAGES[k][0]===path);
+  if(/^\/putters\/\d{4}-\d{2}-\d{2}\/p\d+\/$/.test(path)){
+    viewPutter = currentMeta();
+    pendingPutter = path;
+    go('putter',true);
+    return;
+  }
+  const last = store.get('rlg_tab');
+  const valid = s => s && $(s)?.classList.contains('screen');
+  const resume = path==='/' && !['privacy','terms'].includes(last);
+  const id = valid(tab) ? tab : (path !== '/' && page) || (resume && valid(last) ? last : 'now');
+  go(id==='putter' ? 'archive' : id,true);
+}
+
 /* ---------- Navigation ---------- */
 const GUIDE_IDS = ['howto','circlet','models','food'];
 const scrollMem = {};
@@ -1592,7 +1754,7 @@ function goNow(id, fromHistory){
   document.querySelectorAll('nav.tabs button').forEach((b, i) => { const on = b.dataset.go === tab; b.classList.toggle('on', on);
     if(on){ b.setAttribute('aria-current', 'page'); b.parentElement.style.setProperty('--rail-i', i); } else b.removeAttribute('aria-current'); });
   store.set('rlg_tab', id);
-  if(!fromHistory && curScreen && curScreen !== id) history.pushState({screen:id, depth:((history.state && history.state.depth) || 0) + 1}, '');
+  syncPage(id,fromHistory);
   document.body.classList.toggle('searching', id === 'search');
   curScreen = id;
   const y = (back || fromHistory) ? (scrollMem[id] || 0) : 0;   // coming back restores where you were
@@ -1600,7 +1762,18 @@ function goNow(id, fromHistory){
   requestAnimationFrame(() => window.scrollTo(0, y));
 }
 function goBack(fallback){ if(history.state && history.state.depth > 0) history.back(); else go(fallback); }
-window.addEventListener('popstate', e => { const s = e.state && e.state.screen; const id = s && $(s) ? s : 'now'; if(!popMorph(id)) go(id, true); });
+window.addEventListener('popstate', e => {
+  const s = e.state?.screen;
+  if(!s){ startGallery(); return; }
+  if(s==='putter'){
+    const ids = locatePutter(e.state.path);
+    if(ids){ paintPutter(...ids); go('putter',true); }
+    else if(!archive){ pendingPutter=e.state.path; viewPutter=[pendingPutter,'Putter | RatLab Gallery','Archived Gallery drawing.']; go('putter',true); }
+    else go('archive',true);
+    return;
+  }
+  if(!popMorph(s)) go(s,true);
+});
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.go));
 
 /* ---------- Time helpers ---------- */
@@ -1793,6 +1966,10 @@ async function load(manual){
     links = lk;
     const achanged = JSON.stringify(ar) !== JSON.stringify(archive); archive = ar;
     if(achanged){ renderArchive(); renderLatest(); }
+    if(pendingPutter && curScreen==='putter' && archive){
+      const ids=locatePutter(pendingPutter);
+      if(ids){ paintPutter(...ids); updateMeta(viewPutter,false); pendingPutter=null; }
+    }
     const sig = JSON.stringify([d, s, rl]); const ochanged = sig !== load.sig; load.sig = sig;
     drops = d; spotted = s; releases = rl;
     const fchanged = JSON.stringify(ft) !== JSON.stringify(featured); featured = ft;
@@ -1817,6 +1994,7 @@ function renderHowto(){
 function renderAll(){ renderLinks(); renderHowto(); renderHero(); renderSpotted(); renderDrops(); }
 
 /* ---------- Featured drop ---------- */
+const emptyFeatured = $('h26Box').innerHTML;
 let featured = null;
 function sliderHTML(id, f){
   return `<div class="top"><span class="flag">${esc(f.eyebrow || 'Big news')}</span><span class="cnt" id="${id}Cnt">1 / ${f.images.length}</span></div>
@@ -1853,7 +2031,7 @@ function bindSlider(id, n){
 }
 function renderFeatured(){
   const f = featured;
-  if(!f || !f.show){ $('featBox').innerHTML = `<div class="hero-copy"><div class="eyebrow">RatLab Gallery</div><h1 class="hero-title">At the Gallery</h1><p class="hero-sub">Collector intelligence, in one place.</p></div><span class="hero-rat"><img src="brand/rat-cream.webp" alt="" width="480" height="637" decoding="async"></span>`; $('h26Box').innerHTML = ''; $('featSec').classList.add('plain'); return; }
+  if(!f || !f.show){ $('featBox').innerHTML = `<div class="hero-copy"><div class="eyebrow">RatLab Gallery</div><h1 class="hero-title">At the Gallery</h1><p class="hero-sub">Collector intelligence, in one place.</p></div><span class="hero-rat"><img src="brand/rat-cream.webp" alt="" width="480" height="637" decoding="async"></span>`; $('h26Box').innerHTML = emptyFeatured; $('featSec').classList.add('plain'); return; }
   $('featSec').classList.remove('plain');
   const fd = isDate(f.date) ? toDate(f.date) : null;
   const when = d => f.released ? 'Released now' : daysAway(d);   // after release day the box says "Released now", not a countdown
@@ -1868,7 +2046,7 @@ function renderFeatured(){
   const [y,m,d] = f.date.split('-').map(Number);
   const day = new Date(y, m-1, d, 12);
   $('h26Box').innerHTML = `
-    <a class="back" href="#" onclick="goBack('now');return false">‹ Back</a>
+    <a class="back" href="/" onclick="if(galleryClick(event)){goBack('now');return false}">‹ Back</a>
     <div class="pd">
       <div class="pd-head"><div class="kick">${esc(f.eyebrow || 'Featured release')}</div>
         <h1 class="pd-title">${esc(f.name)}${f.subtitle ? ' ' + esc(f.subtitle) : ''}</h1>
@@ -1972,7 +2150,7 @@ function renderArchive(){
   // group by drop; each group's HTML is only built when it is about to be shown
   const chunks = []; let cur = null, buf = [];
   const flush = () => { if(!cur) return; const d = cur, items = buf; chunks.push([items.length, () => `<div class="wk"><h3>${esc(fmtDrop(d.date))}</h3><small>${items.length} putter${items.length === 1 ? '' : 's'}</small></div><div class="agrid">${items.map(x =>
-      `<button class="acard" onclick="openPutter(${x.di},${x.pi})">${x.p.photos[0] ? timg(x.p.photos[0], 'm', 300, 300) : ''}<div class="bd"><div class="nm">${esc(x.p.name)}</div><div class="pr">${atDrop(x.p.price)}</div></div></button>`).join('')}</div>`]); buf = []; };
+      `<a class="acard" href="${recordPath(x.d,x.p) || PAGES.archive[0]}" onclick="if(galleryClick(event)){openPutter(${x.di},${x.pi});return false}">${x.p.photos[0] ? timg(x.p.photos[0], 'm', 300, 300) : ''}<div class="bd"><div class="nm">${esc(x.p.name)}</div><div class="pr">${atDrop(x.p.price)}</div></div></a>`).join('')}</div>`]); buf = []; };
   for(const x of list){
     if(x.d !== cur){ flush(); cur = x.d; }
     buf.push(x);
@@ -2004,11 +2182,16 @@ function timg(src, size, w, h, cls){ const t = thumb(src, size); return `<img${c
 // Archive prices are the Gallery retail price on the drawing date. Never present them as something you can buy now.
 const atDrop = price => price ? `${esc(price)}<small>at drop</small>` : '—';
 function openPutter(di, pi){
+  paintPutter(di, pi);
+  go('putter');
+}
+function paintPutter(di, pi){
   const d = archive.drops[di], p = d.putters[pi];
+  viewPutter = putterPage(d,p);
   const lh = /left-?\s?handed/i.test(p.name);
   const others = d.putters.map((q, j) => ({ q, j })).filter(x => x.j !== pi);
   $('putterBox').innerHTML = `
-    <a class="back" href="#" onclick="goBack('archive');return false">‹ Back</a>
+    <a class="back" href="/putters/" onclick="if(galleryClick(event)){goBack('archive');return false}">‹ Back</a>
     <div class="pd">
       <div class="pd-head"><div class="kick">Archived drawing · ${esc(fmtDrop(d.date))}</div>
         <h1 class="pd-title">${esc(p.name)}</h1>
@@ -2018,11 +2201,10 @@ function openPutter(di, pi){
       <div class="pd-media"><div class="feat">${sliderHTML('pSlides', {eyebrow: fmtDrop(d.date), name: p.name, images: p.photos})}</div></div>
       <div class="pd-body">
         ${p.desc ? `<p class="pd-desc">${esc(p.desc)}</p>` : ''}
-        ${others.length ? `<div class="pd-more"><div class="hhead"><h2>Same drop</h2><span class="pill muted">${others.length} more</span></div><div class="pgrid">${others.map(({q, j}) => `<button class="pcard" onclick="openPutter(${di},${j})">${q.photos[0] ? timg(q.photos[0], 'm', 300, 300) : ''}<span class="bd"><b>${esc(q.name)}</b><strong>${atDrop(q.price)}</strong></span></button>`).join('')}</div></div>` : ''}
+        ${others.length ? `<div class="pd-more"><div class="hhead"><h2>Same drop</h2><span class="pill muted">${others.length} more</span></div><div class="pgrid">${others.map(({q, j}) => `<a class="pcard" href="${recordPath(d,q) || PAGES.archive[0]}" onclick="if(galleryClick(event)){openPutter(${di},${j});return false}">${q.photos[0] ? timg(q.photos[0], 'm', 300, 300) : ''}<span class="bd"><b>${esc(q.name)}</b><strong>${atDrop(q.price)}</strong></span></a>`).join('')}</div></div>` : ''}
       </div>
     </div>`;
   bindSlider('pSlides', p.photos.length);
-  go('putter');
 }
 
 /* ---------- Links ---------- */
@@ -2706,15 +2888,15 @@ function renderLatest(){
   if(!d) return;
   $('latestSub').textContent = fmtDrop(d.date) + ' · ' + d.putters.length + (d.putters.length === 1 ? ' putter' : ' putters');
   $('latestBox').innerHTML = d.putters.slice(0, 4).map((p, i) => `
-    <button class="pcard" onclick="openPutter(0,${i})" aria-label="${esc(p.name)}, ${esc(p.price)} Gallery retail at drop">
+    <a class="pcard" href="${recordPath(d,p) || PAGES.archive[0]}" onclick="if(galleryClick(event)){openPutter(0,${i});return false}" aria-label="${esc(p.name)}, ${esc(p.price)} Gallery retail at drop">
       ${p.photos[0] ? timg(p.photos[0], 'm', 300, 300) : ''}
-      <span class="bd"><b>${esc(p.name)}</b><strong>${atDrop(p.price)}</strong></span></button>`).join('');
+      <span class="bd"><b>${esc(p.name)}</b><strong>${atDrop(p.price)}</strong></span></a>`).join('');
 }
 let lightReturn = null;
 function openSight(i){
   const x = spotted.spotted[i]; if(!x) return;
   lightReturn = document.activeElement;
-  $('lbImg').src = x.photo; $('lbName').textContent = x.name;
+  $('lbImg').alt = x.name; $('lbImg').src = x.photo; $('lbName').textContent = x.name;
   $('lbMeta').textContent = [x.price ? x.price + ' · Gallery price · Not for sale' : 'Price unknown', x.tag].filter(Boolean).join(' · ');
   $('lightbox').hidden = false; $('lightbox').querySelector('.iconbtn').focus();
 }
@@ -3016,11 +3198,7 @@ setInterval(vaultAutoLock, 30000);
 $('arcSearch').addEventListener('input', e => { arcQ = e.target.value; $('archive').classList.add('typing'); clearTimeout(window._arcT); window._arcT = setTimeout(() => $('archive').classList.remove('typing'), 600); renderArchive(); });
 $('arcMonth').addEventListener('change', e => { arcMonth = e.target.value; renderArchive(); });
 $('arcYear').addEventListener('change', e => { arcYear = e.target.value; renderArchive(); });
-const hashTab = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || '';
-const startOn = s => { if(s === 'putter') s = 'archive'; go(s, true); };
-if(hashTab && $(hashTab) && $(hashTab).classList.contains('screen')) startOn(hashTab);
-else { const lastTab = store.get('rlg_tab'); startOn(lastTab && $(lastTab) ? lastTab : 'now'); }
-history.replaceState({screen: curScreen}, '', /[?&](v|tab)=/.test(location.search) ? location.pathname + location.hash : location.href);
+startGallery();
 load(false);
 maybeWhatsNew();
 setTimeout(autoUpdate, 1500);
@@ -3037,7 +3215,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) load(
    instant for automated test browsers (?nomotion forces the same).
    ===================================================================================== */
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
-const MOTION = () => !RM.matches && !navigator.webdriver && !/[?&]nomotion\b/.test(location.search);
+const MOTION = () => !RM.matches && !navigator.webdriver && !skipMotion;
 var booted = false, inVT = false;
 setTimeout(() => { booted = true; }, 700);
 
