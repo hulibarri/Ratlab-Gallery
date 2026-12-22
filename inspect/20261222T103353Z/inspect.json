@@ -1,0 +1,454 @@
+{
+ "at": "2026-12-22T10:33:53.772Z",
+ "version": "4.3.2",
+ "verdict": "amber",
+ "reasons": [],
+ "warnings": [
+  "Using a personal Discord token (against Discord terms). Switch to the server-authorized bot.",
+  "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+ ],
+ "config": {
+  "deployEnv": "production",
+  "deliveryMode": "members",
+  "requestedMode": "members",
+  "dispatch": "on",
+  "source": "discord",
+  "candidate": "A",
+  "commit": "bb502bc6a91fd753abce212eb118566634652c43",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "ntfyField": false
+ },
+ "kill": {
+  "on": false,
+  "source": "",
+  "at": 1796804232180
+ },
+ "liveness": {
+  "pollAgeS": 35,
+  "lastPollOk": 1797935596933,
+  "lastPollError": null,
+  "alarmAgeS": 9,
+  "newestMessageAgeS": 21447,
+  "newestMessageId": "1584791697995472948",
+  "processed": 4205,
+  "backlog": false,
+  "lastDispatch": 1797609247912,
+  "lastDispatchError": null,
+  "stalls": 0,
+  "lastStall": null,
+  "removedChannels": []
+ },
+ "auth": {
+  "mode": "user",
+  "allowed": true
+ },
+ "discordCheck": {
+  "ok": true,
+  "mode": "user",
+  "channels": {
+   "1445787703387099337": {
+    "ok": null,
+    "status": null
+   },
+   "1201795947085189131": {
+    "ok": null,
+    "status": null
+   },
+   "1202012737585029150": {
+    "ok": null,
+    "status": null
+   }
+  },
+  "warnings": [
+   "AUTHORIZED_SOURCES is empty: candidate C cannot be exercised."
+  ],
+  "error": null
+ },
+ "monitor": {
+  "enabled": true,
+  "connected": true,
+  "signalsConfigured": true,
+  "heartbeatAgeS": 206,
+  "stale": false,
+  "state": "idle",
+  "costMonthUsd": 2.107,
+  "capUsd": 4.5,
+  "breakerOpen": null,
+  "warnings": [],
+  "signatureVersion": {
+   "v": 2,
+   "at": 1797935425667
+  }
+ },
+ "releases": [
+  {
+   "releaseId": "rel-1797609242667-10",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797609242667,
+   "gapMs": null,
+   "productIds": [
+    "23331"
+   ],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797460409687-8",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797460409687,
+   "gapMs": null,
+   "productIds": [],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797438605371-7",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797438605371,
+   "gapMs": null,
+   "productIds": [
+    "23262"
+   ],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797370224901-6",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797370224901,
+   "gapMs": null,
+   "productIds": [
+    "23081"
+   ],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797356607649-5",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797356607649,
+   "gapMs": null,
+   "productIds": [
+    "23309"
+   ],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797270471578-3",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797270471578,
+   "gapMs": null,
+   "productIds": [
+    "23143"
+   ],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797266024581-2",
+   "firstSource": "discord",
+   "deliveredBy": "discord",
+   "discordAt": 1797266024581,
+   "directAt": 1797266063665,
+   "gapMs": 39084,
+   "productIds": [
+    "23268"
+   ],
+   "closed": true
+  },
+  {
+   "releaseId": "rel-1797009552477-1",
+   "firstSource": "direct",
+   "deliveredBy": "direct",
+   "discordAt": null,
+   "directAt": 1797009552477,
+   "gapMs": null,
+   "productIds": [
+    "21823",
+    "21906",
+    "21964"
+   ],
+   "closed": true
+  }
+ ],
+ "signals": [
+  {
+   "at": 1797736444967,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797609242698,
+   "level": "available",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797609242599,
+   "level": "discovered",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797606001035,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797469635744,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797469635602,
+   "level": "available",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797469635471,
+   "level": "discovered",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797469627279,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797460464076,
+   "level": "unavailable",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  },
+  {
+   "at": 1797460409838,
+   "level": "available",
+   "source": null,
+   "test": false,
+   "stale": false,
+   "recordOnly": false
+  }
+ ],
+ "wakes": [
+  {
+   "at": 1797266036364,
+   "reason": "discord-live",
+   "eid": "Rmxnhsbyd:live",
+   "ok": true,
+   "status": 200,
+   "why": null
+  }
+ ],
+ "journal": [
+  {
+   "id": "direct:rel-1797609242667-10:live",
+   "kind": "live",
+   "observed": 1797609242667,
+   "created": 1797609242698,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1797609242599:23331",
+   "kind": "info",
+   "observed": 1797609242448,
+   "created": 1797609242599,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:start-1797469635523-9:live",
+   "kind": "live",
+   "observed": 1797469635523,
+   "created": 1797469635602,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:rel-1797460409687-8:live",
+   "kind": "live",
+   "observed": 1797460409687,
+   "created": 1797460409838,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:rel-1797438605371-7:live",
+   "kind": "live",
+   "observed": 1797438605371,
+   "created": 1797438605626,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:rel-1797370224901-6:live",
+   "kind": "live",
+   "observed": 1797370224901,
+   "created": 1797370224954,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:rel-1797356607649-5:live",
+   "kind": "live",
+   "observed": 1797356607649,
+   "created": 1797356607722,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "disc:1797356607532:23309",
+   "kind": "info",
+   "observed": 1797356607281,
+   "created": 1797356607532,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:start-1797296892058-4:live",
+   "kind": "live",
+   "observed": 1797296892058,
+   "created": 1797296892131,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  },
+  {
+   "id": "direct:rel-1797270471578-3:live",
+   "kind": "live",
+   "observed": 1797270471578,
+   "created": 1797270471631,
+   "counts": {
+    "accepted": 2
+   },
+   "resent": 0,
+   "firstAcceptMs": null
+  }
+ ],
+ "outcomes": {
+  "accepted": 57
+ },
+ "scheduling": {
+  "alarms": 45700,
+  "alarmLateMs": 0,
+  "alarmLateMaxMs": 70,
+  "pollGapMedianS": 52,
+  "pollGapMaxS": 61,
+  "queueAgeLastMs": 5161,
+  "queueAgeMaxMs": 1360428,
+  "deliverySlices": 313,
+  "sliceMaxMs": 281,
+  "lastSliceSent": 2,
+  "lastSliceHeld": 0,
+  "expiryLosses": 0
+ },
+ "channels": {
+  "1445787703387099337": {
+   "ok": true,
+   "lastOk": 1797935596933,
+   "error": null,
+   "newestAgeS": null
+  },
+  "1201795947085189131": {
+   "ok": true,
+   "lastOk": 1797935596933,
+   "error": null,
+   "newestAgeS": null
+  },
+  "1202012737585029150": {
+   "ok": true,
+   "lastOk": 1797935596933,
+   "error": null,
+   "newestAgeS": null
+  }
+ },
+ "devices": {
+  "total": 2,
+  "owner": 2,
+  "members": 0,
+  "membersRegistered": 0,
+  "memberDevicesEligible": 0,
+  "memberCap": 100,
+  "modeInForce": "members",
+  "legacyNeedsReenable": 0,
+  "invalidEndpoint": 0
+ },
+ "deliveryInForce": "members",
+ "feedDelivery": {
+  "mode": "members",
+  "live": true,
+  "stopped": false
+ },
+ "feedHasNtfy": false,
+ "accounts": {
+  "total": 10,
+  "approved": 4,
+  "vault": 1,
+  "alertStatus": [
+   "no-vault",
+   "no-vault",
+   "no-vault",
+   "unknown"
+  ]
+ },
+ "errors": []
+}
