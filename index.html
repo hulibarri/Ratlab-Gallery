@@ -946,9 +946,9 @@
   @media(max-width:767px){
     nav.tabs{position:fixed;z-index:40;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);height:68px;box-sizing:border-box;
       border:1px solid #51493b;border-radius:26px;background:#0b0a08;box-shadow:0 6px 22px #0003;padding:5px;
-      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;isolation:isolate;-webkit-backdrop-filter:none;backdrop-filter:none}
+      display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;isolation:isolate;-webkit-backdrop-filter:none;backdrop-filter:none}
     .rail-track{display:block;position:absolute;inset:5px;pointer-events:none;z-index:-1}
-    .rail-active{position:absolute;top:0;bottom:0;left:0;width:25%;transform:translateX(calc(var(--rail-i,0) * 100%))}
+    .rail-active{position:absolute;top:0;bottom:0;left:0;width:20%;transform:translateX(calc(var(--rail-i,0) * 100%))}
     .rail-active::before{content:"";position:absolute;inset:0 3px;background:#fff3d0;border-radius:19px 19px 22px 16px}
     .rail-active svg{position:absolute;right:7px;top:7px;width:23px;height:23px;color:#0b0a08;opacity:.12}
     .rail-active::after{content:"";position:absolute;top:9px;right:11px;width:5px;height:5px;border-radius:50%;background:#e92329}
@@ -956,7 +956,7 @@
       padding:0;border-radius:19px;color:#c0b59e;font:500 11px/14px Inter,system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent}
     nav.tabs button::after{display:none}
     nav.tabs button.on{color:#0b0a08;font-weight:700}
-    nav.tabs .rl-content{display:flex;flex-direction:column;align-items:center;gap:3px}
+    nav.tabs .rl-content{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:clamp(8px,2.45vw,11px)}
     nav.tabs button svg{display:block;width:26px;height:26px;flex:none;fill:none;stroke-width:4.2}
     nav.tabs button:focus-visible{outline:2px solid #e92329;outline-offset:-2px}
     /* motion only after the first paint: the tile glides, colours follow, a press dips the tab */
@@ -1057,7 +1057,8 @@
       <span class="rail-track" aria-hidden="true"><span class="rail-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 3C13 1 23 7 21 18M5 6C14 5 20 10 18 19M8 9C14 9 17 13 15 20"/></svg></span></span>
       <button data-go="now" class="on" aria-current="page"><span class="rl-content"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="48" height="44" rx="7"/><path d="M14 43 25 30 35 40 45 26 53 36"/><circle cx="23" cy="21" r="4"/><path d="M15 49H49"/></svg><span>Gallery</span></span></button>
       <button data-go="drops"><span class="rl-content"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="14" width="46" height="41" rx="6"/><path d="M9 25H55M20 8V19M44 8V19"/><path d="M20 34H25M32 34H37M44 34H47M20 43H25M32 43H37"/><circle cx="45" cy="43" r="3" fill="currentColor" stroke="none"/></svg><span>Releases</span></span></button>
-      <button data-go="archive"><span class="rl-content"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 24V51Q12 55 17 55H47Q52 55 52 50V24"/><rect x="8" y="10" width="48" height="14" rx="4"/><path d="M25 34H39"/><path d="M19 45Q32 49 45 45"/></svg><span>Archive</span></span></button>
+      <button data-go="archive"><span class="rl-content"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 24V51Q12 55 17 55H47Q52 55 52 50V24"/><rect x="8" y="10" width="48" height="14" rx="4"/><path d="M25 34H39"/><path d="M19 45Q32 49 45 45"/></svg><span>Putters</span></span></button>
+      <button data-go="covers" aria-label="Headcover Archive"><span class="rl-content"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 27Q9 12 21 12H49Q56 12 56 20V31Q56 37 49 37H33L29 52Q28 56 22 54L11 51Q6 50 7 44Z"/><path d="M46 13V36M17 22L28 25M19 30L24 31"/></svg><span>Headcovers</span></span></button>
       <button data-go="guides"><span class="rl-content"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9H22V55H9ZM22 13H35V55H22ZM38 15 49 12 59 51 48 54Z"/><path d="M12 20H19M25 24H32M43 25 51 23"/></svg><span>Guides</span></span></button>
       <span class="nav-ink" aria-hidden="true"></span>
     </nav>
@@ -1774,7 +1775,7 @@ window.addEventListener('popstate', e => {
   }
   if(!popMorph(s)) go(s,true);
 });
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => b.dataset.go === 'covers' ? location.assign('https://archive.ratlabgolf.com/archive/') : go(b.dataset.go));
 
 /* ---------- Time helpers ---------- */
 // Offset (minutes) of a time zone at a given instant
