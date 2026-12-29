@@ -28,13 +28,6 @@
       "tag": "Vault"
     },
     {
-      "name": "MLB Headcover",
-      "photo": "photos/mlb-headcover-white.jpg",
-      "added": "2026-12-10T14:00:00Z",
-      "price": "$500.00",
-      "tag": "Gallery & Vault only"
-    },
-    {
       "name": "Tiff Suede Surfer Headcover",
       "photo": "photos/tiff-suede-surfer-headcover.jpg",
       "added": "2026-12-10T14:00:00Z",
@@ -47,12 +40,6 @@
       "added": "2026-12-05T02:04:00Z",
       "price": "~$1,100",
       "tag": "Vault only · rarely seen"
-    },
-    {
-      "name": "Peter Millar Crown Hoodie",
-      "photo": "photos/peter-millar-hoodie.jpg",
-      "added": "2026-12-05T02:04:00Z",
-      "price": ""
     },
     {
       "name": "Pathfinder Scotty Soup",
