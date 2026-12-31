@@ -21,6 +21,20 @@
   ],
   "spotted": [
     {
+      "name": "Black & Brown Cowhide Headcover",
+      "photo": "photos/black-brown-cowhide-headcover.webp",
+      "added": "2026-12-31T17:46:02Z",
+      "price": "$500.00",
+      "tag": "Vault only"
+    },
+    {
+      "name": "Blue & Grey Cowhide Headcover",
+      "photo": "photos/blue-grey-cowhide-headcover.webp",
+      "added": "2026-12-31T17:46:02Z",
+      "price": "$500.00",
+      "tag": "Vault only"
+    },
+    {
       "name": "Odysea Melin",
       "photo": "photos/odysea-melin.jpg",
       "added": "2026-12-29T18:36:42Z",
